@@ -1,0 +1,69 @@
+import { NextResponse } from 'next/server';
+import { handleAuth } from '@/lib/authflow.js';
+import { adminState } from '@/lib/auth.js';
+import { query, one } from '@/lib/db.js';
+import { sameOrigin, readJson, audit } from '@/lib/security.js';
+import { parseRule, ipMatches } from '@/lib/ip.js';
+import { syncAll } from '@/lib/sync/run.js';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+export const maxDuration = 300;
+
+const AUTH_ACTIONS = new Set(['login', '2fa', 'logout', '2fa-setup', '2fa-enable']);
+const fail = (status, error) => NextResponse.json({ ok: false, error }, { status });
+
+export async function POST(request, { params }) {
+  const { action } = await params;
+  if (AUTH_ACTIONS.has(action)) return handleAuth('admin', action, request);
+
+  // Buradan sonrası yalnızca izinli IP'den, ikinci adımı geçmiş yönetici içindir.
+  const st = await adminState();
+  if (st.state === 'blocked') return new NextResponse('Not Found', { status: 404 });
+  if (!sameOrigin(request)) return fail(403, 'Geçersiz istek kaynağı.');
+  if (st.state !== 'ok') return fail(401, 'Önce giriş yapın.');
+  let body;
+  try {
+    body = await readJson(request);
+  } catch {
+    return fail(400, 'Geçersiz istek.');
+  }
+
+  if (action === 'ip-add') {
+    const rule = String(body.rule || '').trim();
+    if (!parseRule(rule)) return fail(400, 'Geçerli bir IP adresi ya da aralık yazın (ör. 203.0.113.5 ya da 203.0.113.0/24).');
+    // Kendini dışarıda bırakmayı önle: ilk kural şu anki adresinizi kapsamalıdır.
+    const existing = await one('SELECT count(*)::int AS n FROM admin_ip_allowlist');
+    if (existing.n === 0 && !process.env.ADMIN_IP_ALLOWLIST && !(st.ip && ipMatches(st.ip, rule))) {
+      return fail(400, `İlk kural şu an bağlandığınız adresi (${st.ip || 'bilinmiyor'}) kapsamalı; aksi halde panele erişiminiz kesilir.`);
+    }
+    await query('INSERT INTO admin_ip_allowlist (rule, note, created_by) VALUES ($1, $2, $3) ON CONFLICT (rule) DO NOTHING', [rule, String(body.note || '').slice(0, 120), st.admin.id]);
+    audit('admin_ip_add', { kind: 'admin', id: st.admin.id, ip: st.ip, meta: { rule } });
+    return NextResponse.json({ ok: true });
+  }
+
+  if (action === 'ip-remove') {
+    const id = Number(body.id);
+    if (!Number.isSafeInteger(id)) return fail(400, 'Geçersiz istek.');
+    const rows = (await query('SELECT id, rule FROM admin_ip_allowlist')).rows;
+    const rest = rows.filter((r) => r.id != id);
+    // Silindikten sonra kalan kurallar şu anki adresi dışarıda bırakıyorsa reddet.
+    if (rest.length && !process.env.ADMIN_IP_ALLOWLIST && !rest.some((r) => st.ip && ipMatches(st.ip, r.rule))) {
+      return fail(400, 'Bu kural silinirse şu an bağlandığınız adres izin listesinin dışında kalır.');
+    }
+    await query('DELETE FROM admin_ip_allowlist WHERE id = $1', [id]);
+    audit('admin_ip_remove', { kind: 'admin', id: st.admin.id, ip: st.ip, meta: { id } });
+    return NextResponse.json({ ok: true });
+  }
+
+  if (action === 'sync') {
+    audit('sync_manual', { kind: 'admin', id: st.admin.id, ip: st.ip });
+    try {
+      return NextResponse.json({ ok: true, stats: await syncAll(() => {}) });
+    } catch (err) {
+      return fail(500, `Eşitleme tamamlanamadı: ${err.message}`);
+    }
+  }
+
+  return fail(404, 'Bulunamadı.');
+}

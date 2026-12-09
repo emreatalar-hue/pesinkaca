@@ -1,0 +1,53 @@
+# pesinkaca.com
+
+Next.js (App Router) + Node.js + PostgreSQL. Bu depo 1. aşamadır: altyapı, güvenlik çekirdeği, ürün eşitleme, vitrin, hesap ve yönetim girişi.
+
+## Durum
+
+| Bölüm | Durum |
+|---|---|
+| Şifreleme, parola, iki adımlı doğrulama, IP kuralları, PayTR imzaları | Yazıldı, birim testleri geçiyor (`npm test`) |
+| Veritabanı şeması, oturumlar, giriş/kayıt, yönetici girişi, IP kısıtlaması | Yazıldı; gerçek veritabanıyla henüz çalıştırılmadı |
+| Ürün eşitleme (kadmec.com, sualtiscooter.com, magaza.atalarmakina.com) | WordPress eklentisinden taşındı; henüz çalıştırılmadı |
+| Ana sayfa, kategori ve ürün sayfaları | Yazıldı; henüz derlenmedi |
+| Sepet, sipariş, ödeme (PayTR, iyzico, Paynkolay, havale) | 2. aşama |
+| Yönetim: ürün/sipariş ekranları, açıklamaların yeniden yazımı | 3. aşama |
+| Güvenlik taraması ve açıkların kapatılması | Son aşama |
+
+İlk kurulumda `npm install` ve `npm run build` çıktısındaki hatalar düzeltilmelidir; kod, paketlerin kurulamadığı bir ortamda yazıldı.
+
+## Easypanel kurulumu
+
+1. **PostgreSQL servisi** ekleyin (ör. `pesinkaca-db`), veritabanı ve kullanıcı oluşturun. Servisi dışarıya açmayın; yalnızca iç ağdan erişilsin.
+2. Bu depoyu bir Git deposuna koyun ve Easypanel'de **App** servisi olarak ekleyin; derleme yöntemi **Dockerfile**.
+3. Bilgisayarınızda `node scripts/gen-keys.mjs` çalıştırıp çıkan iki satırı ortam değişkenlerine ekleyin. `.env.example` dosyasındaki diğer zorunlu değerleri de girin.
+4. Alan adını bağlayın, HTTPS'i açın, kapsayıcı portu `3000`.
+5. İlk dağıtımdan sonra servis konsolunda yönetici oluşturun: `node scripts/create-admin.mjs <kullanıcı adı>`
+6. `https://pesinkaca.com/admin/giris` adresinden girin; ilk girişte iki adımlı doğrulama kurulumu zorunludur.
+
+`package-lock.json` ilk `npm install` sonrasında oluşur; depoya ekleyin ve Dockerfile'da `npm install` yerine `npm ci` kullanın (paket sürümleri sabitlenir).
+
+## Güvenlik tasarımı
+
+- **Şifreli veri:** e-posta, ad, telefon, sipariş müşteri bilgileri, ödeme bildirimleri ve doğrulama anahtarları AES-256-GCM ile şifrelenir. Anahtarlar yalnızca ortam değişkenlerindedir. Her şifreli değer sütununa bağlıdır; başka sütuna kopyalanırsa çözülmez. Anahtar değişimi: `DATA_KEYS` başına yeni anahtar eklenir, eskisi sonda kalır.
+- **Parolalar:** scrypt; geri çözülemez.
+- **Oturum:** çerezde rastgele belirteç, veritabanında yalnızca özeti. `HttpOnly`, `Secure`, `SameSite`, `__Host-` öneki. Girişte ve ikinci adımda belirteç yenilenir.
+- **İki adımlı doğrulama:** doğrulama uygulaması (TOTP) ve 10 yedek kod. Yöneticide zorunlu ve kapatılamaz, müşteride isteğe bağlı. Aynı kod iki kez kabul edilmez.
+- **Yönetici IP kısıtlaması:** `ADMIN_IP_ALLOWLIST` ve/veya panelden girilen liste. Liste dışındaki adreslere yönetim yolları 404 döner. Panel, sizi dışarıda bırakacak kuralı kabul etmez.
+- **Kaba kuvvet:** IP başına hız sınırı; 5 hatalı parolada hesap 15 dakika kilitlenir.
+- **Enjeksiyon:** tüm sorgular parametreli. Kaynak sitelerden gelen HTML kayıt öncesi temizlenir.
+- **Tarayıcı:** istek başına nonce'lu İçerik Güvenlik Politikası, HSTS, çerçevelenme engeli; durum değiştiren isteklerde kaynak (Origin) denetimi.
+- **Denetim kaydı:** giriş, hatalı giriş, 2FA ve IP kuralı değişiklikleri `audit_log` tablosuna yazılır.
+
+Uygulama yalnızca Easypanel'in vekili (Traefik) arkasında çalıştırılmalıdır; istemci adresi vekilin yazdığı `X-Forwarded-For` değerinden okunur. Önünde Cloudflare varsa `TRUSTED_PROXY_HOPS=2` yapın.
+
+Veritabanı diskinin ve yedeklerin de şifreli olması sunucu tarafında ayrıca sağlanmalıdır; uygulama içi şifreleme ürün verisi gibi herkese açık alanları kapsamaz.
+
+## Komutlar
+
+```
+npm test                 # güvenlik çekirdeği birim testleri
+npm run migrate          # şemayı uygular
+npm run sync             # ürünleri bir kez eşitler
+npm run create-admin -- <kullanıcı adı>
+```

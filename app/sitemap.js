@@ -1,0 +1,15 @@
+import { many } from '@/lib/db.js';
+
+export const dynamic = 'force-dynamic';
+
+export default async function sitemap() {
+  const base = process.env.APP_URL || 'https://pesinkaca.com';
+  const cats = await many('SELECT slug FROM categories');
+  // Stokta olmayan ürünlerin sayfaları açık kalır ama site haritasında öne çıkarılmaz.
+  const products = await many('SELECT slug, synced_at FROM products WHERE in_stock ORDER BY synced_at DESC LIMIT 45000');
+  return [
+    { url: base, changeFrequency: 'hourly', priority: 1 },
+    ...cats.map((c) => ({ url: `${base}/kategori/${c.slug}`, changeFrequency: 'daily', priority: 0.8 })),
+    ...products.map((p) => ({ url: `${base}/urun/${p.slug}`, lastModified: p.synced_at, changeFrequency: 'daily', priority: 0.6 })),
+  ];
+}

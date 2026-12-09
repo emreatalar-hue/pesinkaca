@@ -1,0 +1,27 @@
+{
+  "name": "pesinkaca",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "node scripts/start.mjs",
+    "migrate": "node scripts/migrate.mjs",
+    "sync": "node scripts/sync.mjs --once",
+    "create-admin": "node scripts/create-admin.mjs",
+    "gen-keys": "node scripts/gen-keys.mjs",
+    "test": "node --test test/core.test.mjs"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^4.5.0",
+    "he": "^1.2.0",
+    "next": "^15.5.7",
+    "pg": "^8.13.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sanitize-html": "^2.13.0"
+  }
+}
