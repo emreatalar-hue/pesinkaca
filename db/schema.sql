@@ -157,3 +157,7 @@ CREATE TABLE IF NOT EXISTS sync_runs (
   stats       jsonb NOT NULL DEFAULT '{}',
   log         text NOT NULL DEFAULT ''
 );
+
+-- Özgün açıklamalar: elle yazılmış metnin özeti ve yeniden yazım hata sayacı.
+ALTER TABLE products ADD COLUMN IF NOT EXISTS rewrite_hash text;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS rewrite_fail integer NOT NULL DEFAULT 0;
