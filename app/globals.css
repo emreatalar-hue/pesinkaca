@@ -210,3 +210,4 @@ a.pk-chip{display:inline-flex;align-items:center;text-decoration:none}
 }
 .pk-steps{margin:12px 0 0;padding-left:22px;display:grid;gap:6px;font-size:14px;color:var(--pk-mute)}
 .pk-steps strong{color:var(--pk-ink)}
+.pk-wa{font-weight:700;color:#1E7B3A}

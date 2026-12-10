@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import { productBySlug, relatedProducts, subgroupName } from '@/lib/catalog.js';
 import { sellerInfo } from '@/lib/shop.js';
 import StickyBuy from '@/components/StickyBuy.js';
+import { telHref, waHref } from '@/lib/contact.js';
 import { Card } from '@/components/Vitrin.js';
 import { priceText } from '@/lib/format.js';
 import { AddToCart } from '@/components/Cart.js';
@@ -89,8 +90,13 @@ export default async function ProductPage({ params }) {
               <li>Ödeme havale / EFT ile; banka hesapları {seller.title || 'şirketimiz'} adına</li>
               <li>Teslimattan sonra 14 gün içinde cayma hakkı</li>
             </ul>
-            {seller.phone && (
-              <p className="pk-meta">Sorunuz mu var? <a href={`tel:${seller.phone.replace(/[^\d+]/g, '')}`}>{seller.phone}</a>{seller.email && <> · <a href={`mailto:${seller.email}`}>{seller.email}</a></>}</p>
+            {(seller.mobile || seller.phone) && (
+              <p className="pk-meta pk-ask">
+                Sorunuz mu var?{' '}
+                {seller.mobile && <a className="pk-wa" href={waHref(seller.mobile, `Merhaba, ${p.name} (Kod: ${p.sku}) hakkında bilgi almak istiyorum.`)} target="_blank" rel="noopener noreferrer">WhatsApp'tan sorun</a>}
+                {seller.mobile && seller.phone && ' · '}
+                {seller.phone && <a href={telHref(seller.phone)}>{seller.phone}</a>}
+              </p>
             )}
           </div>
           {/* Açıklamalar eşitleme sırasında sanitize-html ile temizlenerek kaydedilir. */}

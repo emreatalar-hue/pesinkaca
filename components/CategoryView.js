@@ -2,6 +2,7 @@ import Vitrin from '@/components/Vitrin.js';
 import { groupLabels } from '@/lib/catalog.js';
 import groups from '@/lib/sync/groups.js';
 import subTexts from '@/data/subgroup-texts.json';
+import { FIRST_ROWS } from '@/lib/rows.js';
 
 const allLabels = Object.fromEntries(groups.map((g) => [g.slug, g.name]));
 
@@ -36,7 +37,11 @@ export default function CategoryView({ data }) {
           </div>
         )}
       </section>
-      <Vitrin rows={rows} labels={{ ...groupLabels, ...allLabels }} showGroups={false} mixedLabel="Önerilen" />
+      <Vitrin
+        rows={rows.slice(0, FIRST_ROWS)}
+        moreUrl={rows.length > FIRST_ROWS ? `/api/shop/list?k=cat&slug=${category.slug}${sub ? `&alt=${sub.slug}` : ''}` : null}
+        total={rows.length}
+        labels={{ ...groupLabels, ...allLabels }} showGroups={false} mixedLabel="Önerilen" />
     </>
   );
 }

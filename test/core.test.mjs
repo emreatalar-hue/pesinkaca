@@ -364,3 +364,15 @@ test('alt kategoriler', async () => {
   // Bir grupta aynı alt kategori adresi iki kez tanımlanmamalı.
   for (const [g, list] of Object.entries(SUBGROUPS)) assert.equal(new Set(list.map((x) => x.slug)).size, list.length, g);
 });
+
+test('vitrin satırlarını sıkıştırma ve iletişim bağlantıları', async () => {
+  const { packRows, unpackRows } = await import('../lib/rows.js');
+  const r = [{ id: 'a', sku: 'S1', name: 'Ürün', price: 10.5, inStock: true, group: 'tarim', slug: 'urun', thumb: null, label: 'havale fiyatı' }];
+  assert.deepEqual(unpackRows(JSON.parse(JSON.stringify(packRows(r)))), r);
+  assert.deepEqual(unpackRows(null), []);
+  const { waHref, telHref } = await import('../lib/contact.js');
+  assert.equal(waHref('+90 532 171 48 64'), 'https://wa.me/905321714864');
+  assert.equal(waHref('+90 532 171 48 64', 'PK-1 & ödeme'), 'https://wa.me/905321714864?text=PK-1%20%26%20%C3%B6deme');
+  assert.equal(telHref('+90 (232) 504 86 33'), 'tel:+902325048633');
+  assert.equal(waHref(''), '');
+});

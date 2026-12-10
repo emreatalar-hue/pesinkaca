@@ -6,6 +6,7 @@ import DeptMenu from '@/components/DeptMenu.js';
 import { toDepartments } from '@/lib/departments.js';
 import { sellerInfo } from '@/lib/shop.js';
 import { headers } from 'next/headers';
+import { waHref } from '@/lib/contact.js';
 
 export const metadata = {
   metadataBase: new URL(process.env.APP_URL || 'https://pesinkaca.com'),
@@ -33,7 +34,7 @@ export default async function RootLayout({ children }) {
     name: 'peşinkaça?',
     url: base,
     legalName: seller.title || undefined,
-    telephone: seller.phone || undefined,
+    telephone: seller.phone || seller.mobile || undefined,
     email: seller.email || undefined,
     address: seller.address ? { '@type': 'PostalAddress', streetAddress: seller.address, addressCountry: 'TR' } : undefined,
   };
@@ -43,7 +44,14 @@ export default async function RootLayout({ children }) {
       <body>
         <div className="pk-strip">
           <span>Tüm fiyatlara kargo ve KDV dahildir</span>
-          {seller.phone && <span>Sorunuz mu var? <a className="pk-strip-tel" href={`tel:${tel}`}>{seller.phone}</a></span>}
+          {(seller.mobile || seller.phone) && (
+            <span>
+              Sorunuz mu var?{' '}
+              {seller.mobile && <a href={waHref(seller.mobile)} target="_blank" rel="noopener noreferrer">WhatsApp {seller.mobile}</a>}
+              {seller.mobile && seller.phone && ' · '}
+              {seller.phone && <a className="pk-strip-tel" href={`tel:${tel}`}>{seller.phone}</a>}
+            </span>
+          )}
           {updated && <span className="pk-strip-hi">Fiyatlar {new Date(updated).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'short', timeStyle: 'short' })} tarihinde güncellendi</span>}
         </div>
         <header className="pk-header">
@@ -76,6 +84,7 @@ export default async function RootLayout({ children }) {
                 <span>{seller.title}</span>
                 {seller.address && <span>{seller.address}</span>}
                 <span>
+                  {seller.mobile && <><a href={waHref(seller.mobile)} target="_blank" rel="noopener noreferrer">WhatsApp {seller.mobile}</a>{(seller.phone || seller.email) && ' · '}</>}
                   {seller.phone && <a href={`tel:${tel}`}>{seller.phone}</a>}
                   {seller.phone && seller.email && ' · '}
                   {seller.email && <a href={`mailto:${seller.email}`}>{seller.email}</a>}

@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { priceText } from '@/lib/format.js';
 import SafeImg from './SafeImg.js';
+import { unpackRows } from '@/lib/rows.js';
 
 const BANDS = [['0-0', 'Tüm fiyatlar'], ['0-10000', '10.000 TL altı'], ['10000-50000', '10.000 – 50.000 TL'], ['50000-100000', '50.000 – 100.000 TL'], ['100000-0', '100.000 TL üzeri']];
 
@@ -24,7 +25,36 @@ export function Card({ p, label }) {
 }
 
 /** Ürün ızgarası: kategori ve fiyat filtresi, arama, sıralama; kaydırdıkça devamı yüklenir. Gelen sıra "karışık" sıradır. */
-export default function Vitrin({ rows, labels, step = 60, mixedLabel = 'Karışık', showGroups = true }) {
+export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, groupCounts = null, labels, step = 60, mixedLabel = 'Karışık', showGroups = true }) {
+  // Sayfa ilk ürünlerle açılır; moreUrl verilmişse kalan ürünler arka planda yüklenip listenin sonuna eklenir.
+  // Yükleme bitene kadar sayılar sunucunun verdiği toplamlardan gösterilir; böylece sayılar sonradan zıplamaz.
+  const [rows, setRows] = useState(firstRows);
+  const [full, setFull] = useState(!moreUrl);
+  useEffect(() => {
+    setRows(firstRows);
+    setFull(!moreUrl);
+    if (!moreUrl) return undefined;
+    let alive = true;
+    const run = async () => {
+      try {
+        const res = await fetch(moreUrl, { credentials: 'same-origin' });
+        const rest = res.ok ? unpackRows((await res.json()).rows) : [];
+        const seen = new Set(firstRows.map((r) => r.id));
+        if (alive && rest.length) setRows([...firstRows, ...rest.filter((r) => r && r.id && !seen.has(r.id))]);
+      } catch {
+        /* kalan ürünler yüklenemezse ilk ürünlerle devam edilir */
+      }
+      if (alive) setFull(true);
+    };
+    // Boşta çağrı kimliği ile zamanlayıcı kimliği ayrı sayılardır; yalnızca kurulanı iptal edilir.
+    const useIdle = typeof window.requestIdleCallback === 'function';
+    const id = useIdle ? window.requestIdleCallback(run, { timeout: 1500 }) : setTimeout(run, 300);
+    return () => {
+      alive = false;
+      if (useIdle) window.cancelIdleCallback?.(id);
+      else clearTimeout(id);
+    };
+  }, [firstRows, moreUrl]);
   const [cat, setCat] = useState('all');
   const [band, setBand] = useState('0-0');
   const [q, setQ] = useState('');
@@ -32,7 +62,9 @@ export default function Vitrin({ rows, labels, step = 60, mixedLabel = 'Karış�
   const [shown, setShown] = useState(step);
   const more = useRef(null);
 
-  const counts = useMemo(() => rows.reduce((a, r) => ((a[r.group] = (a[r.group] || 0) + 1), a), {}), [rows]);
+  const ownCounts = useMemo(() => rows.reduce((a, r) => ((a[r.group] = (a[r.group] || 0) + 1), a), {}), [rows]);
+  const counts = !full && groupCounts ? groupCounts : ownCounts;
+  const allCount = !full && total != null ? total : rows.length;
   const list = useMemo(() => {
     const [min, max] = band.split('-').map(Number);
     const needle = q.trim().toLocaleLowerCase('tr-TR');
@@ -56,7 +88,7 @@ export default function Vitrin({ rows, labels, step = 60, mixedLabel = 'Karış�
       <div className="pk-bar">
         {showGroups && (
           <div className="pk-chips" role="group" aria-label="Kategori">
-            <button type="button" className={`pk-chip ${cat === 'all' ? 'is-on' : ''}`} aria-pressed={cat === 'all'} onClick={() => setCat('all')}>Tümü <span>{rows.length}</span></button>
+            <button type="button" className={`pk-chip ${cat === 'all' ? 'is-on' : ''}`} aria-pressed={cat === 'all'} onClick={() => setCat('all')}>Tümü <span>{allCount}</span></button>
             {Object.keys(labels).filter((g) => counts[g]).map((g) => (
               <button key={g} type="button" className={`pk-chip ${cat === g ? 'is-on' : ''}`} aria-pressed={cat === g} onClick={() => setCat(g)}>{labels[g]} <span>{counts[g]}</span></button>
             ))}
@@ -79,7 +111,7 @@ export default function Vitrin({ rows, labels, step = 60, mixedLabel = 'Karış�
           </label>
         </div>
       </div>
-      <p className="pk-meta"><strong>{list.length}</strong> ürün</p>
+      <p className="pk-meta"><strong>{!full && !q.trim() && band === '0-0' ? (cat === 'all' ? allCount : counts[cat] ?? list.length) : list.length}</strong> ürün</p>
       {cat !== 'all' && showGroups && <p className="pk-catlink">Bu kategorinin tüm ürünleri, 200.000 TL üzeri makineler dahil: <a href={`/kategori/${cat}`}>Kategori sayfasını aç</a></p>}
       <ul className="pk-grid">
         {list.slice(0, shown).map((p) => <Card key={p.id} p={p} label={labels[p.group] || ''} />)}
