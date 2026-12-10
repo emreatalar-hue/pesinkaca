@@ -52,10 +52,17 @@ export default async function OrderPage({ params, searchParams }) {
           <p className="pk-amount">Gönderilecek tutar: <strong>{priceText(o.total)}</strong> <CopyButton text={Number(o.total).toFixed(2).replace('.', ',')} label="Tutarı kopyala" /></p>
           <p className="pk-amount">Açıklamaya yazılacak sipariş numarası: <strong>{o.orderNo}</strong> <CopyButton text={o.orderNo} label="Sipariş numarasını kopyala" /></p>
           {sellerInfo().mobile && (
-            <p className="pk-amount">
-              Ödemeyi yaptıktan sonra dekontu göndermek isterseniz:{' '}
-              <a className="pk-btn is-ghost" href={waHref(sellerInfo().mobile, `Merhaba, ${o.orderNo} numaralı siparişimin ödemesini yaptım. Dekontu ekte gönderiyorum.`)} target="_blank" rel="noopener noreferrer">Dekontu WhatsApp'tan gönder</a>
-            </p>
+            <div className="pk-wa-notify">
+              <p><strong>Havaleyi yaptınız mı?</strong> Bize WhatsApp'tan haber verin; sipariş numaranız mesaja otomatik eklenir, dekontu da aynı mesaja ekleyebilirsiniz.</p>
+              <a
+                className="pk-btn pk-btn-wa"
+                href={waHref(sellerInfo().mobile, `Merhaba, ${o.orderNo} numaralı siparişimin havalesini yaptım. Tutar: ${priceText(o.total)}.`)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Havale yaptığımı WhatsApp'tan bildir
+              </a>
+            </div>
           )}
         </section>
       )}

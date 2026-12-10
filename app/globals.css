@@ -315,3 +315,9 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
   .pk-cmp th:first-child{min-width:104px;width:104px;font-size:13px}
 }
 .pk-footer .pk-logo-foot{font-size:22px;color:var(--pk-ink);align-self:center}
+/* Sipariş sayfası: havaleyi WhatsApp'tan bildirme */
+.pk-wa-notify{margin-top:16px;padding:16px;border:1.5px solid #1E7B3A;border-radius:12px;background:#F1F8F3;display:grid;gap:10px}
+.pk-wa-notify p{margin:0}
+.pk-btn.pk-btn-wa{background:#1E7B3A;color:#fff!important;justify-self:start;min-height:48px;display:inline-flex;align-items:center;padding:8px 20px;text-align:center;line-height:1.3}
+.pk-btn.pk-btn-wa:hover{background:#17662F}
+@media (max-width:600px){.pk-btn.pk-btn-wa{justify-self:stretch;justify-content:center}}

@@ -374,6 +374,8 @@ test('vitrin satırlarını sıkıştırma ve iletişim bağlantıları', async 
   assert.equal(waHref('+90 532 171 48 64'), 'https://wa.me/905321714864');
   assert.equal(waHref('+90 532 171 48 64', 'PK-1 & ödeme'), 'https://wa.me/905321714864?text=PK-1%20%26%20%C3%B6deme');
   assert.equal(telHref('+90 (232) 504 86 33'), 'tel:+902325048633');
+  assert.equal(waHref('0532 171 48 64'), 'https://wa.me/905321714864');
+  assert.equal(waHref('532 171 48 64'), 'https://wa.me/905321714864');
   assert.equal(waHref(''), '');
 });
 
