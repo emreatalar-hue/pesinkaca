@@ -199,3 +199,17 @@ test('batiteknoloji: kategori eşleme', () => {
   assert.equal(batiGroup(['EV & MUTFAK', 'Espresso Makineleri']), 'gida-isleme');
   assert.equal(batiGroup(['DENİZCİLİK', 'Havuz Robotu']), 'deniz-motoru');
 });
+
+test('fotoğraf adresi düzeltme ve satıcı varsayılanları', async () => {
+  const { fixImageUrl } = await import('../lib/sync/images.js');
+  assert.equal(fixImageUrl('https://platincdn.com/4528/pictures/https%3A/platincdn.com/4528/pictures/A.jpg'), 'https://platincdn.com/4528/pictures/A.jpg');
+  assert.equal(fixImageUrl('https://platincdn.com/4528/pictures/B.png'), 'https://platincdn.com/4528/pictures/B.png');
+  assert.equal(fixImageUrl('javascript:alert(1)'), '');
+  delete process.env.BANKA_HESAPLARI;
+  const banks = parseBankAccounts();
+  assert.equal(banks.length, 2, 'ortam değişkeni yoksa şirket hesapları kullanılır');
+  assert.ok(banks.every((b) => b.holder.startsWith('Zentra')));
+  process.env.BANKA_HESAPLARI = 'bozuk';
+  assert.equal(parseBankAccounts().length, 2, 'ortam değişkeni geçersizse şirket hesapları kullanılır');
+  delete process.env.BANKA_HESAPLARI;
+});

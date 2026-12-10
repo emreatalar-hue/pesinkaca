@@ -5,7 +5,7 @@ import { parseList } from '@/lib/ip.js';
 import { AdminTools, LogoutButton } from '@/components/AccountForms.js';
 import AdminOrders from '@/components/AdminOrders.js';
 import { adminOrders, orderCounts } from '@/lib/shop.js';
-import { STATUS, parseBankAccounts } from '@/lib/shop-rules.js';
+import { STATUS, parseBankAccounts, bankEnvInvalid } from '@/lib/shop-rules.js';
 import { sellerLines } from '@/lib/legal.js';
 
 export const metadata = { title: 'Yönetim paneli', robots: { index: false, follow: false } };
@@ -30,6 +30,7 @@ export default async function AdminPage({ searchParams }) {
       <h1>Yönetim paneli</h1>
       <p>{st.admin.username} · <LogoutButton kind="admin" /></p>
       <h2>Siparişler</h2>
+      {bankEnvInvalid() && <p className="pk-error">BANKA_HESAPLARI ortam değişkeni geçersiz (biçim ya da IBAN denetim hanesi hatalı); bu yüzden lib/seller-config.js'deki şirket hesapları gösteriliyor. Biçim: Banka adı|Hesap sahibi|IBAN</p>}
       {!parseBankAccounts().length && <p className="pk-error">Banka hesabı tanımlı değil: Easypanel ortam değişkenlerine BANKA_HESAPLARI ekleyin (Banka adı|Hesap sahibi|IBAN).</p>}
       {!sellerLines().complete && <p className="pk-error">Satıcı bilgileri eksik: SATICI_UNVAN, SATICI_ADRES, SATICI_TELEFON, SATICI_EPOSTA ortam değişkenlerini ekleyin (sözleşme sayfalarında gösterilir).</p>}
       <nav className="pk-chips" aria-label="Sipariş durumu">

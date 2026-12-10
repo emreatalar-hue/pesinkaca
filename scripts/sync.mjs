@@ -1,10 +1,13 @@
-// Eşitleme işçisi. "--once": tek sefer çalışır. Aksi halde SYNC_INTERVAL_MIN (varsayılan 60) dakikada bir tekrarlar.
+// Eşitleme işçisi. "--once": tek sefer çalışır. Aksi halde SYNC_TIMES saatlerinde (İstanbul saati, varsayılan 06:00, 12:00, 21:00)
+// tüm listeler kontrol edilir; yeni ürünler kurallara göre eklenir, fiyat ve stok güncellenir.
 import { pool, query } from '../lib/db.js';
 import { syncAll } from '../lib/sync/run.js';
-import { applyManualDescriptions, rewriteBatch } from '../lib/rewrite.js';
+import { applyManualDescriptions, applyManualImages, rewriteBatch } from '../lib/rewrite.js';
 
 const once = process.argv.includes('--once');
-const minutes = Math.max(5, Number(process.env.SYNC_INTERVAL_MIN || 60));
+const TIMES = String(process.env.SYNC_TIMES || '06:00,12:00,21:00').split(',').map((s) => s.trim()).filter((s) => /^\d{2}:\d{2}$/.test(s));
+const istanbulHHMM = () => new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', hour12: false });
+const istanbulDay = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' });
 const stamp = () => new Date().toISOString();
 
 async function run() {
@@ -17,6 +20,11 @@ async function run() {
   // Eşitleme başarısız olsa da elle yazılmış açıklamalar uygulanır.
   try {
     await applyManualDescriptions((m) => console.log(`[sync ${stamp()}] ${m}`));
+  } catch (err) {
+    console.error(`[sync ${stamp()}] ${err.message}`);
+  }
+  try {
+    await applyManualImages((m) => console.log(`[sync ${stamp()}] ${m}`));
   } catch (err) {
     console.error(`[sync ${stamp()}] ${err.message}`);
   }
@@ -36,7 +44,18 @@ if (once) {
       running = false;
     }
   };
-  setInterval(guarded, minutes * 60_000);
+  // Dakikada bir saat kontrol edilir; her zaman dilimi günde bir kez çalışır.
+  const done = new Set();
+  setInterval(() => {
+    const hhmm = istanbulHHMM();
+    const slot = `${istanbulDay()} ${hhmm}`;
+    // Başka bir eşitleme sürüyorsa bu zaman dilimi 30 sn sonra yeniden denenir (aynı dakika içinde).
+    if (TIMES.includes(hhmm) && !done.has(slot) && !running) {
+      done.add(slot);
+      if (done.size > 50) done.delete(done.values().next().value);
+      guarded();
+    }
+  }, 30_000);
   // Yönetici panelinden istenen elle eşitleme: dakikada bir bekleyen istek var mı bakılır.
   setInterval(async () => {
     if (running) return;

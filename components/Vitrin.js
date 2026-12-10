@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { priceText } from '@/lib/format.js';
+import SafeImg from './SafeImg.js';
 
 const BANDS = [['0-0', 'Tüm fiyatlar'], ['0-10000', '10.000 TL altı'], ['10000-50000', '10.000 – 50.000 TL'], ['50000-100000', '50.000 – 100.000 TL'], ['100000-0', '100.000 TL üzeri']];
 
@@ -9,7 +10,7 @@ export function Card({ p, label }) {
   return (
     <li className="pk-card">
       <a className="pk-img" href={url} tabIndex={-1} aria-hidden="true">
-        {p.thumb && <img src={p.thumb} alt="" width="300" height="225" loading="lazy" decoding="async" referrerPolicy="no-referrer" />}
+        <SafeImg src={p.thumb} alt="" width="300" height="225" loading="lazy" decoding="async" />
         <span className={`pk-stock ${p.inStock ? 'is-in' : 'is-out'}`}>{p.inStock ? 'Stokta' : 'Stokta yok'}</span>
       </a>
       <div className="pk-body">

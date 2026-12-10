@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
 import { priceText } from '@/lib/format.js';
+import SafeImg from './SafeImg.js';
 
 // Sepet tarayıcıda (localStorage) yalnızca ürün kodu ve adet olarak tutulur; fiyat ve stok her seferinde sunucudan alınır.
 const KEY = 'pk_cart_v1';
@@ -130,7 +131,7 @@ function Lines({ q, setQty, editable }) {
     <ul className="pk-lines">
       {q.lines.map((l) => (
         <li key={l.sku} className={l.inStock ? '' : 'is-out'}>
-          {l.thumb ? <img src={l.thumb} alt="" width="72" height="54" referrerPolicy="no-referrer" /> : <span className="pk-thumb" />}
+          <SafeImg src={l.thumb} alt="" width="72" height="54" />
           <div className="pk-line-main">
             <a href={`/urun/${l.slug}`}>{l.name}</a>
             <small>Kod: {l.sku} · {priceText(l.price)}</small>

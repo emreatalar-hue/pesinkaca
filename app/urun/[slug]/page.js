@@ -4,6 +4,7 @@ import { productBySlug, relatedProducts } from '@/lib/catalog.js';
 import { Card } from '@/components/Vitrin.js';
 import { priceText } from '@/lib/format.js';
 import { AddToCart } from '@/components/Cart.js';
+import SafeImg from '@/components/SafeImg.js';
 import groups from '@/lib/sync/groups.js';
 
 export const dynamic = 'force-dynamic';
@@ -57,7 +58,7 @@ export default async function ProductPage({ params }) {
       <div className="pk-product-top">
         <div className="pk-gallery">
           {(p.images?.length ? p.images : [p.thumb]).filter(Boolean).map((src, i) => (
-            <img key={src} src={src} alt={i === 0 ? p.name : ''} loading={i === 0 ? 'eager' : 'lazy'} referrerPolicy="no-referrer" />
+            <SafeImg key={src} src={src} alt={i === 0 ? p.name : ''} loading={i === 0 ? 'eager' : 'lazy'} />
           ))}
         </div>
         <div className="pk-summary">
