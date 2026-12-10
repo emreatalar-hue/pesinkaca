@@ -744,7 +744,87 @@
   "html": "<p>Suca SC 8640A, bağ, meyve bahçesi, park ve seralarda üzüm, kiraz, elma, şeftali, narenciye ve zeytin gibi ağaçların budanmasında kullanılan akülü bir budama makasıdır. Uzatma sapıyla da kullanılabilir. İki adet 21 V akü ile gelir; tek aküyle 4–6 saat çalışır.</p><h2>Öne çıkan özellikler</h2><ul><li>SK5 çeliğinden, Teflon kaplı bıçak</li><li>Fırçasız motor</li><li>Ayarlanabilir bıçak açıklığı ve kademeli kesim</li><li>LED gösterge</li></ul>"
  },
  "SAC-Mako-yesil": {
-  "short": "Asiwo Mako elektrikli yüzme tahtası (kickboard), üç hız kademeli ve 8 kgf'ye kadar itiş gücüne sahiptir; bu sayfadaki ürün yeşil renktedir.",
+  "short": "Asiwo Mako elektrikli yüzme tahtası (kickboard), üç hız kademeli ve en fazla 8 kgf itiş gücüne sahiptir; bu sayfadaki ürün yeşil renktedir.",
   "html": "<p>Asiwo Mako, su yüzeyinde kolayca ilerlemek için tasarlanmış kompakt bir elektrikli yüzme tahtasıdır. Ergonomik tasarımı yetişkinler ve çocuklar için uygundur; hafif yapısıyla kolay taşınır. Bu sayfadaki ürün yeşil renktedir.</p><h2>Hız kademeleri</h2><ul><li>Yavaş: yaklaşık 0,6 m/saniye, 3,5 kgf itiş, 60 dakika kullanım</li><li>Orta: yaklaşık 1 m/saniye, 5,5 kgf itiş</li><li>Hızlı: yaklaşık 1,5 m/saniye, 8 kgf itiş, 18 dakika kullanım</li></ul><h2>Teknik bilgiler</h2><ul><li>Gövde ölçüleri 487 × 380 × 155 mm</li><li>Çalışma sıcaklığı -10 ile 40 °C arası</li></ul>"
+ },
+ "SAC-mavi": {
+  "short": "Asiwo Mako elektrikli yüzme tahtası (kickboard), üç hız kademeli ve en fazla 8 kgf itiş gücüne sahiptir; bu sayfadaki ürün mavi renktedir.",
+  "html": "<p>Asiwo Mako, su yüzeyinde kolayca ilerlemek için tasarlanmış kompakt bir elektrikli yüzme tahtasıdır. Ergonomik tasarımı yetişkinler ve çocuklar için uygundur; hafif yapısıyla kolay taşınır. Bu sayfadaki ürün mavi renktedir.</p><h2>Hız kademeleri</h2><ul><li>Yavaş: yaklaşık 0,6 m/saniye, 3,5 kgf itiş, 60 dakika kullanım</li><li>Orta: yaklaşık 1 m/saniye, 5,5 kgf itiş</li><li>Hızlı: yaklaşık 1,5 m/saniye, 8 kgf itiş, 18 dakika kullanım</li></ul><h2>Teknik bilgiler</h2><ul><li>Gövde ölçüleri 487 × 380 × 155 mm</li><li>Çalışma sıcaklığı -10 ile 40 °C arası</li></ul>"
+ },
+ "SAC-Mako": {
+  "short": "Asiwo Mako elektrikli yüzme tahtası (kickboard), üç hız kademeli ve en fazla 8 kgf itiş gücüne sahiptir; bu sayfadaki ürün sarı renktedir.",
+  "html": "<p>Asiwo Mako, su yüzeyinde kolayca ilerlemek için tasarlanmış kompakt bir elektrikli yüzme tahtasıdır. Ergonomik tasarımı yetişkinler ve çocuklar için uygundur; hafif yapısıyla kolay taşınır. Bu sayfadaki ürün sarı renktedir.</p><h2>Hız kademeleri</h2><ul><li>Yavaş: yaklaşık 0,6 m/saniye, 3,5 kgf itiş, 60 dakika kullanım</li><li>Orta: yaklaşık 1 m/saniye, 5,5 kgf itiş</li><li>Hızlı: yaklaşık 1,5 m/saniye, 8 kgf itiş, 18 dakika kullanım</li></ul><h2>Teknik bilgiler</h2><ul><li>Gövde ölçüleri 487 × 380 × 155 mm</li><li>Çalışma sıcaklığı -10 ile 40 °C arası</li></ul>"
+ },
+ "GP520": {
+  "short": "Garden Pro GP520, 52 cc 2 zamanlı motorlu, tırpan, çit budama ve budama testeresi ataşmanlarıyla gelen çok amaçlı bir motorlu tırpandır.",
+  "html": "<p>Garden Pro GP520, tek motor gövdesine farklı ataşmanlar takılarak kullanılan çok amaçlı bir benzinli bahçe makinesidir. Ot biçme, çit budama ve yüksek dal budama işlerinde kullanılır.</p><h2>Kutu içeriği</h2><ul><li>Tırpan ataşmanı</li><li>Çit budama ataşmanı</li><li>Budama testeresi ataşmanı</li><li>Tırpan askısı</li><li>Uzatma aparatı</li></ul><h2>Teknik bilgiler</h2><ul><li>Motor: 1E44F-6, tek silindirli, 2 zamanlı, hava soğutmalı, 52 cc</li><li>Güç 2,2 HP (6.500 devir/dakika)</li><li>Yakıt karışımı 25:1 (benzin : 2 zamanlı motor yağı)</li><li>Yakıt deposu 1,2 litre</li><li>Testere zinciri 22 diş</li><li>Toplam uzunluk: testereyle 3 metre, çit budama ataşmanıyla 3,25 metre</li><li>Garanti 2 yıl</li></ul>"
+ },
+ "EBZ9900": {
+  "short": "Garden Pro EBZ9900, 75,6 cc 2 zamanlı motorlu, dakikada 25,7 m³ hava debili benzinli bir üfleme makinesidir.",
+  "html": "<p>Garden Pro EBZ9900, yaprak ve bahçe atıklarını üfleyerek temizlemek için kullanılan benzinli bir üfleme makinesidir. Tek silindirli, hava soğutmalı, 2 zamanlı motoru elektronik ateşlemelidir; diyaframlı karbüratörü vardır.</p><h2>Teknik bilgiler</h2><ul><li>Silindir hacmi 75,6 cc</li><li>Hava debisi dakikada 25,7 m³</li><li>En yüksek hava hızı 92,2 m/saniye</li><li>Yakıt deposu 2,3 litre</li><li>Net ağırlık 11 kg</li><li>Garanti 2 yıl</li></ul>"
+ },
+ "EB985": {
+  "short": "Garden Pro EB985, 75,6 cc 2 zamanlı motorlu, dakikada 25,7 m³ hava debili benzinli bir üfleme makinesidir.",
+  "html": "<p>Garden Pro EB985, yaprak ve bahçe atıklarını üfleyerek temizlemek için kullanılan benzinli bir üfleme makinesidir. Tek silindirli, hava soğutmalı, 2 zamanlı motoru elektronik ateşlemelidir; diyaframlı karbüratörü vardır.</p><h2>Teknik bilgiler</h2><ul><li>Silindir hacmi 75,6 cc</li><li>Hava debisi dakikada 25,7 m³</li><li>En yüksek hava hızı 92,2 m/saniye</li><li>Yakıt deposu 2,3 litre</li><li>Net ağırlık 11 kg</li><li>Garanti 2 yıl</li></ul>"
+ },
+ "CLA7L": {
+  "short": "Fenglin CLA, 7 litre hazneli, SUS304 paslanmaz çelik bıçak ve makaralı, el çarklı bir meyve parçalama makinesidir.",
+  "html": "<p>Fenglin CLA, elma, armut ve benzeri meyveleri sıkma öncesinde parçalamak için kullanılan elle çalışan bir makinedir. Hazneye atılan yarım ya da çeyrek meyveler önce bıçaklarla kesilir, el çarkı çevrildikçe makaralar arasında ezilir; böylece meyve preslemeye hazır hâle gelir.</p><h2>Teknik bilgiler</h2><ul><li>Hazne 7 litre</li><li>Malzeme: SUS304 paslanmaz çelik (bıçaklar ve makaralar dahil)</li><li>Net ağırlık 11 kg, brüt ağırlık 13 kg</li><li>Ambalaj ölçüleri 610 × 415 × 300 mm</li><li>Garanti 2 yıl</li></ul>"
+ },
+ "S6949282c98f32": {
+  "short": "Gardenpro TKDZ-03/52, 52 cc 2 zamanlı motorlu, 2,1 HP gücünde benzinli bir toprak burgu makinesi setidir.",
+  "html": "<p>Gardenpro TKDZ-03/52, fidan dikimi ve direk deliği açmak için kullanılan benzinli bir toprak burgu makinesidir. Sette üç farklı çapta burgu ucu bulunur.</p><h2>Teknik bilgiler</h2><ul><li>Motor: 1E44F-6, 52 cc, 2 zamanlı, hava soğutmalı</li><li>Güç 2,1 HP (6.500 devir/dakika); en yüksek motor devri 8.000 devir/dakika</li><li>Burgu devri dakikada 300</li><li>Yakıt karışımı 25:1 (benzin : 2 zamanlı motor yağı)</li><li>Motor ağırlığı: net 12 kg, brüt 13 kg</li><li>Burgu uçları: 100, 200 ve 300 mm</li><li>Garanti 2 yıl</li></ul>"
+ },
+ "S694151bc2e4ad": {
+  "short": "Gardenpro AG52, 52 cc 2 zamanlı motorlu, 2,1 HP gücünde benzinli bir toprak burgu makinesi setidir.",
+  "html": "<p>Gardenpro AG52, fidan dikimi ve direk deliği açmak için kullanılan benzinli bir toprak burgu makinesidir. Sera, meyve bahçesi, fidanlık ve çay bahçelerinde fidan dikimi, şantiye ve meralarda delik açma işlerinde kullanılır. Kolay çalıştırma mekanizması marş ipinin direncini azaltır; burgu uçları kolayca değiştirilir.</p><h2>Teknik bilgiler</h2><ul><li>Motor: 1E44F-6, 52 cc, 2 zamanlı, hava soğutmalı</li><li>Güç 2,1 HP (6.500 devir/dakika); en yüksek motor devri 8.000 devir/dakika</li><li>Burgu devri dakikada 300</li><li>Yakıt karışımı 25:1 (benzin : 2 zamanlı motor yağı)</li><li>Motor ağırlığı: net 12 kg, brüt 15 kg</li><li>Garanti 2 yıl</li></ul>"
+ },
+ "8611AATALAR-3": {
+  "short": "Suca SC 8611A, 32 ve 40 mm iki kesme açıklıklı, 2 adet 21 V 4 Ah akülü ve LED ekranlı bir akülü budama makasıdır.",
+  "html": "<p>Suca SC 8611A, bağ, meyve bahçesi ve zeytinliklerde budama için kullanılan akülü bir budama makasıdır. Kademeli kesim özelliği ve kesilecek dal kalınlığına göre seçilen iki farklı bıçak açıklığı vardır. Gövdesi hafif ve dengelidir.</p><h2>Teknik bilgiler</h2><ul><li>Kesme çapı 32 ya da 40 mm (iki kademe)</li><li>En yüksek güç 1.050 W</li><li>2 adet 21 V 4 Ah lityum akü; çalışma süresi 8–10 saat</li><li>Şarj süresi 2–2,5 saat</li><li>Makas ağırlığı 970 g, akü ağırlığı 360 g</li></ul>"
+ },
+ "gp630-300": {
+  "short": "Garden Pro GP630, 63 cc 2 zamanlı motorlu, 3,1 HP gücünde, 300 mm burgulu, iki kişiyle kullanılan çift kollu bir toprak burgu makinesidir.",
+  "html": "<p>Garden Pro GP630, iki kişinin birlikte kullandığı çift tutamaklı, benzinli bir toprak burgu makinesidir. 300 mm çapında burguyla gelir; fidan dikimi ve direk deliği açma işlerinde kullanılır.</p><h2>Teknik bilgiler</h2><ul><li>Motor: 1E48F, tek silindirli, 2 zamanlı, hava soğutmalı, 63 cc</li><li>Güç 3,1 HP</li><li>Yakıt deposu 1,2 litre</li><li>Burgu çapı 300 mm</li><li>Motor ölçüleri 550 × 320 × 400 mm</li><li>Ağırlık 18 kg</li><li>Garanti 2 yıl</li></ul>"
+ },
+ "gp630-200": {
+  "short": "Garden Pro GP630, 63 cc 2 zamanlı motorlu, 3,1 HP gücünde, 200 mm burgulu, iki kişiyle kullanılan çift kollu bir toprak burgu makinesidir.",
+  "html": "<p>Garden Pro GP630, iki kişinin birlikte kullandığı çift tutamaklı, benzinli bir toprak burgu makinesidir. 200 mm çapında burguyla gelir; fidan dikimi ve direk deliği açma işlerinde kullanılır.</p><h2>Teknik bilgiler</h2><ul><li>Motor: 1E48F, tek silindirli, 2 zamanlı, hava soğutmalı, 63 cc</li><li>Güç 3,1 HP</li><li>Yakıt deposu 1,2 litre</li><li>Burgu çapı 200 mm</li><li>Motor ölçüleri 550 × 320 × 400 mm, burgu ölçüleri 220 × 210 × 760 mm</li><li>Ağırlık 18 kg</li><li>Garanti 2 yıl</li></ul>"
+ },
+ "H967861904": {
+  "short": "Husqvarna 120 Mark II, 38,2 cm³ motorlu, 45 cm palalı, ev kullanımına yönelik bir benzinli motorlu testeredir.",
+  "html": "<p>Husqvarna 120 Mark II, ev ve hobi kullanımına yönelik bir benzinli motorlu testeredir. Yakacak odun kesimi ve budama işlerinde kullanılır.</p><h2>Teknik bilgiler</h2><ul><li>Silindir hacmi 38,2 cm³</li><li>En yüksek güç devri 9.000 devir/dakika, rölanti devri 3.000 devir/dakika</li><li>Debriyaj kavrama hızı 4.250 devir/dakika</li><li>Pala uzunluğu 45 cm (18 inç)</li><li>Otomatik zincir yağı pompası, yağ deposu 0,2 litre</li><li>Garanti edilen ses gücü seviyesi 100,7 dB(A)</li><li>Ağırlık 4,285 kg</li><li>Yakıt karışımı: 50:1 oranında benzin ve 2 zamanlı motor yağı</li><li>Garanti 2 yıl</li></ul>"
+ },
+ "GM3BP": {
+  "short": "GoldMoto GM3BP, 3 inç giriş ve çıkışlı, saatte 60 ton basma kapasiteli, 6,5 HP GM200 motorlu benzinli bir su pompasıdır.",
+  "html": "<p>GoldMoto GM3BP, sulama ve su aktarımı için kullanılan 3 inçlik benzinli bir motopomptur. GoldMoto GM200 motoruyla çalışır ve iple çalıştırılır.</p><h2>Pompa</h2><ul><li>Giriş ve çıkış çapı 80 mm (3 inç)</li><li>Basma kapasitesi saatte 60 ton</li><li>Basma yüksekliği 30 metre, emme derinliği 7 metre</li></ul><h2>Motor ve teknik bilgiler</h2><ul><li>GoldMoto GM200, 4 zamanlı, hava soğutmalı, 196 cc</li><li>En yüksek çıkış gücü 6,5 HP (3.600 devir/dakika)</li><li>Yakıt: kurşunsuz benzin; depo 3,6 litre</li><li>Motor yağı kapasitesi 0,6 litre, yağ ikaz sistemi</li><li>Ölçüler 42 × 55 × 43 cm, ağırlık 25 kg</li><li>Garanti 3 yıl</li></ul>"
+ },
+ "ATALARGP-900/4TQ": {
+  "short": "Gardenpro GP-900/4T, 35,8 cm³ 4 zamanlı motorlu, pirinç pompalı, 25 bar basınçlı, makaralı ve hortumlu bir ilaçlama makinesidir.",
+  "html": "<p>Gardenpro GP-900/4T, bahçe, bağ ve meyve ağaçlarının ilaçlanmasında kullanılan motorlu bir ilaçlama makinesidir. Her türlü tanka bağlanabilir. Pompa gövdesi pirinçtir; tabanca kapatıldığında sıvı tanka geri döner. Basınçlı yıkama işlerinde de kullanılabilir.</p><h2>Kutu içeriği</h2><ul><li>Emiş hortumu</li><li>Hortum makarası ve basınçlı ilaçlama hortumu</li><li>İlaçlama tabancası</li></ul><h2>Teknik bilgiler</h2><ul><li>Motor: TK140, 4 zamanlı, tek silindirli, üstten eksantrikli, 35,8 cm³</li><li>Güç 1,6 HP (7.000 devir/dakika), net güç 1,4 HP</li><li>Ateşleme: elektronik; geri sarmalı iple çalıştırma</li><li>Yakıt: kurşunsuz benzin; depo 0,65 litre, yağ 0,1 litre</li><li>İki pistonlu pompa</li><li>En yüksek basınç 25 bar, en fazla 9 metre atış mesafesi</li><li>Net ağırlık 8,9 kg</li><li>Garanti 2 yıl</li></ul>"
+ },
+ "ATALARGP-900/4T3": {
+  "short": "Gardenpro GP-900/4T, 35,8 cm³ 4 zamanlı motorlu, pirinç pompalı, 25 bar basınçlı, makaralı ve hortumlu bir ilaçlama makinesidir.",
+  "html": "<p>Gardenpro GP-900/4T, bahçe, bağ ve meyve ağaçlarının ilaçlanmasında kullanılan motorlu bir ilaçlama makinesidir. Her türlü tanka bağlanabilir. Pompa gövdesi pirinçtir; tabanca kapatıldığında sıvı tanka geri döner. Basınçlı yıkama işlerinde de kullanılabilir.</p><h2>Kutu içeriği</h2><ul><li>Emiş hortumu</li><li>Hortum makarası ve 25 metre basınçlı ilaçlama hortumu</li><li>İlaçlama tabancası</li></ul><h2>Teknik bilgiler</h2><ul><li>Motor: TK140, 4 zamanlı, tek silindirli, üstten eksantrikli, 35,8 cm³</li><li>Güç 1,6 HP (7.000 devir/dakika), net güç 1,4 HP</li><li>Ateşleme: elektronik; geri sarmalı iple çalıştırma</li><li>Yakıt: kurşunsuz benzin; depo 0,65 litre, yağ 0,1 litre</li><li>İki pistonlu pompa</li><li>En yüksek basınç 25 bar, en fazla 9 metre atış mesafesi</li><li>Net ağırlık 8,9 kg</li><li>Garanti 2 yıl</li></ul>"
+ },
+ "S69493a1d2b56f": {
+  "short": "Gardenpro toprak burgu makinesi, 35,8 cm³ 4 zamanlı 140FB benzinli motorla çalışır ve 100 mm burgu ucuyla gelir.",
+  "html": "<p>Bu Gardenpro toprak burgu makinesi, 4 zamanlı motoru sayesinde yakıta yağ karıştırmadan kullanılır. Fidan dikimi ve küçük çaplı delik açma işleri içindir.</p><h2>Kutu içeriği</h2><ul><li>Toprak burgu makinesi</li><li>100 mm burgu ucu</li></ul><h2>Teknik bilgiler</h2><ul><li>Motor: 140FB, 4 zamanlı, tek silindirli, üstten eksantrikli, yatay şaftlı</li><li>Silindir hacmi 35,8 cm³, çap × strok 39 × 30 mm, sıkıştırma oranı 8:1</li><li>En yüksek güç 1,6 HP (7.000 devir/dakika), net güç 1,4 HP</li><li>En yüksek tork 0,19 kg·m (5.500 devir/dakika)</li><li>Elektronik ateşleme, geri sarmalı iple çalıştırma</li><li>Hava filtresi: yarı kuru, çift elemanlı, siklonik</li><li>Yakıt: kurşunsuz benzin; depo 0,65 litre</li><li>Yağ kapasitesi 0,1 litre</li><li>Garanti 2 yıl</li></ul>"
+ },
+ "GM2BP": {
+  "short": "GoldMoto GM2BP, 2 inç giriş ve çıkışlı, saatte 36 ton basma kapasiteli, 6,5 HP GM200 motorlu benzinli bir su pompasıdır.",
+  "html": "<p>GoldMoto GM2BP, bahçe ve tarım arazilerinin sulanmasında ve sel gibi acil durumlarda su tahliyesinde kullanılan 2 inçlik benzinli bir motopomptur. Klapeli pompası, döküm fan gövdesi ve fanı vardır; yağmurlama ve yangın söndürme amaçlı kullanıma uygundur. İple çalıştırılır.</p><h2>Pompa</h2><ul><li>Giriş ve çıkış çapı 50 mm (2 inç)</li><li>Basma kapasitesi saatte 36 ton</li><li>Basma yüksekliği 26 metre, emme derinliği 8 metre</li></ul><h2>Motor ve teknik bilgiler</h2><ul><li>GoldMoto GM200, 4 zamanlı, OHV, tek silindirli, hava soğutmalı, 196 cc</li><li>Güç 6,5 HP</li><li>Elektronik ateşleme</li><li>Hava filtresi: yarı kuru, yağ banyolu, çift elemanlı</li><li>Yakıt: benzin; depo 3,6 litre</li><li>Motor yağı kapasitesi 0,6 litre, yağ ikaz sistemi</li><li>Ölçüler 37 × 51 × 40 cm, ağırlık 25 kg</li><li>Garanti 3 yıl</li></ul>"
+ },
+ "S6adf4b29cdb11": {
+  "short": "Suca SC-5808, 600 W fırçasız motorlu, 8 inç palalı, 180 mm kesme çapına sahip, 21 V 4 Ah akülü bir budama testeresidir.",
+  "html": "<p>Suca SC-5808, meyve ağacı budama, odun, bahçe ve bambu kesimi için kullanılan hafif bir akülü budama testeresidir. Uzatma çubuğuyla birlikte kullanıldığında yüksek dalları kesen direkli bir testereye dönüşür.</p><h2>Öne çıkan özellikler</h2><ul><li>Fırçasız motor ve çelik dişliler</li><li>Otomatik zincir yağlama pompası</li><li>Yanlışlıkla çalışmayı önleyen çift emniyet anahtarı</li><li>Talaş sıçramasını önleyen ayarlanabilir koruyucu</li><li>Akü seviyesi ve arıza göstergesi</li><li>Sessiz çalışır, emisyon üretmez</li></ul><h2>Teknik bilgiler</h2><ul><li>Güç 600 W</li><li>Kesme çapı en fazla 180 mm</li><li>Pala 8 inç, zincir 1/4 inç, zincir hızı 7,8 m/saniye</li><li>21 V 4 Ah lityum akü; çalışma süresi 90 dakika, şarj süresi 2 saat</li><li>Ağırlık 1,1 kg, akü ağırlığı 0,45 kg</li></ul>"
+ },
+ "S68f2016a15b39": {
+  "short": "Gardenpro VST9C202 akülü budama testeresi ve Suca SC-8601A akülü budama makasından oluşan bir settir.",
+  "html": "<p>Bu set, Gardenpro VST9C202 akülü budama testeresi ile Suca SC-8601A akülü budama makasını bir arada sunar. Bahçe ve meyve ağaçlarının budanmasında kullanılır.</p><h2>Gardenpro VST9C202 akülü budama testeresi</h2><ul><li>21 V, 2 adet 4 Ah akü</li><li>Fırçasız motor, 1.000 W</li><li>Boşta devir 4.700 devir/dakika, zincir hızı 18 m/saniyeye kadar</li><li>Kesme çapı en fazla 25 cm, pala 25 cm</li><li>Aletsiz zincir gerdirme, kilit düğmesi ve otomatik zincir yağlama</li></ul><h2>Suca SC-8601A akülü budama makası</h2><ul><li>Bypass tipi, SK5 çelik bıçak</li><li>Kesme çapı 25 mm</li><li>16,8 V; çalışma süresi 6–8 saat, şarj süresi 2–3 saat</li><li>Kaymaz tutamak</li><li>Ağırlık 910 g</li></ul><p>Garanti süresi 2 yıldır.</p>"
+ },
+ "VST9C20-atalar-uzatmali": {
+  "short": "Gardenpro VST9C208, 600 W fırçasız motorlu, 18 cm palalı, 2,6 metre uzatma aparatlı akülü bir budama testeresidir.",
+  "html": "<p>Gardenpro VST9C208, yüksek dalların yerden budanması için 2,6 metrelik uzatma aparatıyla gelen akülü bir budama testeresidir. Alüminyum şanzımanı, yardımcı tutamağı ve otomatik zincir yağlama sistemi vardır.</p><h2>Öne çıkan özellikler</h2><ul><li>Fırçasız motor</li><li>LCD ekranda akü seviyesi ve arıza kodu</li><li>Otomatik zincir yağlama ve yağ seviyesi göstergesi</li><li>Uzatma aparatı 2,6 metre</li></ul><h2>Teknik bilgiler</h2><ul><li>21 V, 2 adet 4 Ah akü</li><li>Motor gücü 600 W</li><li>Pala 18 cm</li><li>Garanti 2 yıl</li></ul>"
  }
 }
