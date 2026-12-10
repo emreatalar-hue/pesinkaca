@@ -249,11 +249,11 @@ export function CheckoutForm({ me, open = true }) {
         <p className="pk-paynote"><strong>Havale / EFT.</strong> Siparişiniz oluşunca banka hesap bilgilerimiz ve sipariş numaranız gösterilir. Ödemeyi yaparken açıklamaya sipariş numarasını yazmanız yeterlidir.</p>
         <label className="pk-check pk-consent">
           <input type="checkbox" name="consent" required />
-          <span><a href="/on-bilgilendirme" target="_blank">Ön bilgilendirme formunu</a> ve <a href="/mesafeli-satis-sozlesmesi" target="_blank">mesafeli satış sözleşmesini</a> okudum, onaylıyorum.</span>
+          <span><a href="/on-bilgilendirme" target="_blank">Ön bilgilendirme formunu</a> ve <a href="/mesafeli-satis-sozlesmesi" target="_blank">mesafeli satış sözleşmesini</a> okudum, onaylıyorum. Siparişi tamamladığımda ödeme yükümlülüğü altına girdiğimi biliyorum.</span>
         </label>
         <p className="pk-meta">Kişisel verileriniz siparişinizin teslimi ve faturalandırılması için işlenir. Ayrıntılar: <a href="/kvkk" target="_blank">KVKK aydınlatma metni</a>.</p>
         {error && <p className="pk-error" role="alert">{error}</p>}
-        <button disabled={busy}>{busy ? 'Sipariş oluşturuluyor…' : `Siparişi onayla, ödeme yükümlülüğü doğar · ${priceText(q.total)}`}</button>
+        <button disabled={busy}>{busy ? 'Sipariş oluşturuluyor…' : 'Siparişi tamamla'}</button>
       </form>
       <aside className="pk-summary-box">
         <h2>Sipariş özeti</h2>
