@@ -9,6 +9,8 @@ const { encrypt, decrypt, blindIndex, encryptJson, decryptJson, resetKeysForTest
 const { hashPassword, verifyPassword, passwordProblem, needsRehash } = await import('../lib/password.js');
 const { hotp, verifyTotp, base32Encode, base32Decode, generateSecret, generateBackupCodes, currentStep } = await import('../lib/totp.js');
 const { parseIp, ipMatches, inAllowlist, clientIp, parseRule } = await import('../lib/ip.js');
+const { skuKey, modelKey, makeDeduper } = await import('../lib/sync/dedupe.js');
+const { batiGroup } = await import('../lib/sync/bati-map.js');
 const { normalizeCart, validateCustomer, normalizePhone, newOrderNo, ORDER_NO_RE, parseBankAccounts, MAX_QTY } = await import('../lib/shop-rules.js');
 
 test('şifreleme: gidiş-dönüş, bağlam ve kurcalama', () => {
@@ -141,4 +143,59 @@ test('sipariş numarası ve banka hesapları', () => {
   assert.equal(banks.length, 1, 'biçimi bozuk ya da denetim hanesi yanlış IBAN atılır');
   assert.equal(banks[0].iban, 'TR42 0001 0000 0000 0000 0000 01');
   assert.deepEqual(parseBankAccounts(''), []);
+});
+
+test('batiteknoloji: mükerrer ürün denetimi', () => {
+  assert.equal(skuKey('ZENTRAGM3BP'), 'GM3BP');
+  assert.equal(skuKey('BATIGM3BP'), 'GM3BP');
+  assert.equal(skuKey('BATIVapor'), 'VAPOR');
+  assert.equal(modelKey('Goldmoto', 'GoldMoto GM3BP Benzinli Su Pompası 3 inç'), modelKey('GoldMoto', 'GoldMoto GM3BP Benzinli Su Pompası'));
+  assert.equal(modelKey('Husqvarna', 'Husqvarna 372 XP Motorlu Testere 5,23HP'), '', 'yalnızca birim içeren parça model kodu sayılmaz');
+  const dedupe = makeDeduper([
+    { sku: 'GM3BP', name: 'GoldMoto GM3BP Benzinli Su Pompası', brand: 'Goldmoto', price: 11800 },
+    { sku: 'Vapor', name: 'Sublue Vapor Su Altı Deniz Scooter', brand: 'Sublue', price: 186000 },
+    { sku: 'H965968190', name: 'Husqvarna 372 XP Motorlu Testere 5,23HP', brand: 'Husqvarna', price: 40000 },
+  ]);
+  const it = (sku, name, brand, price, inStock = true) => ({ sku, name, brand, price, inStock });
+  const r = dedupe([
+    it('ZENTRAGM3BP', 'GoldMoto GM3BP Benzinli Su Pompası 3 inç', 'Goldmoto', 11400),
+    it('BATIVapor', 'Sublue Vapor Su Altı Deniz Scooter', 'Sublue', 182000),
+    it('H965702190', 'Husqvarna 372 XP Motorlu Testere 5,23HP', 'Husqvarna', 41000),
+    it('PRSkrb-365', 'Husqvarna 365 X-TORQ - 372 XP Karbüratör', 'Tomking', 900),
+    it('2250513B', 'X-Cape Ahşap Tabanlı 250 cm Şişme Bot', 'X-Cape', 50000),
+    it('2250514B', 'X-Cape Ahşap Tabanlı 250 cm Şişme Bot', 'X-Cape', 50000),
+    it('ARN1', 'HP 305 Mürekkep Kartuş X7K12A', 'HP', 500, false),
+    it('ARN2', 'HP 305 Mürekkep Kartuş X7K12A', 'HP', 510, true),
+    it('GMX1', 'GoldMoto GM3BP Yedek Conta', 'Goldmoto', 150),
+  ]);
+  assert.deepEqual(r.kept.map((x) => x.sku).sort(), ['2250513B', '2250514B', 'ARN2', 'GMX1', 'PRSkrb-365']);
+  assert.equal(r.dupOthers, 3);
+  assert.equal(r.dupSelf, 1, 'aynı ürün iki kez varsa stokta olan kalır');
+  // Varyantlar (farklı ürün kodu, aynı teknik terimler) silinmez.
+  const v = makeDeduper([])([
+    it('KVR32S22S8/8', 'Kingston 8GB DDR4 3200MHz Notebook Bellek', 'Kingston', 900),
+    it('KVR32N22S8/8', 'Kingston 8GB DDR4 3200MHz Masaüstü Bellek', 'Kingston', 900),
+    it('DS-2CD1123', 'Hikvision 2MP 1080p IP67 Dome Kamera', 'Hikvision', 1500),
+    it('DS-2CD1023', 'Hikvision 2MP 1080p IP67 Bullet Kamera', 'Hikvision', 1500),
+  ]);
+  assert.equal(v.kept.length, 4);
+  assert.equal(modelKey('Kingston', 'Kingston 8GB DDR4 3200MHz Notebook Bellek'), '');
+  // Aynı ürün kodu iki önekle gelirse veritabanında zaten olan kalır.
+  const k = makeDeduper([], new Set(['BATIX99']))([it('ZENTRAX99', 'Ürün X99', 'A', 10), it('BATIX99', 'Ürün X99', 'A', 10)]);
+  assert.deepEqual(k.kept.map((x) => x.sku), ['BATIX99']);
+});
+
+test('batiteknoloji: kategori eşleme', () => {
+  assert.equal(batiGroup(['ELEKTRONİK', 'Bilgisayar', 'Dizüstü']), 'bilgisayar');
+  assert.equal(batiGroup(['ELEKTRONİK', 'Yedek Parça Çözümleri']), 'yedek-parca');
+  assert.equal(batiGroup(['DENİZCİLİK', 'Deniz Araçları', 'Su Altı Scooter']), 'su-alti-scooter');
+  assert.equal(batiGroup(['TARIM', 'İlaçlama Makinaları ve Pompaları']), 'ilaclama');
+  assert.equal(batiGroup(['TARIM', 'Motorlu Tırpanlar']), 'ot-toprak');
+  assert.equal(batiGroup(['ENERJİ', 'Güneş Panelleri']), 'enerji-sistemleri');
+  assert.equal(batiGroup(['ENERJİ', 'Dizel Jeneratörler']), 'guc-urunleri');
+  assert.equal(batiGroup(['EV & MUTFAK', 'Meyve - Sebze Kurutma Fırınları']), 'kurutma');
+  assert.equal(batiGroup(['ELEKTRONİK', 'CCTV']), 'guvenlik-sistemleri');
+  assert.equal(batiGroup(['Kategorisiz']), 'aksesuar');
+  assert.equal(batiGroup(['EV & MUTFAK', 'Espresso Makineleri']), 'gida-isleme');
+  assert.equal(batiGroup(['DENİZCİLİK', 'Havuz Robotu']), 'deniz-motoru');
 });
