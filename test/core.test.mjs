@@ -213,3 +213,27 @@ test('fotoğraf adresi düzeltme ve satıcı varsayılanları', async () => {
   assert.equal(parseBankAccounts().length, 2, 'ortam değişkeni geçersizse şirket hesapları kullanılır');
   delete process.env.BANKA_HESAPLARI;
 });
+
+test('solardepo: fiyat okuma ve %3 indirim', async () => {
+  const { parseProductPage, fetchSolardepoPrices } = await import('../lib/sync/solardepo.js');
+  const page = (brand, price) => `<script type="application/ld+json">{"@type":"Website"}</script><script type="application/ld+json">{"@context":"https://schema.org/","@type":"Product","sku":"LPGS200-12","brand":{"@type":"Brand","name":"${brand}"},"offers":{"@type":"Offer","priceCurrency":"TRY","price":"${price}"}}</script>`;
+  assert.deepEqual(parseProductPage(page('Soleron', '17160')), { brand: 'Soleron', sku: 'LPGS200-12', price: 17160 });
+  assert.equal(parseProductPage('<html></html>'), null);
+  assert.equal(parseProductPage(page('Soleron', '0')), null);
+  assert.equal(parseProductPage(page('Soleron', '17.160')), null, 'binlik ayraçlı fiyat 17,16 TL okunmaz');
+  assert.equal(parseProductPage(page('Soleron', '17160,50')).price, 17160.5);
+  const pages = { a: page('Soleron', '17160'), b: page('Başka', '100'), c: null };
+  const fetchImpl = async (url) => {
+    const k = url.split('/').pop();
+    return pages[k] ? { ok: true, text: async () => pages[k] } : { ok: false, status: 404 };
+  };
+  const r = await fetchSolardepoPrices({ map: { SLRBAT12200JL: 'a', X1: 'b', X2: 'c' }, fetchImpl });
+  const moved = await fetchSolardepoPrices({ map: { A: 'a' }, fetchImpl: async () => ({ ok: true, url: 'https://www.solardepo.com/baska-urun', text: async () => pages.a }) });
+  assert.equal(moved.prices.size, 0, 'başka sayfaya yönlendirilen ürünün fiyatı alınmaz');
+  const same = await fetchSolardepoPrices({ map: { A: 'a.b-c' }, fetchImpl: async () => ({ ok: true, url: 'https://www.solardepo.com/a.b-c', text: async () => pages.a }) });
+  assert.equal(same.prices.size, 1);
+  assert.equal(r.prices.get('SLRBAT12200JL').price, 16645.2);
+  assert.equal(r.prices.get('SLRBAT12200JL').listPrice, 17160);
+  assert.equal(r.prices.size, 1);
+  assert.equal(r.errors.length, 2);
+});
