@@ -67,6 +67,24 @@ export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, 
   // Filtre kutusu üstte takılı kalır; aşağı kaydırırken gizlenir, yukarı kaydırınca geri gelir.
   // İçinde odak varken (arama yazılırken) gizlenmez.
   const [barHidden, setBarHidden] = useState(false);
+  // Kategori bulutu açılıp kapanabilir; tercih bu tarayıcıda hatırlanır.
+  const [chipsOpen, setChipsOpen] = useState(true);
+  useEffect(() => {
+    try {
+      if (localStorage.getItem('pk_chips_open') === '0') setChipsOpen(false);
+    } catch {
+      /* tarayıcı depolaması kapalıysa varsayılan: açık */
+    }
+  }, []);
+  const toggleChips = () =>
+    setChipsOpen((v) => {
+      try {
+        localStorage.setItem('pk_chips_open', v ? '0' : '1');
+      } catch {
+        /* yok say */
+      }
+      return !v;
+    });
   useEffect(() => {
     let last = window.scrollY;
     let ticking = false;
@@ -116,7 +134,17 @@ export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, 
     <section className="pk-vitrin">
       <div className={`pk-bar ${barHidden ? 'is-hidden' : ''}`} ref={bar} onFocus={() => setBarHidden(false)}>
         {showGroups && (
-          <div className="pk-chips" role="group" aria-label="Kategori">
+          <div className="pk-chips-head">
+            <button type="button" className="pk-chips-toggle" aria-expanded={chipsOpen} aria-controls="pk-chips" onClick={toggleChips}>
+              Kategoriler{cat !== 'all' && labels[cat] ? `: ${labels[cat]}` : ''} <span aria-hidden="true">{chipsOpen ? '▴' : '▾'}</span>
+            </button>
+            {cat !== 'all' && !chipsOpen && (
+              <button type="button" className="pk-chips-clear" onClick={() => setCat('all')}>Tümünü göster</button>
+            )}
+          </div>
+        )}
+        {showGroups && (
+          <div className="pk-chips" id="pk-chips" role="group" aria-label="Kategori" hidden={!chipsOpen}>
             <button type="button" className={`pk-chip ${cat === 'all' ? 'is-on' : ''}`} aria-pressed={cat === 'all'} onClick={() => setCat('all')}>Tümü <span>{allCount}</span></button>
             {Object.keys(labels).filter((g) => counts[g]).map((g) => (
               <button key={g} type="button" className={`pk-chip ${cat === g ? 'is-on' : ''}`} aria-pressed={cat === g} onClick={() => setCat(g)}>{labels[g]} <span>{counts[g]}</span></button>
