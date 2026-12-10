@@ -34,6 +34,10 @@ function Row({ o }) {
         <p>{c.phone} · {c.email}<br />{c.address}, {c.district} / {c.city}</p>
         {c.invoice === 'kurumsal' && <p>Fatura: {c.company} · {c.taxOffice} · {c.taxNo}</p>}
         {c.note && <p>Not: {c.note}</p>}
+        <p className="pk-meta">
+          E-posta bildirimi: {o.notifiedAt ? 'gönderildi' : 'gönderilmedi'}
+          {' · '}Bizimhesap: {o.bhUrl ? <a href={o.bhUrl} target="_blank" rel="noopener noreferrer">aktarıldı</a> : o.bhGuid ? 'aktarıldı' : o.bhError ? `hata: ${o.bhError}` : 'ödeme alınınca aktarılır'}
+        </p>
         {(state.status === 'odeme-alindi' || state.status === 'kargoda') && (
           <label className="pk-inline">Kargo takip no <input value={tracking} maxLength={60} onChange={(e) => setTracking(e.target.value)} /></label>
         )}

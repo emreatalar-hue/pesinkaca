@@ -21,7 +21,8 @@ export default async function AdminPage({ searchParams }) {
   const oc = Object.fromEntries((await orderCounts()).map((r) => [r.status, r.n]));
   const counts = await one(`SELECT count(*)::int AS total, count(*) FILTER (WHERE in_stock)::int AS stock,
       count(*) FILTER (WHERE in_stock AND price < 200000 AND group_slug <> 'yedek-parca')::int AS home,
-      count(*) FILTER (WHERE rewritten)::int AS rewritten FROM products`);
+      count(*) FILTER (WHERE rewritten)::int AS rewritten, count(*) FILTER (WHERE pending)::int AS pending,
+      count(*) FILTER (WHERE pending AND rewrite_fail >= 3)::int AS stuck FROM products`);
   const sync = await one('SELECT started_at, finished_at, ok, log FROM sync_runs ORDER BY id DESC LIMIT 1');
   const rules = await many('SELECT id, rule, note FROM admin_ip_allowlist ORDER BY id');
   const log = await many('SELECT at, actor_kind, action, ip FROM audit_log ORDER BY id DESC LIMIT 25');
@@ -43,6 +44,7 @@ export default async function AdminPage({ searchParams }) {
       <h2>Ürünler</h2>
       <p><strong>{counts.total}</strong> ürün · <strong>{counts.stock}</strong> stokta · <strong>{counts.home}</strong> ana sayfada</p>
       <p>Özgün açıklama: <strong>{counts.rewritten}</strong> ürün yazıldı, <strong>{counts.total - counts.rewritten}</strong> ürün kaynak açıklamasıyla duruyor.{process.env.ANTHROPIC_API_KEY ? '' : ' Otomatik yazım kapalı (API anahtarı tanımlı değil).'}</p>
+      {counts.pending > 0 && <p>Açıklaması yazılmayı bekleyen ve bu yüzden sitede gösterilmeyen yeni ürün: <strong>{counts.pending}</strong>{counts.stuck ? ` (${counts.stuck} tanesi 3 denemede yazılamadı)` : ''}.</p>}
       <h2>Son eşitleme</h2>
       <p>{sync ? `${when(sync.started_at)} → ${when(sync.finished_at)} · ${sync.ok ? 'başarılı' : sync.finished_at ? 'hatalı' : 'sürüyor'}` : 'Henüz yapılmadı.'}</p>
       {sync?.log && <pre className="pk-codes">{sync.log}</pre>}

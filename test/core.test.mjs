@@ -238,13 +238,8 @@ test('solardepo: fiyat okuma ve %3 indirim', async () => {
   assert.equal(r.errors.length, 2);
 });
 
-test('kadmec: fiyat yuvarlama ve kategori', async () => {
-  const { kadmecPrice, kadmecGroup } = await import('../lib/sync/kadmec-map.js');
-  assert.equal(kadmecPrice(8901), 8900);
-  assert.equal(kadmecPrice(10871), 10800);
-  assert.equal(kadmecPrice(137980), 137900);
-  assert.equal(kadmecPrice(450.5), 450.5);
-  assert.equal(kadmecPrice(0), 0);
+test('kadmec: kategori eşleme', async () => {
+  const { kadmecGroup, kadmecGroupForPath } = await import('../lib/sync/kadmec-map.js');
   assert.equal(kadmecGroup(['ceviz-ve-findik-kirma-makineleri', 'motorlu-ceviz-badem-findik-kirma-makineleri', 'yeni-eklenen-urunler']), 'kirma');
   assert.equal(kadmecGroup(['rendeli-ceviz-soyma-makineleri']), 'ceviz-soyma');
   assert.equal(kadmecGroup(['kadmec-yedek-parca', 'oleo-mac-efco-icin-yedek-parcalar']), 'yedek-parca');
@@ -261,4 +256,68 @@ test('kadmec: fiyat yuvarlama ve kategori', async () => {
   assert.equal(kadmecGroup(['odun-kirma-makineleri']), 'budama');
   assert.equal(kadmecGroup(['hava-kompresorleri']), 'guc-urunleri');
   assert.equal(kadmecGroup(['meyve-toplama-makineleri']), 'hasat');
+  const P = (s) => s.split('>').map((x) => x.trim().toLowerCase().replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
+  assert.equal(kadmecGroupForPath(P('Ürün İşleme Makineleri > Kabuklu Yemişler Üzerine Makineler > Kırma Makine ve Aletleri > Ceviz ve Fındık Kırma Makineleri > Motorlu Ceviz, Badem, Fındık Kırma Makineleri')), 'kirma');
+  assert.equal(kadmecGroupForPath(P('Peyzaj ve Hobi > Kar - Buz Mücadele Ekipmanları > Kar Küreme Makineleri')), 'ot-toprak');
+  assert.equal(kadmecGroupForPath(P('Makineler İçin Hazır Elektrik Panoları')), 'kontrol-panolari');
+  assert.equal(kadmecGroupForPath(P('Kümes ve Hayvancılık > Kuluçka Makineleri')), 'hayvancilik');
+  assert.equal(kadmecGroupForPath(P('Bahçe - Bağlar İçin Makine ve Ekipmanlar')), 'bahce');
+  assert.equal(kadmecGroupForPath([]), 'tarim');
+});
+
+test('sipariş bildirimi ve Bizimhesap', async () => {
+  const { buildMessage } = await import('../lib/mailer.js');
+  const m = buildMessage({ from: 'siparis@zentra.com.tr', to: ['destek@zentra.com.tr'], subject: 'Yeni sipariş PK-1 · 8.900 TL', text: 'Çay\nşeker', replyTo: 'a@b.co\r\nBcc: x@y.z' });
+  assert.match(m, /^From: siparis@zentra.com.tr\r\nTo: destek@zentra.com.tr\r\nSubject: =\?UTF-8\?B\?/);
+  assert.ok(!/Bcc:|Reply-To:/.test(m));
+  assert.match(buildMessage({ from: 'a@b.co', to: 'c@d.co', subject: 'x', text: 'y', replyTo: 'ali@ornek.com' }), /\r\nReply-To: ali@ornek.com\r\n/);
+  // Uzun UTF-8 konu 75 karakteri aşmayan parçalara bölünür.
+  const subj = buildMessage({ from: 'a@b.co', to: 'c@d.co', subject: 'Ş'.repeat(70), text: 'y' }).match(/Subject: ([\s\S]*?)\r\nDate/)[1];
+  assert.ok(subj.split('\r\n ').every((w) => w.length <= 75));
+  const body = m.split('\r\n\r\n')[1].replace(/\r\n/g, '');
+  assert.equal(Buffer.from(body, 'base64').toString('utf8'), 'Çay\nşeker');
+  const { bizimhesapPayload, orderMailText } = await import('../lib/order-format.js');
+  const x = {
+    o: { id: 'u1', order_no: 'PK-261210-00001', total: '12000.00', status: 'odeme-alindi', created_at: '2026-12-10T10:00:00Z', paid_at: '2026-12-10T12:00:00Z' },
+    c: { name: 'Ali Veli', phone: '+905321234567', email: 'ali@ornek.com', city: 'İzmir', district: 'Bornova', address: 'Örnek Mah. 1 Sok. No 2', invoice: 'bireysel', note: '' },
+    items: [{ sku: 'CKK45', name: 'Kırma', unit_price: '6000.00', quantity: 2 }],
+  };
+  const p = bizimhesapPayload(x, 'FIRM', 20);
+  assert.equal(p.amounts.total, 12000);
+  assert.equal(p.amounts.net, 10000);
+  assert.equal(p.amounts.tax, 2000);
+  assert.equal(p.details[0].unitPrice, 5000);
+  // grossPrice = adet × birim fiyat; satır toplamı KDV dahil tutara eşit kalır.
+  const q = bizimhesapPayload({ ...x, items: [{ sku: 'A', name: 'A', unit_price: '99.99', quantity: 3 }] }, 'FIRM', 20).details[0];
+  assert.equal(q.grossPrice, 249.99);
+  assert.equal(q.total, 299.97);
+  assert.equal(Math.round((q.net + q.tax) * 100), Math.round(q.total * 100));
+  assert.equal(p.invoiceNo, 'PK-261210-00001');
+  assert.match(p.customer.customerId, /^PK[0-9a-f]{14}$/);
+  const t = orderMailText(x, 'https://pesinkaca.com');
+  assert.match(t, /PK-261210-00001/);
+  assert.match(t, /Ali Veli/);
+  assert.match(t, /2 adet/);
+});
+
+test('başlığa göre kategori', async () => {
+  const { groupFromTitle } = await import('../lib/sync/title-groups.js');
+  const g = (n, c = 'tarim') => groupFromTitle(n, c);
+  assert.equal(g('Dalle SS-80H Paslanmaz Çelik 80 Tepsili Çift Katmanlı Gıda Kurutma Makinesi', 'gida-isleme'), 'kurutma');
+  assert.equal(g('Dalle DFD-06 Freeze Dryer Dondurarak Gıda Kurutma Fırını'), 'kurutma');
+  assert.equal(g('Dalle LT-195 28 Tepsi Endüstriyel Paslanmaz Çelik Meyve Kurutma Makinesi'), 'kurutma');
+  assert.equal(g('Dalle SS-08 Meyve Kurutma Makinası Paslanmaz Tepsi 30x28 cm', 'kurutma'), 'aksesuar');
+  assert.equal(g('Suca 8603-8610 Akülü Budama Makası Uzatma Aparatı Boru İçi Kablosu'), 'aksesuar');
+  assert.equal(g('Husqvarna 225i Akülü Testere Akü+Şarj Cihazı Set'), 'budama');
+  assert.equal(g('Pars Olive Premium Akülü Zeytin Hasat Makinası + Şarj Cihazi + Testere'), 'hasat');
+  assert.equal(g('Sublue Navbow Su Altı Sea Scooter + Yedek Akü', 'su-alti-scooter'), 'su-alti-scooter');
+  assert.equal(g('Tomking TKC148E 2 Zamanlı 3.5 HP Kısa Şaft Deniz ve Tatlı Su Motoru', 'deniz-motoru'), 'deniz-motoru');
+  assert.equal(g('GoldMoto Dizel Motor 15Hp Marşlı Krank Mili Konik GM1100F-G1', 'guc-urunleri'), 'guc-urunleri');
+  assert.equal(g('Shernbao CAC-868 Lityum Akülü Köpek Traş Makinası', 'hayvancilik'), 'hayvancilik');
+  assert.equal(g('Lenovo ThinkPad Lityum Batarya', 'bilgisayar'), null);
+  assert.equal(g('Bilinmeyen Ürün'), null);
+  assert.equal(g('Oleo-Mac 937 Testere Yağ Pompası', 'yedek-parca'), null);
+  assert.equal(g('Patates Hasat Makinesi'), 'hasat');
+  assert.equal(g('Soğan Dikim Makinesi'), null);
+  assert.equal(g('Saman Balya Presi'), null);
 });

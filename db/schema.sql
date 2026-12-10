@@ -175,3 +175,14 @@ CREATE TABLE IF NOT EXISTS sync_requests (
   requested_at timestamptz NOT NULL DEFAULT now(),
   taken_at     timestamptz
 );
+-- Sipariş bildirimi (e-posta) ve Bizimhesap aktarımı
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS notified_at timestamptz;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS notify_tries integer NOT NULL DEFAULT 0;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS bh_guid text;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS bh_url text;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS bh_error text;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS bh_tries integer NOT NULL DEFAULT 0;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS notify_retry_at timestamptz;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS bh_retry_at timestamptz;
+-- Açıklaması yeniden yazılana kadar sitede gösterilmeyen ürünler (yeni kadmec ürünleri)
+ALTER TABLE products ADD COLUMN IF NOT EXISTS pending boolean NOT NULL DEFAULT false;

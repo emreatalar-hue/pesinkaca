@@ -3,6 +3,7 @@
 import { pool, query } from '../lib/db.js';
 import { syncAll } from '../lib/sync/run.js';
 import { applyManualDescriptions, applyManualImages, rewriteBatch } from '../lib/rewrite.js';
+import { processOrderTasks } from '../lib/order-tasks.js';
 
 const once = process.argv.includes('--once');
 const TIMES = String(process.env.SYNC_TIMES || '06:00,12:00,21:00').split(',').map((s) => s.trim()).filter((s) => /^\d{2}:\d{2}$/.test(s));
@@ -79,4 +80,19 @@ if (once) {
       busy = false;
     }
   }, 5 * 60_000);
+  // Sipariş bildirimi (e-posta) ve Bizimhesap aktarımı: dakikada bir.
+  let orderBusy = false;
+  const orderTick = async () => {
+    if (orderBusy) return;
+    orderBusy = true;
+    try {
+      await processOrderTasks((m) => console.log(`[sipariş ${stamp()}] ${m}`));
+    } catch (err) {
+      console.error(`[sipariş ${stamp()}] ${err.message}`);
+    } finally {
+      orderBusy = false;
+    }
+  };
+  setInterval(orderTick, 60_000);
+  orderTick();
 }
