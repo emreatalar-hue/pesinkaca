@@ -243,3 +243,72 @@ a.pk-chip{display:inline-flex;align-items:center;text-decoration:none}
 .pk-coupon-new h3{margin:0;font-size:17px}
 @media (max-width:600px){.pk-coupons{display:block;overflow-x:auto}}
 .pk-coupons th{width:auto}
+/* Ana sayfa vitrinleri: her ekranda tek satır, yatay kaydırılır; sağda bir sonraki kartın bir kısmı görünür (kaydırılabildiği anlaşılsın). */
+.pk-rails{padding-top:8px}
+.pk-rail{margin:24px 0 8px}
+.pk-rail-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.pk-rail-head h2{margin:0;font-size:22px}
+.pk-rail-tools{display:flex;align-items:center;gap:12px}
+.pk-rail-head a{font-size:14px;font-weight:600;white-space:nowrap;padding:8px 0}
+.pk-rail-nav{display:none;gap:6px}
+.pk-rail-nav button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--pk-line);background:#fff;color:var(--pk-ink);font:inherit;font-size:22px;line-height:1;cursor:pointer}
+.pk-rail-nav button:hover:not(:disabled){border-color:var(--pk-ink)}
+.pk-rail-nav button:disabled{opacity:.35;cursor:default}
+.pk-rail-nav button:focus-visible{outline:3px solid #1A6DFF;outline-offset:2px}
+@media (hover:hover) and (pointer:fine) and (min-width:601px){.pk-rail-nav{display:flex}}
+.pk-rail-list{list-style:none;margin:0;padding:4px 0 10px;display:flex;gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:0;scrollbar-width:thin}
+.pk-rail-list>.pk-card{flex:0 0 clamp(210px,calc((100% - 48px) / 4.3),300px);scroll-snap-align:start}
+.pk-rails-all{margin:32px 0 0;font-size:22px}
+@media (max-width:600px){
+  .pk-rail-list{gap:10px;margin-right:-16px;padding-right:16px;scroll-padding-inline:0 16px}
+  .pk-rail-list>.pk-card{flex-basis:min(calc((100% - 20px) / 2.15),220px)}
+  .pk-rail-head h2,.pk-rails-all{font-size:19px}
+}
+@media (prefers-reduced-motion:no-preference){.pk-rail-list{scroll-behavior:smooth}}
+/* Ürün karşılaştırma: kart düğmesi, alt çubuk ve karşılaştırma tablosu */
+.pk-body{position:relative}
+.pk-cmp-tg{position:absolute;top:-42px;right:8px;z-index:1;min-height:32px;padding:0 10px;border:1.5px solid var(--pk-line);border-radius:8px;background:rgba(255,255,255,.94);color:var(--pk-ink);font:inherit;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.pk-cmp-tg::before{content:"+";font-size:14px;line-height:1}
+.pk-cmp-tg:hover{border-color:var(--pk-ink)}
+.pk-cmp-tg.is-on{background:var(--pk-accent);border-color:var(--pk-ink)}
+.pk-cmp-tg.is-on::before{content:"✓"}
+.pk-cmp-line{margin:0}
+.pk-cmp-line .pk-link{font-weight:600;min-height:32px}
+.pk-cmp-tray{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:39;display:flex;align-items:center;gap:8px 16px;max-width:calc(100% - 32px);padding:8px 8px 8px 16px;background:var(--pk-ink);color:#fff;border-radius:14px;box-shadow:0 8px 28px rgba(20,24,26,.25);font-size:14px}
+.pk-cmp-tray small{color:#C9CDC3}
+.pk-cmp-tray .pk-link{color:#fff;min-height:44px}
+.pk-cmp-tray .pk-btn{padding:0 20px;background:var(--pk-accent);color:var(--pk-ink)!important;font-weight:700}
+body:has(.pk-cmp-tray){padding-bottom:80px}
+@media (max-width:600px){
+  .pk-cmp-tray{left:0;right:0;bottom:0;transform:none;max-width:none;border-radius:0;justify-content:space-between;padding:8px 16px calc(8px + env(safe-area-inset-bottom));transition:bottom .2s}
+  .pk-cmp-tray small{display:none}
+  body:has(.pk-cmp-tray){padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  /* Ürün sayfasında sabit "Sepete ekle" çubuğu açıkken karşılaştırma çubuğu onun üstüne çıkar. */
+  body:has(.pk-sticky.is-on) .pk-cmp-tray{bottom:calc(64px + env(safe-area-inset-bottom));box-shadow:none}
+  body:has(.pk-sticky):has(.pk-cmp-tray){padding-bottom:calc(136px + env(safe-area-inset-bottom))}
+}
+.pk-cmp-page{padding-top:28px;padding-bottom:56px}
+.pk-cmp-scroll{overflow-x:auto;background:#fff;border:1px solid var(--pk-line);border-radius:14px;margin-top:16px}
+.pk-cmp-scroll:focus-visible{outline:3px solid #1A6DFF;outline-offset:2px}
+.pk-cmp{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
+.pk-cmp th,.pk-cmp td{padding:12px;border-bottom:1px solid #E7E9E3;text-align:left;vertical-align:top;min-width:200px}
+.pk-cmp thead th{position:relative;padding-top:16px}
+.pk-cmp th:first-child{position:sticky;left:0;z-index:1;background:#fff;min-width:150px;width:150px;color:var(--pk-mute);font-weight:500;border-right:1px solid #E7E9E3}
+.pk-cmp-img{display:block;aspect-ratio:4/3;background:#ECEEE8;border-radius:10px;overflow:hidden;margin-bottom:8px}
+.pk-cmp-img img{width:100%;height:100%;object-fit:contain;display:block}
+.pk-cmp-name{display:block;font-weight:600;line-height:1.35;color:var(--pk-ink);text-decoration:none}
+.pk-cmp-name:hover{text-decoration:underline}
+.pk-cmp thead small{display:block;color:var(--pk-mute);font-weight:400;margin-top:4px}
+.pk-cmp-x{position:absolute;top:6px;right:6px;z-index:1;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--pk-line);background:#fff;font:inherit;font-size:18px;line-height:1;cursor:pointer;color:var(--pk-ink)}
+.pk-cmp-x:hover{border-color:var(--pk-ink)}
+.pk-cmp-price{font-size:18px;background:var(--pk-accent);padding:0 6px;border-radius:6px}
+.pk-cmp tr.is-diff td{background:#FFFBEA}
+.pk-cmp tr.is-diff th:first-child{color:var(--pk-ink);font-weight:600;box-shadow:inset 3px 0 0 var(--pk-accent)}
+.pk-cmp-buy td,.pk-cmp-buy th{border-bottom:0}
+.pk-cmp-buy .pk-addcart{margin:0}
+.pk-cmp-buy .pk-addcart .pk-btn{flex:1 1 120px;padding:0 12px}
+.pk-cmp-page .pk-note{margin-top:8px}
+@media (max-width:600px){
+  .pk-cmp th,.pk-cmp td{min-width:160px;padding:10px}
+  .pk-cmp th:first-child{min-width:104px;width:104px;font-size:13px}
+}

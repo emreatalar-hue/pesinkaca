@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { priceText } from '@/lib/format.js';
 import SafeImg from './SafeImg.js';
 import { unpackRows } from '@/lib/rows.js';
+import { CompareToggle } from './Compare.js';
 
 const BANDS = [['0-0', 'Tüm fiyatlar'], ['0-10000', '10.000 TL altı'], ['10000-50000', '10.000 – 50.000 TL'], ['50000-100000', '50.000 – 100.000 TL'], ['100000-0', '100.000 TL üzeri']];
 
@@ -15,6 +16,7 @@ export function Card({ p, label }) {
         <span className={`pk-stock ${p.inStock ? 'is-in' : 'is-out'}`}>{p.inStock ? 'Stokta' : 'Stokta yok'}</span>
       </a>
       <div className="pk-body">
+        <CompareToggle slug={p.slug} name={p.name} />
         <div className="pk-sku">{label} · Kod: {p.sku}</div>
         <h3 className="pk-title"><a href={url}>{p.name}</a></h3>
         <div className="pk-price"><span>{priceText(p.price)}</span> <small>{p.label ? `${p.label} · ` : ''}kargo ve KDV dahil</small></div>

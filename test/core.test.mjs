@@ -509,3 +509,49 @@ test('soru, bildirim ve teklif e-posta metinleri', async () => {
   assert.match(r.text, /Adet: 3/);
   assert.match(r.text, /Firma: Firma/);
 });
+
+test('ana sayfa vitrinleri: çok satanlar, tekrar önleme ve boyut', async () => {
+  const { pickRails, bestsellerPool, railSize, RAIL_MIN } = await import('../lib/rails.js');
+  const P = (id) => ({ id, slug: `p-${id}` });
+  const range = (a, b) => Array.from({ length: b - a }, (_, i) => P(a + i));
+  // Satışı olan ürün 4'ten azsa popüler ürünlerle tamamlanır, aynı ürün iki kez girmez.
+  assert.deepEqual(bestsellerPool([P(1), P(2)], [P(2), P(3), P(4)]).map((p) => p.id), [1, 2, 3, 4]);
+  // 4 ve üzeri satış varsa yalnızca satılan ürünler.
+  assert.deepEqual(bestsellerPool(range(1, 5), [P(9)]).map((p) => p.id), [1, 2, 3, 4]);
+  assert.equal(railSize(7), 8);
+  assert.equal(railSize(1), 8);
+  const defs = [{ key: 'a', title: 'A', href: '/' }, { key: 'b', title: 'B', href: '/b' }, { key: 'c', title: 'C', href: '/c' }, { key: 'd', title: 'D', href: '/d' }];
+  const rails = pickRails(defs, { a: range(1, 20), b: [...range(1, 6), ...range(100, 120)], c: range(200, 203), d: range(1, 6) });
+  assert.deepEqual(rails.map((r) => r.key), ['a', 'b', 'd'], '4 üründen az adayı olan vitrin atlanır');
+  assert.equal(rails[0].items.length, 8);
+  assert.ok(rails[1].items.every((p) => p.id >= 100), 'başka vitrinde görünen ürün yerine yenisi seçilir');
+  // d'nin tüm adayları a'da var: vitrin boş kalmasın diye tekrar eden ürünlerle doldurulur.
+  assert.equal(rails[2].items.length, 5);
+  assert.ok(rails.every((r) => new Set(r.items.map((p) => p.id)).size === r.items.length), 'vitrin içinde tekrar yok');
+  assert.ok(rails.every((r) => r.items.length <= 8), 'vitrin başına en fazla 8 kart');
+  assert.equal(RAIL_MIN, 4);
+  assert.equal(pickRails(defs, {}).length, 0);
+});
+
+test('ürün karşılaştırma: liste, istek ve tablo satırları', async () => {
+  const { cleanSlugs, parseSlugParam, toggleSlug, attrRows, differs, COMPARE_MAX } = await import('../lib/compare-rules.js');
+  assert.equal(COMPARE_MAX, 4);
+  assert.deepEqual(cleanSlugs(['a', 'a', 'B', 'b-1', 5, null, 'c', 'd', 'e']), ['a', 'b-1', 'c', 'd']);
+  assert.deepEqual(cleanSlugs('a'), []);
+  assert.deepEqual(parseSlugParam('a,b, c'), ['a', 'b', 'c']);
+  assert.equal(parseSlugParam(''), null);
+  assert.equal(parseSlugParam('a,b,c,d,e'), null, 'en fazla 4 ürün');
+  assert.equal(parseSlugParam("a,b'--"), null, 'geçersiz adres reddedilir');
+  assert.equal(parseSlugParam('x'.repeat(161)), null);
+  assert.deepEqual(toggleSlug(['a'], 'b'), { list: ['a', 'b'], full: false });
+  assert.deepEqual(toggleSlug(['a', 'b'], 'a'), { list: ['b'], full: false });
+  assert.deepEqual(toggleSlug(['a', 'b', 'c', 'd'], 'e'), { list: ['a', 'b', 'c', 'd'], full: true });
+  assert.deepEqual(toggleSlug(['a', 'b', 'c', 'd'], 'd'), { list: ['a', 'b', 'c'], full: false });
+  const rows = attrRows([{ attrs: { Güç: '3 kW', Renk: ['Sarı', 'Siyah'] } }, { attrs: { Güç: '3  KW', Ağırlık: '12 kg' } }]);
+  assert.deepEqual(rows.map((r) => r.key), ['Güç', 'Renk', 'Ağırlık']);
+  assert.deepEqual(rows[1].values, ['Sarı, Siyah', '—']);
+  assert.equal(rows[0].differs, false, 'büyük-küçük harf ve boşluk farkı fark sayılmaz');
+  assert.equal(rows[1].differs, true);
+  assert.equal(differs(['1']), false, 'tek ürün varken fark vurgulanmaz');
+  assert.deepEqual(attrRows([{ attrs: null }, {}]), []);
+});

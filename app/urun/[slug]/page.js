@@ -10,6 +10,7 @@ import { AddToCart } from '@/components/Cart.js';
 import SafeImg from '@/components/SafeImg.js';
 import groups from '@/lib/sync/groups.js';
 import { AlertForm, QuestionForm } from '@/components/ProductForms.js';
+import { CompareToggle } from '@/components/Compare.js';
 import { publicQuestions } from '@/lib/engage.js';
 
 export const dynamic = 'force-dynamic';
@@ -104,6 +105,7 @@ export default async function ProductPage({ params }) {
             )}
           </div>
           <AlertForm slug={p.slug} inStock={p.in_stock} />
+          <CompareToggle slug={p.slug} name={p.name} inline />
           <p className="pk-meta pk-b2b"><a href={`/teklif?urun=${encodeURIComponent(p.slug)}`}>Kurumsal / toplu alım için teklif isteyin</a></p>
           {/* Açıklamalar eşitleme sırasında sanitize-html ile temizlenerek kaydedilir. */}
           <div className="pk-prose" dangerouslySetInnerHTML={{ __html: p.short_html }} />

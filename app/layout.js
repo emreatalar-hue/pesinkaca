@@ -2,6 +2,7 @@ import './globals.css';
 import { lastSyncTime, menuGroups } from '@/lib/catalog.js';
 import { currentCustomer } from '@/lib/auth.js';
 import { CartLink } from '@/components/Cart.js';
+import { CompareTray } from '@/components/Compare.js';
 import DeptMenu from '@/components/DeptMenu.js';
 import { toDepartments } from '@/lib/departments.js';
 import { sellerInfo } from '@/lib/shop.js';
@@ -95,6 +96,7 @@ export default async function RootLayout({ children }) {
             <span><a href="/on-bilgilendirme">Ön bilgilendirme formu</a> · <a href="/mesafeli-satis-sozlesmesi">Mesafeli satış sözleşmesi</a> · <a href="/kvkk">KVKK aydınlatma metni</a></span>
           </div>
         </footer>
+        <CompareTray />
       </body>
     </html>
   );
