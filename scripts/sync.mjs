@@ -3,6 +3,7 @@
 import { pool, query } from '../lib/db.js';
 import { syncAll } from '../lib/sync/run.js';
 import { applyManualDescriptions, applyManualImages, rewriteBatch } from '../lib/rewrite.js';
+import { warmImages } from '../lib/image-cache.js';
 import { processOrderTasks } from '../lib/order-tasks.js';
 import { processEngageTasks } from '../lib/engage-tasks.js';
 
@@ -27,6 +28,12 @@ async function run() {
   }
   try {
     await applyManualImages((m) => console.log(`[sync ${stamp()}] ${m}`));
+  } catch (err) {
+    console.error(`[sync ${stamp()}] ${err.message}`);
+  }
+  // kadmec.com fotoğrafları bizde saklanır: yeni gelenler sırayla, aralıklı indirilir (karşı sunucu zorlanmaz).
+  try {
+    await warmImages({ limit: Number(process.env.IMAGE_WARM_LIMIT) || 600, log: (m) => console.log(`[sync ${stamp()}] ${m}`) });
   } catch (err) {
     console.error(`[sync ${stamp()}] ${err.message}`);
   }

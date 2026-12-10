@@ -61,7 +61,8 @@ export default async function ProductPage({ params }) {
     '@type': 'Product',
     name: p.name,
     sku: p.sku,
-    image: p.images,
+    // Yerel fotoğraflar (/img/...) göreli adrestir; yapılandırılmış veride tam adres gerekir.
+    image: (p.images || []).map((u) => (String(u).startsWith('/') ? `${base}${u}` : u)),
     description: plain(p.short_html) || plain(p.description_html).slice(0, 500),
     ...(p.brand ? { brand: { '@type': 'Brand', name: p.brand } } : {}),
     offers: {
@@ -69,7 +70,7 @@ export default async function ProductPage({ params }) {
       price: price.toFixed(2),
       priceCurrency: 'TRY',
       availability: p.in_stock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      url: `${process.env.APP_URL || ''}/urun/${p.slug}`,
+      url: `${base}/urun/${p.slug}`,
       shippingDetails: { '@type': 'OfferShippingDetails', shippingRate: { '@type': 'MonetaryAmount', value: 0, currency: 'TRY' }, shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'TR' } },
     },
   };

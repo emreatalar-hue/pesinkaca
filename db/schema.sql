@@ -267,3 +267,16 @@ ALTER TABLE orders ADD COLUMN IF NOT EXISTS coupon_code text;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS discount numeric(12,2) NOT NULL DEFAULT 0;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS subtotal numeric(12,2);
 UPDATE orders SET subtotal = total WHERE subtotal IS NULL;
+-- Kaynak sitelerden (kadmec.com) indirilip bizde saklanan ürün fotoğrafları. Site bunları /img/<id> adresinden sunar.
+CREATE TABLE IF NOT EXISTS image_cache (
+  id            text PRIMARY KEY,
+  url           text NOT NULL,
+  content_type  text,
+  bytes         bytea,
+  size          integer,
+  fail          integer NOT NULL DEFAULT 0,
+  last_error    text,
+  fetched_at    timestamptz,
+  created_at    timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS image_cache_pending_idx ON image_cache (created_at) WHERE bytes IS NULL AND fail < 3;
