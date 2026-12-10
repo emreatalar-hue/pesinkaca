@@ -906,5 +906,85 @@
  "WP-20": {
   "short": "Garden Pro WP-20, 2 inç giriş ve çıkışlı, 7 HP 170F motorlu, saatte 32 m³ debili benzinli bir su motorudur.",
   "html": "<p>Garden Pro WP-20, temiz suyun aktarımı için kullanılan 2 inçlik benzinli bir motopomptur. Tarla sulama ile fabrika, maden ve belediye tesislerinde su temini ve drenajda kullanılır. 0–40 °C sıcaklıktaki temiz su için uygundur; tam çerçeve koruması titreşimi azaltır.</p><h2>Pompa</h2><ul><li>Giriş ve çıkış çapı 50 mm (2 inç)</li><li>En yüksek debi saatte 32 m³</li><li>Basma yüksekliği 30 metre, emme derinliği 8 metre</li></ul><h2>Motor</h2><ul><li>170F, 212 cc, 7 HP, 3.600 devir/dakika</li><li>Tek silindirli, 4 zamanlı, hava soğutmalı, OHV</li><li>İpli çalıştırma</li><li>Yakıt deposu 3,6 litre</li></ul><p>Garanti süresi 2 yıldır.</p>"
+ },
+ "GM200J": {
+  "short": "GoldMoto GM200J, 196 cc, 6,5 HP gücünde, konik krank milli, ipli benzinli bir motordur.",
+  "html": "<p>GoldMoto GM200J, 4 zamanlı, tek silindirli, üstten valfli (OHV), yatay şaftlı ve hava soğutmalı bir benzinli motordur. İple çalıştırılır.</p><h2>Kullanım alanları</h2><ul><li>Jeneratörler</li></ul><h2>Teknik bilgiler</h2><ul><li>Silindir hacmi 196 cc, çap × strok 68 × 54 mm</li><li>Güç 6,5 HP (4,85 kW), en yüksek devir 3.600 devir/dakika</li><li>Krank mili: konik; uç kalınlığı 16,5 mm, keçeden sonraki uzunluk 62 mm</li><li>Elektronik ateşleme</li><li>Hava filtresi: yarı kuru, yağ banyolu, çift elemanlı</li><li>Yakıt: kurşunsuz benzin; depo 3,6 litre</li><li>Garanti 3 yıl</li></ul>"
+ },
+ "GM200": {
+  "short": "GoldMoto GM200, 196 cc, 6,5 HP gücünde, kamalı krank milli, ipli benzinli bir motordur.",
+  "html": "<p>GoldMoto GM200, 4 zamanlı, tek silindirli, üstten valfli (OHV), yatay şaftlı ve hava soğutmalı bir benzinli motordur. İple çalıştırılır.</p><h2>Kullanım alanları</h2><ul><li>Basınçlı yıkama makineleri ve jeneratörler</li><li>Çayır biçme, çim biçme ve toprak çapalama makineleri</li><li>Su pompaları</li><li>İnşaat ekipmanları, tarım makineleri ve küçük araçlar</li></ul><h2>Teknik bilgiler</h2><ul><li>Silindir hacmi 196 cc, çap × strok 68 × 54 mm</li><li>Güç 6,5 HP (4,85 kW), en yüksek devir 3.600 devir/dakika</li><li>Krank mili: kamalı, 20 mm</li><li>Elektronik ateşleme</li><li>Hava filtresi: yarı kuru, yağ banyolu, çift elemanlı</li><li>Yakıt: kurşunsuz benzin</li><li>Garanti 3 yıl</li></ul>"
+ },
+ "GM200K19": {
+  "short": "GoldMoto GM200K19, 196 cc, 6,5 HP gücünde, 19 mm kamalı krank milli, ipli benzinli bir motordur.",
+  "html": "<p>GoldMoto GM200K19, 4 zamanlı, tek silindirli, üstten valfli (OHV), yatay şaftlı ve hava soğutmalı bir benzinli motordur. İple çalıştırılır.</p><h2>Kullanım alanları</h2><ul><li>Basınçlı yıkama makineleri ve jeneratörler</li><li>Çayır biçme, çim biçme ve toprak çapalama makineleri</li><li>Su pompaları</li><li>İnşaat ekipmanları, tarım makineleri ve küçük araçlar</li></ul><h2>Teknik bilgiler</h2><ul><li>Silindir hacmi 196 cc, çap × strok 68 × 54 mm</li><li>Güç 6,5 HP (4,85 kW), en yüksek devir 3.600 devir/dakika</li><li>Krank mili: kamalı, 19 mm</li><li>Elektronik ateşleme</li><li>Hava filtresi: yarı kuru, yağ banyolu, çift elemanlı</li><li>Yakıt: kurşunsuz benzin</li><li>Garanti 3 yıl</li></ul>"
+ },
+ "GM200F25": {
+  "short": "GoldMoto GM200F25, 196 cc, 6,5 HP gücünde, 25 mm frezeli krank milli, benzinli bir motordur.",
+  "html": "<p>GoldMoto GM200F25, 4 zamanlı, tek silindirli, üstten valfli (OHV), yatay şaftlı ve hava soğutmalı bir benzinli motordur.</p><h2>Kullanım alanları</h2><ul><li>Çayır biçme ve toprak çapalama makineleri</li><li>İnşaat ekipmanları, tarım makineleri ve küçük araçlar</li></ul><h2>Teknik bilgiler</h2><ul><li>Silindir hacmi 196 cc, çap × strok 68 × 54 mm</li><li>Güç 6,5 HP (4,85 kW), en yüksek devir 3.600 devir/dakika</li><li>Krank mili: frezeli, 25 mm</li><li>Elektronik ateşleme</li><li>Hava filtresi: yarı kuru, yağ banyolu, çift elemanlı</li><li>En yüksek tork 1,3 kg·m (2.500 devir/dakika)</li><li>Yakıt: kurşunsuz benzin; depo 3,6 litre</li><li>Motor yağı kapasitesi 0,6 litre</li><li>Garanti 3 yıl</li></ul>"
+ },
+ "GM200F20": {
+  "short": "GoldMoto GM200F20, 196 cc, 6,5 HP gücünde, 20 mm frezeli krank milli, benzinli bir motordur.",
+  "html": "<p>GoldMoto GM200F20, 4 zamanlı, tek silindirli, üstten valfli (OHV), yatay şaftlı ve hava soğutmalı bir benzinli motordur.</p><h2>Kullanım alanları</h2><ul><li>Çayır biçme ve toprak çapalama makineleri</li><li>İnşaat ekipmanları, tarım makineleri ve küçük araçlar</li></ul><h2>Teknik bilgiler</h2><ul><li>Silindir hacmi 196 cc, çap × strok 68 × 54 mm</li><li>Güç 6,5 HP (4,85 kW), en yüksek devir 3.600 devir/dakika</li><li>Krank mili: frezeli, 20 mm</li><li>Elektronik ateşleme</li><li>Hava filtresi: yarı kuru, yağ banyolu, çift elemanlı</li><li>En yüksek tork 1,3 kg·m (2.500 devir/dakika)</li><li>Yakıt: kurşunsuz benzin; depo 3,6 litre</li><li>Motor yağı kapasitesi 0,6 litre</li><li>Garanti 3 yıl</li></ul>"
+ },
+ "GM200J-2-atalar": {
+  "short": "GMPOWER GM200J-2, 196 cc, 6,5 HP gücünde, konik krank milli, ipli benzinli bir motordur.",
+  "html": "<p>GMPOWER GM200J-2, 4 zamanlı, tek silindirli, üstten valfli (OHV), yatay şaftlı ve hava soğutmalı bir benzinli motordur. İple çalıştırılır.</p><h2>Kullanım alanları</h2><ul><li>Jeneratörler</li></ul><h2>Teknik bilgiler</h2><ul><li>Silindir hacmi 196 cc, çap × strok 68 × 54 mm</li><li>Güç 6,5 HP (4,85 kW), en yüksek devir 3.600 devir/dakika</li><li>Krank mili: konik</li><li>Elektronik ateşleme</li><li>Hava filtresi: yarı kuru, yağ banyolu, çift elemanlı</li><li>Motor yağı kapasitesi 0,6 litre</li><li>Ağırlık (boş) 16 kg</li><li>Yakıt deposu ve egzoz dahil değildir</li></ul>"
+ },
+ "GM200KS": {
+  "short": "GMPOWER GM200KS, 196 cc, 6,5 HP gücünde, kamalı krank milli, ipli benzinli bir motordur.",
+  "html": "<p>GMPOWER GM200KS, 4 zamanlı, tek silindirli, üstten valfli (OHV), yatay şaftlı ve hava soğutmalı bir benzinli motordur. İple çalıştırılır.</p><h2>Kullanım alanları</h2><ul><li>Basınçlı yıkama makineleri ve jeneratörler</li><li>Çayır biçme, çim biçme ve toprak çapalama makineleri</li><li>Su pompaları</li><li>İnşaat ekipmanları, tarım makineleri ve küçük araçlar</li></ul><h2>Teknik bilgiler</h2><ul><li>Silindir hacmi 196 cc, çap × strok 68 × 54 mm</li><li>Güç 6,5 HP (4,85 kW), en yüksek devir 3.600 devir/dakika</li><li>Krank mili: kamalı, 20 mm</li><li>Elektronik ateşleme</li><li>Hava filtresi: yarı kuru, yağ banyolu, çift elemanlı</li><li>Yakıt: kurşunsuz benzin</li></ul>"
+ },
+ "S694938f959aa1": {
+  "short": "Gardenpro EA52P, 52 cc 2 zamanlı motorlu, 2,5 HP gücünde, 200 mm burgulu ve 80 cm kazı derinlikli benzinli bir toprak burgu makinesidir.",
+  "html": "<p>Gardenpro EA52P, fidan dikimi, ağaç gübreleme ve peyzaj işlerinde çukur açmak için kullanılan benzinli bir toprak burgu makinesidir. Eğimli, kumlu ve sert arazide kullanılabilir.</p><h2>Teknik bilgiler</h2><ul><li>Motor: 2 zamanlı, 52 cc</li><li>Güç 2,5 HP</li><li>Burgu çapı 200 mm, kazı derinliği 80 cm</li><li>Ağırlık 11 kg</li><li>Garanti 2 yıl</li></ul>"
+ },
+ "GP-490A-200": {
+  "short": "Garden Pro GP-490A, 52 cc 2 zamanlı motorlu, 2,1 HP gücünde, 200 mm burgulu benzinli bir toprak burgu makinesidir.",
+  "html": "<p>Garden Pro GP-490A, fidan dikimi ve direk deliği açmak için kullanılan benzinli bir toprak burgu makinesidir. 200 mm çapında burguyla gelir.</p><h2>Teknik bilgiler</h2><ul><li>Motor: 1E44F-6, 52 cc, 2 zamanlı, hava soğutmalı</li><li>Güç 2,1 HP (6.500 devir/dakika); en yüksek motor devri 8.000 devir/dakika</li><li>Burgu devri dakikada 300</li><li>Yakıt karışımı 25:1 (benzin : 2 zamanlı motor yağı)</li><li>Burgu çapı 200 mm</li><li>Motor ağırlığı: net 12 kg, brüt 15 kg</li><li>Garanti 2 yıl</li></ul>"
+ },
+ "SC-8604": {
+  "short": "Suca SC 8604, 28 mm kesme çapına sahip, LED göstergeli ve kesim sayaçlı bir akülü budama makasıdır; 2 aküyle gelir.",
+  "html": "<p>Suca SC 8604, bahçe ve meyve ağaçlarının budanmasında kullanılan akülü bir budama makasıdır. Düğmeye basıldığında dalları düzgün ve hızlı keser. LED ekranında akü durumu ve kesim sayısı görülür.</p><h2>Teknik bilgiler</h2><ul><li>Kesme çapı en fazla 28 mm</li><li>Güç 500 W</li><li>16,8 V 2 Ah lityum akü (sette 2 adet); çalışma süresi 2–3 saat</li><li>Şarj süresi 1,5–2 saat</li><li>Ağırlık 0,9 kg</li><li>Çalışma sıcaklığı -10 ile 50 °C arası</li><li>Garanti 2 yıl</li></ul>"
+ },
+ "WP-15A": {
+  "short": "Garden Pro WP-15A, 1,5 inç giriş ve çıkışlı, 98 cc 4 zamanlı motorlu, saatte 12 m³ debili benzinli bir su motorudur.",
+  "html": "<p>Garden Pro WP-15A, temiz suyun aktarımı için kullanılan taşınabilir, kompakt bir benzinli motopomptur. Tarla sulama, su temini ve drenaj işlerinde kullanılır; 0–40 °C sıcaklıktaki temiz su için uygundur.</p><h2>Pompa</h2><ul><li>Giriş ve çıkış çapı 1,5 inç (40 mm)</li><li>En yüksek debi saatte 12 m³</li><li>Basma yüksekliği 18 metre, emme derinliği 5–7 metre</li></ul><h2>Motor</h2><ul><li>152F, 98 cc, 2,5 HP, 3.600 devir/dakika</li><li>Tek silindirli, 4 zamanlı, hava soğutmalı, OHV</li><li>İpli çalıştırma</li><li>Yakıt deposu 1,3 litre</li></ul><p>Garanti süresi 2 yıldır.</p>"
+ },
+ "ZF-6102": {
+  "short": "Garden Pro ZF-6102, 1.600 W gücünde, 380 mm kesim genişlikli, 40 litre sepetli elektrikli bir çim biçme makinesidir.",
+  "html": "<p>Garden Pro ZF-6102, küçük ve orta büyüklükteki bahçeler için hafif, taşınabilir bir elektrikli çim biçme makinesidir. Katlanır tutma kolu ve emniyet kollu kilitli kapatma anahtarı vardır.</p><h2>Teknik bilgiler</h2><ul><li>Güç 1.600 W, 230–240 V / 50 Hz</li><li>Kesim genişliği 380 mm</li><li>Boşta devir 3.450 devir/dakika</li><li>Kesim yüksekliği 25–75 mm, 5 kademe, merkezi ayar</li><li>Plastik toplama sepeti 40 litre</li><li>Tekerlekler: ön 6 inç, arka 8 inç</li><li>Garanti 2 yıl</li></ul>"
+ },
+ "S692d9368c8553": {
+  "short": "Suca SC 8610, 400 W fırçasız motorlu, 32 ve 22 mm iki kesme açıklıklı, LED ekranlı bir akülü budama makasıdır; 2 adet 16,8 V 2 Ah aküyle gelir.",
+  "html": "<p>Suca SC 8610, bağ, meyve bahçesi, park ve seralarda budama için kullanılan akülü bir budama makasıdır. Tetik 3 saniye basılı tutularak bıçak açıklığı 32 mm ile 22 mm arasında değiştirilir. Ergonomik, kaymaz yastıklı tutamağı vardır.</p><h2>Teknik bilgiler</h2><ul><li>Kesme açıklığı 32 mm ya da 22 mm</li><li>Fırçasız motor, 400 W</li><li>2 adet 16,8 V 2 Ah lityum akü; çalışma süresi 8 saate kadar</li><li>Şarj süresi 2 saat; iki akü aynı anda şarj edilebilir</li><li>LED ekran</li></ul>"
+ },
+ "H967970101": {
+  "short": "Husqvarna QC250, Husqvarna BLi akülerini şarj eden, aktif soğutmalı, 250 W gücünde hızlı bir şarj cihazıdır.",
+  "html": "<p>Husqvarna QC250, yarı zamanlı kullanım için tasarlanmış 250 W gücünde hızlı bir şarj cihazıdır. Husqvarna BLi20 ve BLi30 akülerle kullanılır. Aktif akü soğutması vardır; masaüstünde kullanılabilir ya da duvara monte edilebilir.</p><h2>Uyumlu ürünler</h2><ul><li>Motorlu testereler: 120i, 330i</li><li>Yaprak üfleyiciler: 120iB, 320iB</li></ul><h2>Teknik bilgiler</h2><ul><li>Ürün no.: 967 97 01-01</li><li>220–240 V / 50 Hz</li><li>Ağırlık 0,7 kg</li><li>Garanti 2 yıl</li></ul>"
+ },
+ "S6adf60b34dd6c": {
+  "short": "Suca SC 8603, 28 mm kesme çapına sahip, 16,8 V 2 Ah akülü bir budama makasıdır; sette 2 akü bulunur.",
+  "html": "<p>Suca SC 8603, meyve ağaçlarının budanması ve bahçe işleri için kullanılan kablosuz bir akülü budama makasıdır. Kaymaz tutamağı farklı el ölçülerine uyar; sağ ya da sol elle kullanılabilir.</p><h2>Teknik bilgiler</h2><ul><li>Kesme çapı en fazla 28 mm</li><li>16,8 V 2 Ah lityum iyon akü</li><li>Sette 2 akü</li></ul>"
+ },
+ "EBV260": {
+  "short": "Garden Pro EBV 260, 25,4 cm³ motorlu, 1,1 HP gücünde, dakikada 10,2 m³ hava debili benzinli bir yaprak toplama ve üfleme makinesidir; 40 litre toplama torbasıyla gelir.",
+  "html": "<p>Garden Pro EBV 260, bahçe, sokak, meydan ve spor alanlarında yaprak temizliği için kullanılan hafif bir benzinli makinedir. Tek silindirli, hava soğutmalı motoru vardır. Vakum modunda topladığı yaprakları parçalayarak torbada daha az yer kaplamalarını sağlar; parçalanan yapraklar kompost için kullanılabilir.</p><h2>Teknik bilgiler</h2><ul><li>Silindir hacmi 25,4 cm³, güç 1,1 HP</li><li>Ortalama hava debisi dakikada 10,2 m³ (saniyede 0,17 m³)</li><li>Toplama torbası 40 litre</li><li>Ağırlık 4,5 kg</li><li>Ölçüler 580 × 355 × 370 mm</li><li>Garanti 2 yıl</li></ul>"
+ },
+ "ATALAREB260": {
+  "short": "Garden Pro EB 260, 25,4 cm³ motorlu, 1,1 HP gücünde, dakikada 10,2 m³ hava debili benzinli bir yaprak üfleme makinesidir.",
+  "html": "<p>Garden Pro EB 260, bahçe, sokak, meydan ve spor alanlarında yaprak temizliği için kullanılan hafif bir benzinli makinedir. Tek silindirli, hava soğutmalı motoru vardır. Plastik gövdesi hafiftir; düşük titreşim ve gürültüyle çalışır.</p><h2>Teknik bilgiler</h2><ul><li>Silindir hacmi 25,4 cm³, güç 1,1 HP</li><li>Ortalama hava debisi dakikada 10,2 m³ (saniyede 0,17 m³)</li><li>Ağırlık 4,5 kg</li><li>Ölçüler 580 × 355 × 370 mm</li><li>Garanti 2 yıl</li></ul>"
+ },
+ "SC-8601-K": {
+  "short": "Suca SC-8601, 25 mm kesme çapına sahip, parmak korumalı, bypass tipi turkuaz renkli bir akülü budama makasıdır.",
+  "html": "<p>Suca SC-8601, bahçe, bağ ve meyve bahçelerinde budama için kullanılan bypass tipi bir akülü budama makasıdır. Parmak koruma özelliği vardır: parmak bıçağa değdiğinde makas hemen durur; parmak çekildikten sonra tetik iki kez çekilince yeniden çalışır. Kaymaz tutamağı farklı el ölçülerine uyar; sağ ya da sol elle kullanılabilir.</p><h2>Teknik bilgiler</h2><ul><li>Kesme çapı en fazla 25 mm</li><li>SK5 çelik bıçak</li><li>16,8 V lityum iyon akü; çalışma süresi 6–8 saat</li><li>Şarj süresi 2–3 saat</li><li>Ağırlık 910 g</li><li>Renk: turkuaz</li><li>Garanti 2 yıl</li></ul>"
+ },
+ "ATALAGP10B": {
+  "short": "Gardenpro WP-10B, 52 cc 2 zamanlı motorlu, 2 HP gücünde, 1 inç giriş ve çıkışlı, 7 kg ağırlığında benzinli bir su motorudur.",
+  "html": "<p>Gardenpro WP-10B, küçük boyutu ve hafifliği sayesinde kolay taşınan 1 inçlik benzinli bir su aktarma pompasıdır. Motorunda çelik krank mili ve dökme demir silindir kullanılır. 0,65 litrelik yakıt deposu, 3/4 yükte yaklaşık 1 saat çalışmaya yeter.</p><h2>Teknik bilgiler</h2><ul><li>Motor: 2 zamanlı, tek silindirli, hava soğutmalı, 52 cc, 2 HP</li><li>İpli çalıştırma</li><li>Giriş ve çıkış çapı 1 inç (25 mm)</li><li>Emme derinliği 7 metre</li><li>Yakıt deposu 0,65 litre; yakıt karışımı 40:1</li><li>Ağırlık 7 kg</li><li>Ölçüler 370 × 365 × 280 mm</li><li>Garanti 2 yıl</li></ul>"
+ },
+ "ZF-9123": {
+  "short": "Garden Pro ZF-9123, 3.000 W'a kadar güçte, 40 litre torbalı, 10:1 parçalama oranlı elektrikli bir yaprak toplama ve üfleme makinesidir.",
+  "html": "<p>Garden Pro ZF-9123, yaprakları üfleyen ve vakumla toplayan elektrikli bir bahçe makinesidir. Üfleme ve vakum modları arasında hızlıca geçilir; toplanan yapraklar parçalanarak torbada daha az yer kaplar. Taşıma kemeri ve ayarlanabilir tutamağı vardır.</p><h2>Teknik bilgiler</h2><ul><li>Güç 2.600–3.000 W</li><li>Boşta değişken devir, en yüksek 15.000 devir/dakika</li><li>Üfleme hızı 250 km/saat</li><li>Parçalama oranı 10:1</li><li>Toplama torbası 40 litre</li><li>Garanti 2 yıl</li></ul>"
  }
 }
