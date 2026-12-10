@@ -17,7 +17,9 @@ code{background:#fff;border:1px solid var(--pk-line);border-radius:6px;padding:1
 .pk-logo{text-decoration:none;font-weight:700;font-size:28px;letter-spacing:-.02em}
 .pk-logo span{background:var(--pk-accent);padding:0 8px;border-radius:6px;margin-left:2px}
 .pk-hero{padding-top:28px;padding-bottom:8px}
-.pk-hero p{max-width:680px;color:var(--pk-mute);margin:0}
+.pk-hero p{max-width:none;color:var(--pk-mute);margin:0}
+.pk-hero .pk-prose{max-width:none}
+.pk-hero .pk-prose p+p{margin-top:8px}
 .pk-footer{background:#fff;border-top:1px solid var(--pk-line);margin-top:48px;font-size:14px;color:var(--pk-mute)}
 .pk-footer .pk-wrap{display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between;padding-top:24px;padding-bottom:24px}
 .pk-footer strong{color:var(--pk-ink);font-size:18px}
