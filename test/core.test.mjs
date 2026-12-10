@@ -237,3 +237,28 @@ test('solardepo: fiyat okuma ve %3 indirim', async () => {
   assert.equal(r.prices.size, 1);
   assert.equal(r.errors.length, 2);
 });
+
+test('kadmec: fiyat yuvarlama ve kategori', async () => {
+  const { kadmecPrice, kadmecGroup } = await import('../lib/sync/kadmec-map.js');
+  assert.equal(kadmecPrice(8901), 8900);
+  assert.equal(kadmecPrice(10871), 10800);
+  assert.equal(kadmecPrice(137980), 137900);
+  assert.equal(kadmecPrice(450.5), 450.5);
+  assert.equal(kadmecPrice(0), 0);
+  assert.equal(kadmecGroup(['ceviz-ve-findik-kirma-makineleri', 'motorlu-ceviz-badem-findik-kirma-makineleri', 'yeni-eklenen-urunler']), 'kirma');
+  assert.equal(kadmecGroup(['rendeli-ceviz-soyma-makineleri']), 'ceviz-soyma');
+  assert.equal(kadmecGroup(['kadmec-yedek-parca', 'oleo-mac-efco-icin-yedek-parcalar']), 'yedek-parca');
+  assert.equal(kadmecGroup(['yem-kirma-makineleri']), 'hayvancilik');
+  assert.equal(kadmecGroup(['un-degirmenleri']), 'gida-isleme');
+  assert.equal(kadmecGroup(['uzum-sapi-alma-ve-tane-patlatma-makineleri']), 'meyve-pres');
+  assert.equal(kadmecGroup(['sirt-tipi-atomizer-p-r-c']), 'ilaclama');
+  assert.equal(kadmecGroup(['makineler-icin-hazir-elektrik-panolari']), 'kontrol-panolari');
+  assert.equal(kadmecGroup(['bilinmeyen']), 'tarim');
+  assert.equal(kadmecGroup(['ceviz-isleme-tesisleri']), 'tesis');
+  assert.equal(kadmecGroup(['motorlu-tirpanlar']), 'ot-toprak');
+  assert.equal(kadmecGroup(['kamp-karavan']), 'bahce');
+  assert.equal(kadmecGroup(['odun-ve-gazli-seyyar-bahce-firinlari']), 'firin-ocak');
+  assert.equal(kadmecGroup(['odun-kirma-makineleri']), 'budama');
+  assert.equal(kadmecGroup(['hava-kompresorleri']), 'guc-urunleri');
+  assert.equal(kadmecGroup(['meyve-toplama-makineleri']), 'hasat');
+});
