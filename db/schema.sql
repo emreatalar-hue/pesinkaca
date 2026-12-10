@@ -186,3 +186,6 @@ ALTER TABLE orders ADD COLUMN IF NOT EXISTS notify_retry_at timestamptz;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS bh_retry_at timestamptz;
 -- Açıklaması yeniden yazılana kadar sitede gösterilmeyen ürünler (yeni kadmec ürünleri)
 ALTER TABLE products ADD COLUMN IF NOT EXISTS pending boolean NOT NULL DEFAULT false;
+-- Alt kategori (ürün başlığından, her eşitlemede yeniden hesaplanır)
+ALTER TABLE products ADD COLUMN IF NOT EXISTS subgroup text NOT NULL DEFAULT 'diger';
+CREATE INDEX IF NOT EXISTS products_group_sub ON products (group_slug, subgroup);

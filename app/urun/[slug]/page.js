@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { headers } from 'next/headers';
-import { productBySlug, relatedProducts } from '@/lib/catalog.js';
+import { productBySlug, relatedProducts, subgroupName } from '@/lib/catalog.js';
 import { Card } from '@/components/Vitrin.js';
 import { priceText } from '@/lib/format.js';
 import { AddToCart } from '@/components/Cart.js';
@@ -29,6 +29,7 @@ export default async function ProductPage({ params }) {
   const p = await load(slug);
   if (!p) notFound();
   const related = await relatedProducts(p);
+  const subName = p.subgroup && p.subgroup !== 'diger' ? subgroupName(p.group_slug, p.subgroup) : null;
   const nonce = (await headers()).get('x-nonce') || undefined;
   const price = Number(p.price);
   const jsonLd = {
@@ -53,7 +54,7 @@ export default async function ProductPage({ params }) {
       {/* JSON içindeki "<" kaçırılır; ürün metni betik etiketini kapatamaz. */}
       <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <nav className="pk-crumbs" aria-label="Konum">
-        <a href="/">Ana sayfa</a> / <a href={`/kategori/${p.group_slug}`}>{labels[p.group_slug]}</a> / <span>{p.sku}</span>
+        <a href="/">Ana sayfa</a> / <a href={`/kategori/${p.group_slug}`}>{labels[p.group_slug]}</a>{subName && <> / <a href={`/kategori/${p.group_slug}/${p.subgroup}`}>{subName}</a></>} / <span>{p.sku}</span>
       </nav>
       <div className="pk-product-top">
         <div className="pk-gallery">

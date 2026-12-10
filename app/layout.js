@@ -2,6 +2,8 @@ import './globals.css';
 import { lastSyncTime, menuGroups } from '@/lib/catalog.js';
 import { currentCustomer } from '@/lib/auth.js';
 import { CartLink } from '@/components/Cart.js';
+import DeptMenu from '@/components/DeptMenu.js';
+import { toDepartments } from '@/lib/departments.js';
 
 export const metadata = {
   metadataBase: new URL(process.env.APP_URL || 'https://pesinkaca.com'),
@@ -41,10 +43,7 @@ export default async function RootLayout({ children }) {
           </div>
           {menu.length > 0 && (
             <nav className="pk-catnav" aria-label="Kategoriler">
-              <div className="pk-wrap pk-catnav-in">
-                <a href="/">Tüm ürünler</a>
-                {menu.map((g) => <a key={g.slug} href={`/kategori/${g.slug}`}>{g.name}</a>)}
-              </div>
+              <DeptMenu depts={toDepartments(menu)} />
             </nav>
           )}
         </header>

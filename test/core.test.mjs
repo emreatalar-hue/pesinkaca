@@ -321,3 +321,46 @@ test('başlığa göre kategori', async () => {
   assert.equal(g('Soğan Dikim Makinesi'), null);
   assert.equal(g('Saman Balya Presi'), null);
 });
+
+test('alt kategoriler', async () => {
+  const { subgroupFor, subgroupName, SUBGROUPS } = await import('../lib/sync/subgroups.js');
+  const s = subgroupFor;
+  assert.equal(s('bilgisayar', 'ASUS GEFORCE ROG-ASTRAL-RTX5090-O32G-GAMING 32GB GDDR7'), 'ekran-karti');
+  assert.equal(s('bilgisayar', 'INTEL CORE CI7 12700 2.1GHZ 25MB 1700P FANSIZ (TRAY)'), 'islemci');
+  assert.equal(s('bilgisayar', '32 GB DDR5 6000MHZ KINGSTON BEAST BLACK EXPO CL30'), 'bellek');
+  assert.equal(s('bilgisayar', '2 TB KINGSTON NV3 M.2 NVME PCIE GEN4'), 'ssd-disk');
+  assert.equal(s('bilgisayar', 'LENOVO NB THINKPAD X9-14 21QA001NTX ULTRA 7 258V 32GB 1TB'), 'dizustu');
+  assert.equal(s('ag-urunleri', 'TP-LINK TL-SG1008D 8 PORT GIGABIT PLASTİK KASA SWITCH'), 'switch');
+  assert.equal(s('ag-urunleri', 'Cat6 UTP Patch Cord LSOH 3m Turuncu'), 'patch-kablo');
+  assert.equal(s('ag-urunleri', 'LC-UPC Pigtail OS1/OS2 1m'), 'fiber');
+  assert.equal(s('yazici-sarf', 'NO 216A KIRMIZI TONER'), 'toner');
+  assert.equal(s('guvenlik-sistemleri', 'HILOOK NVR-104H-D 4 KANAL NETWORK KAYIT CİHAZI'), 'kayit-cihazi');
+  assert.equal(s('kurutma', 'Dalle DFD-06 Freeze Dryer Dondurarak Gıda Kurutma Fırını'), 'freeze-dryer');
+  // Sıra/kapsam hataları için geri dönüş testleri: aksesuarlar ve parçalar ana ürüne düşmemeli.
+  assert.equal(s('bilgisayar', 'ASUS TUF GAMING A620M-PLUS AM5 DDR5 ANAKART'), 'anakart');
+  assert.equal(s('bilgisayar', 'NOTEBOOK ÇANTASI 15.6 SİYAH'), 'canta');
+  assert.equal(s('bilgisayar', 'DEEPCOOL LE720 AIO SIVI SOĞUTMA'), 'sogutma');
+  assert.equal(s('bilgisayar', 'ARCTIC FREEZER 36 CPU COOLER'), 'sogutma');
+  assert.equal(s('bilgisayar', 'SANDISK 64GB USB BELLEK'), 'usb-hafiza');
+  assert.equal(s('bilgisayar', 'APC 650VA KESİNTİSİZ GÜÇ KAYNAĞI'), 'ups');
+  assert.equal(s('bilgisayar', 'HPE PROLIANT ML30 GEN11 TOWER SUNUCU'), 'sunucu');
+  assert.equal(s('bilgisayar', 'KINGSTON 16GB DDR4 3200MHZ NOTEBOOK RAM SODIMM'), 'bellek');
+  assert.equal(s('ag-urunleri', 'ATEN CS22U 2 PORT USB KVM SWITCH'), 'kvm');
+  assert.equal(s('ag-urunleri', 'CAT6 OUTDOOR UTP KABLO 305M'), 'kablo');
+  assert.equal(s('ag-urunleri', 'UGREEN USB-C TO HDMI ADAPTÖR'), 'kablo-adaptor');
+  assert.equal(s('yazici-sarf', 'HP LASERJET PRO M404DN 38 SAYFA/DK LAZER YAZICI'), 'lazer');
+  assert.equal(s('yazici-sarf', 'BROTHER DCP-T420W MÜREKKEP TANKLI YAZICI'), 'murekkep-yazici');
+  assert.equal(s('yazici-sarf', 'CANON LIDE 300 TARAYICI 2400 DPI'), 'tarayici');
+  assert.equal(s('guvenlik-sistemleri', 'HIKVISION DUMAN DEDEKTÖRÜ'), 'yangin');
+  assert.equal(s('guvenlik-sistemleri', 'IP KAMERA ADAPTÖRÜ 12V 2A'), 'kablo-aksesuar');
+  assert.equal(s('elektronik', 'SAMSUNG GALAXY BUDS 3 PRO KULAKLIK'), 'kulaklik-ses');
+  assert.equal(s('gida-isleme', 'UZUN SPAGETTİ MAKARNA MAKİNESİ'), 'makarna-hamur');
+  assert.equal(s('deniz-motoru', 'ePropulsion Spirit 1.0 Batarya'), 'batarya-aksesuar');
+  assert.equal(s('yedek-parca', 'Budama Makası Motoru'), 'budama');
+  assert.equal(s('bilgisayar', 'Bilinmeyen'), 'diger');
+  assert.equal(s('yok-boyle-grup', 'x'), 'diger');
+  assert.equal(subgroupName('ag-urunleri', 'switch'), 'Switch');
+  assert.equal(subgroupName('ag-urunleri', 'diger'), 'Diğer');
+  // Bir grupta aynı alt kategori adresi iki kez tanımlanmamalı.
+  for (const [g, list] of Object.entries(SUBGROUPS)) assert.equal(new Set(list.map((x) => x.slug)).size, list.length, g);
+});
