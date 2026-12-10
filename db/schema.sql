@@ -279,4 +279,10 @@ CREATE TABLE IF NOT EXISTS image_cache (
   fetched_at    timestamptz,
   created_at    timestamptz NOT NULL DEFAULT now()
 );
-CREATE INDEX IF NOT EXISTS image_cache_pending_idx ON image_cache (created_at) WHERE bytes IS NULL AND fail < 3;
+ALTER TABLE image_cache ADD COLUMN IF NOT EXISTS etag text;
+ALTER TABLE image_cache ADD COLUMN IF NOT EXISTS last_modified text;
+ALTER TABLE image_cache ADD COLUMN IF NOT EXISTS checked_at timestamptz;
+-- true: fotoğraf IMAGE_DIR klasöründe dosya olarak duruyor (bytes boş).
+ALTER TABLE image_cache ADD COLUMN IF NOT EXISTS in_file boolean NOT NULL DEFAULT false;
+DROP INDEX IF EXISTS image_cache_pending_idx;
+CREATE INDEX IF NOT EXISTS image_cache_new_idx ON image_cache (created_at) WHERE fetched_at IS NULL AND fail < 3;

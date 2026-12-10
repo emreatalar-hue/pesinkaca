@@ -12,6 +12,10 @@ WORKDIR /app
 # Çalışma belleği: site (NEXT_MEM_MB) + eşitleme işçisi (SYNC_MEM_MB) toplamı 1024 MB sınırının altında kalır.
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 NEXT_MEM_MB=416 SYNC_MEM_MB=288
 COPY --from=build --chown=node:node /app ./
+# Fotoğraf deposu (IMAGE_DIR=/app/storage/img). Easypanel'de /app/storage'a "Volume" (adlandırılmış birim) bağlanır;
+# boş yeni birim bu klasörün içeriğini ve sahipliğini (node) alır. "Bind" bağlamada sahiplik alınmaz: klasör node
+# kullanıcısına yazılabilir değilse fotoğraflar veritabanında kalır (eşitleme günlüğünde UYARI görünür).
+RUN mkdir -p /app/storage/img && chown -R node:node /app/storage
 USER node
 EXPOSE 3000
 CMD ["node", "--max-old-space-size=96", "scripts/start.mjs"]
