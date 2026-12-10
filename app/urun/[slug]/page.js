@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation';
 import { headers } from 'next/headers';
 import { productBySlug, relatedProducts, subgroupName } from '@/lib/catalog.js';
+import { sellerInfo } from '@/lib/shop.js';
+import StickyBuy from '@/components/StickyBuy.js';
 import { Card } from '@/components/Vitrin.js';
 import { priceText } from '@/lib/format.js';
 import { AddToCart } from '@/components/Cart.js';
@@ -31,6 +33,18 @@ export default async function ProductPage({ params }) {
   const related = await relatedProducts(p);
   const subName = p.subgroup && p.subgroup !== 'diger' ? subgroupName(p.group_slug, p.subgroup) : null;
   const nonce = (await headers()).get('x-nonce') || undefined;
+  const seller = sellerInfo();
+  const base = process.env.APP_URL || 'https://pesinkaca.com';
+  const crumbLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { name: 'Ana sayfa', item: `${base}/` },
+      { name: labels[p.group_slug] || p.group_slug, item: `${base}/kategori/${p.group_slug}` },
+      ...(subName ? [{ name: subName, item: `${base}/kategori/${p.group_slug}/${p.subgroup}` }] : []),
+      { name: p.name },
+    ].map((x, i) => ({ '@type': 'ListItem', position: i + 1, ...x })),
+  };
   const price = Number(p.price);
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -53,6 +67,7 @@ export default async function ProductPage({ params }) {
     <div className="pk-wrap pk-product">
       {/* JSON içindeki "<" kaçırılır; ürün metni betik etiketini kapatamaz. */}
       <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbLd).replace(/</g, '\\u003c') }} />
       <nav className="pk-crumbs" aria-label="Konum">
         <a href="/">Ana sayfa</a> / <a href={`/kategori/${p.group_slug}`}>{labels[p.group_slug]}</a>{subName && <> / <a href={`/kategori/${p.group_slug}/${p.subgroup}`}>{subName}</a></>} / <span>{p.sku}</span>
       </nav>
@@ -65,14 +80,21 @@ export default async function ProductPage({ params }) {
         <div className="pk-summary">
           <div className="pk-sku">{labels[p.group_slug]} · Kod: {p.sku}</div>
           <h1>{p.name}</h1>
-          {/* Açıklamalar eşitleme sırasında sanitize-html ile temizlenerek kaydedilir. */}
-          <div className="pk-prose" dangerouslySetInnerHTML={{ __html: p.short_html }} />
-          <div className="pk-pricebox">
+          <div className="pk-pricebox" id="pk-pricebox">
             <div className="pk-price pk-price-lg"><span>{priceText(price)}</span> <small>{p.price_label || 'peşin fiyat'} · kargo ve KDV dahil</small></div>
             <p><span className={`pk-stock pk-static ${p.in_stock ? 'is-in' : 'is-out'}`}>{p.in_stock ? 'Stokta' : 'Stokta yok'}</span></p>
             <AddToCart sku={p.sku} inStock={p.in_stock} />
-            <p className="pk-meta">Ödeme havale / EFT ile alınır · Kargo ücretsiz</p>
+            <ul className="pk-trust">
+              <li>Kargo ücretsiz, faturalı satış</li>
+              <li>Ödeme havale / EFT ile; banka hesapları {seller.title || 'şirketimiz'} adına</li>
+              <li>Teslimattan sonra 14 gün içinde cayma hakkı</li>
+            </ul>
+            {seller.phone && (
+              <p className="pk-meta">Sorunuz mu var? <a href={`tel:${seller.phone.replace(/[^\d+]/g, '')}`}>{seller.phone}</a>{seller.email && <> · <a href={`mailto:${seller.email}`}>{seller.email}</a></>}</p>
+            )}
           </div>
+          {/* Açıklamalar eşitleme sırasında sanitize-html ile temizlenerek kaydedilir. */}
+          <div className="pk-prose" dangerouslySetInnerHTML={{ __html: p.short_html }} />
           {Object.keys(p.attrs || {}).length > 0 && (
             <table className="pk-specs">
               <tbody>
@@ -84,6 +106,7 @@ export default async function ProductPage({ params }) {
           )}
         </div>
       </div>
+      <StickyBuy sku={p.sku} inStock={p.in_stock} price={priceText(price)} />
       <section className="pk-desc">
         <h2>Açıklama</h2>
         <div className="pk-prose" dangerouslySetInnerHTML={{ __html: p.description_html }} />

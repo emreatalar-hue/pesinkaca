@@ -194,3 +194,19 @@ a.pk-chip{display:inline-flex;align-items:center;text-decoration:none}
 .pk-dept-panel a:hover{background:#F1F2EC}
 .pk-dept-panel small{color:var(--pk-mute);font-weight:500}
 @media (max-width:800px){.pk-catnav-in{gap:0}.pk-dept{position:static}.pk-dept-panel{left:16px;right:16px;min-width:0}.pk-dept-panel a{white-space:normal}}
+/* Güven bilgileri, iletişim ve mobil sabit satın alma çubuğu */
+.pk-trust{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;font-size:14px}
+.pk-trust li{padding-left:24px;position:relative}
+.pk-trust li::before{content:"✓";position:absolute;left:4px;color:#1E7B3A;font-weight:700}
+.pk-strip a{color:inherit;font-weight:600}
+.pk-seller{font-style:normal;display:grid;gap:2px}
+.pk-sticky{display:none}
+@media (max-width:600px){
+  .pk-sticky{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--pk-line);box-shadow:0 -6px 20px rgba(20,24,26,.12);transform:translateY(110%);transition:transform .2s}
+  .pk-sticky.is-on{transform:none}
+  body:has(.pk-sticky){padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  .pk-sticky strong{font-size:20px}
+  .pk-sticky .pk-btn{flex:0 0 auto;min-width:150px;text-align:center}
+}
+.pk-steps{margin:12px 0 0;padding-left:22px;display:grid;gap:6px;font-size:14px;color:var(--pk-mute)}
+.pk-steps strong{color:var(--pk-ink)}

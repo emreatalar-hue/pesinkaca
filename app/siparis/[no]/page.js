@@ -7,6 +7,11 @@ import { CopyButton } from '@/components/CopyButton.js';
 
 export const metadata = { title: 'Siparişiniz', robots: { index: false, follow: false }, referrer: 'no-referrer' };
 export const dynamic = 'force-dynamic';
+// Son ödeme tarihi: sipariş tarihi + PAY_DAYS. Tarih okunamazsa boş döner (gün sayısı gösterilir).
+const payByText = (d) => {
+  const t = d ? new Date(d).getTime() + PAY_DAYS * 86400000 : NaN;
+  return Number.isFinite(t) ? new Date(t).toLocaleDateString('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric' }) : '';
+};
 const when = (d) => (d ? new Date(d).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'long', timeStyle: 'short' }) : '');
 
 export default async function OrderPage({ params, searchParams }) {
@@ -18,6 +23,7 @@ export default async function OrderPage({ params, searchParams }) {
   if (!o) notFound();
   const banks = parseBankAccounts();
   const waiting = o.status === 'odeme-bekleniyor';
+  const payBy = waiting ? payByText(o.createdAt) : '';
   const c = o.customer || {};
   return (
     <div className="pk-wrap pk-mid">
@@ -28,7 +34,7 @@ export default async function OrderPage({ params, searchParams }) {
       {waiting && (
         <section className="pk-bank">
           <h2>Havale / EFT ile ödeme</h2>
-          <p>Aşağıdaki hesaba <strong>{priceText(o.total)}</strong> gönderin ve açıklama alanına sipariş numaranızı (<strong>{o.orderNo}</strong>) yazın. Ödemeniz hesabımıza geçince siparişiniz hazırlanır ve kargoya verilir. {PAY_DAYS} gün içinde ödemesi yapılmayan siparişler iptal edilebilir.</p>
+          <p>Aşağıdaki hesaba <strong>{priceText(o.total)}</strong> gönderin ve açıklama alanına sipariş numaranızı (<strong>{o.orderNo}</strong>) yazın. Ödemeniz hesabımıza geçince siparişiniz hazırlanır ve kargoya verilir. {payBy ? <>Ödemenizi <strong>{payBy}</strong> tarihine kadar yapmanızı rica ederiz; bu tarihe kadar ödemesi yapılmayan siparişler iptal edilebilir.</> : `${PAY_DAYS} gün içinde ödemesi yapılmayan siparişler iptal edilebilir.`}</p>
           {banks.length ? (
             <ul className="pk-banklist">
               {banks.map((b) => (

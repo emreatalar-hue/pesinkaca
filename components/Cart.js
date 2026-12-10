@@ -166,7 +166,7 @@ export function CartView({ updated = false }) {
   }, [q, setQty]);
   if (!ready || !q) return <p className="pk-meta">Sepetiniz yükleniyor…</p>;
   if (!q.ok) return <p className="pk-error" role="alert">{q.error}</p>;
-  if (!q.lines.length) return <div className="pk-empty"><p>Sepetiniz boş.</p><a className="pk-btn" href="/">Ürünlere göz atın</a></div>;
+  if (!q.lines.length) return <div className="pk-empty"><p>Sepetiniz boş.</p><a className="pk-btn" href="/">Ürünlere göz atın</a><p className="pk-meta">Aradığınızı bulamadıysanız sayfanın üstündeki arama kutusuna ürün adını ya da kodunu yazın.</p></div>;
   const blocked = q.lines.some((l) => !l.inStock);
   return (
     <>
@@ -178,6 +178,11 @@ export function CartView({ updated = false }) {
       </div>
       <p className="pk-meta">Ödeme yalnızca havale / EFT ile alınır. Gösterilen fiyatlar havale fiyatıdır; kargo ücretsizdir.</p>
       {blocked ? <p className="pk-error">Stokta olmayan ürünleri sepetten çıkarın.</p> : <a className="pk-btn" href="/odeme">Siparişi tamamla</a>}
+      <ol className="pk-steps" aria-label="Havale ile sipariş nasıl tamamlanır">
+        <li><strong>Siparişi oluşturun.</strong> Sipariş numaranız ve şirket banka hesaplarımız gösterilir.</li>
+        <li><strong>Havale / EFT yapın.</strong> Açıklamaya sipariş numaranızı yazın.</li>
+        <li><strong>Kargoya verilir.</strong> Ödeme hesabımıza geçince siparişiniz hazırlanır; durumunu sipariş sayfanızdan izlersiniz.</li>
+      </ol>
     </>
   );
 }
@@ -247,6 +252,11 @@ export function CheckoutForm({ me, open = true }) {
 
         <h2>Ödeme</h2>
         <p className="pk-paynote"><strong>Havale / EFT.</strong> Siparişiniz oluşunca banka hesap bilgilerimiz ve sipariş numaranız gösterilir. Ödemeyi yaparken açıklamaya sipariş numarasını yazmanız yeterlidir.</p>
+        <ol className="pk-steps" aria-label="Havale ile sipariş nasıl tamamlanır">
+          <li><strong>Siparişi oluşturun.</strong> Sipariş numaranız ve şirket banka hesaplarımız gösterilir.</li>
+          <li><strong>Havale / EFT yapın.</strong> Açıklamaya sipariş numaranızı yazın.</li>
+          <li><strong>Kargoya verilir.</strong> Ödeme hesabımıza geçince siparişiniz hazırlanır; durumunu sipariş sayfanızdan izlersiniz.</li>
+        </ol>
         <label className="pk-check pk-consent">
           <input type="checkbox" name="consent" required />
           <span><a href="/on-bilgilendirme" target="_blank">Ön bilgilendirme formunu</a> ve <a href="/mesafeli-satis-sozlesmesi" target="_blank">mesafeli satış sözleşmesini</a> okudum, onaylıyorum. Siparişi tamamladığımda ödeme yükümlülüğü altına girdiğimi biliyorum.</span>

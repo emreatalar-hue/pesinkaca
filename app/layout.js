@@ -4,6 +4,8 @@ import { currentCustomer } from '@/lib/auth.js';
 import { CartLink } from '@/components/Cart.js';
 import DeptMenu from '@/components/DeptMenu.js';
 import { toDepartments } from '@/lib/departments.js';
+import { sellerInfo } from '@/lib/shop.js';
+import { headers } from 'next/headers';
 
 export const metadata = {
   metadataBase: new URL(process.env.APP_URL || 'https://pesinkaca.com'),
@@ -20,12 +22,28 @@ export default async function RootLayout({ children }) {
     menuGroups().catch(() => []),
     currentCustomer().catch(() => null),
   ]);
+  const seller = sellerInfo();
+  const tel = seller.phone.replace(/[^\d+]/g, '');
+  const nonce = (await headers()).get('x-nonce') || undefined;
+  const base = process.env.APP_URL || 'https://pesinkaca.com';
+  // Mağaza bilgisi (arama motorları için): şirket unvanı, adres, telefon ve e-posta.
+  const orgLd = {
+    '@context': 'https://schema.org',
+    '@type': 'OnlineStore',
+    name: 'peşinkaça?',
+    url: base,
+    legalName: seller.title || undefined,
+    telephone: seller.phone || undefined,
+    email: seller.email || undefined,
+    address: seller.address ? { '@type': 'PostalAddress', streetAddress: seller.address, addressCountry: 'TR' } : undefined,
+  };
   const firstName = customer ? String(customer.name || customer.email || '').trim().split(/[\s@]/)[0].slice(0, 24) : '';
   return (
     <html lang="tr">
       <body>
         <div className="pk-strip">
           <span>Tüm fiyatlara kargo ve KDV dahildir</span>
+          {seller.phone && <span>Sorunuz mu var? <a className="pk-strip-tel" href={`tel:${tel}`}>{seller.phone}</a></span>}
           {updated && <span className="pk-strip-hi">Fiyatlar {new Date(updated).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'short', timeStyle: 'short' })} tarihinde güncellendi</span>}
         </div>
         <header className="pk-header">
@@ -47,11 +65,24 @@ export default async function RootLayout({ children }) {
             </nav>
           )}
         </header>
+        <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd).replace(/</g, '\\u003c') }} />
         <main>{children}</main>
         <footer className="pk-footer">
           <div className="pk-wrap">
             <strong>peşinkaça?</strong>
             <span>Tüm fiyatlara kargo ve KDV dahildir. Ödeme havale / EFT ile alınır.</span>
+            {seller.title && (
+              <address className="pk-seller">
+                <span>{seller.title}</span>
+                {seller.address && <span>{seller.address}</span>}
+                <span>
+                  {seller.phone && <a href={`tel:${tel}`}>{seller.phone}</a>}
+                  {seller.phone && seller.email && ' · '}
+                  {seller.email && <a href={`mailto:${seller.email}`}>{seller.email}</a>}
+                </span>
+                {seller.taxOffice && seller.taxNo && <span>{seller.taxOffice} V.D. · {seller.taxNo}</span>}
+              </address>
+            )}
             <span><a href="/on-bilgilendirme">Ön bilgilendirme formu</a> · <a href="/mesafeli-satis-sozlesmesi">Mesafeli satış sözleşmesi</a> · <a href="/kvkk">KVKK aydınlatma metni</a></span>
           </div>
         </footer>
