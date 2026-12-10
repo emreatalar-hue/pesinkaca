@@ -557,3 +557,34 @@ test('ürün karşılaştırma: liste, istek ve tablo satırları', async () => 
   assert.equal(differs(['1']), false, 'tek ürün varken fark vurgulanmaz');
   assert.deepEqual(attrRows([{ attrs: null }, {}]), []);
 });
+
+test('dalle: havale fiyatı ve eşleme', async () => {
+  const { fetchDalleProducts, matchDalle, modelCodes } = await import('../lib/sync/dalle.js');
+  assert.deepEqual(modelCodes('Dalle BY1145-X Meyve'), ['BY1145X']);
+  assert.deepEqual(modelCodes('Dalle DZ-400/2SD Profesyonel'), ['DZ400/2SD']);
+  const p = (id, sku, name, kurus, stock = true) => ({ id, sku, name, permalink: `https://www.dalle.com.tr/urun/${id}/`, is_in_stock: stock, prices: { price: String(kurus), currency_minor_unit: 2, currency_code: 'TRY' } });
+  const list = [
+    p(1, '1727552117', 'Dalle SS-116H Paslanmaz 116 Tepsi', 19084000),
+    p(2, '10654961', 'Dalle SS-06A Paslanmaz &#8211; Airfryer Hediyeli', 1144000),
+    p(3, '4181622', 'Dalle SS-06A Paslanmaz 6 Tepsili', 1101360),
+    p(4, '45140072451117', 'Dalle SS-06 Meyve Kurutma Makinası Paslanmaz Tepsi 30&#215;28 cm', 59800),
+    { ...p(5, '999', 'Dalle SS-06 Varyasyonlu', 50000), prices: { price: '50000', currency_minor_unit: 2, currency_code: 'TRY', price_range: { min_amount: '50000', max_amount: '90000' } } },
+    ...Array.from({ length: 8 }, (_, i) => p(10 + i, `X${i}`, `Dalle ZZ-${i}0 Kurutucu`, 100000)),
+  ];
+  const theirs = await fetchDalleProducts({ fetchImpl: async () => ({ ok: true, json: async () => list }) });
+  const { prices, unmatched } = matchDalle(
+    [
+      { sku: 'PRS1727552117', name: 'Dalle SS-116H Paslanmaz' },
+      { sku: 'ATALARSS-116H', name: 'Dalle SS-116H Paslanmaz 116 tepsi ATALARSS-116H' },
+      { sku: 'SS-06A', name: 'Dalle SS-06A Ev Tipi 6 Tepsili' },
+      { sku: 'SS-06', name: 'Dalle SS-06 6 Paslanmaz Çelik Tepsili Kurutucu' },
+    ],
+    theirs,
+    5
+  );
+  assert.equal(prices.get('PRS1727552117').price, 181298);
+  assert.equal(prices.get('ATALARSS-116H').listPrice, 190840);
+  assert.equal(prices.get('SS-06A').price, 10462.92);
+  assert.deepEqual(unmatched, ['SS-06']); // yedek tepsiyle ve varyasyonlu ürünle eşleşmez
+  assert.ok(!theirs.some((t) => t.sku === '999'), 'varyasyonlu ürün alınmaz');
+});
