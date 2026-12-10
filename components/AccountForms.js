@@ -91,7 +91,7 @@ export function AdminTools({ rules, myIp, envRules }) {
     setMsg('Çalışıyor…');
     const r = await post('/api/admin/' + action, data);
     if (r.ok && action !== 'sync') return window.location.reload();
-    setMsg(r.ok ? 'Eşitleme tamamlandı. Sayfayı yenileyin.' : r.error);
+    setMsg(r.ok ? 'Eşitleme isteği alındı; bir dakika içinde başlar ve birkaç dakika sürer. Sonucu "Son eşitleme" bölümünde görürsünüz.' : r.error);
   }
   return (
     <div>

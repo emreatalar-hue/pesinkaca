@@ -19,4 +19,6 @@ export default {
     ];
   },
   serverExternalPackages: ['pg', 'sanitize-html'],
+  // Düşük bellekli sunucuda derleme: tek işçi ve webpack bellek iyileştirmeleri.
+  experimental: { webpackMemoryOptimizations: true, cpus: 1, workerThreads: false },
 };

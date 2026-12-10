@@ -168,3 +168,10 @@ ALTER TABLE orders ADD COLUMN IF NOT EXISTS tracking text;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now();
 CREATE INDEX IF NOT EXISTS orders_user ON orders (user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS orders_created ON orders (created_at DESC);
+
+-- Yönetici panelinden istenen elle eşitleme: web süreci yalnızca istek yazar, eşitlemeyi işçi süreci yapar.
+CREATE TABLE IF NOT EXISTS sync_requests (
+  id           bigserial PRIMARY KEY,
+  requested_at timestamptz NOT NULL DEFAULT now(),
+  taken_at     timestamptz
+);

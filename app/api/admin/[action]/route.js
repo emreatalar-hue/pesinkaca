@@ -4,7 +4,6 @@ import { adminState } from '@/lib/auth.js';
 import { query, one } from '@/lib/db.js';
 import { sameOrigin, readJson, audit } from '@/lib/security.js';
 import { parseRule, ipMatches } from '@/lib/ip.js';
-import { syncAll } from '@/lib/sync/run.js';
 import { setOrderStatus } from '@/lib/shop.js';
 import { STATUS, ORDER_NO_RE } from '@/lib/shop-rules.js';
 
@@ -70,12 +69,10 @@ export async function POST(request, { params }) {
   }
 
   if (action === 'sync') {
+    // Eşitleme web sürecinde çalıştırılmaz (büyük listeler sitenin belleğini doldurmasın); işçi süreci bir dakika içinde başlatır.
     audit('sync_manual', { kind: 'admin', id: st.admin.id, ip: st.ip });
-    try {
-      return NextResponse.json({ ok: true, stats: await syncAll(() => {}) });
-    } catch (err) {
-      return fail(500, `Eşitleme tamamlanamadı: ${err.message}`);
-    }
+    await query('INSERT INTO sync_requests DEFAULT VALUES');
+    return NextResponse.json({ ok: true });
   }
 
   return fail(404, 'Bulunamadı.');

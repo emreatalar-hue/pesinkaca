@@ -1,5 +1,5 @@
 // Eşitleme işçisi. "--once": tek sefer çalışır. Aksi halde SYNC_INTERVAL_MIN (varsayılan 60) dakikada bir tekrarlar.
-import { pool } from '../lib/db.js';
+import { pool, query } from '../lib/db.js';
 import { syncAll } from '../lib/sync/run.js';
 import { applyManualDescriptions, rewriteBatch } from '../lib/rewrite.js';
 
@@ -26,7 +26,27 @@ await run();
 if (once) {
   await pool().end();
 } else {
-  setInterval(run, minutes * 60_000);
+  let running = false;
+  const guarded = async () => {
+    if (running) return;
+    running = true;
+    try {
+      await run();
+    } finally {
+      running = false;
+    }
+  };
+  setInterval(guarded, minutes * 60_000);
+  // Yönetici panelinden istenen elle eşitleme: dakikada bir bekleyen istek var mı bakılır.
+  setInterval(async () => {
+    if (running) return;
+    try {
+      const r = await query('UPDATE sync_requests SET taken_at = now() WHERE taken_at IS NULL RETURNING id');
+      if (r.rowCount) await guarded();
+    } catch (err) {
+      console.error(`[sync ${stamp()}] ${err.message}`);
+    }
+  }, 60_000);
   // Özgün açıklamalar: API anahtarı tanımlıysa 5 dakikada bir küçük gruplar hâlinde yazılır.
   let busy = false;
   setInterval(async () => {
