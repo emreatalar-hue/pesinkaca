@@ -1,6 +1,7 @@
 import Vitrin from '@/components/Vitrin.js';
 import { groupLabels } from '@/lib/catalog.js';
 import groups from '@/lib/sync/groups.js';
+import subTexts from '@/data/subgroup-texts.json';
 
 const allLabels = Object.fromEntries(groups.map((g) => [g.slug, g.name]));
 
@@ -28,7 +29,12 @@ export default function CategoryView({ data }) {
         )}
         {/* Kategori yazısı yalnızca yönetici ya da eşitleme tarafından yazılır ve kayıt sırasında temizlenir. */}
         {!sub && <div className="pk-prose" dangerouslySetInnerHTML={{ __html: category.description_html }} />}
-        {sub && <p>{category.name} kategorisinde {sub.name.toLocaleLowerCase('tr-TR')} ürünleri. Tüm fiyatlara kargo ve KDV dahildir.</p>}
+        {sub && (
+          <div className="pk-prose">
+            {Object.hasOwn(subTexts, category.slug) && Object.hasOwn(subTexts[category.slug], sub.slug) && <p>{subTexts[category.slug][sub.slug]}</p>}
+            <p>Sayfadaki tüm fiyatlara kargo ve KDV dahildir; gördüğünüz tutar ödeyeceğiniz tutardır.</p>
+          </div>
+        )}
       </section>
       <Vitrin rows={rows} labels={{ ...groupLabels, ...allLabels }} showGroups={false} mixedLabel="Önerilen" />
     </>

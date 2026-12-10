@@ -8,7 +8,7 @@ const allLabels = Object.fromEntries(groups.map((g) => [g.slug, g.name]));
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const name = allLabels[slug];
+  const name = Object.hasOwn(allLabels, slug) ? allLabels[slug] : null;
   return name ? { title: `${name} fiyatları`, description: `${name}: kargo ve KDV dahil güncel peşin fiyatlar.`, alternates: { canonical: `/kategori/${slug}` } } : {};
 }
 
