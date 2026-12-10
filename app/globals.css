@@ -52,7 +52,7 @@ code{background:#fff;border:1px solid var(--pk-line);border-radius:6px;padding:1
 .pk-desc{background:#fff;border:1px solid var(--pk-line);border-radius:14px;padding:8px 28px 28px;margin-top:32px}
 .pk-vitrin{--pk-ink:#14181A;--pk-accent:#FFD60A;--pk-line:#DDE0D8;--pk-mute:#4A5357;color:var(--pk-ink);max-width:1320px;margin:0 auto;padding:16px}
 .pk-vitrin *{box-sizing:border-box}
-.pk-bar{background:#fff;border:1px solid var(--pk-line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;position:sticky;top:0;z-index:5}
+.pk-bar{background:#fff;border:1px solid var(--pk-line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .pk-chips,.pk-bands{display:flex;flex-wrap:wrap;gap:8px}
 .pk-chip,.pk-band{min-height:44px;padding:0 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;background:#fff;color:var(--pk-ink)}
 .pk-chip{border:1.5px solid var(--pk-ink);border-radius:22px}
