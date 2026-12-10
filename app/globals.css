@@ -211,3 +211,35 @@ a.pk-chip{display:inline-flex;align-items:center;text-decoration:none}
 .pk-steps{margin:12px 0 0;padding-left:22px;display:grid;gap:6px;font-size:14px;color:var(--pk-mute)}
 .pk-steps strong{color:var(--pk-ink)}
 .pk-wa{font-weight:700;color:#1E7B3A}
+/* Soru-cevap, stok/fiyat bildirimi, kurumsal teklif ve kupon */
+.pk-hp{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+.pk-alertbox{background:#fff;border:1px solid var(--pk-line);border-radius:14px;padding:12px 16px;font-size:14px}
+.pk-alertbox p{margin:0}
+.pk-alertbox p+p{margin-top:6px}
+.pk-alertbox .pk-link{font-weight:600;min-height:32px}
+.pk-b2b{margin:0}
+.pk-b2b a,.pk-b2b .pk-link{font-weight:600}
+.pk-b2b .pk-link{min-height:32px}
+.pk-qa-list{list-style:none;margin:0 0 20px;padding:0;border-top:1px solid var(--pk-line)}
+.pk-qa-list li{padding:14px 0;border-bottom:1px solid var(--pk-line)}
+.pk-qa-list p{margin:0}
+.pk-qa-q,.pk-qa-a{white-space:pre-line;overflow-wrap:anywhere}
+.pk-qa-meta{font-size:13px;color:var(--pk-mute);margin:2px 0 8px!important}
+.pk-qa-a{background:#F6F7F3;border-left:3px solid var(--pk-accent);border-radius:0 8px 8px 0;padding:8px 12px}
+.pk-qa-form{max-width:640px}
+.pk-qa-form h3{margin:8px 0 0;font-size:17px}
+.pk-subtotal{display:flex;justify-content:space-between;gap:12px;font-size:15px;margin:4px 0}
+.pk-discount{color:#1E7B3A;font-weight:600}
+.pk-coupon{display:flex;flex-direction:column;gap:6px;margin:4px 0 12px;font-size:14px}
+.pk-coupon label{font-weight:600}
+.pk-coupon-row{display:flex;gap:8px}
+.pk-coupon-row input{flex:1 1 auto;min-width:0;height:44px;border:1.5px solid #C9CDC3;border-radius:10px;padding:0 12px;font:inherit;text-transform:uppercase;background:#fff}
+.pk-coupon-row button{min-height:44px;border-radius:10px;border:1.5px solid var(--pk-ink);background:#fff;color:var(--pk-ink);font:inherit;font-weight:700;cursor:pointer;padding:0 16px}
+.pk-coupon-row button:disabled{opacity:.55;cursor:not-allowed}
+.pk-coupon-ok{margin:0;color:#1E7B3A;font-weight:600}
+.pk-coupons{font-size:14px}
+.pk-coupons thead th{color:var(--pk-ink);font-weight:700}
+.pk-coupon-new{max-width:520px;margin-top:12px}
+.pk-coupon-new h3{margin:0;font-size:17px}
+@media (max-width:600px){.pk-coupons{display:block;overflow-x:auto}}
+.pk-coupons th{width:auto}

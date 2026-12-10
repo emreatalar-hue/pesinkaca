@@ -9,6 +9,8 @@ import { priceText } from '@/lib/format.js';
 import { AddToCart } from '@/components/Cart.js';
 import SafeImg from '@/components/SafeImg.js';
 import groups from '@/lib/sync/groups.js';
+import { AlertForm, QuestionForm } from '@/components/ProductForms.js';
+import { publicQuestions } from '@/lib/engage.js';
 
 export const dynamic = 'force-dynamic';
 const labels = Object.fromEntries(groups.map((g) => [g.slug, g.name]));
@@ -32,6 +34,8 @@ export default async function ProductPage({ params }) {
   const p = await load(slug);
   if (!p) notFound();
   const related = await relatedProducts(p);
+  // Soru-cevap tablosu okunamazsa (ör. şema henüz uygulanmadıysa) ürün sayfası yine açılır.
+  const questions = await publicQuestions(p.id).catch(() => []);
   const subName = p.subgroup && p.subgroup !== 'diger' ? subgroupName(p.group_slug, p.subgroup) : null;
   const nonce = (await headers()).get('x-nonce') || undefined;
   const seller = sellerInfo();
@@ -99,6 +103,8 @@ export default async function ProductPage({ params }) {
               </p>
             )}
           </div>
+          <AlertForm slug={p.slug} inStock={p.in_stock} />
+          <p className="pk-meta pk-b2b"><a href={`/teklif?urun=${encodeURIComponent(p.slug)}`}>Kurumsal / toplu alım için teklif isteyin</a></p>
           {/* Açıklamalar eşitleme sırasında sanitize-html ile temizlenerek kaydedilir. */}
           <div className="pk-prose" dangerouslySetInnerHTML={{ __html: p.short_html }} />
           {Object.keys(p.attrs || {}).length > 0 && (
@@ -116,6 +122,23 @@ export default async function ProductPage({ params }) {
       <section className="pk-desc">
         <h2>Açıklama</h2>
         <div className="pk-prose" dangerouslySetInnerHTML={{ __html: p.description_html }} />
+      </section>
+      <section className="pk-desc pk-qa" id="sorular">
+        <h2>Soru ve cevaplar</h2>
+        {questions.length ? (
+          <ul className="pk-qa-list">
+            {questions.map((q) => (
+              <li key={q.id}>
+                <p className="pk-qa-q"><strong>Soru:</strong> {q.question}</p>
+                <p className="pk-qa-meta">{q.display_name || 'Ziyaretçi'} · {new Date(q.created_at).toLocaleDateString('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                <p className="pk-qa-a"><strong>Cevap:</strong> {q.answer}</p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="pk-meta">Bu ürün hakkında henüz yayınlanmış soru yok. İlk soruyu siz sorun.</p>
+        )}
+        <QuestionForm slug={p.slug} />
       </section>
       {related.length > 0 && (
         <section>

@@ -65,24 +65,40 @@ async function post(url, data) {
   }
 }
 
-/** Sepetteki ürünleri sunucudaki güncel fiyat ve stokla getirir. */
-export function useQuote(items, ready) {
+/** Sepetteki ürünleri sunucudaki güncel fiyat ve stokla getirir. Kupon kodu verilirse indirimi de sunucu hesaplar. */
+export function useQuote(items, ready, coupon = '') {
   const [q, setQ] = useState(null);
   const sig = JSON.stringify(items);
   useEffect(() => {
     if (!ready) return;
     if (!items.length) {
-      setQ({ ok: true, lines: [], total: 0, missing: [] });
+      setQ({ ok: true, lines: [], subtotal: 0, discount: 0, total: 0, missing: [] });
       return;
     }
     let live = true;
-    post('/api/shop/quote', { items }).then((r) => live && setQ(r));
+    // forCoupon: yanıtın hangi kupon koduyla hesaplandığı (yanıt gelene kadar eski tutarla sipariş verilmesin).
+    post('/api/shop/quote', coupon ? { items, coupon } : { items }).then((r) => live && setQ({ ...r, forCoupon: coupon }));
     return () => {
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sig, ready]);
+  }, [sig, ready, coupon]);
   return q;
+}
+
+/** Toplam satırları: kupon uygulandıysa ara toplam ve indirim ayrıca gösterilir. */
+function Totals({ q }) {
+  return (
+    <>
+      {q.discount > 0 && (
+        <>
+          <div className="pk-subtotal"><span>Ara toplam</span><span>{priceText(q.subtotal)}</span></div>
+          <div className="pk-subtotal pk-discount"><span>Kupon indirimi ({q.coupon})</span><span>-{priceText(q.discount)}</span></div>
+        </>
+      )}
+      <div className="pk-total"><span>Toplam (kargo ve KDV dahil)</span><strong>{priceText(q.total)}</strong></div>
+    </>
+  );
 }
 
 export function CartLink() {
@@ -172,10 +188,7 @@ export function CartView({ updated = false }) {
     <>
       {updated && <p className="pk-error" role="alert">Sepetinizdeki fiyat ya da stok bilgisi güncellendi. Lütfen yeni tutarı kontrol edip siparişi yeniden tamamlayın.</p>}
       <Lines q={q} setQty={setQty} editable />
-      <div className="pk-total">
-        <span>Toplam (kargo ve KDV dahil)</span>
-        <strong>{priceText(q.total)}</strong>
-      </div>
+      <Totals q={q} />
       <p className="pk-meta">Ödeme yalnızca havale / EFT ile alınır. Gösterilen fiyatlar havale fiyatıdır; kargo ücretsizdir.</p>
       {blocked ? <p className="pk-error">Stokta olmayan ürünleri sepetten çıkarın.</p> : <a className="pk-btn" href="/odeme">Siparişi tamamla</a>}
       <ol className="pk-steps" aria-label="Havale ile sipariş nasıl tamamlanır">
@@ -191,7 +204,9 @@ const CITIES = ['Adana','Adıyaman','Afyonkarahisar','Ağrı','Aksaray','Amasya'
 
 export function CheckoutForm({ me, open = true }) {
   const { items, ready } = useCart();
-  const q = useQuote(items, ready);
+  const [coupon, setCoupon] = useState(''); // sunucuya gönderilen kod; indirimi sunucu hesaplar
+  const [code, setCode] = useState('');
+  const q = useQuote(items, ready, coupon);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [invoice, setInvoice] = useState('bireysel');
@@ -206,10 +221,17 @@ export function CheckoutForm({ me, open = true }) {
     setBusy(true);
     setError('');
     const f = Object.fromEntries(new FormData(e.currentTarget));
-    const r = await post('/api/shop/order', { items, expectedTotal: q.total, customer: { ...f, invoice, consent: f.consent === 'on' } });
+    const r = await post('/api/shop/order', { items, expectedTotal: q.total, coupon: q.coupon || undefined, customer: { ...f, invoice, consent: f.consent === 'on' } });
     if (r.ok) {
       clearCart();
       window.location.href = r.url;
+      return;
+    }
+    if (r.coupon) {
+      // Kupon bu arada geçersizleşti: kupon kaldırılır, tutar yeniden hesaplanır, müşteri yeni tutarı görüp tekrar onaylar.
+      setCoupon('');
+      setBusy(false);
+      setError(r.error);
       return;
     }
     if (r.refresh) {
@@ -263,12 +285,28 @@ export function CheckoutForm({ me, open = true }) {
         </label>
         <p className="pk-meta">Kişisel verileriniz siparişinizin teslimi ve faturalandırılması için işlenir. Ayrıntılar: <a href="/kvkk" target="_blank">KVKK aydınlatma metni</a>.</p>
         {error && <p className="pk-error" role="alert">{error}</p>}
-        <button disabled={busy}>{busy ? 'Sipariş oluşturuluyor…' : 'Siparişi tamamla'}</button>
+        <button disabled={busy || (q.forCoupon ?? '') !== coupon}>{busy ? 'Sipariş oluşturuluyor…' : 'Siparişi tamamla'}</button>
       </form>
       <aside className="pk-summary-box">
         <h2>Sipariş özeti</h2>
         <Lines q={q} editable={false} />
-        <div className="pk-total"><span>Toplam (kargo ve KDV dahil)</span><strong>{priceText(q.total)}</strong></div>
+        <form
+          className="pk-coupon"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setError('');
+            setCoupon(code.trim());
+          }}
+        >
+          <label htmlFor="pk-coupon-code">Kupon kodu</label>
+          <div className="pk-coupon-row">
+            <input id="pk-coupon-code" value={code} maxLength={30} autoComplete="off" autoCapitalize="characters" spellCheck={false} onChange={(e) => setCode(e.target.value)} />
+            <button type="submit" disabled={!code.trim()}>Uygula</button>
+          </div>
+          {coupon && q.coupon && <p className="pk-coupon-ok" role="status">{q.coupon} kodu uygulandı. <button type="button" className="pk-link" onClick={() => { setCoupon(''); setCode(''); }}>Kaldır</button></p>}
+          {coupon && q.couponError && <p className="pk-error" role="alert">{q.couponError} Kupon uygulanmadı; aşağıdaki toplam indirimsizdir. <button type="button" className="pk-link" onClick={() => { setCoupon(''); setCode(''); }}>Temizle</button></p>}
+        </form>
+        <Totals q={q} />
         <a href="/sepet" className="pk-link">Sepeti düzenle</a>
       </aside>
     </div>

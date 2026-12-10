@@ -15,7 +15,7 @@ export default {
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
-      { source: '/:section(admin|api|hesap|giris|kayit|sepet|odeme|siparis)/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
+      { source: '/:section(admin|api|hesap|giris|kayit|sepet|odeme|siparis|bildirim)/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
     ];
   },
   serverExternalPackages: ['pg', 'sanitize-html'],

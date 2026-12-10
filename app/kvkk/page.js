@@ -13,8 +13,9 @@ export default function Kvkk() {
       {complete ? <table className="pk-specs"><tbody>{rows.map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td>{v}</td></tr>)}</tbody></table> : <p className="pk-error">Veri sorumlusu bilgileri güncelleniyor.</p>}
       <h2>İşlenen veriler ve amaç</h2>
       <p>Sipariş sırasında verdiğiniz ad soyad, telefon, e-posta, teslimat adresi, varsa fatura bilgileri ve sipariş notu; siparişinizin alınması, ödemenin eşleştirilmesi, ürünün teslimi, faturalandırma, yasal saklama yükümlülükleri ve sizinle siparişiniz hakkında iletişim amaçlarıyla işlenir. Üye olmanız hâlinde ayrıca hesap bilgileriniz hesabınızın yönetimi için işlenir.</p>
+      <p>Ürün sorusu sorduğunuzda yazdığınız soru ve isteğe bağlı görünen adınız, cevaplanıp onaylandıktan sonra ürün sayfasında yayınlanır; e-posta adresiniz yayınlanmaz, yalnızca cevabı size bildirmek için şifreli tutulur ve bildirim gönderilince silinir. Stok ya da fiyat bildirimi için verdiğiniz e-posta adresi yalnızca bu bildirimi bir kez göndermek için şifreli tutulur; bildirim gönderilince silinir, kayıt en geç 180 gün sonra kendiliğinden silinir ve e-postadaki bağlantıyla dilediğiniz an silebilirsiniz. Kurumsal teklif formunda verdiğiniz firma adı, yetkili adı, telefon, e-posta ve not, teklif hazırlanması ve sizinle iletişime geçilmesi için şifreli olarak işlenir.</p>
       <h2>Hukuki sebep</h2>
-      <p>Verileriniz, KVKK'nın 5. maddesinin 2. fıkrasındaki sözleşmenin kurulması ve ifası, hukuki yükümlülüğün yerine getirilmesi ve meşru menfaat hukuki sebeplerine dayanılarak işlenir.</p>
+      <p>Verileriniz, KVKK'nın 5. maddesinin 2. fıkrasındaki sözleşmenin kurulması ve ifası, hukuki yükümlülüğün yerine getirilmesi ve meşru menfaat hukuki sebeplerine dayanılarak; ürün sorusu, stok/fiyat bildirimi ve teklif formlarında ise açık rızanıza dayanılarak işlenir.</p>
       <h2>Aktarım</h2>
       <p>Verileriniz yalnızca siparişinizin teslimi için kargo firmasıyla, faturalandırma ve yasal yükümlülükler için yetkili kamu kurumlarıyla ve hizmet aldığımız barındırma sağlayıcısıyla, amaçla sınırlı olarak paylaşılır.</p>
       <h2>Saklama ve güvenlik</h2>

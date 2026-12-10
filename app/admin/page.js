@@ -7,6 +7,10 @@ import AdminOrders from '@/components/AdminOrders.js';
 import { adminOrders, orderCounts } from '@/lib/shop.js';
 import { STATUS, parseBankAccounts, bankEnvInvalid } from '@/lib/shop-rules.js';
 import { sellerLines } from '@/lib/legal.js';
+import { AdminQuestions, AdminQuoteRequests, AdminCoupons } from '@/components/AdminEngage.js';
+import { adminQuestions, adminQuoteRequests } from '@/lib/engage.js';
+import { adminCoupons } from '@/lib/coupons.js';
+import { mailConfigured } from '@/lib/mailer.js';
 
 export const metadata = { title: 'Yönetim paneli', robots: { index: false, follow: false } };
 const when = (d) => (d ? new Date(d).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' }) : '-');
@@ -26,6 +30,10 @@ export default async function AdminPage({ searchParams }) {
   const sync = await one('SELECT started_at, finished_at, ok, log FROM sync_runs ORDER BY id DESC LIMIT 1');
   const rules = await many('SELECT id, rule, note FROM admin_ip_allowlist ORDER BY id');
   const log = await many('SELECT at, actor_kind, action, ip FROM audit_log ORDER BY id DESC LIMIT 25');
+  const questions = await adminQuestions();
+  const quoteRequests = await adminQuoteRequests();
+  const coupons = await adminCoupons();
+  const newQuotes = quoteRequests.filter((r) => r.status === 'yeni').length;
   return (
     <div className="pk-wrap">
       <h1>Yönetim paneli</h1>
@@ -41,6 +49,13 @@ export default async function AdminPage({ searchParams }) {
         <a className={`pk-chip ${durum === 'tumu' ? 'is-on' : ''}`} href="/admin?durum=tumu">Tümü</a>
       </nav>
       <AdminOrders orders={JSON.parse(JSON.stringify(orders))} />
+      {!mailConfigured() && <p className="pk-error">SMTP ayarlı değil: sipariş, soru, teklif ve stok/fiyat bildirim e-postaları gönderilmiyor (kayıtlar saklanır; ayar yapılınca gönderilir).</p>}
+      <h2>Ürün soruları ({questions.pending.length})</h2>
+      <AdminQuestions {...JSON.parse(JSON.stringify(questions))} />
+      <h2>Teklif talepleri ({newQuotes})</h2>
+      <AdminQuoteRequests requests={JSON.parse(JSON.stringify(quoteRequests))} />
+      <h2>Kuponlar</h2>
+      <AdminCoupons coupons={JSON.parse(JSON.stringify(coupons))} />
       <h2>Ürünler</h2>
       <p><strong>{counts.total}</strong> ürün · <strong>{counts.stock}</strong> stokta · <strong>{counts.home}</strong> ana sayfada</p>
       <p>Özgün açıklama: <strong>{counts.rewritten}</strong> ürün yazıldı, <strong>{counts.total - counts.rewritten}</strong> ürün kaynak açıklamasıyla duruyor.{process.env.ANTHROPIC_API_KEY ? '' : ' Otomatik yazım kapalı (API anahtarı tanımlı değil).'}</p>

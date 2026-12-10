@@ -376,3 +376,136 @@ test('vitrin satırlarını sıkıştırma ve iletişim bağlantıları', async 
   assert.equal(telHref('+90 (232) 504 86 33'), 'tel:+902325048633');
   assert.equal(waHref(''), '');
 });
+
+test('ürün sorusu, bildirim ve teklif formları', async () => {
+  const { validateQuestion, validateAlert, validateQuoteRequest, alertKindFor, priceDropped, validToken, cleanAnswer } = await import('../lib/engage-rules.js');
+  const q = { slug: 'urun-1', name: ' Ayşe  K. ', email: ' Ayse@Example.com ', question: 'Bu ürünün\r\n\r\n\r\nmotor gücü nedir?', consent: true };
+  const ok = validateQuestion(q);
+  assert.equal(ok.error, undefined);
+  assert.equal(ok.value.name, 'Ayşe K.');
+  assert.equal(ok.value.email, 'ayse@example.com');
+  assert.equal(ok.value.question, 'Bu ürünün\n\nmotor gücü nedir?', 'satır sonları korunur, fazla boş satır atılır');
+  assert.match(validateQuestion({ ...q, question: 'kısa' }).error, /en az 10/);
+  assert.match(validateQuestion({ ...q, question: 'x'.repeat(501) }).error, /en fazla 500/);
+  assert.match(validateQuestion({ ...q, email: 'yok' }).error, /e-posta/);
+  assert.match(validateQuestion({ ...q, consent: 'on' }).error, /KVKK/);
+  assert.match(validateQuestion({ ...q, slug: '../x' }).error, /Ürün/);
+  assert.match(validateQuestion({ ...q, question: 'Ucuzunu www.ornek.com adresinde buldum' }).error, /web adresi/);
+  assert.equal(validateQuestion({ ...q, name: 'x'.repeat(80) }).value.name.length, 40);
+  assert.equal(validateQuestion({ ...q, question: '<script>alert(1)</script> nedir bu ürün' }).value.question.includes('<'), false);
+  assert.equal(cleanAnswer(' ').error !== undefined, true);
+  assert.equal(cleanAnswer('Evet, 2 yıl garantilidir.').value, 'Evet, 2 yıl garantilidir.');
+
+  assert.equal(validateAlert({ slug: 'a', email: 'a@b.co', consent: true }).value.email, 'a@b.co');
+  assert.match(validateAlert({ slug: 'a', email: 'a@b.co' }).error, /KVKK/);
+  assert.equal(alertKindFor(false), 'stok');
+  assert.equal(alertKindFor(true), 'fiyat');
+  assert.equal(priceDropped(990, 1000), true, 'tam %1 düşüş');
+  assert.equal(priceDropped(990.01, 1000), false);
+  assert.equal(priceDropped('9900.00', '10000.00'), true, 'veritabanından gelen metin değerler');
+  assert.equal(priceDropped(1000, 1000), false);
+  assert.equal(priceDropped(0, 1000), false);
+  assert.equal(validToken('a'.repeat(43)), true);
+  assert.equal(validToken('kısa'), false);
+  assert.equal(validToken({}), false);
+
+  const t = { company: 'Örnek Tarım Ltd', name: 'Ali Veli', phone: '0532 123 45 67', email: 'ali@ornek.com', quantity: '25', note: 'Teslim İzmir', consent: true, slug: 'urun-1' };
+  const tv = validateQuoteRequest(t);
+  assert.equal(tv.error, undefined);
+  assert.equal(tv.value.phone, '05321234567');
+  assert.equal(tv.value.quantity, 25);
+  assert.match(validateQuoteRequest({ ...t, quantity: '0' }).error, /Adet/);
+  assert.match(validateQuoteRequest({ ...t, phone: '123' }).error, /telefon/);
+  assert.equal(validateQuoteRequest({ ...t, slug: 'BOZUK slug' }).value.slug, '', 'geçersiz ürün adresi atılır');
+});
+
+test('kupon: kod, indirim hesabı ve yönetici formu', async () => {
+  const { normalizeCouponCode, couponDiscount, validateCouponInput, parseIstanbulLocal, splitDiscount } = await import('../lib/engage-rules.js');
+  assert.equal(normalizeCouponCode(' yılbaşı10 '), 'YILBASI10');
+  assert.equal(normalizeCouponCode('indirim-25'), 'INDIRIM-25');
+  assert.equal(normalizeCouponCode('ab'), null);
+  assert.equal(normalizeCouponCode("x' OR 1=1"), null);
+  const now = new Date('2026-12-10T12:00:00Z');
+  const c = { active: true, kind: 'yuzde', value: '10.00', min_total: '0', starts_at: null, ends_at: null, max_uses: null, used_count: 0 };
+  assert.deepEqual(couponDiscount(c, 1234.56, now), { subtotal: 1234.56, discount: 123.46, total: 1111.1 });
+  assert.equal(couponDiscount({ ...c, value: '80' }, 1000, now).discount, 500, 'yüzde en fazla %50');
+  assert.deepEqual(couponDiscount({ ...c, kind: 'tutar', value: '1500' }, 1000, now), { subtotal: 1000, discount: 1000, total: 0 }, 'indirim ara toplamı aşmaz');
+  assert.equal(couponDiscount({ ...c, kind: 'tutar', value: '250.5' }, 999.99, now).total, 749.49);
+  assert.match(couponDiscount({ ...c, active: false }, 1000, now).error, /geçersiz/);
+  assert.match(couponDiscount(null, 1000, now).error, /geçersiz/);
+  assert.match(couponDiscount({ ...c, starts_at: '2026-12-11T00:00:00Z' }, 1000, now).error, /henüz/);
+  assert.match(couponDiscount({ ...c, ends_at: '2026-12-10T12:00:00Z' }, 1000, now).error, /süresi/);
+  assert.match(couponDiscount({ ...c, max_uses: 5, used_count: 5 }, 1000, now).error, /hakkı/);
+  assert.equal(couponDiscount({ ...c, max_uses: 5, used_count: 4 }, 1000, now).discount, 100);
+  assert.match(couponDiscount({ ...c, min_total: '2000' }, 1999.99, now).error, /2\.000 TL ve üzeri/);
+  assert.match(couponDiscount({ ...c, kind: 'baska' }, 1000, now).error, /geçersiz/);
+
+  assert.equal(parseIstanbulLocal('2026-12-31T23:59').toISOString(), '2026-12-31T20:59:00.000Z');
+  assert.equal(parseIstanbulLocal(''), null);
+  assert.equal(parseIstanbulLocal('31.12.2026'), undefined);
+  const v = validateCouponInput({ code: 'yeni-yil', kind: 'yuzde', value: '15', minTotal: '', maxUses: '100', startsAt: '', endsAt: '2027-01-01T00:00' });
+  assert.equal(v.error, undefined);
+  assert.deepEqual({ ...v.value, endsAt: v.value.endsAt.toISOString() }, { code: 'YENI-YIL', kind: 'yuzde', value: 15, minTotal: 0, maxUses: 100, startsAt: null, endsAt: '2026-12-31T21:00:00.000Z' });
+  assert.match(validateCouponInput({ code: 'ABC', kind: 'yuzde', value: '60' }).error, /50/);
+  assert.match(validateCouponInput({ code: 'ABC', kind: 'tutar', value: '0' }).error, /tutar/);
+  assert.match(validateCouponInput({ code: 'ABC', kind: 'x', value: '10' }).error, /tür/);
+  assert.match(validateCouponInput({ code: 'ABC', kind: 'tutar', value: '10', maxUses: '1.5' }).error, /sınır/);
+  assert.match(validateCouponInput({ code: 'ABC', kind: 'tutar', value: '10', startsAt: '2027-01-02T00:00', endsAt: '2027-01-01T00:00' }).error, /Bitiş/);
+  assert.equal(validateCouponInput({ code: 'ABC', kind: 'tutar', value: '99,90' }).value.value, 99.9);
+
+  assert.deepEqual(splitDiscount([10000, 20000, 30000], 6000), [1000, 2000, 3000]);
+  const parts = splitDiscount([333, 333, 334], 100);
+  assert.equal(parts.reduce((s, x) => s + x, 0), 100);
+  assert.deepEqual(splitDiscount([500, 500], 0), [0, 0]);
+  assert.deepEqual(splitDiscount([500, 500], 5000), [500, 500], 'indirim satır toplamını aşmaz');
+});
+
+test('kuponlu sipariş: e-posta metni ve Bizimhesap indirimi', async () => {
+  const { bizimhesapPayload, orderMailText } = await import('../lib/order-format.js');
+  const base = {
+    o: { id: 'u2', order_no: 'PK-261210-00002', total: '10799.73', subtotal: '11999.70', discount: '1199.97', coupon_code: 'YENI10', status: 'odeme-alindi', created_at: '2026-12-10T10:00:00Z', paid_at: '2026-12-10T12:00:00Z' },
+    c: { name: 'Ali Veli', phone: '05321234567', email: 'ali@ornek.com', city: 'İzmir', district: 'Bornova', address: 'Örnek Mah. 1 Sok. No 2', invoice: 'bireysel', note: '' },
+    items: [
+      { sku: 'A', name: 'A', unit_price: '6000.00', quantity: 1 },
+      { sku: 'B', name: 'B', unit_price: '99.99', quantity: 3 },
+      { sku: 'C', name: 'C', unit_price: '5699.73', quantity: 1 },
+    ],
+  };
+  const p = bizimhesapPayload(base, 'FIRM', 20);
+  const k = (n) => Math.round(n * 100);
+  assert.equal(k(p.amounts.total), k(10799.73), 'belge toplamı indirimli sipariş toplamına eşit');
+  assert.equal(k(p.details.reduce((s, d) => s + d.total, 0)), k(10799.73));
+  assert.ok(p.amounts.discount > 0);
+  for (const d of p.details) {
+    assert.equal(k(d.net), k(d.grossPrice) - k(d.discount), 'net = brüt − indirim');
+    assert.equal(k(d.total), k(d.net) + k(d.tax), 'toplam = net + KDV');
+    assert.ok(d.discount >= 0 && d.tax >= 0);
+  }
+  assert.equal(k(p.amounts.net), k(p.amounts.gross) - k(p.amounts.discount));
+  assert.match(p.note, /Kupon YENI10/);
+  // İndirimsiz sipariş eskisi gibi: indirim 0.
+  const plain = bizimhesapPayload({ ...base, o: { ...base.o, total: '11999.70', discount: '0', coupon_code: null } }, 'FIRM', 20);
+  assert.equal(plain.amounts.discount, 0);
+  assert.ok(plain.details.every((d) => d.discount === 0 && d.grossPrice === d.net));
+  assert.equal(k(plain.amounts.total), k(11999.7));
+  const t = orderMailText(base, 'https://pesinkaca.com');
+  assert.match(t, /Ara toplam: 11\.999,70 TL/);
+  assert.match(t, /Kupon indirimi \(YENI10\): -1\.199,97 TL/);
+  assert.match(t, /Toplam \(kargo ve KDV dahil\): 10\.799,73 TL/);
+  assert.ok(!/Kupon/.test(orderMailText({ ...base, o: { ...base.o, discount: '0' } })));
+});
+
+test('soru, bildirim ve teklif e-posta metinleri', async () => {
+  const { questionAdminMail, questionAnsweredMail, alertMail, quoteRequestMail } = await import('../lib/engage-mail.js');
+  const q = { product_name: 'Sublue Vapor', sku: 'V1', slug: 'sublue-vapor', created_at: '2026-12-10T10:00:00Z', display_name: '', question: 'Pil süresi?', answer: '60 dakika.' };
+  assert.match(questionAdminMail(q, 'https://x.co').text, /https:\/\/x\.co\/urun\/sublue-vapor/);
+  assert.match(questionAnsweredMail(q, 'https://x.co').text, /60 dakika\./);
+  const a = alertMail({ kind: 'fiyat', name: 'Vapor', slug: 'v', price: '9900', price_at: '10000' }, 'TOKEN_abc', 'https://x.co');
+  assert.match(a.subject, /Fiyatı düştü/);
+  assert.match(a.text, /10\.000 TL iken 9\.900 TL/);
+  assert.match(a.text, /https:\/\/x\.co\/bildirim\/iptal\?t=TOKEN_abc/);
+  assert.match(alertMail({ kind: 'stok', name: 'Vapor', slug: 'v', price: '9900', price_at: '9900' }, 't', 'https://x.co').subject, /Stoğa geldi/);
+  const r = quoteRequestMail({ created_at: '2026-12-10T10:00:00Z', product_name: null, quantity: 3 }, { company: 'Firma', name: 'Ali', phone: '05321234567', email: 'a@b.co', note: '' }, 'https://x.co');
+  assert.match(r.text, /Adet: 3/);
+  assert.match(r.text, /Firma: Firma/);
+});

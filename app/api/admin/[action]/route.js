@@ -6,6 +6,9 @@ import { sameOrigin, readJson, audit } from '@/lib/security.js';
 import { parseRule, ipMatches } from '@/lib/ip.js';
 import { setOrderStatus } from '@/lib/shop.js';
 import { STATUS, ORDER_NO_RE } from '@/lib/shop-rules.js';
+import { answerQuestion, hideQuestion, markQuoteHandled } from '@/lib/engage.js';
+import { createCoupon, setCouponActive } from '@/lib/coupons.js';
+import { cleanAnswer, validateCouponInput } from '@/lib/engage-rules.js';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -66,6 +69,48 @@ export async function POST(request, { params }) {
     if (r.invalid) return fail(409, 'Bu durum değişikliği yapılamaz. Sayfayı yenileyin.');
     audit('order_status', { kind: 'admin', id: st.admin.id, ip: st.ip, meta: { orderNo, status } });
     return NextResponse.json({ ok: true, status: r.status, statusLabel: STATUS[r.status] });
+  }
+
+  // Ürün soruları: cevaplayıp yayınlama ya da gizleme.
+  if (action === 'question-answer' || action === 'question-hide') {
+    const id = Number(body.id);
+    if (!Number.isSafeInteger(id) || id < 1) return fail(400, 'Geçersiz istek.');
+    let r;
+    if (action === 'question-answer') {
+      const a = cleanAnswer(body.answer);
+      if (a.error) return fail(400, a.error);
+      r = await answerQuestion(id, a.value);
+    } else {
+      r = await hideQuestion(id);
+    }
+    if (!r) return fail(404, 'Soru bulunamadı ya da başka bir sekmede güncellendi; sayfayı yenileyin.');
+    audit(action === 'question-answer' ? 'question_answer' : 'question_hide', { kind: 'admin', id: st.admin.id, ip: st.ip, meta: { question: id } });
+    return NextResponse.json({ ok: true });
+  }
+
+  if (action === 'quote-handled') {
+    const id = Number(body.id);
+    if (!Number.isSafeInteger(id) || id < 1) return fail(400, 'Geçersiz istek.');
+    if (!(await markQuoteHandled(id))) return fail(404, 'Talep bulunamadı ya da zaten işlendi; sayfayı yenileyin.');
+    audit('quote_request_handled', { kind: 'admin', id: st.admin.id, ip: st.ip, meta: { request: id } });
+    return NextResponse.json({ ok: true });
+  }
+
+  if (action === 'coupon-create') {
+    const v = validateCouponInput(body);
+    if (v.error) return fail(400, v.error);
+    const id = await createCoupon(v.value);
+    if (!id) return fail(409, 'Bu kupon kodu zaten var.');
+    audit('coupon_create', { kind: 'admin', id: st.admin.id, ip: st.ip, meta: { code: v.value.code, kind: v.value.kind, value: v.value.value } });
+    return NextResponse.json({ ok: true });
+  }
+
+  if (action === 'coupon-active') {
+    const id = Number(body.id);
+    if (!Number.isSafeInteger(id) || id < 1 || typeof body.active !== 'boolean') return fail(400, 'Geçersiz istek.');
+    if (!(await setCouponActive(id, body.active))) return fail(404, 'Kupon bulunamadı.');
+    audit(body.active ? 'coupon_activate' : 'coupon_deactivate', { kind: 'admin', id: st.admin.id, ip: st.ip, meta: { coupon: id } });
+    return NextResponse.json({ ok: true });
   }
 
   if (action === 'sync') {

@@ -73,6 +73,12 @@ export default async function OrderPage({ params, searchParams }) {
           </li>
         ))}
       </ul>
+      {o.discount > 0 && (
+        <>
+          <div className="pk-subtotal"><span>Ara toplam</span><span>{priceText(o.subtotal)}</span></div>
+          <div className="pk-subtotal pk-discount"><span>Kupon indirimi{o.couponCode ? ` (${o.couponCode})` : ''}</span><span>-{priceText(o.discount)}</span></div>
+        </>
+      )}
       <div className="pk-total"><span>Toplam (kargo ve KDV dahil)</span><strong>{priceText(o.total)}</strong></div>
 
       <h2>Teslimat</h2>

@@ -189,3 +189,81 @@ ALTER TABLE products ADD COLUMN IF NOT EXISTS pending boolean NOT NULL DEFAULT f
 -- Alt kategori (ürün başlığından, her eşitlemede yeniden hesaplanır)
 ALTER TABLE products ADD COLUMN IF NOT EXISTS subgroup text NOT NULL DEFAULT 'diger';
 CREATE INDEX IF NOT EXISTS products_group_sub ON products (group_slug, subgroup);
+
+-- Ürün soru-cevap: soru yönetici cevaplayıp yayınlayana kadar sitede görünmez.
+-- Soranın e-postası yalnızca cevap bildirimi için şifreli tutulur; bildirim gönderilince ya da soru gizlenince silinir.
+CREATE TABLE IF NOT EXISTS product_questions (
+  id               bigserial PRIMARY KEY,
+  product_id       uuid NOT NULL REFERENCES products (id) ON DELETE CASCADE,
+  display_name     text NOT NULL DEFAULT '',
+  email_enc        text,
+  question         text NOT NULL,
+  answer           text,
+  status           text NOT NULL DEFAULT 'bekliyor' CHECK (status IN ('bekliyor', 'yayinda', 'gizli')),
+  created_at       timestamptz NOT NULL DEFAULT now(),
+  answered_at      timestamptz,
+  admin_notified_at timestamptz,                -- yeni soru bildirimi (destek adresine)
+  admin_tries      integer NOT NULL DEFAULT 0,
+  admin_retry_at   timestamptz,
+  asker_notified_at timestamptz,                -- cevap bildirimi (soran kişiye)
+  asker_tries      integer NOT NULL DEFAULT 0,
+  asker_retry_at   timestamptz
+);
+CREATE INDEX IF NOT EXISTS product_questions_public ON product_questions (product_id, created_at DESC) WHERE status = 'yayinda';
+CREATE INDEX IF NOT EXISTS product_questions_status ON product_questions (status, created_at);
+
+-- Stok / fiyat bildirimi. E-posta şifreli; aynı e-postanın aynı ürün için ikinci kaydını önlemek üzere anahtarlı özeti tutulur.
+-- İptal belirtecinin yalnızca özeti saklanır.
+CREATE TABLE IF NOT EXISTS product_alerts (
+  id          bigserial PRIMARY KEY,
+  product_id  uuid NOT NULL REFERENCES products (id) ON DELETE CASCADE,
+  kind        text NOT NULL CHECK (kind IN ('stok', 'fiyat')),
+  email_enc   text,
+  email_bidx  text NOT NULL,
+  price_at    numeric(12,2) NOT NULL,           -- kayıt anındaki fiyat
+  token_hash  text NOT NULL UNIQUE,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  notified_at timestamptz,
+  tries       integer NOT NULL DEFAULT 0,
+  retry_at    timestamptz,
+  UNIQUE (product_id, kind, email_bidx)
+);
+CREATE INDEX IF NOT EXISTS product_alerts_open ON product_alerts (product_id) WHERE notified_at IS NULL;
+CREATE INDEX IF NOT EXISTS product_alerts_created ON product_alerts (created_at);
+
+-- Kurumsal / toplu alım teklif talepleri (iletişim bilgileri şifreli JSON).
+CREATE TABLE IF NOT EXISTS quote_requests (
+  id            bigserial PRIMARY KEY,
+  product_id    uuid REFERENCES products (id) ON DELETE SET NULL,
+  product_name  text,
+  quantity      integer NOT NULL CHECK (quantity > 0),
+  data_enc      text NOT NULL,
+  status        text NOT NULL DEFAULT 'yeni' CHECK (status IN ('yeni', 'islendi')),
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  handled_at    timestamptz,
+  notified_at   timestamptz,
+  notify_tries  integer NOT NULL DEFAULT 0,
+  notify_retry_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS quote_requests_created ON quote_requests (created_at DESC);
+
+-- Kupon / kampanya. Kod büyük harf (A-Z, 0-9, "-"). used_count sipariş işlemi içinde koşullu artırılır.
+CREATE TABLE IF NOT EXISTS coupons (
+  id          bigserial PRIMARY KEY,
+  code        text NOT NULL UNIQUE CHECK (code ~ '^[A-Z0-9-]{3,30}$'),
+  kind        text NOT NULL CHECK (kind IN ('yuzde', 'tutar')),
+  value       numeric(12,2) NOT NULL CHECK (value > 0),
+  min_total   numeric(12,2) NOT NULL DEFAULT 0 CHECK (min_total >= 0),
+  starts_at   timestamptz,
+  ends_at     timestamptz,
+  max_uses    integer CHECK (max_uses IS NULL OR max_uses > 0),
+  used_count  integer NOT NULL DEFAULT 0,
+  active      boolean NOT NULL DEFAULT true,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  CHECK (kind <> 'yuzde' OR value <= 50)
+);
+-- Siparişte kupon: total = subtotal − discount. Eski siparişlerde ara toplam toplamla aynıdır.
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS coupon_code text;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS discount numeric(12,2) NOT NULL DEFAULT 0;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS subtotal numeric(12,2);
+UPDATE orders SET subtotal = total WHERE subtotal IS NULL;

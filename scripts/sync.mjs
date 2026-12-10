@@ -4,6 +4,7 @@ import { pool, query } from '../lib/db.js';
 import { syncAll } from '../lib/sync/run.js';
 import { applyManualDescriptions, applyManualImages, rewriteBatch } from '../lib/rewrite.js';
 import { processOrderTasks } from '../lib/order-tasks.js';
+import { processEngageTasks } from '../lib/engage-tasks.js';
 
 const once = process.argv.includes('--once');
 const TIMES = String(process.env.SYNC_TIMES || '06:00,12:00,21:00').split(',').map((s) => s.trim()).filter((s) => /^\d{2}:\d{2}$/.test(s));
@@ -95,4 +96,19 @@ if (once) {
   };
   setInterval(orderTick, 60_000);
   orderTick();
+  // Ürün soruları, stok/fiyat bildirimleri ve teklif talepleri: dakikada bir.
+  let engageBusy = false;
+  const engageTick = async () => {
+    if (engageBusy) return;
+    engageBusy = true;
+    try {
+      await processEngageTasks((m) => console.log(`[bildirim ${stamp()}] ${m}`));
+    } catch (err) {
+      console.error(`[bildirim ${stamp()}] ${err.message}`);
+    } finally {
+      engageBusy = false;
+    }
+  };
+  setInterval(engageTick, 60_000);
+  engageTick();
 }
