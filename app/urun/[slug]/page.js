@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import { productBySlug, relatedProducts } from '@/lib/catalog.js';
 import { Card } from '@/components/Vitrin.js';
 import { priceText } from '@/lib/format.js';
+import { AddToCart } from '@/components/Cart.js';
 import groups from '@/lib/sync/groups.js';
 
 export const dynamic = 'force-dynamic';
@@ -67,7 +68,8 @@ export default async function ProductPage({ params }) {
           <div className="pk-pricebox">
             <div className="pk-price pk-price-lg"><span>{priceText(price)}</span> <small>{p.price_label || 'peşin fiyat'} · kargo ve KDV dahil</small></div>
             <p><span className={`pk-stock pk-static ${p.in_stock ? 'is-in' : 'is-out'}`}>{p.in_stock ? 'Stokta' : 'Stokta yok'}</span></p>
-            <button className="pk-btn" disabled>Sepete ekle (yakında)</button>
+            <AddToCart sku={p.sku} inStock={p.in_stock} />
+            <p className="pk-meta">Ödeme havale / EFT ile alınır · Kargo ücretsiz</p>
           </div>
           {Object.keys(p.attrs || {}).length > 0 && (
             <table className="pk-specs">

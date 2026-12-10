@@ -6,11 +6,11 @@ Next.js (App Router) + Node.js + PostgreSQL. Bu depo 1. aşamadır: altyapı, g�
 
 | Bölüm | Durum |
 |---|---|
-| Şifreleme, parola, iki adımlı doğrulama, IP kuralları, PayTR imzaları | Yazıldı, birim testleri geçiyor (`npm test`) |
+| Şifreleme, parola, iki adımlı doğrulama, IP kuralları, sepet ve sipariş kuralları | Yazıldı, birim testleri geçiyor (`npm test`) |
 | Veritabanı şeması, oturumlar, giriş/kayıt, yönetici girişi, IP kısıtlaması | Yazıldı; gerçek veritabanıyla henüz çalıştırılmadı |
 | Ürün eşitleme (kadmec.com, sualtiscooter.com, magaza.atalarmakina.com) | WordPress eklentisinden taşındı; henüz çalıştırılmadı |
 | Ana sayfa, kategori ve ürün sayfaları | Yazıldı; henüz derlenmedi |
-| Sepet, sipariş, ödeme (PayTR, iyzico, Paynkolay, havale) | 2. aşama |
+| Sepet ve sipariş (ödeme yalnızca havale / EFT), yönetici sipariş takibi | Yazıldı |
 | Yönetim: ürün/sipariş ekranları, açıklamaların yeniden yazımı | 3. aşama |
 | Güvenlik taraması ve açıkların kapatılması | Son aşama |
 

@@ -3,14 +3,22 @@ import { adminState } from '@/lib/auth.js';
 import { many, one } from '@/lib/db.js';
 import { parseList } from '@/lib/ip.js';
 import { AdminTools, LogoutButton } from '@/components/AccountForms.js';
+import AdminOrders from '@/components/AdminOrders.js';
+import { adminOrders, orderCounts } from '@/lib/shop.js';
+import { STATUS, parseBankAccounts } from '@/lib/shop-rules.js';
+import { sellerLines } from '@/lib/legal.js';
 
 export const metadata = { title: 'Yönetim paneli', robots: { index: false, follow: false } };
 const when = (d) => (d ? new Date(d).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' }) : '-');
 
-export default async function AdminPage() {
+export default async function AdminPage({ searchParams }) {
   const st = await adminState();
   if (st.state === 'blocked') notFound();
   if (st.state !== 'ok') redirect('/admin/giris');
+  const { durum } = await searchParams;
+  const filter = STATUS[durum] ? durum : 'odeme-bekleniyor';
+  const orders = await adminOrders(durum === 'tumu' ? null : filter);
+  const oc = Object.fromEntries((await orderCounts()).map((r) => [r.status, r.n]));
   const counts = await one(`SELECT count(*)::int AS total, count(*) FILTER (WHERE in_stock)::int AS stock,
       count(*) FILTER (WHERE in_stock AND price < 200000 AND group_slug <> 'yedek-parca')::int AS home,
       count(*) FILTER (WHERE rewritten)::int AS rewritten FROM products`);
@@ -21,6 +29,17 @@ export default async function AdminPage() {
     <div className="pk-wrap">
       <h1>Yönetim paneli</h1>
       <p>{st.admin.username} · <LogoutButton kind="admin" /></p>
+      <h2>Siparişler</h2>
+      {!parseBankAccounts().length && <p className="pk-error">Banka hesabı tanımlı değil: Easypanel ortam değişkenlerine BANKA_HESAPLARI ekleyin (Banka adı|Hesap sahibi|IBAN).</p>}
+      {!sellerLines().complete && <p className="pk-error">Satıcı bilgileri eksik: SATICI_UNVAN, SATICI_ADRES, SATICI_TELEFON, SATICI_EPOSTA ortam değişkenlerini ekleyin (sözleşme sayfalarında gösterilir).</p>}
+      <nav className="pk-chips" aria-label="Sipariş durumu">
+        {Object.entries(STATUS).map(([k, label]) => (
+          <a key={k} className={`pk-chip ${durum !== 'tumu' && filter === k ? 'is-on' : ''}`} href={`/admin?durum=${k}`}>{label} ({oc[k] || 0})</a>
+        ))}
+        <a className={`pk-chip ${durum === 'tumu' ? 'is-on' : ''}`} href="/admin?durum=tumu">Tümü</a>
+      </nav>
+      <AdminOrders orders={JSON.parse(JSON.stringify(orders))} />
+      <h2>Ürünler</h2>
       <p><strong>{counts.total}</strong> ürün · <strong>{counts.stock}</strong> stokta · <strong>{counts.home}</strong> ana sayfada</p>
       <p>Özgün açıklama: <strong>{counts.rewritten}</strong> ürün yazıldı, <strong>{counts.total - counts.rewritten}</strong> ürün kaynak açıklamasıyla duruyor.{process.env.ANTHROPIC_API_KEY ? '' : ' Otomatik yazım kapalı (API anahtarı tanımlı değil).'}</p>
       <h2>Son eşitleme</h2>

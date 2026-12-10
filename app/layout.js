@@ -1,5 +1,6 @@
 import './globals.css';
 import { lastSyncTime } from '@/lib/catalog.js';
+import { CartLink } from '@/components/Cart.js';
 
 export const metadata = {
   metadataBase: new URL(process.env.APP_URL || 'https://pesinkaca.com'),
@@ -29,6 +30,7 @@ export default async function RootLayout({ children }) {
             <nav aria-label="Ana menü">
               <a href="/">Tüm ürünler</a>
               <a href="/hesap">Hesabım</a>
+              <CartLink />
             </nav>
           </div>
         </header>
@@ -36,7 +38,8 @@ export default async function RootLayout({ children }) {
         <footer className="pk-footer">
           <div className="pk-wrap">
             <strong>peşinkaça?</strong>
-            <span>Tüm fiyatlara kargo ve KDV dahildir.</span>
+            <span>Tüm fiyatlara kargo ve KDV dahildir. Ödeme havale / EFT ile alınır.</span>
+            <span><a href="/on-bilgilendirme">Ön bilgilendirme formu</a> · <a href="/mesafeli-satis-sozlesmesi">Mesafeli satış sözleşmesi</a> · <a href="/kvkk">KVKK aydınlatma metni</a></span>
           </div>
         </footer>
       </body>

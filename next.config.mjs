@@ -4,7 +4,7 @@ const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(self "https://www.paytr.com")' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
 ];
 
@@ -15,7 +15,7 @@ export default {
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
-      { source: '/:section(admin|api|hesap|giris|kayit)/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
+      { source: '/:section(admin|api|hesap|giris|kayit|sepet|odeme|siparis)/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
     ];
   },
   serverExternalPackages: ['pg', 'sanitize-html'],

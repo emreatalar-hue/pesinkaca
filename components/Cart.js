@@ -1,0 +1,265 @@
+'use client';
+import { useEffect, useState, useCallback } from 'react';
+import { priceText } from '@/lib/format.js';
+
+// Sepet tarayıcıda (localStorage) yalnızca ürün kodu ve adet olarak tutulur; fiyat ve stok her seferinde sunucudan alınır.
+const KEY = 'pk_cart_v1';
+const EVT = 'pk-cart';
+const MAX_QTY = 10;
+
+function read() {
+  try {
+    const v = JSON.parse(window.localStorage.getItem(KEY) || '[]');
+    return Array.isArray(v) ? v.filter((x) => x && typeof x.sku === 'string' && x.qty > 0) : [];
+  } catch {
+    return [];
+  }
+}
+function write(items) {
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(items));
+  } catch {
+    /* gizli sekme vb.: sepet bu oturumda tutulamaz */
+  }
+  window.dispatchEvent(new Event(EVT));
+}
+export function clearCart() {
+  write([]);
+}
+
+export function useCart() {
+  const [items, setItems] = useState([]);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const sync = () => setItems(read());
+    sync();
+    setReady(true);
+    window.addEventListener(EVT, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(EVT, sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
+  const setQty = useCallback((sku, qty) => {
+    const cur = read();
+    const n = Math.max(0, Math.min(MAX_QTY, Math.floor(qty)));
+    const next = n ? (cur.some((x) => x.sku === sku) ? cur.map((x) => (x.sku === sku ? { sku, qty: n } : x)) : [...cur, { sku, qty: n }]) : cur.filter((x) => x.sku !== sku);
+    write(next);
+  }, []);
+  const add = useCallback((sku, qty = 1) => {
+    const cur = read();
+    const have = cur.find((x) => x.sku === sku)?.qty || 0;
+    setQty(sku, have + qty);
+  }, [setQty]);
+  return { items, ready, add, setQty, count: items.reduce((s, x) => s + x.qty, 0) };
+}
+
+async function post(url, data) {
+  try {
+    const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+    return await res.json();
+  } catch {
+    return { ok: false, error: 'Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.' };
+  }
+}
+
+/** Sepetteki ürünleri sunucudaki güncel fiyat ve stokla getirir. */
+export function useQuote(items, ready) {
+  const [q, setQ] = useState(null);
+  const sig = JSON.stringify(items);
+  useEffect(() => {
+    if (!ready) return;
+    if (!items.length) {
+      setQ({ ok: true, lines: [], total: 0, missing: [] });
+      return;
+    }
+    let live = true;
+    post('/api/shop/quote', { items }).then((r) => live && setQ(r));
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sig, ready]);
+  return q;
+}
+
+export function CartLink() {
+  const { count } = useCart();
+  return (
+    <a href="/sepet" className="pk-cartlink">
+      Sepet{count > 0 && <span className="pk-badge" aria-label={`${count} ürün`}>{count}</span>}
+    </a>
+  );
+}
+
+export function AddToCart({ sku, inStock }) {
+  const { add } = useCart();
+  const [qty, setQty] = useState(1);
+  const [done, setDone] = useState(false);
+  if (!inStock) return <button className="pk-btn" disabled>Stokta yok</button>;
+  return (
+    <div className="pk-addcart">
+      <label className="pk-qty">
+        <span className="pk-sr">Adet</span>
+        <select value={qty} onChange={(e) => setQty(Number(e.target.value))}>
+          {Array.from({ length: MAX_QTY }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}
+        </select>
+      </label>
+      <button
+        type="button"
+        className="pk-btn"
+        onClick={() => {
+          add(sku, qty);
+          setDone(true);
+        }}
+      >
+        Sepete ekle
+      </button>
+      {done && (
+        <p className="pk-added" role="status">
+          Ürün sepetinize eklendi. <a href="/sepet">Sepete git</a>
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Lines({ q, setQty, editable }) {
+  return (
+    <ul className="pk-lines">
+      {q.lines.map((l) => (
+        <li key={l.sku} className={l.inStock ? '' : 'is-out'}>
+          {l.thumb ? <img src={l.thumb} alt="" width="72" height="54" referrerPolicy="no-referrer" /> : <span className="pk-thumb" />}
+          <div className="pk-line-main">
+            <a href={`/urun/${l.slug}`}>{l.name}</a>
+            <small>Kod: {l.sku} · {priceText(l.price)}</small>
+            {!l.inStock && <strong className="pk-warn">Bu ürün şu an stokta yok; siparişe eklenemez.</strong>}
+          </div>
+          {editable ? (
+            <div className="pk-line-qty">
+              <label>
+                <span className="pk-sr">{l.name} adedi</span>
+                <select value={l.qty} onChange={(e) => setQty(l.sku, Number(e.target.value))}>
+                  {Array.from({ length: MAX_QTY }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}
+                </select>
+              </label>
+              <button type="button" className="pk-link" onClick={() => setQty(l.sku, 0)}>Kaldır</button>
+            </div>
+          ) : (
+            <span className="pk-line-qty">{l.qty} adet</span>
+          )}
+          <strong className="pk-line-sum">{priceText(l.price * l.qty)}</strong>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function CartView({ updated = false }) {
+  const { items, ready, setQty } = useCart();
+  const q = useQuote(items, ready);
+  // Artık bulunmayan ürünleri sepetten sessizce çıkar.
+  useEffect(() => {
+    if (q?.missing?.length) q.missing.forEach((sku) => setQty(sku, 0));
+  }, [q, setQty]);
+  if (!ready || !q) return <p className="pk-meta">Sepetiniz yükleniyor…</p>;
+  if (!q.ok) return <p className="pk-error" role="alert">{q.error}</p>;
+  if (!q.lines.length) return <div className="pk-empty"><p>Sepetiniz boş.</p><a className="pk-btn" href="/">Ürünlere göz atın</a></div>;
+  const blocked = q.lines.some((l) => !l.inStock);
+  return (
+    <>
+      {updated && <p className="pk-error" role="alert">Sepetinizdeki fiyat ya da stok bilgisi güncellendi. Lütfen yeni tutarı kontrol edip siparişi yeniden tamamlayın.</p>}
+      <Lines q={q} setQty={setQty} editable />
+      <div className="pk-total">
+        <span>Toplam (kargo ve KDV dahil)</span>
+        <strong>{priceText(q.total)}</strong>
+      </div>
+      <p className="pk-meta">Ödeme yalnızca havale / EFT ile alınır. Gösterilen fiyatlar havale fiyatıdır; kargo ücretsizdir.</p>
+      {blocked ? <p className="pk-error">Stokta olmayan ürünleri sepetten çıkarın.</p> : <a className="pk-btn" href="/odeme">Siparişi tamamla</a>}
+    </>
+  );
+}
+
+const CITIES = ['Adana','Adıyaman','Afyonkarahisar','Ağrı','Aksaray','Amasya','Ankara','Antalya','Ardahan','Artvin','Aydın','Balıkesir','Bartın','Batman','Bayburt','Bilecik','Bingöl','Bitlis','Bolu','Burdur','Bursa','Çanakkale','Çankırı','Çorum','Denizli','Diyarbakır','Düzce','Edirne','Elazığ','Erzincan','Erzurum','Eskişehir','Gaziantep','Giresun','Gümüşhane','Hakkari','Hatay','Iğdır','Isparta','İstanbul','İzmir','Kahramanmaraş','Karabük','Karaman','Kars','Kastamonu','Kayseri','Kilis','Kırıkkale','Kırklareli','Kırşehir','Kocaeli','Konya','Kütahya','Malatya','Manisa','Mardin','Mersin','Muğla','Muş','Nevşehir','Niğde','Ordu','Osmaniye','Rize','Sakarya','Samsun','Şanlıurfa','Siirt','Sinop','Şırnak','Sivas','Tekirdağ','Tokat','Trabzon','Tunceli','Uşak','Van','Yalova','Yozgat','Zonguldak'];
+
+export function CheckoutForm({ me, open = true }) {
+  const { items, ready } = useCart();
+  const q = useQuote(items, ready);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [invoice, setInvoice] = useState('bireysel');
+  if (!open) return <p className="pk-error" role="alert">Sipariş alımı şu an geçici olarak kapalı. Lütfen daha sonra tekrar deneyin.</p>;
+  if (!ready || !q) return <p className="pk-meta">Sepetiniz yükleniyor…</p>;
+  if (!q.ok) return <p className="pk-error" role="alert">{q.error}</p>;
+  if (!q.lines.length) return <div className="pk-empty"><p>Sepetiniz boş.</p><a className="pk-btn" href="/">Ürünlere göz atın</a></div>;
+  if (q.lines.some((l) => !l.inStock)) return <p className="pk-error">Sepetinizde stokta olmayan ürün var. <a href="/sepet">Sepete dönün</a>.</p>;
+
+  async function submit(e) {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    const f = Object.fromEntries(new FormData(e.currentTarget));
+    const r = await post('/api/shop/order', { items, expectedTotal: q.total, customer: { ...f, invoice, consent: f.consent === 'on' } });
+    if (r.ok) {
+      clearCart();
+      window.location.href = r.url;
+      return;
+    }
+    if (r.refresh) {
+      window.location.href = '/sepet?guncellendi=1';
+      return;
+    }
+    setBusy(false);
+    setError(r.error || 'Sipariş oluşturulamadı.');
+  }
+
+  return (
+    <div className="pk-checkout">
+      <form className="pk-form" onSubmit={submit}>
+        <h2>Teslimat bilgileri</h2>
+        <label>Ad soyad<input name="name" autoComplete="name" required minLength={3} maxLength={120} defaultValue={me?.name || ''} /></label>
+        <label>Cep telefonu<input name="phone" type="tel" autoComplete="tel" inputMode="tel" required placeholder="05XX XXX XX XX" /></label>
+        <label>E-posta<input name="email" type="email" autoComplete="email" required defaultValue={me?.email || ''} /></label>
+        <label>İl
+          <select name="city" required defaultValue="">
+            <option value="" disabled>Seçin</option>
+            {CITIES.map((c) => <option key={c}>{c}</option>)}
+          </select>
+        </label>
+        <label>İlçe<input name="district" autoComplete="address-level2" required maxLength={60} /></label>
+        <label>Açık adres<textarea name="address" autoComplete="street-address" required minLength={10} maxLength={400} rows={3} placeholder="Mahalle, cadde/sokak, bina ve daire numarası" /></label>
+        <label>Sipariş notu (isteğe bağlı)<textarea name="note" maxLength={500} rows={2} /></label>
+
+        <h2>Fatura</h2>
+        <div className="pk-radios" role="radiogroup" aria-label="Fatura türü">
+          <label className="pk-check"><input type="radio" name="invoiceType" checked={invoice === 'bireysel'} onChange={() => setInvoice('bireysel')} /> Bireysel (teslimat adresine)</label>
+          <label className="pk-check"><input type="radio" name="invoiceType" checked={invoice === 'kurumsal'} onChange={() => setInvoice('kurumsal')} /> Kurumsal</label>
+        </div>
+        {invoice === 'kurumsal' && (
+          <>
+            <label>Firma unvanı<input name="company" required maxLength={160} /></label>
+            <label>Vergi dairesi<input name="taxOffice" required maxLength={80} /></label>
+            <label>Vergi numarası<input name="taxNo" inputMode="numeric" required pattern="[0-9]{10,11}" /></label>
+          </>
+        )}
+
+        <h2>Ödeme</h2>
+        <p className="pk-paynote"><strong>Havale / EFT.</strong> Siparişiniz oluşunca banka hesap bilgilerimiz ve sipariş numaranız gösterilir. Ödemeyi yaparken açıklamaya sipariş numarasını yazmanız yeterlidir.</p>
+        <label className="pk-check pk-consent">
+          <input type="checkbox" name="consent" required />
+          <span><a href="/on-bilgilendirme" target="_blank">Ön bilgilendirme formunu</a> ve <a href="/mesafeli-satis-sozlesmesi" target="_blank">mesafeli satış sözleşmesini</a> okudum, onaylıyorum.</span>
+        </label>
+        <p className="pk-meta">Kişisel verileriniz siparişinizin teslimi ve faturalandırılması için işlenir. Ayrıntılar: <a href="/kvkk" target="_blank">KVKK aydınlatma metni</a>.</p>
+        {error && <p className="pk-error" role="alert">{error}</p>}
+        <button disabled={busy}>{busy ? 'Sipariş oluşturuluyor…' : `Siparişi onayla, ödeme yükümlülüğü doğar · ${priceText(q.total)}`}</button>
+      </form>
+      <aside className="pk-summary-box">
+        <h2>Sipariş özeti</h2>
+        <Lines q={q} editable={false} />
+        <div className="pk-total"><span>Toplam (kargo ve KDV dahil)</span><strong>{priceText(q.total)}</strong></div>
+        <a href="/sepet" className="pk-link">Sepeti düzenle</a>
+      </aside>
+    </div>
+  );
+}

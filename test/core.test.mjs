@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { randomBytes, createHmac } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 
 process.env.DATA_KEYS = `k2:${randomBytes(32).toString('base64')},k1:${randomBytes(32).toString('base64')}`;
 process.env.INDEX_KEY = randomBytes(32).toString('base64');
@@ -9,7 +9,7 @@ const { encrypt, decrypt, blindIndex, encryptJson, decryptJson, resetKeysForTest
 const { hashPassword, verifyPassword, passwordProblem, needsRehash } = await import('../lib/password.js');
 const { hotp, verifyTotp, base32Encode, base32Decode, generateSecret, generateBackupCodes, currentStep } = await import('../lib/totp.js');
 const { parseIp, ipMatches, inAllowlist, clientIp, parseRule } = await import('../lib/ip.js');
-const { paytrToken, paytrCallbackValid } = await import('../lib/payments/paytr.js');
+const { normalizeCart, validateCustomer, normalizePhone, newOrderNo, ORDER_NO_RE, parseBankAccounts, MAX_QTY } = await import('../lib/shop-rules.js');
 
 test('şifreleme: gidiş-dönüş, bağlam ve kurcalama', () => {
   const c = encrypt('emre@example.com', 'users.email');
@@ -108,16 +108,37 @@ test('IP: istemcinin uydurduğu X-Forwarded-For değeri kullanılmaz', () => {
   assert.equal(clientIp(h('203.0.113.7'), 0), null);
 });
 
-test('PayTR: belirteç ve geri bildirim imzası', () => {
-  const cfg = { merchantId: '123456', merchantKey: 'anahtar', merchantSalt: 'tuz' };
-  const fields = { userIp: '203.0.113.7', merchantOid: 'PK1001', email: 'a@b.co', paymentAmount: 1202800, userBasket: 'W10=', noInstallment: 0, maxInstallment: 0, currency: 'TL', testMode: 1 };
-  const t1 = paytrToken(cfg, fields);
-  assert.equal(t1, paytrToken(cfg, fields));
-  assert.notEqual(t1, paytrToken(cfg, { ...fields, paymentAmount: 1 }), 'tutar değişirse imza değişir');
-  assert.match(t1, /^[A-Za-z0-9+/]+=*$/);
-  const cb = { merchant_oid: 'PK1001', status: 'success', total_amount: '1202800' };
-  cb.hash = createHmac('sha256', cfg.merchantKey).update(cb.merchant_oid + cfg.merchantSalt + cb.status + cb.total_amount).digest('base64');
-  assert.equal(paytrCallbackValid(cfg, cb), true);
-  assert.equal(paytrCallbackValid(cfg, { ...cb, total_amount: '1' }), false);
-  assert.equal(paytrCallbackValid(cfg, { ...cb, hash: '' }), false);
+test('sepet: birleştirme, sınırlar ve geçersiz satırlar', () => {
+  assert.deepEqual(normalizeCart([{ sku: 'A', qty: 2 }, { sku: 'A', qty: 3 }, { sku: '', qty: 1 }, { sku: 'B', qty: 0 }, { sku: 'C', qty: 'x' }, null]), [{ sku: 'A', qty: 5 }]);
+  assert.deepEqual(normalizeCart([{ sku: 'A', qty: 99 }]), [{ sku: 'A', qty: MAX_QTY }]);
+  assert.deepEqual(normalizeCart('x'), []);
+  assert.equal(normalizeCart(Array.from({ length: 50 }, (_, i) => ({ sku: 'S' + i, qty: 1 }))).length, 20);
+});
+
+test('sipariş formu: telefon, zorunlu alanlar, kurumsal fatura, onay', () => {
+  assert.equal(normalizePhone('0532 123 45 67'), '05321234567');
+  assert.equal(normalizePhone('+90 (532) 123-45-67'), '05321234567');
+  assert.equal(normalizePhone('5321234567'), '05321234567');
+  assert.equal(normalizePhone('0090 532 123 45 67'), '05321234567');
+  assert.equal(normalizePhone('12345'), null);
+  const base = { name: 'Emre Atalar', phone: '05321234567', email: 'E@Example.com', city: 'İzmir', district: 'Karşıyaka', address: 'Atatürk Mah. 1. Sok. No: 5 D: 3', consent: true };
+  const ok = validateCustomer(base);
+  assert.equal(ok.error, undefined);
+  assert.equal(ok.value.email, 'e@example.com');
+  assert.equal(ok.value.company, '');
+  assert.match(validateCustomer({ ...base, consent: 'on' }).error, /onaylayın/);
+  assert.match(validateCustomer({ ...base, name: 'Emre' }).error, /soyad/);
+  assert.match(validateCustomer({ ...base, invoice: 'kurumsal' }).error, /unvan/);
+  assert.equal(validateCustomer({ ...base, invoice: 'kurumsal', company: 'Örnek Ltd', taxOffice: 'Karşıyaka', taxNo: '1234567890' }).error, undefined);
+  assert.equal(validateCustomer({ ...base, address: '<script>alert(1)</script> Mah. Sok.' }).value.address.includes('<'), false);
+});
+
+test('sipariş numarası ve banka hesapları', () => {
+  const no = newOrderNo(new Date('2026-12-10T22:30:00Z'));
+  assert.match(no, ORDER_NO_RE);
+  assert.ok(no.startsWith('PK-261211-'), 'İstanbul saatine göre tarih');
+  const banks = parseBankAccounts('Ziraat Bankası|Atalar Makina|TR420001000000000000000001;Hatalı|Kişi|TR12 0001 0000 0000 0000 0000 01;bozuk|kayit;X|Y|TR00');
+  assert.equal(banks.length, 1, 'biçimi bozuk ya da denetim hanesi yanlış IBAN atılır');
+  assert.equal(banks[0].iban, 'TR42 0001 0000 0000 0000 0000 01');
+  assert.deepEqual(parseBankAccounts(''), []);
 });

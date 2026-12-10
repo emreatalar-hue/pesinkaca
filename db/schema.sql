@@ -161,3 +161,10 @@ CREATE TABLE IF NOT EXISTS sync_runs (
 -- Özgün açıklamalar: elle yazılmış metnin özeti ve yeniden yazım hata sayacı.
 ALTER TABLE products ADD COLUMN IF NOT EXISTS rewrite_hash text;
 ALTER TABLE products ADD COLUMN IF NOT EXISTS rewrite_fail integer NOT NULL DEFAULT 0;
+
+-- Havale ile sipariş: sipariş sayfasına erişim anahtarı (özeti), kargo takip ve yönetici notu.
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS access_hash text;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS tracking text;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now();
+CREATE INDEX IF NOT EXISTS orders_user ON orders (user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS orders_created ON orders (created_at DESC);

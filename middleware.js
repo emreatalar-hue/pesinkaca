@@ -23,7 +23,7 @@ export function middleware(request) {
     "img-src 'self' data: https:",
     "font-src 'self'",
     "connect-src 'self'",
-    'frame-src https://www.paytr.com',
+    "frame-src 'none'",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",

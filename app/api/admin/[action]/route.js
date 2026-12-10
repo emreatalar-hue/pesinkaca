@@ -5,6 +5,8 @@ import { query, one } from '@/lib/db.js';
 import { sameOrigin, readJson, audit } from '@/lib/security.js';
 import { parseRule, ipMatches } from '@/lib/ip.js';
 import { syncAll } from '@/lib/sync/run.js';
+import { setOrderStatus } from '@/lib/shop.js';
+import { STATUS, ORDER_NO_RE } from '@/lib/shop-rules.js';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -54,6 +56,17 @@ export async function POST(request, { params }) {
     await query('DELETE FROM admin_ip_allowlist WHERE id = $1', [id]);
     audit('admin_ip_remove', { kind: 'admin', id: st.admin.id, ip: st.ip, meta: { id } });
     return NextResponse.json({ ok: true });
+  }
+
+  if (action === 'order-status') {
+    const orderNo = String(body.orderNo || '');
+    const status = String(body.status || '');
+    if (!ORDER_NO_RE.test(orderNo) || !STATUS[status]) return fail(400, 'Geçersiz istek.');
+    const r = await setOrderStatus(orderNo, status, body.tracking);
+    if (!r) return fail(404, 'Sipariş bulunamadı ya da başka bir sekmede güncellendi; sayfayı yenileyin.');
+    if (r.invalid) return fail(409, 'Bu durum değişikliği yapılamaz. Sayfayı yenileyin.');
+    audit('order_status', { kind: 'admin', id: st.admin.id, ip: st.ip, meta: { orderNo, status } });
+    return NextResponse.json({ ok: true, status: r.status, statusLabel: STATUS[r.status] });
   }
 
   if (action === 'sync') {
