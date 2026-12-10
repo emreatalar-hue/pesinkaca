@@ -169,7 +169,7 @@ export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, 
         </div>
       </div>
       <p className="pk-meta"><strong>{!full && !q.trim() && band === '0-0' ? (cat === 'all' ? allCount : counts[cat] ?? list.length) : list.length}</strong> ürün</p>
-      {cat !== 'all' && showGroups && <p className="pk-catlink">Bu kategorinin tüm ürünleri, 200.000 TL üzeri makineler dahil: <a href={`/kategori/${cat}`}>Kategori sayfasını aç</a></p>}
+      {cat !== 'all' && showGroups && <p className="pk-catlink">Bu kategorinin tüm ürünleri için: <a href={`/kategori/${cat}`}>Kategori sayfasını aç</a></p>}
       <ul className="pk-grid">
         {list.slice(0, shown).map((p) => <Card key={p.id} p={p} label={labels[p.group] || ''} />)}
       </ul>
