@@ -34,7 +34,7 @@ export default async function OrderPage({ params, searchParams }) {
               {banks.map((b) => (
                 <li key={b.iban}>
                   <span>{b.bank}</span>
-                  <span>Alıcı: <strong>{b.holder}</strong></span>
+                  <span className="pk-amount">Alıcı: <strong>{b.holder}</strong> <CopyButton text={b.holder} label="Alıcı adını kopyala" /></span>
                   <span className="pk-iban">{b.iban} <CopyButton text={b.iban.replace(/\s/g, '')} label="IBAN'ı kopyala" /></span>
                 </li>
               ))}
@@ -42,7 +42,8 @@ export default async function OrderPage({ params, searchParams }) {
           ) : (
             <p className="pk-error">Banka hesap bilgileri henüz eklenmedi. Ödeme bilgileri için bizimle iletişime geçin.</p>
           )}
-          <p className="pk-amount">Gönderilecek tutar: <strong>{priceText(o.total)}</strong> <CopyButton text={o.orderNo} label="Sipariş numarasını kopyala" /></p>
+          <p className="pk-amount">Gönderilecek tutar: <strong>{priceText(o.total)}</strong> <CopyButton text={Number(o.total).toFixed(2).replace('.', ',')} label="Tutarı kopyala" /></p>
+          <p className="pk-amount">Açıklamaya yazılacak sipariş numarası: <strong>{o.orderNo}</strong> <CopyButton text={o.orderNo} label="Sipariş numarasını kopyala" /></p>
         </section>
       )}
 

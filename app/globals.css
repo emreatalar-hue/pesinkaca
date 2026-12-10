@@ -141,6 +141,7 @@ code{background:#fff;border:1px solid var(--pk-line);border-radius:6px;padding:1
 .pk-banklist li{display:flex;flex-direction:column;gap:2px;padding:10px 12px;background:#F6F7F3;border-radius:10px}
 .pk-iban{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;font-weight:700;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pk-amount{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0}
+.pk-amount+.pk-amount{margin-top:10px}
 .pk-copy{min-height:36px;border:1.5px solid var(--pk-ink);background:#fff;border-radius:8px;padding:0 10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .pk-legal h2{font-size:18px;margin-top:24px}
 .pk-legal p{line-height:1.6}
