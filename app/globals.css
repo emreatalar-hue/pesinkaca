@@ -52,7 +52,9 @@ code{background:#fff;border:1px solid var(--pk-line);border-radius:6px;padding:1
 .pk-desc{background:#fff;border:1px solid var(--pk-line);border-radius:14px;padding:8px 28px 28px;margin-top:32px}
 .pk-vitrin{--pk-ink:#14181A;--pk-accent:#FFD60A;--pk-line:#DDE0D8;--pk-mute:#4A5357;color:var(--pk-ink);max-width:1320px;margin:0 auto;padding:16px}
 .pk-vitrin *{box-sizing:border-box}
-.pk-bar{background:#fff;border:1px solid var(--pk-line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.pk-bar{background:#fff;border:1px solid var(--pk-line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;position:sticky;top:0;z-index:5;transition:transform .2s ease,opacity .2s ease}
+.pk-bar.is-hidden{transform:translateY(calc(-100% - 8px));opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.pk-bar{transition:none}}
 .pk-chips,.pk-bands{display:flex;flex-wrap:wrap;gap:8px}
 .pk-chip,.pk-band{min-height:44px;padding:0 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;background:#fff;color:var(--pk-ink)}
 .pk-chip{border:1.5px solid var(--pk-ink);border-radius:22px}
@@ -91,7 +93,7 @@ code{background:#fff;border:1px solid var(--pk-line);border-radius:6px;padding:1
 .pk-card .added_to_cart{font-size:13px;text-align:center}
 .pk-empty{background:#fff;border:1px dashed #C9CDC3;border-radius:14px;padding:40px;text-align:center}
 .pk-empty button{min-height:44px;border:0;background:none;text-decoration:underline;font:inherit;font-weight:600;cursor:pointer}
-@media (max-width:600px){.pk-bar{position:static}.pk-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.pk-chip{white-space:nowrap}.pk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pk-price span{font-size:18px}}
+@media (max-width:600px){.pk-bar{padding:10px;gap:8px}.pk-tools{gap:8px;padding-top:8px}.pk-search{flex:1 1 0;min-width:0}.pk-search input,.pk-sort select{font-size:16px}.pk-sort{flex:0 1 42%;min-width:0;font-size:13px}.pk-sort select{width:100%;min-width:0}.pk-bands{order:3;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.pk-band{white-space:nowrap}.pk-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.pk-chip{white-space:nowrap}.pk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pk-price span{font-size:18px}}
 .pk-more{text-align:center;margin:24px 0}
 .pk-more .pk-btn{display:inline-flex;padding:0 28px;border:0;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .pk-more[hidden]{display:none}

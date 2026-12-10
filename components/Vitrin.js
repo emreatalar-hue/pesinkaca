@@ -63,6 +63,33 @@ export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, 
   const [sort, setSort] = useState('rec');
   const [shown, setShown] = useState(step);
   const more = useRef(null);
+  const bar = useRef(null);
+  // Filtre kutusu üstte takılı kalır; aşağı kaydırırken gizlenir, yukarı kaydırınca geri gelir.
+  // İçinde odak varken (arama yazılırken) gizlenmez.
+  const [barHidden, setBarHidden] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        // iOS lastik efekti: scrollY 0'ın altına ya da sayfa sonunun ötesine taşabilir; sınırla ki geri sekme "yukarı kaydırma" sayılmasın.
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const y = Math.min(Math.max(window.scrollY, 0), Math.max(max, 0));
+        const el = bar.current;
+        if (!el || Math.abs(y - last) < 6) return;
+        const focused = el.contains(document.activeElement);
+        // Kutu, bölümün üstü (iç boşluk dahil) ekranın üstünü geçince takılır; ondan önce gizleme.
+        const pastTop = el.parentElement ? el.parentElement.getBoundingClientRect().top < 0 : y > 200;
+        setBarHidden(y > last && pastTop && !focused);
+        last = y;
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const ownCounts = useMemo(() => rows.reduce((a, r) => ((a[r.group] = (a[r.group] || 0) + 1), a), {}), [rows]);
   const counts = !full && groupCounts ? groupCounts : ownCounts;
@@ -87,7 +114,7 @@ export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, 
 
   return (
     <section className="pk-vitrin">
-      <div className="pk-bar">
+      <div className={`pk-bar ${barHidden ? 'is-hidden' : ''}`} ref={bar} onFocus={() => setBarHidden(false)}>
         {showGroups && (
           <div className="pk-chips" role="group" aria-label="Kategori">
             <button type="button" className={`pk-chip ${cat === 'all' ? 'is-on' : ''}`} aria-pressed={cat === 'all'} onClick={() => setCat('all')}>Tümü <span>{allCount}</span></button>
