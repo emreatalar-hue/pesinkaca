@@ -13,7 +13,13 @@ export const metadata = {
   metadataBase: new URL(process.env.APP_URL || 'https://pesinkaca.com'),
   title: { default: 'Peşin Kaça? | Kargo ve KDV dahil peşin fiyatlar', template: '%s | pesinkaca.com' },
   description: 'Tarım, bahçe ve deniz ürünlerinde fiyat sormaya gerek yok: gördüğünüz fiyat kargo ve KDV dahil güncel peşin fiyattır.',
+  applicationName: 'peşin kaça?',
+  appleWebApp: { title: 'peşin kaça?' },
+  openGraph: { type: 'website', siteName: 'peşin kaça?', locale: 'tr_TR' },
+  twitter: { card: 'summary_large_image' },
 };
+
+export const viewport = { themeColor: '#14181A' };
 
 export const dynamic = 'force-dynamic';
 
@@ -34,6 +40,8 @@ export default async function RootLayout({ children }) {
     '@type': 'OnlineStore',
     name: 'peşinkaça?',
     url: base,
+    logo: `${base}/logo.png`,
+    image: `${base}/icon-512.png`,
     legalName: seller.title || undefined,
     telephone: seller.phone || seller.mobile || undefined,
     email: seller.email || undefined,
@@ -78,7 +86,7 @@ export default async function RootLayout({ children }) {
         <main>{children}</main>
         <footer className="pk-footer">
           <div className="pk-wrap">
-            <strong>peşinkaça?</strong>
+            <a className="pk-logo pk-logo-foot" href="/" aria-label="peşin kaça? ana sayfa">peşin<span>kaça?</span></a>
             <span>Tüm fiyatlara kargo ve KDV dahildir. Ödeme havale / EFT ile alınır.</span>
             {seller.title && (
               <address className="pk-seller">

@@ -22,11 +22,15 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const p = await load(slug);
   if (!p) return {};
+  // Sayfadaki openGraph kök düzendekinin yerine geçer (birleştirilmez): site bilgileri burada yeniden verilir.
+  // Ürün fotoğrafı yoksa sitenin paylaşım görseline düşülür; boş liste görseli tamamen siler.
+  const image = p.images?.[0] || { url: '/opengraph-image.png', width: 1200, height: 630, alt: 'peşin kaça? — Kargo ve KDV dahil peşin fiyatlar' };
   return {
     title: `${p.name} fiyatı: ${priceText(Number(p.price))}`,
     description: (plain(p.short_html) || plain(p.description_html)).slice(0, 155),
     alternates: { canonical: `/urun/${p.slug}` },
-    openGraph: { title: p.name, images: p.images?.[0] ? [p.images[0]] : [] },
+    openGraph: { type: 'website', siteName: 'peşin kaça?', locale: 'tr_TR', url: `/urun/${p.slug}`, title: p.name, images: [image] },
+    twitter: { card: 'summary_large_image', title: p.name, images: [image] },
   };
 }
 

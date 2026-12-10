@@ -314,3 +314,4 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
   .pk-cmp th,.pk-cmp td{min-width:160px;padding:10px}
   .pk-cmp th:first-child{min-width:104px;width:104px;font-size:13px}
 }
+.pk-footer .pk-logo-foot{font-size:22px;color:var(--pk-ink);align-self:center}
