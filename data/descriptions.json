@@ -1014,5 +1014,193 @@
  "ZF-5223": {
   "short": "Garden Pro ZF-5223, 250 W gücünde, 22 cm kesme genişlikli, 1,1 kg ağırlığında elektrikli bir kenar kesme makinesidir.",
   "html": "<p>Garden Pro ZF-5223, çim kenarlarını ve dar alanları düzeltmek için kullanılan hafif bir elektrikli kenar kesme makinesidir. İki elle kullanılır ve tutamağı ayarlanabilir; gövdesi darbeye dayanıklı plastiktir.</p><h2>Teknik bilgiler</h2><ul><li>Güç 250 W, 230–240 V / 50 Hz</li><li>Misina makarası 12.000 devir/dakika</li><li>Kesme genişliği 22 cm</li><li>Misina çapı 1,2 mm, misina uzunluğu 6 metre</li><li>Net ağırlık 1,1 kg, brüt ağırlık 1,68 kg</li><li>Garanti 2 yıl</li></ul>"
+ },
+ "PNTNVR1100048MPPT": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Teknik Özellikler</h3><ul><li><strong>Çıkış Voltajı</strong>: 230VAC</li><li><strong>Akü Voltajı</strong>: 48VDC</li><li><strong>Max Şebeke Şarj</strong>: 150A</li><li><strong>Max Solar Şarj</strong>: 150A</li><li><strong>PV Max Voltaj</strong>: 450VDC</li><li><strong>Boyutlar (mm)</strong>: 601x360x163</li><li><strong>Ağırlık (kg)</strong>: 19.3</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/Datasheet.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "PNTNVR620048MPPT": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Teknik Özellikler</h3><ul><li><strong>Çıkış Voltajı</strong>: 230VAC</li><li><strong>Akü Voltajı</strong>: 48VDC</li><li><strong>Max Şebeke Şarj</strong>: 100A</li><li><strong>Max Solar Şarj</strong>: 120A</li><li><strong>PV Max Voltaj</strong>: 450VDC</li><li><strong>Boyutlar (mm)</strong>: 436x330x138</li><li><strong>Ağırlık (kg)</strong>: 8.5</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/Datasheet.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRBAT12200JL": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Teknik Özellikler</h3><ul><li><strong>Ölçüler (mm)</strong>: 522x240x218</li><li><strong>Ağırlık (kg)</strong>: 59,0 ± 3</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/LPGS200-12-SOLERON.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRTSU200024": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Teknik Özellikler</h3><ul><li><strong>Giriş Voltajı</strong>: 12V</li><li><strong>Çıkış Voltajı</strong>: 230V</li><li><strong>Boyutlar (mm)</strong>: 430x170x102</li><li><strong>Ağırlık (kg)</strong>: 5,25 kg</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/U200012V_compressed.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRTS300012": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Teknik Özellikler</h3><ul><li><strong>Giriş Voltajı</strong>: 12V</li><li><strong>Çıkış Voltajı</strong>: 230V</li><li><strong>Boyutlar (mm)</strong>: 407*170*82mm</li><li><strong>Ağırlık (kg)</strong>: 4,1kg</li></ul><p><a href=\"https://1drv.ms/b/c/4bd55fb5dc0b1a61/IQCJNPsC5eB5RovNj3d4gTyUAQ_AdnSCY6Sgv9C7nlqFtGg?e=UanMDv\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "PNTNVR400024MPPT": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Teknik Özellikler</h3><ul><li><strong>Çıkış Voltajı</strong>: 230VAC</li><li><strong>Akü Voltajı</strong>: 24VDC</li><li><strong>Max Şebeke Şarj</strong>: 100A</li><li><strong>Max Solar Şarj</strong>: 120A</li><li><strong>PV Max Voltaj</strong>: 450VDC</li><li><strong>Boyutlar (mm)</strong>: 436x330x138</li><li><strong>Ağırlık (kg)</strong>: 7.5</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/Datasheet.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRTS200012": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Teknik Özellikler</h3><ul><li><strong>Giriş Voltajı</strong>: 12V</li><li><strong>Çıkış Voltajı</strong>: 230V</li><li><strong>Boyutlar (mm)</strong>: 367*167*82mm</li><li><strong>Ağırlık (kg)</strong>: 3kg</li></ul><p><a href=\"https://1drv.ms/b/c/4bd55fb5dc0b1a61/IQBltCoCWBm6T5i6gLPujdNLAW2aNDFR8PF4oBgYx3iRiLg?e=kA4aY5\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "PNTNVR160012MPPT": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Teknik Özellikler</h3><ul><li><strong>Çıkış Voltajı</strong>: 230VAC</li><li><strong>Akü Voltajı</strong>: 12VDC</li><li><strong>Max Şebeke Şarj</strong>: 60A</li><li><strong>Max Solar Şarj</strong>: 100A</li><li><strong>PV Max Voltaj</strong>: 450VDC</li><li><strong>Boyutlar (mm)</strong>: 404x304x114</li><li><strong>Ağırlık (kg)</strong>: 5.5</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/Datasheet.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "PNTBAT12150JL": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Teknik Özellikler</h3><ul><li><strong>Ölçüler (mm)</strong>: 483x170x238,5</li><li><strong>Ağırlık (kg)</strong>: 44,9 ± 3</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/LPGS150-12.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "PNTNVR300024MPPT": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Teknik Özellikler</h3><ul><li><strong>Çıkış Voltajı</strong>: 230VAC</li><li><strong>Akü Voltajı</strong>: 24VDC</li><li><strong>Max Şebeke Şarj</strong>: 60A</li><li><strong>Max Solar Şarj</strong>: 100A</li><li><strong>PV Max Voltaj</strong>: 450VDC</li><li><strong>Boyutlar (mm)</strong>: 404x304x114</li><li><strong>Ağırlık (kg)</strong>: 6.0</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/Datasheet.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRPNL0750TPCHC": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Elektriksel ve Mekanik Değerler</h3><ul><li><strong>Açık Devre Voc</strong>: 53,84V</li><li><strong>Yükte Vmp</strong>: 45.04V</li><li><strong>Kısa Devre Ioc</strong>: 15.71A</li><li><strong>Yükte Imp</strong>: 14,54A</li><li><strong>Ölçüler</strong>: 2382x1134x30mm</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/SLR-HC-750750W.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRPNL0700TPCHC": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Elektriksel ve Mekanik Değerler</h3><ul><li><strong>Açık Devre Voc</strong>: 53,10V</li><li><strong>Yükte Vmp</strong>: 44,27V</li><li><strong>Kısa Devre Ioc</strong>: 16,52A</li><li><strong>Yükte Imp</strong>: 15,82A</li><li><strong>Ölçüler</strong>: 2278x1134x30mm</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/700W.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRTSU100012": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Teknik Özellikler</h3><ul><li><strong>Giriş Voltajı</strong>: 12V</li><li><strong>Çıkış Voltajı</strong>: 230V</li><li><strong>Boyutlar (mm)</strong>: 375x170x102mm</li><li><strong>Ağırlık (kg)</strong>: 3,5kg</li></ul><p><a href=\"https://1drv.ms/b/c/4bd55fb5dc0b1a61/IQD8uz5nbmMiQ7aUgFg1XeukAdp7Ym7DRC7bhg52YQSBXcg?e=H0UGaW\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRPNL0560MNHC": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Elektriksel ve Mekanik Değerler</h3><ul><li><strong>Açık Devre Voc</strong>: 52,15V</li><li><strong>Yükte Vmp</strong>: 43,84V</li><li><strong>Kısa Devre Ioc</strong>: 13,92A</li><li><strong>Yükte Imp</strong>: 12,77A</li><li><strong>Ölçüler</strong>: 2279x1134x35mm</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/SLR-HC-560560W.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRBAT12100JL": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Teknik Özellikler</h3><ul><li><strong>Ölçüler (mm)</strong>: 330x173x218</li><li><strong>Ağırlık (kg)</strong>: 30,8 ± 2</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/LPGS100-12-SOLERON-guncel.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRPNL0425MN": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Elektriksel ve Mekanik Değerler</h3><ul><li><strong>Açık Devre Voc</strong>: 49,8V</li><li><strong>Yükte Vmp</strong>: 42,47V</li><li><strong>Kısa Devre Ioc</strong>: 10,43A</li><li><strong>Yükte Imp</strong>: 10,01A</li><li><strong>Ölçüler</strong>: 1987x1001x30mm</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/SLR-MP-425425W.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRPNL0460MNHC": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Elektriksel ve Mekanik Değerler</h3><ul><li><strong>Açık Devre Voc</strong>: 51,9V</li><li><strong>Yükte Vmp</strong>: 43,50V</li><li><strong>Kısa Devre Ioc</strong>: 10,84A</li><li><strong>Yükte Imp</strong>: 10,58A</li><li><strong>Ölçüler</strong>: 2095x1039x30mm</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/SLR-HC-460460W1.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRPNL0360MN": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Elektriksel ve Mekanik Değerler</h3><ul><li><strong>Açık Devre Voc</strong>: 42,56V</li><li><strong>Yükte Vmp</strong>: 34,98V</li><li><strong>Kısa Devre Ioc</strong>: 11,37A</li><li><strong>Yükte Imp</strong>: 10,30A</li><li><strong>Ölçüler</strong>: 1660x1001x30mm</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/SLR-MP-360360W.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRPNL0300PLY": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Elektriksel ve Mekanik Değerler</h3><ul><li><strong>Açık Devre Voc</strong>: 37,82V</li><li><strong>Yükte Vmp</strong>: 31,23V</li><li><strong>Kısa Devre Ioc</strong>: 9,92A</li><li><strong>Yükte Imp</strong>: 9,60A</li><li><strong>Ölçüler</strong>: 1660x1001x30mm</li></ul>"
+ },
+ "SLRMS200012": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Teknik Özellikler</h3><ul><li><strong>Giriş Voltajı</strong>: 12V</li><li><strong>Çıkış Voltajı</strong>: 230V</li><li><strong>Boyutlar (mm)</strong>: 320*167*92mm</li><li><strong>Ağırlık (kg)</strong>: 3,8kg</li></ul><p><a href=\"https://1drv.ms/b/c/4bd55fb5dc0b1a61/IQCEwt_k4hvQRKtPDpAZPgHnAXwDKp9VXKwM2cO2bIUTj30?e=LpcV7i\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRTS100012": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Teknik Özellikler</h3><ul><li><strong>Giriş Voltajı</strong>: 12V</li><li><strong>Çıkış Voltajı</strong>: 230V</li><li><strong>Boyutlar (mm)</strong>: 298*170*102mm</li><li><strong>Ağırlık (kg)</strong>: 2,74kg</li></ul><p><a href=\"https://1drv.ms/b/c/4bd55fb5dc0b1a61/IQCtjBH2IIlJRK4Meq8r9QX6AYh6jdd21rVDMWUKK7UgP1o?e=Efdq6M\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRMS200024": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Teknik Özellikler</h3><ul><li><strong>Giriş Voltajı</strong>: 24V</li><li><strong>Çıkış Voltajı</strong>: 230V</li><li><strong>Boyutlar (mm)</strong>: 320*167*92mm</li><li><strong>Ağırlık (kg)</strong>: 3,8kg</li></ul><p><a href=\"https://1drv.ms/b/c/4bd55fb5dc0b1a61/IQAVfRF6rt4DSoyRwJUvQMo1AYjFmFvkk4_Exsk8311uzfw?e=yt8hy0\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRPNL0240": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Elektriksel ve Mekanik Değerler</h3><ul><li><strong>Açık Devre Voc</strong>: 25,38V</li><li><strong>Yükte Vmp</strong>: 21,58V</li><li><strong>Kısa Devre Ioc</strong>: 11,87A</li><li><strong>Yükte Imp</strong>: 11,12A</li><li><strong>Ölçüler</strong>: 1575x705x30mm</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/xxxMidsize_Datasheet.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRPNL0160": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Elektriksel ve Mekanik Değerler</h3><ul><li><strong>Açık Devre Voc</strong>: 19,00V</li><li><strong>Yükte Vmp</strong>: 16,5V</li><li><strong>Kısa Devre Ioc</strong>: 10,63A</li><li><strong>Yükte Imp</strong>: 9,7A</li><li><strong>Ölçüler</strong>: 1065x705x30mm</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/xxxMidsize_Datasheet.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRPNL0210": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Elektriksel ve Mekanik Değerler</h3><ul><li><strong>Açık Devre Voc</strong>: 22,56V</li><li><strong>Yükte Vmp</strong>: 18,87V</li><li><strong>Kısa Devre Ioc</strong>: 11,87A</li><li><strong>Yükte Imp</strong>: 11,12A</li><li><strong>Ölçüler</strong>: 1405x705x30mm</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/xxxMidsize_Datasheet.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRTS60012": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Teknik Özellikler</h3><ul><li><strong>Giriş Voltajı</strong>: 12V</li><li><strong>Çıkış Voltajı</strong>: 230V</li><li><strong>Boyutlar (mm)</strong>: 210*113*55mm</li><li><strong>Ağırlık (kg)</strong>: 1,25kg</li></ul><p><a href=\"https://1drv.ms/b/c/4bd55fb5dc0b1a61/IQBkoyxohKJ5RaOD4ayzWWAvAZsPkIKUt0O6MBTC_4YffAU?e=VQWdWx\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRMS120012": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Teknik Özellikler</h3><ul><li><strong>Giriş Voltajı</strong>: 12V</li><li><strong>Çıkış Voltajı</strong>: 230V</li><li><strong>Boyutlar (mm)</strong>: 245*150*77mm</li><li><strong>Ağırlık (kg)</strong>: 1,85kg</li></ul><p><a href=\"https://1drv.ms/b/c/4bd55fb5dc0b1a61/IQB9415nt7ytTIcHIaeQL3e4AXX-qS8j6VqspaeKZZhvJ_k?e=pkotOa\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRSKC401224MPPT": {
+  "source": "enerjininadresi.com",
+  "html": "<p><a href=\"https://www.enerjininadresi.com/dosya/SOLERONMPPTCONTROLLERDATASHEET.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRPNL0120": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Elektriksel ve Mekanik Değerler</h3><ul><li><strong>Açık Devre Voc</strong>: 29,18V</li><li><strong>Yükte Vmp</strong>: 21,62V</li><li><strong>Kısa Devre Ioc</strong>: 5,87A</li><li><strong>Yükte Imp</strong>: 5,60A</li><li><strong>Ölçüler</strong>: 825x705x30mm</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/xxxMidsize_Datasheet.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRPNL0090": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Elektriksel ve Mekanik Değerler</h3><ul><li><strong>Açık Devre Voc</strong>: 24,82V</li><li><strong>Yükte Vmp</strong>: 20,80V</li><li><strong>Kısa Devre Ioc</strong>: 4,46A</li><li><strong>Yükte Imp</strong>: 4,33A</li><li><strong>Ölçüler</strong>: 666x678x20mm</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/12W25W55W90WDatasheetSOLERON.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRPNL0055": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Elektriksel ve Mekanik Değerler</h3><ul><li><strong>Açık Devre Voc</strong>: 24,82V</li><li><strong>Yükte Vmp</strong>: 20,80V</li><li><strong>Kısa Devre Ioc</strong>: 2,78A</li><li><strong>Yükte Imp</strong>: 2,65A</li><li><strong>Ölçüler</strong>: 425x675x20mm</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/12W25W55W90WDatasheetSOLERON.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRMS120024": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Teknik Özellikler</h3><ul><li><strong>Giriş Voltajı</strong>: 24V</li><li><strong>Çıkış Voltajı</strong>: 230V</li><li><strong>Boyutlar (mm)</strong>: 245*150*77mm</li><li><strong>Ağırlık (kg)</strong>: 1,85kg</li></ul><p><a href=\"https://1drv.ms/b/c/4bd55fb5dc0b1a61/IQAgH7WOnZbbRJYSja5kvgtAAYA3BbQoHeSuaVvEGGo4Prk?e=k9M4Xa\" target=\"_blank\" rel=\"noopener nofollow\">DATAHSEET</a></p>"
+ },
+ "SLRPNL0012": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Elektriksel ve Mekanik Değerler</h3><ul><li><strong>Açık Devre Voc</strong>: 24,82V</li><li><strong>Yükte Vmp</strong>: 20,80V</li><li><strong>Kısa Devre Ioc</strong>: 0,67A</li><li><strong>Yükte Imp</strong>: 0,58A</li><li><strong>Ölçüler</strong>: 255x355x20mm</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/12W25W55W90WDatasheetSOLERON.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRPNL0025": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Elektriksel ve Mekanik Değerler</h3><ul><li><strong>Açık Devre Voc</strong>: 24,82V</li><li><strong>Yükte Vmp</strong>: 20,80V</li><li><strong>Kısa Devre Ioc</strong>: 1,35A</li><li><strong>Yükte Imp</strong>: 1,2A</li><li><strong>Ölçüler</strong>: 420x355x20mm</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/12W25W55W90WDatasheetSOLERON.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRMS30012": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Teknik Özellikler</h3><ul><li><strong>Giriş Voltajı</strong>: 12V</li><li><strong>Çıkış Voltajı</strong>: 230V</li><li><strong>Boyutlar (mm)</strong>: 155*112*58mm</li><li><strong>Ağırlık (kg)</strong>: 0,84kg</li></ul><p><a href=\"https://1drv.ms/b/c/4bd55fb5dc0b1a61/IQAQICw3ZZC8TJAjjH_yOUqTAXtiEiTSsYbH2vKsxRsoBb8?e=2OyUIc\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRMS60012": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Teknik Özellikler</h3><ul><li><strong>Giriş Voltajı</strong>: 12V</li><li><strong>Çıkış Voltajı</strong>: 230V</li><li><strong>Boyutlar (mm)</strong>: 215*112*58mm</li><li><strong>Ağırlık (kg)</strong>: 0,95kg</li></ul><p><a href=\"https://1drv.ms/b/c/4bd55fb5dc0b1a61/IQCJT30KwQNFRIU_4ZXP2nfnAaxmcCOeubnfcqOd5nunrpc?e=GhQ0jx\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "SLRPKT11000P5": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Paket İçeriği</h3><ul><li><strong>460W HALF-CUT MONO GÜNEŞ PANELİ</strong>: 12 adet</li><li><strong>100AH-51.2V LİTYUM AKÜ</strong>: 4 adet</li><li><strong>11KW HV MPPT AKILLI INVERTER 48V</strong>: 1 adet</li><li><strong>KABLO ve KONNEKTÖRLER</strong>: 1 adet</li></ul><h3>Çalışan Cihazlar</h3><ul><li><strong>BÜYÜK BUZDOLABI (A+)</strong>: 1 adet – 24 saat</li><li><strong>ÇAMAŞIR MAKİNESİ</strong>: 1 adet – 1 saat (Haftada 3 kez, gündüz)</li><li><strong>BULAŞIK MAKİNASI</strong>: 1 adet – 1 saat (Haftada 3 kez, gündüz)</li><li><strong>1.5HP DALGIÇ POMPA</strong>: 1 adet – 2 saat</li><li><strong>KÜÇÜK EV ALETLERİ</strong>: 1 adet – 1 saat (Gündüz)</li></ul>"
+ },
+ "SLRPKT3000P2": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Paket İçeriği</h3><ul><li><strong>460W HALF-CUT MONO GÜNEŞ PANELİ</strong>: 2 adet</li><li><strong>200AH-12V NANO KARBON JEL AKÜ</strong>: 2 adet</li><li><strong>3KW HV MPPT AKILLI INVERTER 24V</strong>: 1 adet</li><li><strong>KABLO ve KONNEKTÖRLER</strong>: 1 adet</li></ul><h3>Çalışan Cihazlar</h3><ul><li><strong>BÜYÜK BUZDOLABI (A+)</strong>: 1 adet – 24 saat</li><li><strong>LED TV</strong>: 1 adet – 8 saat</li><li><strong>LED AMPUL</strong>: 5 adet – 10 saat</li></ul>"
+ },
+ "SLRPKT3000P3": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Paket İçeriği</h3><ul><li><strong>460W HALF-CUT MONO GÜNEŞ PANELİ</strong>: 4 adet</li><li><strong>150AH-12V NANO KARBON JEL AKÜ</strong>: 4 adet</li><li><strong>3KW HV MPPT AKILLI INVERTER 24V</strong>: 1 adet</li><li><strong>KABLO ve KONNEKTÖRLER</strong>: 1 adet</li></ul><h3>Çalışan Cihazlar</h3><ul><li><strong>BÜYÜK BUZDOLABI (A+)</strong>: 1 adet – 24 saat</li><li><strong>ÇAMAŞIR MAKİNESİ</strong>: 1 adet – 1 saat (Haftada 3 kez, gündüz)</li><li><strong>LED TV</strong>: 1 adet – 8 saat</li><li><strong>LED AMPUL</strong>: 5 adet – 10 saat</li></ul>"
+ },
+ "SLRPKT6200P4": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Paket İçeriği</h3><ul><li><strong>460W HALF-CUT MONO GÜNEŞ PANELİ</strong>: 6 adet</li><li><strong>200AH-12V NANO KARBON JEL AKÜ</strong>: 4 adet</li><li><strong>6.2KW HV MPPT AKILLI INVERTER 48V</strong>: 1 adet</li><li><strong>KABLO ve KONNEKTÖRLER</strong>: 1 adet</li></ul><h3>Çalışan Cihazlar</h3><ul><li><strong>BÜYÜK BUZDOLABI (A+)</strong>: 1 adet – 24 saat</li><li><strong>ÇAMAŞIR MAKİNESİ</strong>: 1 adet – 1 saat (Haftada 3 kez, gündüz)</li><li><strong>BULAŞIK MAKİNASI</strong>: 1 adet – 1 saat (Haftada 3 kez, gündüz)</li><li><strong>0.5HP HİDROFOR</strong>: 1 adet – 1 saat</li><li><strong>LED TV</strong>: 1 adet – 8 saat</li><li><strong>LED AMPUL</strong>: 5 adet – 10 saat</li></ul>"
+ },
+ "PNTPMP1500DCY": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Elektriksel ve Mekanik Değerler</h3><ul><li><strong>Maksimum Debi</strong>: 55 m3/s</li><li><strong>Maksimum Derinlik</strong>: 15 m</li><li><strong>Max Voltaj (Voc)</strong>: 210 V</li><li><strong>Panel Voltajı (Voc)</strong>: 110 - 192 V</li><li><strong>Çıkış Boru Çapı</strong>: 3x3 inç</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/1500WYuzey.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "PNTPMP1500DC": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Elektriksel ve Mekanik Değerler</h3><ul><li><strong>Maksimum Debi</strong>: 6.0 m3/s</li><li><strong>Maksimum Derinlik</strong>: 95m</li><li><strong>Max Voltaj (Voc)</strong>: 210V</li><li><strong>Panel Voltajı (Voc)</strong>: 110-192V</li><li><strong>Çıkış Boru Çapı</strong>: 1.25 inç</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/1500WPL.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "PNTPMP2200DCCLK": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Elektriksel ve Mekanik Değerler</h3><ul><li><strong>Maksimum Debi</strong>: 11m3/s</li><li><strong>Maksimum Derinlik</strong>: 150m</li><li><strong>Max Voltaj (Voc)</strong>: 300-430V</li><li><strong>Panel Voltajı (Voc)</strong>: 90-430V</li><li><strong>Çıkış Boru Çapı</strong>: 2 inç</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/2200WCelik.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "PNTPMP1500DCCLK": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Elektriksel ve Mekanik Değerler</h3><ul><li><strong>Maksimum Debi</strong>: 4.5m3/s</li><li><strong>Maksimum Derinlik</strong>: 203m</li><li><strong>Max Voltaj (Voc)</strong>: 210V</li><li><strong>Panel Voltajı (Voc)</strong>: 110-192V</li><li><strong>Çıkış Boru Çapı</strong>: 1.25 inç</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/1500WPL.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "PNTPMP1300DCCLK": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Elektriksel ve Mekanik Değerler</h3><ul><li><strong>Maksimum Debi</strong>: 4m3/s</li><li><strong>Maksimum Derinlik</strong>: 140m</li><li><strong>Max Voltaj (Voc)</strong>: 210V</li><li><strong>Panel Voltajı (Voc)</strong>: 96-192V</li><li><strong>Çıkış Boru Çapı</strong>: 1.25 inç</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/1300WCelik.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "PNTPMP0750DC": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Elektriksel ve Mekanik Değerler</h3><ul><li><strong>Maksimum Debi</strong>: 4.5 m3/s</li><li><strong>Maksimum Derinlik</strong>: 95m</li><li><strong>Max Voltaj (Voc)</strong>: 160V</li><li><strong>Panel Voltajı (Voc)</strong>: 72-144V</li><li><strong>Çıkış Boru Çapı</strong>: 1.25 inç</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/750WPL.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
+ },
+ "PNTPMP0210DC": {
+  "source": "enerjininadresi.com",
+  "html": "<h3>Elektriksel ve Mekanik Değerler</h3><ul><li><strong>Maksimum Debi</strong>: 1.8 m3/s</li><li><strong>Maksimum Derinlik</strong>: 80m</li><li><strong>Max Voltaj (Voc)</strong>: 55V</li><li><strong>Panel Voltajı (Voc)</strong>: 24-48V</li><li><strong>Çıkış Boru Çapı</strong>: 0.75 inç</li></ul><p><a href=\"https://www.enerjininadresi.com/dosya/210WPL.pdf\" target=\"_blank\" rel=\"noopener nofollow\">Teknik veri föyü (datasheet)</a></p>"
  }
 }
