@@ -91,9 +91,9 @@ export default async function ProductPage({ params }) {
             <p><span className={`pk-stock pk-static ${p.in_stock ? 'is-in' : 'is-out'}`}>{p.in_stock ? 'Stokta' : 'Stokta yok'}</span></p>
             <AddToCart sku={p.sku} inStock={p.in_stock} />
             <ul className="pk-trust">
-              <li>Kargo ücretsiz, faturalı satış</li>
-              <li>Ödeme havale / EFT ile; banka hesapları {seller.title || 'şirketimiz'} adına</li>
-              <li>Teslimattan sonra 14 gün içinde cayma hakkı</li>
+              <li>Ücretsiz kargo, KDV ve kargo ücreti dahil</li>
+              <li>Sadece EFT / havale ile, tek çekim / taksit yok!</li>
+              <li>Resmi dağıtıcı garantili ürünler.</li>
             </ul>
             {(seller.mobile || seller.phone) && (
               <p className="pk-meta pk-ask">
