@@ -34,6 +34,22 @@ export async function generateMetadata({ params }) {
   };
 }
 
+// Fiyat kutusundaki çizgi simgeler (süs; ekran okuyucudan gizli).
+const ICONS = {
+  truck: 'M3 6h11v9H3zM14 9h4l3 3v3h-7M7.5 18.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zM18.5 18.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z',
+  bank: 'M3 10l9-5 9 5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18',
+  shield: 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6zM9 12l2 2 4-4',
+  chat: 'M4 19l1.4-4A8 8 0 1 1 9 18.6zM9 10h6M9 13h4',
+  phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z',
+};
+function Icon({ d }) {
+  return (
+    <svg className="pk-ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d={d} />
+    </svg>
+  );
+}
+
 export default async function ProductPage({ params }) {
   const { slug } = await params;
   const p = await load(slug);
@@ -92,28 +108,43 @@ export default async function ProductPage({ params }) {
           <div className="pk-sku">{labels[p.group_slug]} · Kod: {p.sku}</div>
           <h1>{p.name}</h1>
           <div className="pk-pricebox" id="pk-pricebox">
-            <div className="pk-price pk-price-lg"><span>{priceText(price)}</span> <small>{p.price_label || 'peşin fiyat'} · kargo ve KDV dahil</small></div>
-            <p><span className={`pk-stock pk-static ${p.in_stock ? 'is-in' : 'is-out'}`}>{p.in_stock ? 'Stokta' : 'Stokta yok'}</span></p>
+            <div className="pk-pb-head">
+              <span className="pk-pb-label">{p.price_label || 'peşin fiyat'}</span>
+              <span className={`pk-pb-stock ${p.in_stock ? 'is-in' : 'is-out'}`}>{p.in_stock ? 'Stokta' : 'Stokta yok'}</span>
+            </div>
+            <div className="pk-price pk-price-lg"><span>{priceText(price)}</span></div>
+            <p className="pk-pb-sub">Kargo ve KDV dahil, ödemede ek ücret çıkmaz.</p>
             <AddToCart sku={p.sku} inStock={p.in_stock} />
-            <ul className="pk-trust">
-              <li>Ücretsiz kargo, KDV ve kargo ücreti dahil</li>
-              <li>Sadece EFT / havale ile, tek çekim / taksit yok!</li>
-              <li>Resmi dağıtıcı garantili ürünler.</li>
+            <ul className="pk-pb-trust">
+              <li><Icon d={ICONS.truck} /><span><strong>Ücretsiz kargo,</strong> KDV ve kargo ücreti dahil</span></li>
+              <li><Icon d={ICONS.bank} /><span><strong>Sadece EFT / havale ile,</strong> tek çekim / taksit yok!</span></li>
+              <li><Icon d={ICONS.shield} /><span><strong>Resmi dağıtıcı</strong> garantili ürünler.</span></li>
             </ul>
             {(seller.mobile || seller.phone) && (
-              <p className="pk-meta pk-ask">
-                Sorunuz mu var?{' '}
-                {seller.mobile && <a className="pk-wa" href={waHref(seller.mobile, `Merhaba, ${p.name} (Kod: ${p.sku}) hakkında bilgi almak istiyorum.`)} target="_blank" rel="noopener noreferrer">WhatsApp'tan sorun</a>}
-                {seller.mobile && seller.phone && ' · '}
-                {seller.phone && <a href={telHref(seller.phone)}>{seller.phone}</a>}
-              </p>
+              <div className="pk-pb-help">
+                <span>Sorunuz mu var? Hemen yanıtlayalım.</span>
+                <div className="pk-pb-help-btns">
+                  {seller.mobile && (
+                    <a className="pk-pb-wa" href={waHref(seller.mobile, `Merhaba, ${p.name} (Kod: ${p.sku}) hakkında bilgi almak istiyorum.`)} target="_blank" rel="noopener noreferrer">
+                      <Icon d={ICONS.chat} />WhatsApp'tan sorun
+                    </a>
+                  )}
+                  {seller.phone && (
+                    <a className="pk-pb-tel" href={telHref(seller.phone)}>
+                      <Icon d={ICONS.phone} />{seller.phone}
+                    </a>
+                  )}
+                </div>
+              </div>
             )}
           </div>
-          <AlertForm slug={p.slug} inStock={p.in_stock} />
-          <CompareToggle slug={p.slug} name={p.name} inline />
-          <p className="pk-meta pk-b2b"><a href={`/teklif?urun=${encodeURIComponent(p.slug)}`}>Kurumsal / toplu alım için teklif isteyin</a></p>
+          <div className="pk-pb-more">
+            <AlertForm slug={p.slug} inStock={p.in_stock} />
+            <CompareToggle slug={p.slug} name={p.name} inline />
+            <p className="pk-meta pk-b2b"><a className="pk-b2b-link" href={`/teklif?urun=${encodeURIComponent(p.slug)}`}>Kurumsal / toplu alım için teklif isteyin</a></p>
+          </div>
           {/* Açıklamalar eşitleme sırasında sanitize-html ile temizlenerek kaydedilir. */}
-          <div className="pk-prose" dangerouslySetInnerHTML={{ __html: p.short_html }} />
+          {p.short_html && <div className="pk-prose pk-lead" dangerouslySetInnerHTML={{ __html: p.short_html }} />}
           {Object.keys(p.attrs || {}).length > 0 && (
             <table className="pk-specs">
               <tbody>
