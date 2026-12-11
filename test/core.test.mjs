@@ -588,3 +588,302 @@ test('dalle: havale fiyatı ve eşleme', async () => {
   assert.deepEqual(unmatched, ['SS-06']); // yedek tepsiyle ve varyasyonlu ürünle eşleşmez
   assert.ok(!theirs.some((t) => t.sku === '999'), 'varyasyonlu ürün alınmaz');
 });
+
+test('ana sayfa vitrinleri: yedek parça ve aksesuar havuzlara girmez', async () => {
+  const { RAIL_SQL } = await import('../lib/catalog.js');
+  const { CATEGORY_RAILS } = await import('../lib/rails.js');
+  const flat = (s) => s.replace(/\s+/g, ' ');
+  assert.match(flat(RAIL_SQL.sold), /p\.group_slug NOT IN \('yedek-parca', 'aksesuar'\)/, 'çok satanlar');
+  assert.match(flat(RAIL_SQL.fresh), /group_slug NOT IN \('yedek-parca', 'aksesuar'\)/, 'yeni eklenenler');
+  assert.match(flat(RAIL_SQL.popular), /group_slug NOT IN \('yedek-parca', 'aksesuar'\)/, 'popüler tamamlama');
+  // Kategori vitrinleri yalnızca tanımlı gruplardan beslenir.
+  const railGroups = CATEGORY_RAILS.flatMap((r) => r.groups);
+  assert.ok(!railGroups.includes('yedek-parca') && !railGroups.includes('aksesuar'));
+});
+
+test('süreç içi önbellek: süre, eşzamanlı istek, hata ve boyut', async () => {
+  const { memoize } = await import('../lib/memo.js');
+  let t = 0;
+  let calls = 0;
+  const f = memoize(async (k) => (calls++, `${k}:${calls}`), { ttlMs: 60_000, max: 2, now: () => t });
+  assert.deepEqual(await Promise.all([f('a'), f('a')]), ['a:1', 'a:1'], 'aynı anda gelen istekler tek sorgu');
+  t = 59_999;
+  assert.equal(await f('a'), 'a:1', '60 sn içinde yeniden sorgulanmaz');
+  assert.equal(calls, 1);
+  t = 60_000;
+  assert.equal(await f('a'), 'a:2', 'süre dolunca yenilenir');
+  await f('b');
+  await f('c'); // en çok 2 anahtar: en eski (a) atılır
+  calls = 0;
+  await f('a');
+  assert.equal(calls, 1);
+  let fail = true;
+  const g = memoize(async () => { if (fail) throw new Error('x'); return 1; });
+  await assert.rejects(g());
+  fail = false;
+  assert.equal(await g(), 1, 'hata saklanmaz');
+});
+
+test('ana sayfa sırası: havuz değişmeden her istekte yeniden karışır', async () => {
+  const { arrangeHome } = await import('../lib/catalog.js');
+  const pool = Array.from({ length: 60 }, (_, i) => ({ id: i, thumb: i % 7 ? `/img/${i}.webp` : null }));
+  const copy = pool.map((p) => p.id);
+  const a = arrangeHome(pool, 40);
+  const b = arrangeHome(pool, 40);
+  assert.deepEqual(pool.map((p) => p.id), copy, 'saklanan havuz değiştirilmez');
+  assert.equal(a.length, 60);
+  assert.deepEqual([...a].map((p) => p.id).sort((x, y) => x - y), copy, 'ürün eksilmez, tekrar etmez');
+  assert.notDeepEqual(a.map((p) => p.id), b.map((p) => p.id), 'sıra istekler arasında değişir');
+  assert.deepEqual(new Set(a.slice(0, 40).map((p) => p.id)), new Set(copy.slice(0, 40)), 'en popüler ürünler başta');
+  const tail = a.slice(40);
+  assert.ok(tail.findIndex((p) => !p.thumb) > tail.findLastIndex((p) => p.thumb), 'fotoğraflılar fotoğrafsızların önünde');
+});
+
+test('ürün meta açıklaması: etiketler, satır sonları ve 155 karakter', async () => {
+  const { productMetaDescription, htmlToLines, linesToHtml, clip } = await import('../lib/meta.js');
+  // Batı açıklaması: satır sonları silinince bitişik kalan etiketler ayrılır.
+  assert.deepEqual(htmlToLines('<p>Ürün Adı: Makita DF333<br>Kategori: Matkap</p><p>Güçlü&amp;hafif</p>'), ['Ürün Adı: Makita DF333', 'Kategori: Matkap', 'Güçlü&hafif']);
+  assert.deepEqual(htmlToLines('Ürün Adı: Makita DF333Kategori: Matkap'), ['Ürün Adı: Makita DF333', 'Kategori: Matkap']);
+  assert.equal(linesToHtml('Ürün Adı: A <b>\nKategori: B\n\nÇok güçlü'), '<p>Ürün Adı: A<br>Kategori: B<br>Çok güçlü</p>');
+  assert.equal(linesToHtml('  '), '');
+  // Metindeki "<" / ">" etiket sayılmaz; yalnız gerçek etiketler atılır, metin kaçırılır.
+  assert.ok(linesToHtml('5 < 10 > 3').includes('5 &lt; 10 &gt; 3'));
+  assert.equal(linesToHtml('Gürültü < 85 dB, ağırlık > 2 kg.'), '<p>Gürültü &lt; 85 dB, ağırlık &gt; 2 kg.</p>');
+  assert.deepEqual(htmlToLines('<p>Gürültü &lt; 85 dB, ağırlık &gt; 2 kg.</p>'), ['Gürültü < 85 dB, ağırlık > 2 kg.']);
+  // script / style içeriği tamamen atılır (birden çok satıra yayılsa da).
+  assert.equal(linesToHtml('x <script>alert(1)</script> y'), '<p>x y</p>');
+  assert.equal(linesToHtml('a<style>\np{color:red}\n</style>b\n<SCRIPT type="x">\nalert(2)\n</SCRIPT>c'), '<p>a b<br>c</p>');
+  assert.deepEqual(htmlToLines('<p>x</p><script>alert(1)</script><style>.a{}</style>'), ['x']);
+  // Büyük harfli Türkçe etiketler de ayrılır ve meta açıklamaya girmez.
+  assert.deepEqual(htmlToLines('ÜRÜN ADI: Makita DF333KATEGORİ: Matkap'), ['ÜRÜN ADI: Makita DF333', 'KATEGORİ: Matkap']);
+  assert.equal(productMetaDescription({ name: 'M', description_html: '<p>ÜRÜN ADI: Makita DF333<br>KATEGORİ: Matkap<br>Hafif ve güçlü.</p>' }), 'Hafif ve güçlü.');
+  // Etiket sayılmayan ifadeler: "Alt kategori:" bölünmez, meta "Alt" diye kesilmez.
+  assert.deepEqual(htmlToLines('Alt kategori: bahçe aletleri'), ['Alt kategori: bahçe aletleri']);
+  assert.equal(productMetaDescription({ name: 'M', description_html: '<p>Alt kategori: bahçe aletleri, makas ve testere</p>' }), 'Alt kategori: bahçe aletleri, makas ve testere');
+  assert.equal(productMetaDescription({ name: 'M', description_html: '<p>Bu kategori: en çok satanlar arasında.</p>' }), 'Bu kategori: en çok satanlar arasında.');
+  // Eşitleme: yeni biçim, eski biçimle aynı düz metne sahiptir (run.js BARE karşılaştırması); yazılmış özgün açıklamalar korunur.
+  const sanitizeHtml = (await import('sanitize-html')).default;
+  const bare = (x) => x.replace(/\u00a0/g, ' ').replace(/<[^>]*>/g, '').replace(/\s+/g, '').toLowerCase();
+  // Blok ve hücre etiketleri kelimeleri birleştirmez.
+  assert.deepEqual(htmlToLines('<table><tr><th>Başlık</th><td>A</td><td>B</td></tr></table>'), ['Başlık A B']);
+  assert.deepEqual(htmlToLines('<ul><li>dört</li><li>beş</li></ul>'), ['dört', 'beş']);
+  assert.deepEqual(htmlToLines('Güç<td>500 W</td>'), ['Güç 500 W']);
+  assert.deepEqual(htmlToLines('<div>bir</div><div>iki</div><h3>üç</h3>dört'), ['bir', 'iki', 'üç', 'dört']);
+  assert.equal(productMetaDescription({ name: 'M', description_html: '<ul><li>dört</li><li>beş</li></ul><table><tr><td>Güç</td><td>500 W</td></tr></table>' }), 'dört beş Güç 500 W');
+  // Çok satırlı etiketler ve yorumlar parçalanmaz, görünür metne sızmaz.
+  assert.equal(linesToHtml('x<img\nsrc=a onerror=alert(1)>y'), '<p>xy</p>');
+  assert.equal(linesToHtml('a<!-- a\n b -->c'), '<p>a c</p>');
+  assert.equal(linesToHtml('<a\nhref="https://ornek.com">bağlantı</a> metni'), '<p>bağlantı metni</p>');
+  for (const plain of ['Ürün Adı: A<br>Kategori: B\nGüçlü & hafif, 5 < 10 > 3', 'x <script>alert(1)</script> y\n"tırnak"', 'ÜRÜN ADI: AKATEGORİ: B<p>Gürültü < 85 dB</p>',
+    'x<img\nsrc=a onerror=alert(1)>y\nz', 'a<!-- a\n b -->c', '<table><tr><th>Başlık</th><td>A</td></tr></table><ul><li>dört</li><li>beş</li></ul>']) {
+    const old = `<p>${sanitizeHtml(plain, { allowedTags: [], allowedAttributes: {} })}</p>`;
+    assert.equal(bare(linesToHtml(plain)), bare(old), plain);
+  }
+  const long = 'Kompakt gövdesi ve yüksek torku sayesinde ahşap, metal ve plastik yüzeylerde rahatça çalışır. ' +
+    'İki vitesli şanzıman, LED çalışma lambası ve hızlı şarj edilen bataryasıyla atölye ve saha işleri için idealdir.';
+  for (const html of [`<p>Ürün Adı: Makita DF333<br>Kategori: Matkap<br>${long}</p>`, `<p>Ürün Adı: Makita DF333Kategori: Matkap</p><p>${long}</p>`]) {
+    const d = productMetaDescription({ name: 'Makita DF333', description_html: html });
+    assert.ok(d.length <= 155, `155'i aşmaz (${d.length})`);
+    assert.doesNotMatch(d, /Ürün Adı|Kategori/, 'etiketler meta açıklamada geçmez');
+    assert.doesNotMatch(d, /[a-zçğıöşü][A-ZÇĞİÖŞÜ]/, 'bitişik kelime yok');
+    assert.ok(d.endsWith('…'));
+    const body = d.slice(0, -1);
+    assert.ok(long.startsWith(body) && /[\s,.]/.test(long[body.length]), 'kelime ortasında kesilmez');
+  }
+  // Kısa açıklama önceliklidir; kısa metin kısaltılmaz.
+  assert.equal(productMetaDescription({ name: 'X', short_html: '<p>Kısa &amp; net.</p>', description_html: '<p>Uzun</p>' }), 'Kısa & net.');
+  // Yalnızca etiket satırları varsa ya da açıklama boşsa yedek metin.
+  assert.equal(productMetaDescription({ name: 'Makita DF333', description_html: '<p>Ürün Adı: Makita DF333<br>Kategori: Matkap</p>' }), 'Makita DF333 – kargo ve KDV dahil peşin fiyat');
+  assert.equal(productMetaDescription({ name: 'Makita DF333' }), 'Makita DF333 – kargo ve KDV dahil peşin fiyat');
+  assert.ok(productMetaDescription({ name: 'A'.repeat(200) }).length <= 155);
+  assert.equal(clip('a'.repeat(155)), 'a'.repeat(155));
+  assert.equal(clip(`${'a'.repeat(150)} bcdefgh`), `${'a'.repeat(150)}…`);
+  assert.equal(clip(`${'a'.repeat(154)} b`), `${'a'.repeat(154)}…`);
+});
+
+test('Kadıoğlu fotoğrafları: magaza.atalarmakina.com (platincdn.com) fotoğrafları yerelde saklanır', async () => {
+  const { isLocalSource, localPhotos, localUrl } = await import('../lib/image-cache.js');
+  assert.ok(isLocalSource('https://platincdn.com/4528/pictures/ABC123.jpg'));
+  assert.ok(isLocalSource('https://magaza.atalarmakina.com/images/x.webp'));
+  assert.ok(isLocalSource('https://kadmec.com/wp-content/uploads/2024/01/a.jpg'), 'kadmec.com kuralı aynen');
+  assert.ok(!isLocalSource('https://kadmec.com/baska/a.jpg'));
+  assert.ok(!isLocalSource('http://platincdn.com/4528/pictures/A.jpg'), 'yalnız https');
+  assert.ok(!isLocalSource('https://platincdn.com.evil.com/a.jpg'));
+  assert.ok(!isLocalSource('https://platincdn.com/4528/pictures/'), 'fotoğraf olmayan adres');
+  assert.ok(!isLocalSource('https://platincdn.com:8443/4528/pictures/A.jpg'), 'port verilmiş adres');
+  assert.ok(!isLocalSource('https://kullanici:parola@platincdn.com/4528/pictures/A.jpg'), 'kimlik bilgili adres');
+  assert.ok(!isLocalSource('https://x@kadmec.com/wp-content/uploads/a.jpg'));
+  // Listedeki bilinen biçimler (lib/sync/images.js): platincdn.com/…/pictures/X.jpg ve düzeltilen arena.platinmarket.com/img/Y.jpg.
+  assert.ok(isLocalSource('https://arena.platinmarket.com/img/Y.jpg'));
+  const { sources, images } = localPhotos(['https://platincdn.com/4528/pictures/A.jpg', 'https://ornek.com/img/B.jpg', 'https://platincdn.com/4528/pictures/A.jpg']);
+  assert.deepEqual(sources, ['https://platincdn.com/4528/pictures/A.jpg']);
+  assert.deepEqual(images, [localUrl('https://platincdn.com/4528/pictures/A.jpg')]);
+  assert.match(images[0], /^\/img\/[a-f0-9]{24}\.jpg$/);
+
+  // Kaynak listesinden: yalnız yerel saklanabilen fotoğraf adresleri döner; eşitleme bunları /img/... olarak yazar.
+  const { fetchAtalar } = await import('../lib/sync/sources.js');
+  const xml = `<?xml version="1.0"?><urunler>
+    <urun><stok_kodu>KD-100</stok_kodu><marka>Kadıoğlu</marka><isim>Kadıoğlu Ceviz Soyma</isim>
+      <resimler><resim>https://platincdn.com/4528/pictures/KD100.jpg</resim><resim>https://ornek.com/dis.jpg</resim></resimler></urun>
+    <urun><stok_kodu>KD-200</stok_kodu><marka>Kadıoğlu</marka><isim>Kadıoğlu Kırma</isim>
+      <resimler><resim>https://ornek.com/yalniz-dis.jpg</resim></resimler></urun>
+  </urunler>`;
+  const realFetch = globalThis.fetch;
+  process.env.AT_FEED = 'https://magaza.atalarmakina.com/xml-bayi/?xml=xml';
+  globalThis.fetch = async () => ({ ok: true, text: async () => xml });
+  try {
+    const at = await fetchAtalar(new Set(['KD-100', 'KD-200']));
+    assert.deepEqual(at.photos.get('KD-100'), ['https://platincdn.com/4528/pictures/KD100.jpg']);
+    assert.ok(!at.photos.has('KD-200'), 'dış adresli fotoğrafla ürün fotoğrafı değiştirilmez');
+    const stored = localPhotos(at.photos.get('KD-100')).images;
+    assert.ok(stored.every((u) => u.startsWith('/img/')), 'veritabanına dış görsel adresi yazılmaz');
+  } finally {
+    globalThis.fetch = realFetch;
+    delete process.env.AT_FEED;
+  }
+});
+
+test('kategori sayfalaması: tüm ürünler sayfalar boyunca, taranabilir adresler', async () => {
+  const { parsePage, pageInfo, pageHref, pageWindow, CAT_PAGE } = await import('../lib/rows.js');
+  assert.equal(parsePage(undefined), 1);
+  assert.equal(parsePage('3'), 3);
+  assert.equal(parsePage(['2', '5']), 2);
+  for (const bad of ['0', '-1', 'abc', '1.5', '02', '999999']) assert.equal(parsePage(bad), null, bad);
+  for (const total of [0, 1, CAT_PAGE - 1, CAT_PAGE, CAT_PAGE + 1, 1234, 5 * CAT_PAGE]) {
+    const { pages } = pageInfo(total, 1);
+    let shown = 0;
+    for (let p = 1; p <= pages; p++) {
+      const i = pageInfo(total, p);
+      assert.ok(i.exists);
+      shown += Math.max(0, Math.min(i.size, total - i.offset)); // LIMIT size OFFSET offset
+    }
+    assert.equal(shown, total, `${total} ürünün hepsi sayfalarda gösterilir`);
+    assert.ok(!pageInfo(total, pages + 1).exists, 'son sayfadan sonrası yok');
+  }
+  assert.equal(pageHref('/kategori/bahce', 1), '/kategori/bahce', '1. sayfa canonical ile aynı');
+  assert.equal(pageHref('/kategori/bahce', 3), '/kategori/bahce?sayfa=3');
+  assert.deepEqual(pageWindow(1, 1), [1]);
+  assert.deepEqual(pageWindow(5, 10), [1, null, 4, 5, 6, null, 10]);
+  assert.deepEqual(pageWindow(2, 4), [1, 2, 3, 4]);
+});
+
+test('giriş kilidi: hesap + adres başına; başka adresten denemeler yöneticiyi kilitlemez', async () => {
+  const { checkPassword } = await import('../lib/accounts.js');
+  const { memoryLockStore, ipScope, lockKey } = await import('../lib/login-lock.js');
+  const { hashPassword } = await import('../lib/password.js');
+  const { hotp, generateSecret, currentStep, verifyTotp } = await import('../lib/totp.js');
+  assert.equal(ipScope('::ffff:203.0.113.9'), '203.0.113.9');
+  assert.equal(ipScope('2001:db8:1:2:aaaa::1'), ipScope('2001:db8:1:2:bbbb::7'), 'IPv6: aynı /64 ağı tek kapsam');
+  assert.notEqual(ipScope('2001:db8:1:2::1'), ipScope('2001:db8:1:3::1'));
+  assert.equal(ipScope(null), 'bilinmiyor');
+
+  let t = 1_000_000;
+  const locks = memoryLockStore({ now: () => t });
+  const secret = generateSecret();
+  const admin = { id: 'a1', username: 'emre', password_hash: await hashPassword('Doğru-parola-123'), totp_enabled: true };
+  const find = async (kind, login) => (kind === 'admin' && login === 'emre' ? admin : null);
+  const login = (pw, ip) => checkPassword('admin', 'emre', pw, ip, { find, locks });
+  const attacker = '198.51.100.7';
+  const owner = '203.0.113.20';
+  for (let i = 0; i < 5; i++) assert.equal(await login('yanlis', attacker), null);
+  // Aynı adresten kaba kuvvet kilitlenir: doğru parola bile kabul edilmez.
+  assert.equal(await login('Doğru-parola-123', attacker), null, 'saldırgan adresi kilitli');
+  assert.ok(await locks.isLocked(lockKey('admin', 'a1', attacker)));
+  // Yönetici kendi adresinden doğru parola + ikinci adım ile girer (ikinci adım zorunluluğu değişmez).
+  assert.equal((await login('Doğru-parola-123', owner))?.id, 'a1');
+  assert.ok(!(await locks.isLocked(lockKey('admin', 'a1', owner))), 'ikinci adım bu adres için kilitli değil');
+  const code = hotp(secret, currentStep());
+  assert.notEqual(verifyTotp(secret, code), null);
+  // Kilit 15 dakika sonra kalkar; eski hatalar sayılmaz.
+  t += 15 * 60_000 + 1;
+  assert.equal((await login('Doğru-parola-123', attacker))?.id, 'a1');
+  // Bilinmeyen hesap: kilit kaydı oluşmaz, sonuç aynı (null).
+  assert.equal(await checkPassword('admin', 'yok', 'x', attacker, { find, locks }), null);
+});
+
+test('fotoğraf indirme: yönlendirmeler izin listesinden geçer (SSRF)', async () => {
+  const { downloadImage } = await import('../lib/image-cache.js');
+  const http = await import('node:http');
+  const png = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
+  let secretHits = 0;
+  // İki sahte sunucu: "izinli" kaynak ve iç ağı temsil eden başka bir adres.
+  const inner = http.createServer((req, res) => { secretHits++; res.writeHead(200, { 'content-type': 'image/png' }); res.end(png); });
+  await new Promise((r) => inner.listen(0, '127.0.0.1', r));
+  const innerUrl = `http://localhost:${inner.address().port}/gizli.png`;
+  const src = http.createServer((req, res) => {
+    const go = (loc) => (res.writeHead(302, { location: loc }), res.end());
+    if (req.url === '/ok/dis') return go(innerUrl); // başka alan adına
+    if (req.url === '/ok/goreli') return go('/ok/foto.png'); // aynı kaynakta göreli
+    if (req.url.startsWith('/ok/dongu')) return go(`/ok/dongu${req.url.length}`); // sonsuz zincir
+    if (req.url === '/ok/foto.png') return res.writeHead(200, { 'content-type': 'image/png' }), res.end(png);
+    res.writeHead(404); res.end();
+  });
+  await new Promise((r) => src.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${src.address().port}`;
+  const allow = (u) => u.startsWith(`${base}/ok/`);
+  try {
+    await assert.rejects(downloadImage(`${base}/ok/dis`, {}, { allow }), /izin verilmeyen adres/);
+    assert.equal(secretHits, 0, 'iç adrese hiç istek gitmez');
+    const ok = await downloadImage(`${base}/ok/goreli`, {}, { allow });
+    assert.equal(ok.type, 'image/png');
+    await assert.rejects(downloadImage(`${base}/ok/dongu`, {}, { allow }), /çok fazla yönlendirme/);
+    await assert.rejects(downloadImage(innerUrl, {}, { allow }), /izin verilmeyen adres/);
+    // Gerçek izin listesi: platincdn.com'dan http'ye / iç ağa yönlendirme reddedilir.
+    const fake = async () => new Response(null, { status: 302, headers: { location: 'http://169.254.169.254/latest/meta-data' } });
+    await assert.rejects(downloadImage('https://platincdn.com/4528/pictures/A.jpg', {}, { fetchImpl: fake }), /izin verilmeyen adres/);
+  } finally {
+    src.close();
+    inner.close();
+  }
+});
+
+test('giriş kilidi: müşteri hesabında dağıtık denemeye hesap geneli eşik; yönetici kendi adresinden girer', async () => {
+  const { checkPassword } = await import('../lib/accounts.js');
+  const { memoryLockStore, ACCOUNT_RULE } = await import('../lib/login-lock.js');
+  const { hashPassword } = await import('../lib/password.js');
+  let t = 5_000_000;
+  const locks = memoryLockStore({ now: () => t });
+  const hash = await hashPassword('Doğru-parola-123');
+  const users = { customer: { id: 'c1', password_hash: hash, totp_enabled: false }, admin: { id: 'a1', password_hash: hash, totp_enabled: true } };
+  const find = async (kind) => users[kind];
+  const ipOf = (i) => `198.51.${Math.floor(i / 250)}.${(i % 250) + 1}`;
+  const login = (kind, pw, ip) => checkPassword(kind, 'x', pw, ip, { find, locks });
+  assert.equal(ACCOUNT_RULE.max, 30);
+  // 29 farklı adresten birer hata: hesap henüz kilitli değil.
+  for (let i = 0; i < 29; i++) assert.equal(await login('customer', 'yanlis', ipOf(i)), null);
+  assert.equal((await login('customer', 'Doğru-parola-123', '203.0.113.50'))?.id, 'c1', '30 hatanın altında giriş açık');
+  await login('customer', 'yanlis', ipOf(29)); // 30. hata
+  assert.equal(await login('customer', 'Doğru-parola-123', '203.0.113.50'), null, 'hesap geneli 15 dk geçici kilit');
+  t += 15 * 60_000 + 1;
+  assert.equal((await login('customer', 'Doğru-parola-123', '203.0.113.50'))?.id, 'c1', 'kilit 15 dk sonra kalkar');
+  // 1 saatlik pencere: hatalar bir saatten uzun sürede yayılırsa sayaç yeniden başlar.
+  const l2 = memoryLockStore({ now: () => t });
+  for (let i = 0; i < 29; i++) await checkPassword('customer', 'x', 'yanlis', ipOf(i), { find, locks: l2 });
+  t += 61 * 60_000;
+  await checkPassword('customer', 'x', 'yanlis', ipOf(40), { find, locks: l2 });
+  assert.equal((await checkPassword('customer', 'x', 'Doğru-parola-123', '203.0.113.50', { find, locks: l2 }))?.id, 'c1');
+  // Yönetici: farklı adreslerden 60 hata olsa da kendi adresinden doğru parolayla ikinci adıma geçer.
+  for (let i = 0; i < 60; i++) await login('admin', 'yanlis', ipOf(100 + i));
+  assert.equal((await login('admin', 'Doğru-parola-123', '203.0.113.20'))?.id, 'a1');
+});
+
+test('kategori süzgeci: parametreler, bağlantılar ve parametreli SQL', async () => {
+  const { parseCatFilters, isFiltered, pageHref, bandRange } = await import('../lib/rows.js');
+  const { categoryWhere } = await import('../lib/catalog.js');
+  assert.deepEqual(parseCatFilters({}), { fiyat: '0-0', sirala: 'rec', q: '' });
+  assert.deepEqual(parseCatFilters({ fiyat: '0-10000', sirala: 'asc', q: '  çim   biçme ' }), { fiyat: '0-10000', sirala: 'asc', q: 'çim biçme' });
+  assert.deepEqual(parseCatFilters({ fiyat: '1-2', sirala: 'DROP', q: ['a', 'b'] }), { fiyat: '0-0', sirala: 'rec', q: 'a' }, 'tanımsız değerler varsayılana döner');
+  assert.ok(!isFiltered(parseCatFilters({})));
+  assert.ok(isFiltered(parseCatFilters({ sirala: 'desc' })));
+  assert.deepEqual(bandRange('100000-0'), [100000, 0]);
+  assert.equal(pageHref('/kategori/bahce', 2, { fiyat: '0-10000', sirala: 'asc', q: 'çim & biçme' }), '/kategori/bahce?q=%C3%A7im+%26+bi%C3%A7me&fiyat=0-10000&sirala=asc&sayfa=2');
+  assert.equal(pageHref('/kategori/bahce', 1, { fiyat: '0-0', sirala: 'rec', q: '' }), '/kategori/bahce');
+  const w = categoryWhere({ fiyat: '10000-50000', sirala: 'asc', q: "testere'; DROP TABLE products; --" });
+  assert.match(w.where, /price >= \$3 AND price < \$4/);
+  assert.equal(w.order, 'price ASC, id');
+  assert.ok(!/DROP|testere/.test(w.where), 'arama metni SQL metnine girmez, parametre olur');
+  assert.deepEqual(w.params.slice(0, 2), [10000, 50000]);
+  assert.ok(w.params.includes('testere'));
+  assert.equal(categoryWhere().params.length, 0);
+  assert.match(categoryWhere().order, /^in_stock DESC/);
+});

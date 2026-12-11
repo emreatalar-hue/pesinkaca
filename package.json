@@ -15,7 +15,7 @@
     "test": "node --test test/core.test.mjs"
   },
   "dependencies": {
-    "fast-xml-parser": "^4.5.0",
+    "fast-xml-parser": "^5.12.1",
     "he": "^1.2.0",
     "next": "^15.5.7",
     "pg": "^8.13.0",
@@ -23,5 +23,8 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "sanitize-html": "^2.13.0"
+  },
+  "overrides": {
+    "postcss": ">=8.5.23"
   }
 }

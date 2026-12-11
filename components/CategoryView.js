@@ -2,14 +2,15 @@ import Vitrin from '@/components/Vitrin.js';
 import { groupLabels } from '@/lib/catalog.js';
 import groups from '@/lib/sync/groups.js';
 import subTexts from '@/data/subgroup-texts.json';
-import { FIRST_ROWS } from '@/lib/rows.js';
+import { pageHref, pageWindow } from '@/lib/rows.js';
 
 const allLabels = Object.fromEntries(groups.map((g) => [g.slug, g.name]));
 
 /** Kategori ya da alt kategori sayfası: başlık, alt kategori seçimi, kategori yazısı ve ürünler. */
 export default function CategoryView({ data }) {
-  const { category, subs, sub, rows } = data;
-  const total = subs.reduce((s, x) => s + x.n, 0);
+  const { category, subs, sub, rows, page = 1, pages = 1, filters = null } = data;
+  const total = data.stock ?? subs.reduce((s, x) => s + x.n, 0); // düğmelerdeki sayılar stoktaki ürünlerdir
+  const base = sub ? `/kategori/${category.slug}/${sub.slug}` : `/kategori/${category.slug}`;
   return (
     <>
       <section className="pk-wrap pk-hero">
@@ -20,17 +21,18 @@ export default function CategoryView({ data }) {
         <h1>{sub ? `${sub.name}` : category.name}</h1>
         {subs.length > 1 && (
           <nav className="pk-subnav" aria-label={`${category.name} alt kategorileri`}>
-            <a href={`/kategori/${category.slug}`} className={!sub ? 'is-on' : ''} aria-current={!sub ? 'page' : undefined}>Tümü <small>{total}</small></a>
+            <a href={`/kategori/${category.slug}`} className={!sub ? 'is-on' : ''} aria-current={!sub ? 'page' : undefined}>Tümü <small>{total} stokta</small></a>
             {subs.map((s) => (
               <a key={s.slug} href={`/kategori/${category.slug}/${s.slug}`} className={sub?.slug === s.slug ? 'is-on' : ''} aria-current={sub?.slug === s.slug ? 'page' : undefined}>
-                {s.name} <small>{s.n}</small>
+                {s.name} <small>{s.n}<span className="sr-only"> stokta</span></small>
               </a>
             ))}
           </nav>
         )}
         {/* Kategori yazısı yalnızca yönetici ya da eşitleme tarafından yazılır ve kayıt sırasında temizlenir. */}
-        {!sub && <div className="pk-prose" dangerouslySetInnerHTML={{ __html: category.description_html }} />}
-        {sub && (
+        {/* Yazı yalnız 1. sayfada: diğer sayfalar aynı metni tekrar etmez. */}
+        {!sub && page === 1 && <div className="pk-prose" dangerouslySetInnerHTML={{ __html: category.description_html }} />}
+        {sub && page === 1 && (
           <div className="pk-prose">
             {Object.hasOwn(subTexts, category.slug) && Object.hasOwn(subTexts[category.slug], sub.slug) && <p>{subTexts[category.slug][sub.slug]}</p>}
             <p>Sayfadaki tüm fiyatlara kargo ve KDV dahildir; gördüğünüz tutar ödeyeceğiniz tutardır.</p>
@@ -38,10 +40,21 @@ export default function CategoryView({ data }) {
         )}
       </section>
       <Vitrin
-        rows={rows.slice(0, FIRST_ROWS)}
-        moreUrl={rows.length > FIRST_ROWS ? `/api/shop/list?k=cat&slug=${category.slug}${sub ? `&alt=${sub.slug}` : ''}` : null}
-        total={rows.length}
+        rows={rows}
+        total={data.total ?? rows.length}
+        stockCount={data.stockCount ?? rows.filter((r) => r.inStock).length}
+        server={{ base, filters }}
         labels={{ ...groupLabels, ...allLabels }} showGroups={false} mixedLabel="Önerilen" />
+      {pages > 1 && (
+        // Taranabilir sayfa bağlantıları: kategorinin tüm ürünleri sayfalar boyunca gösterilir.
+        <nav className="pk-wrap pk-pager" aria-label="Sayfalar">
+          {page > 1 && <a href={pageHref(base, page - 1, filters)} rel="prev">‹ Önceki</a>}
+          {pageWindow(page, pages).map((p, i) => (p === null
+            ? <span key={`gap-${i}`} aria-hidden="true">…</span>
+            : <a key={p} href={pageHref(base, p, filters)} className={p === page ? 'is-on' : ''} aria-current={p === page ? 'page' : undefined} aria-label={`Sayfa ${p}`}>{p}</a>))}
+          {page < pages && <a href={pageHref(base, page + 1, filters)} rel="next">Sonraki ›</a>}
+        </nav>
+      )}
     </>
   );
 }

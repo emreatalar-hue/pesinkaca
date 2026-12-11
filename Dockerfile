@@ -1,7 +1,8 @@
 FROM node:22-alpine AS build
 WORKDIR /app
-COPY package.json package-lock.json* ./
-RUN npm install --no-audit --no-fund
+COPY package.json package-lock.json ./
+# Paket sürümleri package-lock.json ile sabitlenir.
+RUN npm ci --no-audit --no-fund
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 # Derleme belleği sınırlı: 1 GB'lık sunucuda derleme diğer servisleri sıkıştırmasın.

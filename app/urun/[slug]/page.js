@@ -12,6 +12,7 @@ import groups from '@/lib/sync/groups.js';
 import { AlertForm, QuestionForm } from '@/components/ProductForms.js';
 import { CompareToggle } from '@/components/Compare.js';
 import { publicQuestions } from '@/lib/engage.js';
+import { productMetaDescription } from '@/lib/meta.js';
 
 export const dynamic = 'force-dynamic';
 const labels = Object.fromEntries(groups.map((g) => [g.slug, g.name]));
@@ -25,12 +26,13 @@ export async function generateMetadata({ params }) {
   // Sayfadaki openGraph kök düzendekinin yerine geçer (birleştirilmez): site bilgileri burada yeniden verilir.
   // Ürün fotoğrafı yoksa sitenin paylaşım görseline düşülür; boş liste görseli tamamen siler.
   const image = p.images?.[0] || { url: '/opengraph-image.png', width: 1200, height: 630, alt: 'peşin kaça? — Kargo ve KDV dahil peşin fiyatlar' };
+  const description = productMetaDescription(p);
   return {
     title: `${p.name} fiyatı: ${priceText(Number(p.price))}`,
-    description: (plain(p.short_html) || plain(p.description_html)).slice(0, 155),
+    description,
     alternates: { canonical: `/urun/${p.slug}` },
-    openGraph: { type: 'website', siteName: 'peşin kaça?', locale: 'tr_TR', url: `/urun/${p.slug}`, title: p.name, images: [image] },
-    twitter: { card: 'summary_large_image', title: p.name, images: [image] },
+    openGraph: { type: 'website', siteName: 'peşin kaça?', locale: 'tr_TR', url: `/urun/${p.slug}`, title: p.name, description, images: [image] },
+    twitter: { card: 'summary_large_image', title: p.name, description, images: [image] },
   };
 }
 

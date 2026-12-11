@@ -2,10 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { priceText } from '@/lib/format.js';
 import SafeImg from './SafeImg.js';
-import { unpackRows } from '@/lib/rows.js';
+import { unpackRows, BANDS, pageHref, DEFAULT_FILTERS } from '@/lib/rows.js';
 import { CompareToggle } from './Compare.js';
-
-const BANDS = [['0-0', 'Tüm fiyatlar'], ['0-10000', '10.000 TL altı'], ['10000-50000', '10.000 – 50.000 TL'], ['50000-100000', '50.000 – 100.000 TL'], ['100000-0', '100.000 TL üzeri']];
 
 export function Card({ p, label }) {
   const url = `/urun/${p.slug}`;
@@ -27,7 +25,10 @@ export function Card({ p, label }) {
 }
 
 /** Ürün ızgarası: kategori ve fiyat filtresi, arama, sıralama; kaydırdıkça devamı yüklenir. Gelen sıra "karışık" sıradır. */
-export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, groupCounts = null, labels, step = 60, mixedLabel = 'Karışık', showGroups = true }) {
+export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, groupCounts = null, labels, step = 60, mixedLabel = 'Karışık', showGroups = true, stockCount = null, server = null }) {
+  // server: { base, filters } verilirse (sayfalı kategoriler) fiyat aralığı, arama ve sıralama sunucuda tüm kategoriye
+  // uygulanır: araçlar adres parametreleriyle (?fiyat=&sirala=&q=) çalışır, liste istemcide yeniden süzülmez.
+  const sf = server ? { ...DEFAULT_FILTERS, ...(server.filters || {}) } : null;
   // Sayfa ilk ürünlerle açılır; moreUrl verilmişse kalan ürünler arka planda yüklenip listenin sonuna eklenir.
   // Yükleme bitene kadar sayılar sunucunun verdiği toplamlardan gösterilir; böylece sayılar sonradan zıplamaz.
   const [rows, setRows] = useState(firstRows);
@@ -112,7 +113,9 @@ export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, 
   const ownCounts = useMemo(() => rows.reduce((a, r) => ((a[r.group] = (a[r.group] || 0) + 1), a), {}), [rows]);
   const counts = !full && groupCounts ? groupCounts : ownCounts;
   const allCount = !full && total != null ? total : rows.length;
+  const unfiltered = !q.trim() && band === '0-0';
   const list = useMemo(() => {
+    if (server) return rows;
     const [min, max] = band.split('-').map(Number);
     const needle = q.trim().toLocaleLowerCase('tr-TR');
     const out = rows.filter((r) => (cat === 'all' || r.group === cat) && r.price >= min && (!max || r.price < max) && (!needle || `${r.sku} ${r.name}`.toLocaleLowerCase('tr-TR').includes(needle)));
@@ -120,7 +123,7 @@ export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, 
     else if (sort === 'desc') out.sort((a, b) => b.price - a.price);
     else if (sort === 'az') out.sort((a, b) => a.name.localeCompare(b.name, 'tr'));
     return out;
-  }, [rows, cat, band, q, sort]);
+  }, [rows, cat, band, q, sort, server]);
 
   useEffect(() => setShown(step), [cat, band, q, sort, step]);
   useEffect(() => {
@@ -151,30 +154,63 @@ export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, 
             ))}
           </div>
         )}
-        <div className="pk-tools">
-          <label className="pk-search"><span className="sr-only">Ürün ara</span><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ürün adı ya da ürün kodu ara" /></label>
-          <div className="pk-bands" role="group" aria-label="Fiyat aralığı">
-            {BANDS.map(([v, t]) => (
-              <button key={v} type="button" className={`pk-band ${band === v ? 'is-on' : ''}`} aria-pressed={band === v} onClick={() => setBand(v)}>{t}</button>
-            ))}
+        {sf ? (
+          // Sunucu süzgeci: arama Enter ile, sıralama seçilince gönderilir; fiyat aralıkları bağlantıdır (JS olmadan da çalışır).
+          <form className="pk-tools" method="get" action={server.base} role="search">
+            <label className="pk-search"><span className="sr-only">Bu kategoride ara</span><input type="search" name="q" defaultValue={sf.q} maxLength={60} placeholder="Bu kategoride ürün adı ya da kodu ara" /></label>
+            {sf.fiyat !== '0-0' && <input type="hidden" name="fiyat" value={sf.fiyat} />}
+            <div className="pk-bands" role="group" aria-label="Fiyat aralığı">
+              {BANDS.map(([v, t]) => (
+                <a key={v} className={`pk-band ${sf.fiyat === v ? 'is-on' : ''}`} aria-current={sf.fiyat === v ? 'true' : undefined} href={pageHref(server.base, 1, { ...sf, fiyat: v })}>{t}</a>
+              ))}
+            </div>
+            <label className="pk-sort">Sırala
+              <select name="sirala" defaultValue={sf.sirala} onChange={(e) => e.currentTarget.form?.requestSubmit()}>
+                <option value="rec">{mixedLabel}</option>
+                <option value="asc">Fiyat: düşükten yükseğe</option>
+                <option value="desc">Fiyat: yüksekten düşüğe</option>
+                <option value="az">Ada göre (A-Z)</option>
+              </select>
+            </label>
+            <button type="submit" className="sr-only">Uygula</button>
+            {/* JS kapalıyken sıralama seçimi kendiliğinden gönderilmez: görünür düğme. */}
+            <noscript><button type="submit" className="pk-band">Uygula</button></noscript>
+          </form>
+        ) : (
+          <div className="pk-tools">
+            <label className="pk-search"><span className="sr-only">Ürün ara</span><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ürün adı ya da ürün kodu ara" /></label>
+            <div className="pk-bands" role="group" aria-label="Fiyat aralığı">
+              {BANDS.map(([v, t]) => (
+                <button key={v} type="button" className={`pk-band ${band === v ? 'is-on' : ''}`} aria-pressed={band === v} onClick={() => setBand(v)}>{t}</button>
+              ))}
+            </div>
+            <label className="pk-sort">Sırala
+              <select value={sort} onChange={(e) => setSort(e.target.value)}>
+                <option value="rec">{mixedLabel}</option>
+                <option value="asc">Fiyat: düşükten yükseğe</option>
+                <option value="desc">Fiyat: yüksekten düşüğe</option>
+                <option value="az">Ada göre (A-Z)</option>
+              </select>
+            </label>
           </div>
-          <label className="pk-sort">Sırala
-            <select value={sort} onChange={(e) => setSort(e.target.value)}>
-              <option value="rec">{mixedLabel}</option>
-              <option value="asc">Fiyat: düşükten yükseğe</option>
-              <option value="desc">Fiyat: yüksekten düşüğe</option>
-              <option value="az">Ada göre (A-Z)</option>
-            </select>
-          </label>
-        </div>
+        )}
       </div>
-      <p className="pk-meta"><strong>{!full && !q.trim() && band === '0-0' ? (cat === 'all' ? allCount : counts[cat] ?? list.length) : list.length}</strong> ürün</p>
+      {stockCount != null ? (
+        // Kategori sayfaları stokta olmayan ürünleri de listeler: stoktaki ve toplam ürün sayısı ayrı yazılır (alt kategori düğmeleri
+        // stoktaki sayıyı gösterir). Sunucu süzgecinde sayılar süzülmüş sonucun tamamına aittir.
+        <p className="pk-meta">{server || unfiltered
+          ? <><strong>{stockCount}</strong> stokta · {total ?? allCount} ürün</>
+          : <><strong>{list.filter((r) => r.inStock).length}</strong> stokta · {list.length} ürün</>}</p>
+      ) : (
+        <p className="pk-meta"><strong>{!full && unfiltered ? (cat === 'all' ? allCount : counts[cat] ?? list.length) : list.length}</strong> ürün</p>
+      )}
       {cat !== 'all' && showGroups && <p className="pk-catlink">Bu kategorinin tüm ürünleri için: <a href={`/kategori/${cat}`}>Kategori sayfasını aç</a></p>}
       <ul className="pk-grid">
-        {list.slice(0, shown).map((p) => <Card key={p.id} p={p} label={labels[p.group] || ''} />)}
+        {/* Sayfalı kategoriler (server): sayfanın tüm ürünleri HTML'de (JS'siz de görünür, taranır); diğerleri kaydırdıkça açılır. */}
+        {(server ? list : list.slice(0, shown)).map((p) => <Card key={p.id} p={p} label={labels[p.group] || ''} />)}
       </ul>
       {list.length === 0 && <p className="pk-empty">Bu filtrelerle ürün bulunamadı.</p>}
-      <div ref={more} aria-hidden="true" />
+      {!server && <div ref={more} aria-hidden="true" />}
     </section>
   );
 }

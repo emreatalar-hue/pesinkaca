@@ -25,7 +25,7 @@ Next.js (App Router) + Node.js + PostgreSQL. Bu depo 1. aşamadır: altyapı, g�
 5. İlk dağıtımdan sonra servis konsolunda yönetici oluşturun: `node scripts/create-admin.mjs <kullanıcı adı>`
 6. `https://pesinkaca.com/admin/giris` adresinden girin; ilk girişte iki adımlı doğrulama kurulumu zorunludur.
 
-`package-lock.json` ilk `npm install` sonrasında oluşur; depoya ekleyin ve Dockerfile'da `npm install` yerine `npm ci` kullanın (paket sürümleri sabitlenir).
+Paket sürümleri depodaki `package-lock.json` ile sabitlenir; Dockerfile `npm ci` kullanır. Paket eklerken ya da güncellerken `npm install` çalıştırın ve güncellenen `package-lock.json` dosyasını da depoya ekleyin.
 
 ## Güvenlik tasarımı
 
