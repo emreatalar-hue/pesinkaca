@@ -11,7 +11,7 @@ const { hotp, verifyTotp, base32Encode, base32Decode, generateSecret, generateBa
 const { parseIp, ipMatches, inAllowlist, clientIp, parseRule } = await import('../lib/ip.js');
 const { skuKey, modelKey, makeDeduper } = await import('../lib/sync/dedupe.js');
 const { batiGroup } = await import('../lib/sync/bati-map.js');
-const { normalizeCart, validateCustomer, normalizePhone, newOrderNo, ORDER_NO_RE, parseBankAccounts, MAX_QTY } = await import('../lib/shop-rules.js');
+const { normalizeCart, validateCustomer, normalizePhone, newOrderNo, ORDER_NO_RE, parseBankAccounts, ibanChecksumOk, isTrIbanFormat, bankStatus, resetBankWarning, bankEnvInvalid, ordersOpen, BANK_UNAVAILABLE_TEXT, MAX_QTY } = await import('../lib/shop-rules.js');
 
 test('şifreleme: gidiş-dönüş, bağlam ve kurcalama', () => {
   const c = encrypt('emre@example.com', 'users.email');
@@ -139,10 +139,91 @@ test('sipariş numarası ve banka hesapları', () => {
   const no = newOrderNo(new Date('2026-12-10T22:30:00Z'));
   assert.match(no, ORDER_NO_RE);
   assert.ok(no.startsWith('PK-261211-'), 'İstanbul saatine göre tarih');
-  const banks = parseBankAccounts('Ziraat Bankası|Atalar Makina|TR420001000000000000000001;Hatalı|Kişi|TR12 0001 0000 0000 0000 0000 01;bozuk|kayit;X|Y|TR00');
+  // Testlerdeki IBAN'lar sahtedir (yalnız denetim hanesi tutacak biçimde üretilmiştir).
+  const banks = parseBankAccounts('Örnek Bankası|Örnek Ltd|TR420001000000000000000001;Hatalı|Kişi|TR12 0001 0000 0000 0000 0000 01;bozuk|kayit;X|Y|TR00');
   assert.equal(banks.length, 1, 'biçimi bozuk ya da denetim hanesi yanlış IBAN atılır');
   assert.equal(banks[0].iban, 'TR42 0001 0000 0000 0000 0000 01');
   assert.deepEqual(parseBankAccounts(''), []);
+});
+
+test('IBAN: TR biçimi ve mod-97', () => {
+  assert.equal(ibanChecksumOk('TR42 0001 0000 0000 0000 0000 01'), true);
+  assert.equal(ibanChecksumOk('TR43 0001 0000 0000 0000 0000 01'), false, 'denetim hanesi bir fazla');
+  assert.equal(ibanChecksumOk('TR42 0001 0000 0000 0000 0000 02'), false, 'tek hane değişince tutmaz');
+  assert.equal(ibanChecksumOk('GB82 WEST 1234 5698 7654 32'), true, 'genel mod-97 (ISO 13616 örneği)');
+  assert.equal(ibanChecksumOk(''), false);
+  assert.equal(ibanChecksumOk(undefined), false);
+  assert.equal(ibanChecksumOk('TR42-0001'), false);
+  assert.equal(isTrIbanFormat('TR420001000000000000000001'), true);
+  assert.equal(isTrIbanFormat('TR42000100000000000000001'), false, '23 hane');
+  assert.equal(isTrIbanFormat('TR4200010000000000000000011'), false, '25 hane');
+  assert.equal(isTrIbanFormat('GB82WEST12345698765432'), false, 'yalnız TR');
+  assert.equal(parseBankAccounts('Banka|Ltd|GB82 WEST 1234 5698 7654 32').length, 0, 'TR dışı IBAN atılır');
+});
+
+test('banka hesapları yalnız ortam değişkeninden; eksik/geçersizse uyarı, hata yok', () => {
+  const saved = process.env.BANKA_HESAPLARI;
+  const logs = [];
+  const warn = (m) => logs.push(m);
+  try {
+    // Geçerli ortam değişkeni: hesaplar listelenir.
+    process.env.BANKA_HESAPLARI = 'Örnek Bankası|Örnek Ltd|TR42 0001 0000 0000 0000 0000 01;İkinci Banka|Örnek Ltd|TR420001000000000000000001';
+    resetBankWarning();
+    let st = bankStatus(undefined, warn);
+    assert.equal(st.missing, false);
+    assert.equal(st.accounts.length, 2);
+    assert.equal(st.accounts[0].iban, 'TR42 0001 0000 0000 0000 0000 01');
+    assert.equal(parseBankAccounts().length, 2, 'argümansız çağrı ortam değişkenini okur');
+    assert.equal(bankEnvInvalid(), false);
+    assert.equal(logs.length, 0, 'geçerliyken uyarı yazılmaz');
+
+    // Bir satır geçersiz: atılır, diğeri kalır; günlüğe bir kez uyarı.
+    process.env.BANKA_HESAPLARI = 'Örnek Bankası|Örnek Ltd|TR42 0001 0000 0000 0000 0000 01;Hatalı|Ltd|TR43 0001 0000 0000 0000 0000 01';
+    resetBankWarning();
+    st = bankStatus(undefined, warn);
+    assert.equal(st.missing, false);
+    assert.equal(st.accounts.length, 1);
+    assert.equal(st.dropped, 1);
+    assert.equal(logs.length, 1);
+
+    // Eksik: IBAN yok, uyarı, hata atılmaz, sipariş alımı açık kalır.
+    delete process.env.BANKA_HESAPLARI;
+    resetBankWarning();
+    logs.length = 0;
+    assert.doesNotThrow(() => bankStatus(undefined, warn));
+    st = bankStatus(undefined, warn);
+    assert.deepEqual(st.accounts, []);
+    assert.equal(st.missing, true);
+    assert.equal(st.reason, 'yok');
+    assert.equal(parseBankAccounts().length, 0, 'kodda yedek hesap yok');
+    assert.equal(logs.length, 1, 'sunucu günlüğüne yalnız bir kez uyarı');
+    assert.match(logs[0], /BANKA_HESAPLARI/);
+    assert.ok(!/TR\d{2}/.test(logs[0]), 'günlükte IBAN yok');
+    assert.equal(ordersOpen(), true, 'hesap eksik olsa da sipariş alınır');
+
+    // Hepsi geçersiz: "eksik" sayılır.
+    process.env.BANKA_HESAPLARI = 'bozuk;Banka|Ltd|TR00 0000 0000 0000 0000 0000 00;X|Y|TR43 0001 0000 0000 0000 0000 01';
+    resetBankWarning();
+    logs.length = 0;
+    st = bankStatus(undefined, warn);
+    assert.equal(st.missing, true);
+    assert.equal(st.reason, 'gecersiz');
+    assert.deepEqual(st.accounts, []);
+    assert.equal(logs.length, 1);
+    bankStatus(undefined, warn);
+    assert.equal(logs.length, 1, 'ikinci çağrıda yeniden yazılmaz');
+    assert.equal(bankEnvInvalid(), true);
+    assert.equal(ordersOpen(), true);
+
+    // Günlük işlevi hata atsa da akış sürer.
+    resetBankWarning();
+    assert.doesNotThrow(() => bankStatus('bozuk', () => { throw new Error('x'); }));
+    assert.match(BANK_UNAVAILABLE_TEXT, /WhatsApp\/telefon/);
+  } finally {
+    if (saved === undefined) delete process.env.BANKA_HESAPLARI;
+    else process.env.BANKA_HESAPLARI = saved;
+    resetBankWarning();
+  }
 });
 
 test('batiteknoloji: mükerrer ürün denetimi', () => {
@@ -205,13 +286,13 @@ test('fotoğraf adresi düzeltme ve satıcı varsayılanları', async () => {
   assert.equal(fixImageUrl('https://platincdn.com/4528/pictures/https%3A/platincdn.com/4528/pictures/A.jpg'), 'https://platincdn.com/4528/pictures/A.jpg');
   assert.equal(fixImageUrl('https://platincdn.com/4528/pictures/B.png'), 'https://platincdn.com/4528/pictures/B.png');
   assert.equal(fixImageUrl('javascript:alert(1)'), '');
+  const saved = process.env.BANKA_HESAPLARI;
   delete process.env.BANKA_HESAPLARI;
-  const banks = parseBankAccounts();
-  assert.equal(banks.length, 2, 'ortam değişkeni yoksa şirket hesapları kullanılır');
-  assert.ok(banks.every((b) => b.holder.startsWith('Zentra')));
+  assert.equal(parseBankAccounts().length, 0, 'ortam değişkeni yoksa kodda yedek hesap kullanılmaz');
   process.env.BANKA_HESAPLARI = 'bozuk';
-  assert.equal(parseBankAccounts().length, 2, 'ortam değişkeni geçersizse şirket hesapları kullanılır');
-  delete process.env.BANKA_HESAPLARI;
+  assert.equal(parseBankAccounts().length, 0, 'ortam değişkeni geçersizse kodda yedek hesap kullanılmaz');
+  if (saved === undefined) delete process.env.BANKA_HESAPLARI;
+  else process.env.BANKA_HESAPLARI = saved;
 });
 
 test('solardepo: fiyat okuma ve %3 indirim', async () => {
@@ -296,6 +377,12 @@ test('sipariş bildirimi ve Bizimhesap', async () => {
   assert.match(p.customer.customerId, /^PK[0-9a-f]{14}$/);
   const t = orderMailText(x, 'https://pesinkaca.com');
   assert.match(t, /PK-261210-00001/);
+  const tNo = orderMailText(x, 'https://pesinkaca.com', { accounts: [], missing: true, reason: 'yok', dropped: 0 });
+  assert.ok(tNo.includes(BANK_UNAVAILABLE_TEXT), 'hesap eksikse e-postada uyarı');
+  assert.ok(!/TR\d{2}( ?\d{4}){5}/.test(tNo), 'hesap eksikse e-postada IBAN yok');
+  const tOk = orderMailText(x, 'https://pesinkaca.com', bankStatus('Örnek Bankası|Örnek Ltd|TR420001000000000000000001', () => {}));
+  assert.match(tOk, /TR42 0001 0000 0000 0000 0000 01/, 'geçerli hesap e-postada listelenir');
+  assert.ok(!tOk.includes(BANK_UNAVAILABLE_TEXT));
   assert.match(t, /Ali Veli/);
   assert.match(t, /2 adet/);
 });

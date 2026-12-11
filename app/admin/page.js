@@ -5,7 +5,7 @@ import { parseList } from '@/lib/ip.js';
 import { AdminTools, LogoutButton } from '@/components/AccountForms.js';
 import AdminOrders from '@/components/AdminOrders.js';
 import { adminOrders, orderCounts } from '@/lib/shop.js';
-import { STATUS, parseBankAccounts, bankEnvInvalid } from '@/lib/shop-rules.js';
+import { STATUS, bankStatus } from '@/lib/shop-rules.js';
 import { sellerLines } from '@/lib/legal.js';
 import { AdminQuestions, AdminQuoteRequests, AdminCoupons } from '@/components/AdminEngage.js';
 import { adminQuestions, adminQuoteRequests } from '@/lib/engage.js';
@@ -33,14 +33,15 @@ export default async function AdminPage({ searchParams }) {
   const questions = await adminQuestions();
   const quoteRequests = await adminQuoteRequests();
   const coupons = await adminCoupons();
+  const bank = bankStatus();
   const newQuotes = quoteRequests.filter((r) => r.status === 'yeni').length;
   return (
     <div className="pk-wrap">
       <h1>Yönetim paneli</h1>
       <p>{st.admin.username} · <LogoutButton kind="admin" /></p>
       <h2>Siparişler</h2>
-      {bankEnvInvalid() && <p className="pk-error">BANKA_HESAPLARI ortam değişkeni geçersiz (biçim ya da IBAN denetim hanesi hatalı); bu yüzden lib/seller-config.js'deki şirket hesapları gösteriliyor. Biçim: Banka adı|Hesap sahibi|IBAN</p>}
-      {!parseBankAccounts().length && <p className="pk-error">Banka hesabı tanımlı değil: Easypanel ortam değişkenlerine BANKA_HESAPLARI ekleyin (Banka adı|Hesap sahibi|IBAN).</p>}
+      {bank.missing && <p className="pk-error" role="alert"><strong>Banka hesabı gösterilemiyor:</strong> BANKA_HESAPLARI ortam değişkeni {bank.reason === 'yok' ? 'tanımlı değil' : 'geçerli hesap içermiyor (biçim ya da IBAN denetim hanesi hatalı)'}. Müşterilere IBAN yerine WhatsApp/telefon uyarısı gösteriliyor; siparişler alınmaya devam ediyor. Easypanel'de düzeltin. Biçim: Banka adı|Hesap sahibi|IBAN (birden fazlaysa ";" ile).</p>}
+      {!bank.missing && bank.dropped > 0 && <p className="pk-error">BANKA_HESAPLARI içinde {bank.dropped} geçersiz satır atıldı (biçim ya da IBAN denetim hanesi hatalı); yalnız geçerli {bank.accounts.length} hesap gösteriliyor.</p>}
       {!sellerLines().complete && <p className="pk-error">Satıcı bilgileri eksik: SATICI_UNVAN, SATICI_ADRES, SATICI_TELEFON, SATICI_EPOSTA ortam değişkenlerini ekleyin (sözleşme sayfalarında gösterilir).</p>}
       <nav className="pk-chips" aria-label="Sipariş durumu">
         {Object.entries(STATUS).map(([k, label]) => (

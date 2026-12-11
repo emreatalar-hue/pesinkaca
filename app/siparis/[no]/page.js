@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { orderForViewer, sellerInfo } from '@/lib/shop.js';
 import { waHref } from '@/lib/contact.js';
-import { ORDER_NO_RE, parseBankAccounts, PAY_DAYS } from '@/lib/shop-rules.js';
+import { ORDER_NO_RE, bankStatus, BANK_UNAVAILABLE_TEXT, PAY_DAYS } from '@/lib/shop-rules.js';
 import { currentCustomer } from '@/lib/auth.js';
 import { priceText } from '@/lib/format.js';
 import { CopyButton } from '@/components/CopyButton.js';
@@ -22,7 +22,7 @@ export default async function OrderPage({ params, searchParams }) {
   const me = await currentCustomer();
   const o = await orderForViewer(no, { key: typeof k === 'string' ? k : '', userId: me?.id });
   if (!o) notFound();
-  const banks = parseBankAccounts();
+  const banks = bankStatus().accounts;
   const waiting = o.status === 'odeme-bekleniyor';
   const payBy = waiting ? payByText(o.createdAt) : '';
   const c = o.customer || {};
@@ -47,7 +47,7 @@ export default async function OrderPage({ params, searchParams }) {
               ))}
             </ul>
           ) : (
-            <p className="pk-error">Banka hesap bilgileri henüz eklenmedi. Ödeme bilgileri için bizimle iletişime geçin.</p>
+            <p className="pk-error" role="alert">{BANK_UNAVAILABLE_TEXT}</p>
           )}
           <p className="pk-amount">Gönderilecek tutar: <strong>{priceText(o.total)}</strong> <CopyButton text={Number(o.total).toFixed(2).replace('.', ',')} label="Tutarı kopyala" /></p>
           <p className="pk-amount">Açıklamaya yazılacak sipariş numarası: <strong>{o.orderNo}</strong> <CopyButton text={o.orderNo} label="Sipariş numarasını kopyala" /></p>
