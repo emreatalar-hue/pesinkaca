@@ -2,7 +2,7 @@ import { sellerLines } from '@/lib/legal.js';
 import { PAY_DAYS } from '@/lib/shop-rules.js';
 import { thresholdText, feeText } from '@/lib/shipping.js';
 
-export const metadata = { title: 'Ön bilgilendirme formu' };
+export const metadata = { title: 'Ön bilgilendirme formu', alternates: { canonical: '/on-bilgilendirme' } };
 export const dynamic = 'force-dynamic';
 
 export default function PreInfo() {
@@ -19,7 +19,7 @@ export default function PreInfo() {
       <h2>4. Teslimat</h2>
       <p>Ürün, ödemenin satıcının hesabına geçmesinin ardından alıcının bildirdiği teslimat adresine kargo ile gönderilir. Kargo firması, ürünün tedarikçisine göre satıcı tarafından DHL, Yurtiçi Kargo ve Aras Kargo arasından belirlenir; alıcı kargo firması seçemez. Teslimat, her hâlükârda siparişin satıcıya ulaştığı tarihten itibaren 30 günü aşamaz.</p>
       <h2>5. Cayma hakkı</h2>
-      <p>Alıcı, ürünü teslim aldığı tarihten itibaren 14 gün içinde herhangi bir gerekçe göstermeden ve cezai şart ödemeden sözleşmeden cayabilir. Cayma bildirimi satıcının yukarıdaki iletişim bilgilerine yazılı olarak ya da kalıcı veri saklayıcısıyla yapılır. Cayma hakkı, sözleşmenin kurulduğu andan ürünün teslimine kadar olan sürede de kullanılabilir. Satıcı, cayma bildiriminin kendisine ulaştığı tarihten itibaren 14 gün içinde ödenen tutarı alıcının bildireceği banka hesabına iade eder. Alıcı, ürünü cayma bildiriminden itibaren 10 gün içinde geri gönderir. Ürün satıcının bildirdiği anlaşmalı kargo firmasıyla gönderilirse iade kargo ücreti satıcıya aittir. Mesafeli Sözleşmeler Yönetmeliği'nin 15. maddesinde sayılan istisnalar saklıdır.</p>
+      <p>Alıcı, ürünü teslim aldığı tarihten itibaren 14 gün içinde herhangi bir gerekçe göstermeden ve cezai şart ödemeden sözleşmeden cayabilir. Cayma bildirimi satıcının yukarıdaki iletişim bilgilerine yazılı olarak ya da kalıcı veri saklayıcısıyla yapılır. Cayma hakkı, sözleşmenin kurulduğu andan ürünün teslimine kadar olan sürede de kullanılabilir. Satıcı, cayma bildiriminin kendisine ulaştığı tarihten itibaren 14 gün içinde iade edilen ürünlerin bedelini alıcının bildireceği banka hesabına iade eder. Alıcı, ürünü cayma bildiriminden itibaren 14 gün içinde geri gönderir. İade kargo ücreti alıcıdan alınmaz; iade gönderiminin yapılacağı kargo firması (DHL, Yurtiçi Kargo veya Aras Kargo) cayma bildirimine yanıt olarak satıcı tarafından bildirilir. Mesafeli Sözleşmeler Yönetmeliği'nin 15. maddesinde sayılan istisnalar saklıdır.</p>
       <h2>6. Şikâyet ve itiraz</h2>
       <p>Alıcı, şikâyet ve itirazlarını satıcıya iletebilir; ayrıca yasal parasal sınırlar içinde tüketici hakem heyetine ya da tüketici mahkemesine başvurabilir.</p>
     </div>

@@ -1,27 +1,74 @@
 import { sellerLines } from '@/lib/legal.js';
+import { sellerInfo } from '@/lib/shop.js';
+import { CARRIERS } from '@/lib/shipping.js';
 
-export const metadata = { title: 'KVKK aydınlatma metni' };
+export const metadata = {
+  title: 'KVKK aydınlatma metni',
+  description: 'Kişisel verilerinizin hangi amaçlarla ve hangi hukuki sebeplerle işlendiği, kimlere aktarıldığı, çerezler ve KVKK 11. madde kapsamındaki haklarınız.',
+  alternates: { canonical: '/kvkk' },
+};
 export const dynamic = 'force-dynamic';
 
 export default function Kvkk() {
   const { rows, complete } = sellerLines();
+  const s = sellerInfo();
+  const carriers = CARRIERS.map((c) => c.name).join(', ');
   return (
     <div className="pk-wrap pk-mid pk-legal">
       <h1>Kişisel verilerin işlenmesine ilişkin aydınlatma metni</h1>
-      <p>6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) uyarınca, veri sorumlusu sıfatıyla aşağıda bilgileri yer alan satıcı tarafından kişisel verileriniz aşağıda açıklanan şekilde işlenir.</p>
-      <h2>Veri sorumlusu</h2>
+      <p>6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) uyarınca, veri sorumlusu sıfatıyla aşağıda bilgileri yer alan şirket tarafından, pesinkaca.com üzerinden elde edilen kişisel verileriniz bu metinde açıklanan şekilde işlenir.</p>
+
+      <h2>1. Veri sorumlusu</h2>
       {complete ? <table className="pk-specs"><tbody>{rows.map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td>{v}</td></tr>)}</tbody></table> : <p className="pk-error">Veri sorumlusu bilgileri güncelleniyor.</p>}
-      <h2>İşlenen veriler ve amaç</h2>
-      <p>Sipariş sırasında verdiğiniz ad soyad, telefon, e-posta, teslimat adresi, varsa fatura bilgileri ve sipariş notu; siparişinizin alınması, ödemenin eşleştirilmesi, ürünün teslimi, faturalandırma, yasal saklama yükümlülükleri ve sizinle siparişiniz hakkında iletişim amaçlarıyla işlenir. Üye olmanız hâlinde ayrıca hesap bilgileriniz hesabınızın yönetimi için işlenir.</p>
+
+      <h2>2. İşlenen kişisel veriler</h2>
+      <ul>
+        <li><strong>Kimlik ve iletişim:</strong> ad soyad, telefon, e-posta, teslimat adresi; varsa fatura bilgileri (fatura unvanı, vergi dairesi / numarası ya da T.C. kimlik numarası).</li>
+        <li><strong>Müşteri işlem:</strong> sipariş içeriği, tutarı, sipariş notu, ödeme eşleştirme bilgisi, sipariş ve kargo durumu; üyelik hâlinde hesap bilgileri.</li>
+        <li><strong>İşlem güvenliği:</strong> IP adresi, tarayıcı bilgisi, oturum kayıtları ve giriş denemeleri; yönetici hesaplarında iki adımlı doğrulama kayıtları.</li>
+        <li><strong>Talep ve form verileri:</strong> ürün sorusu, stok / fiyat bildirimi ve kurumsal teklif formlarında verdiğiniz bilgiler.</li>
+        <li><strong>Çerez ve tarayıcı kayıtları:</strong> oturum ve çerez tercihi çerezleri; tarayıcınızda tutulan sepet ve karşılaştırma listesi. Ayrıntılar <a href="/cerez-politikasi">çerez politikasında</a> yer alır.</li>
+      </ul>
+
+      <h2>3. İşleme amaçları</h2>
+      <p>Sipariş sırasında verdiğiniz bilgiler; siparişinizin alınması, ödemenin eşleştirilmesi, ürünün teslimi, faturalandırma, yasal saklama yükümlülükleri ve sizinle siparişiniz hakkında iletişim amaçlarıyla işlenir. Üye olmanız hâlinde hesap bilgileriniz hesabınızın yönetimi için; işlem güvenliği verileri sitenin ve hesabınızın güvenliğinin sağlanması, kötüye kullanımın önlenmesi için işlenir. İade, cayma ve şikâyet başvurularınız mevzuattan doğan yükümlülüklerin yerine getirilmesi için işlenir.</p>
       <p>Ürün sorusu sorduğunuzda yazdığınız soru ve isteğe bağlı görünen adınız, cevaplanıp onaylandıktan sonra ürün sayfasında yayınlanır; e-posta adresiniz yayınlanmaz, yalnızca cevabı size bildirmek için şifreli tutulur ve bildirim gönderilince silinir. Stok ya da fiyat bildirimi için verdiğiniz e-posta adresi yalnızca bu bildirimi bir kez göndermek için şifreli tutulur; bildirim gönderilince silinir, kayıt en geç 180 gün sonra kendiliğinden silinir ve e-postadaki bağlantıyla dilediğiniz an silebilirsiniz. Kurumsal teklif formunda verdiğiniz firma adı, yetkili adı, telefon, e-posta ve not, teklif hazırlanması ve sizinle iletişime geçilmesi için şifreli olarak işlenir.</p>
-      <h2>Hukuki sebep</h2>
-      <p>Verileriniz, KVKK'nın 5. maddesinin 2. fıkrasındaki sözleşmenin kurulması ve ifası, hukuki yükümlülüğün yerine getirilmesi ve meşru menfaat hukuki sebeplerine dayanılarak; ürün sorusu, stok/fiyat bildirimi ve teklif formlarında ise açık rızanıza dayanılarak işlenir.</p>
-      <h2>Aktarım</h2>
-      <p>Verileriniz yalnızca siparişinizin teslimi için kargo firmasıyla, faturalandırma ve yasal yükümlülükler için yetkili kamu kurumlarıyla ve hizmet aldığımız barındırma sağlayıcısıyla, amaçla sınırlı olarak paylaşılır.</p>
-      <h2>Saklama ve güvenlik</h2>
-      <p>Sipariş bilgileriniz veritabanında şifrelenmiş olarak saklanır ve ilgili mevzuatta öngörülen süreler boyunca tutulur.</p>
-      <h2>Haklarınız</h2>
-      <p>KVKK'nın 11. maddesi uyarınca verilerinizin işlenip işlenmediğini öğrenme, bilgi talep etme, düzeltilmesini ya da silinmesini isteme ve itiraz etme haklarına sahipsiniz. Başvurularınızı yukarıdaki iletişim bilgileri üzerinden iletebilirsiniz.</p>
+
+      <h2>4. Çerezler ve analiz</h2>
+      <p>Sitede şu an yalnız sitenin çalışması için zorunlu çerezler (oturum ve çerez tercihi) kullanılır; bu çerezler, hizmetin sunulması için zorunlu olduğundan izninize bağlı değildir. İleride ziyaret istatistikleri için analiz çerezleri kullanılabilir; bu çerezler <strong>yalnız çerez bandından vereceğiniz açık rızaya dayanılarak</strong> etkinleştirilir, rıza vermezseniz analiz kodu yüklenmez. Rızanızı alt bilgideki “Çerez tercihleri” bağlantısından dilediğiniz an geri alabilirsiniz. Analiz hizmeti devreye alındığında, verilerin yurt dışına aktarılması söz konusu olursa bu metin ve çerez politikası KVKK'nın 9. maddesine uygun olarak güncellenir.</p>
+
+      <h2>5. Toplama yöntemi ve hukuki sebepler</h2>
+      <p>Kişisel verileriniz, sitedeki sipariş, üyelik ve iletişim formları ile çerezler aracılığıyla elektronik ortamda, kısmen otomatik yollarla toplanır. Verileriniz KVKK'nın 5. maddesinin 2. fıkrası uyarınca:</p>
+      <ul>
+        <li>bir sözleşmenin kurulması veya ifasıyla doğrudan ilgili olması (sipariş, teslimat, üyelik; m. 5/2-c),</li>
+        <li>veri sorumlusunun hukuki yükümlülüğünü yerine getirebilmesi (faturalandırma, vergi ve tüketici mevzuatı kapsamındaki saklama; m. 5/2-ç),</li>
+        <li>temel hak ve özgürlüklerinize zarar vermemek kaydıyla veri sorumlusunun meşru menfaati (işlem güvenliği, kötüye kullanımın önlenmesi; m. 5/2-f)</li>
+      </ul>
+      <p>hukuki sebeplerine; ürün sorusu, stok / fiyat bildirimi ve teklif formları ile analiz çerezlerinde ise açık rızanıza (m. 5/1) dayanılarak işlenir.</p>
+
+      <h2>6. Aktarım</h2>
+      <p>Verileriniz yalnızca amaçla sınırlı ve ölçülü olarak şu alıcılarla paylaşılır: siparişinizin teslimi için kargo firmaları ({carriers}); hizmet aldığımız barındırma ve e-posta gönderim hizmeti sağlayıcıları; talep hâlinde ve mevzuat gereği yetkili kamu kurum ve kuruluşları ile yargı mercileri. Verileriniz pazarlama amacıyla üçüncü kişilerle paylaşılmaz.</p>
+
+      <h2>7. Saklama ve güvenlik</h2>
+      <p>Sipariş, iletişim ve form bilgileriniz veritabanında şifrelenmiş olarak saklanır ve ilgili mevzuatta öngörülen süreler boyunca tutulur; süre sonunda silinir, yok edilir ya da anonim hâle getirilir. Bağlantılar HTTPS ile şifrelenir.</p>
+
+      <h2>8. Haklarınız (KVKK m. 11)</h2>
+      <p>Veri sorumlusuna başvurarak:</p>
+      <ul>
+        <li>kişisel verilerinizin işlenip işlenmediğini öğrenme,</li>
+        <li>işlenmişse buna ilişkin bilgi talep etme,</li>
+        <li>işlenme amacını ve bunların amacına uygun kullanılıp kullanılmadığını öğrenme,</li>
+        <li>yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme,</li>
+        <li>eksik veya yanlış işlenmişse düzeltilmesini isteme,</li>
+        <li>KVKK'nın 7. maddesindeki şartlar çerçevesinde silinmesini veya yok edilmesini isteme,</li>
+        <li>düzeltme, silme ve yok etme işlemlerinin verilerin aktarıldığı üçüncü kişilere bildirilmesini isteme,</li>
+        <li>işlenen verilerin münhasıran otomatik sistemler vasıtasıyla analiz edilmesi suretiyle aleyhinize bir sonucun ortaya çıkmasına itiraz etme,</li>
+        <li>kanuna aykırı olarak işlenmesi sebebiyle zarara uğramanız hâlinde zararın giderilmesini talep etme</li>
+      </ul>
+      <p>haklarına sahipsiniz.</p>
+
+      <h2>9. Başvuru yolu</h2>
+      <p>Haklarınıza ilişkin taleplerinizi, Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ'e uygun olarak; kimliğinizi tespit edici bilgilerle birlikte yazılı olarak{s.address ? <> {s.address} adresine</> : ''} iletebilir ya da sistemimizde kayıtlı e-posta adresinizden{s.email ? <> <a href={`mailto:${s.email}?subject=${encodeURIComponent('KVKK başvurusu')}`}>{s.email}</a> adresine</> : ''} gönderebilirsiniz. Başvurunuz, niteliğine göre en kısa sürede ve en geç 30 gün içinde ücretsiz olarak sonuçlandırılır; işlemin ayrıca bir maliyet gerektirmesi hâlinde Kişisel Verileri Koruma Kurulunca belirlenen tarifedeki ücret alınabilir. Başvurunuzun reddedilmesi, verilen cevabı yetersiz bulmanız veya süresinde cevap verilmemesi hâlinde Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsiniz.</p>
     </div>
   );
 }
