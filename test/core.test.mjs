@@ -1227,3 +1227,12 @@ test('suca: elle eşleme — SC 8638A 38 mm (akü kapasitesi yazmıyor) irhaltar
   assert.equal(r.matches.get('S6ADF4C7B6954D')?.by, 'elle');
   assert.ok(!r.blockedTheirs.has(theirs[0]), '2Ah sürümü engellenmez (ayrı ürün)');
 });
+
+test('eşitleme: nutmec.com okunamazsa yalnız kadmec ve atalarmakina atlanır, diğer kaynaklar sürer', async () => {
+  const { readFileSync } = await import('node:fs');
+  const run = readFileSync(new URL('../lib/sync/run.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(run, /const skus = await fetchNutmecSkus\(\)/, 'nutmec hatası tüm eşitlemeyi durdurmamalı');
+  assert.match(run, /try \{\s*skus = await fetchNutmecSkus\(\);\s*\} catch/);
+  assert.match(run, /needSkus\(\);\s*const items = await fetchKadmec\(skus\)/);
+  assert.match(run, /take\('at', async \(\) => \{\s*needSkus\(\);/);
+});
