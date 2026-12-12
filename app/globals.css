@@ -535,3 +535,8 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
 @media (max-width:600px){.pk-bank{padding:14px 12px}.pk-bankcard{flex-direction:column;align-items:stretch;padding:12px}.pk-qr{align-self:center}.pk-qr svg{width:132px;height:132px}.pk-iban{font-size:16px}.pk-receipt-form .pk-btn{justify-self:stretch}.pk-orderno-callout .pk-copy{flex:1 1 100%}}
 .pk-qr svg{forced-color-adjust:none}
 @media (forced-colors:active){.pk-bank-badge{border:1px solid CanvasText}}
+
+/* 404 sayfası (app/not-found.js) */
+.pk-notfound .pk-topsearch{margin:16px 0 28px}
+.pk-notfound-cats{list-style:none;padding:0;margin:0 0 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 16px}
+.pk-notfound-cats small{color:#5b6157}

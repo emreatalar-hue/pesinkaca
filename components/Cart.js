@@ -156,7 +156,7 @@ function Lines({ q, setQty, editable }) {
           <SafeImg src={l.thumb} alt="" width="72" height="54" widths={[240]} sizes="72px" decoding="async" />
           <div className="pk-line-main">
             <a href={`/urun/${l.slug}`}>{l.name}</a>
-            <small>Kod: {l.sku} · {priceText(l.price)} · {l.shippingFee > 0 ? `KDV dahil, +${priceText(l.shippingFee)} kargo` : priceNote(l.price)}</small>
+            <small>Kod: {l.sku} · {l.unpriced ? 'Fiyat bilgisi için bize ulaşın' : <>{priceText(l.price)} · {l.shippingFee > 0 ? `KDV dahil, +${priceText(l.shippingFee)} kargo` : priceNote(l.price)}</>}</small>
             {!l.inStock && <strong className="pk-warn">Bu ürün şu an stokta yok; siparişe eklenemez.</strong>}
           </div>
           {editable ? (
@@ -172,7 +172,7 @@ function Lines({ q, setQty, editable }) {
           ) : (
             <span className="pk-line-qty">{l.qty} adet</span>
           )}
-          <strong className="pk-line-sum">{priceText(l.price * l.qty)}</strong>
+          {l.unpriced ? <span className="pk-line-sum">—</span> : <strong className="pk-line-sum">{priceText(l.price * l.qty)}</strong>}
         </li>
       ))}
     </ul>
@@ -194,7 +194,7 @@ export function CartView({ updated = false, logos = {} }) {
     <>
       {updated && <p className="pk-error" role="alert">Sepetinizdeki fiyat ya da stok bilgisi güncellendi. Lütfen yeni tutarı kontrol edip siparişi yeniden tamamlayın.</p>}
       <Lines q={q} setQty={setQty} editable />
-      <Totals q={q} />
+      {q.lines.some((l) => l.inStock) && <Totals q={q} />}
       <p className="pk-meta">Ödeme yalnızca havale / EFT ile alınır. Gösterilen fiyatlar havale fiyatıdır; {thresholdText()} ve üzeri ürünlerde kargo ücretsizdir.</p>
       <Carriers logos={logos} />
       {blocked ? <p className="pk-error">Stokta olmayan ürünleri sepetten çıkarın.</p> : <a className="pk-btn" href="/odeme">Siparişi tamamla</a>}

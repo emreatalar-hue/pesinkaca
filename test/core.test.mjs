@@ -1193,7 +1193,7 @@ test('suca: eşleme varyantları ayırır, belirsizde eşlemez', async () => {
 test('suca: kaynak, fotoğraf ve bekletme kuralları kodda', async () => {
   const { readFileSync } = await import('node:fs');
   const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-  const cache = read('lib/image-cache.js');
+  const cache = read('lib/img-src.js');
   assert.match(cache, /sucagarden\\\.com\\\.tr\$\/i, path: \(p\) => p\.startsWith\('\/wp-content\/uploads\/'\)/, 'sucagarden fotoğrafları yerel saklanır');
   const run = read('lib/sync/run.js');
   assert.match(run, /HOLD\.add\('suca'\)/, 'yeni suca ürünleri yazılana kadar bekletilir');

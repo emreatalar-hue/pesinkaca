@@ -365,3 +365,10 @@ CREATE TABLE IF NOT EXISTS order_receipts (
   UNIQUE (order_id, digest)
 );
 CREATE INDEX IF NOT EXISTS order_receipts_order ON order_receipts (order_id, created_at);
+-- Ürünün içeriği gerçekten değiştiğinde güncellenen zaman (site haritası lastmod). Eşitleme yalnız içerik (content_hash),
+-- fiyat, stok ya da fotoğraf değişince, açıklama yeniden yazımı da açıklama değişince yazar. İlk kurulumda bir kez synced_at'ten
+-- doldurulur (sütun boşken); sonraki çalıştırmalarda UPDATE hiçbir satıra dokunmaz.
+ALTER TABLE products ADD COLUMN IF NOT EXISTS updated_at timestamptz;
+UPDATE products SET updated_at = synced_at WHERE updated_at IS NULL;
+ALTER TABLE products ALTER COLUMN updated_at SET DEFAULT now();
+ALTER TABLE products ALTER COLUMN updated_at SET NOT NULL;
