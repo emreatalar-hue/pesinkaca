@@ -9,7 +9,7 @@ Next.js (App Router) + Node.js + PostgreSQL. Bu depo 1. aşamadır: altyapı, g�
 | Şifreleme, parola, iki adımlı doğrulama, IP kuralları, sepet ve sipariş kuralları | Yazıldı, birim testleri geçiyor (`npm test`) |
 | Veritabanı şeması, oturumlar, giriş/kayıt, yönetici girişi, IP kısıtlaması | Yazıldı; gerçek veritabanıyla henüz çalıştırılmadı |
 | Ürün eşitleme (kadmec.com, sualtiscooter.com, magaza.atalarmakina.com) | WordPress eklentisinden taşındı; henüz çalıştırılmadı |
-| irhaltarim.com.tr (Suca): fiyat (havale fiyatı ya da gösterilen fiyat - %`IRHAL_INDIRIM`, varsayılan %5), stok, eksik ürünler; fotoğraf yalnız fotoğrafsız ürüne | `lib/sync/irhal.js` (sayfa ayrıştırma, tarama, elle eşleme tablosu) ve `lib/sync/suca.js` (eşleme kuralları); her eşitleme saatinde (`SYNC_TIMES`, en sık `IRHAL_INTERVAL_HOURS` saatte bir) çalışır, `SUCA=0` kapatır. sucagarden.com.tr artık okunmaz |
+| irhaltarim.com.tr (Suca): fiyat (havale fiyatı ya da gösterilen fiyat - %`IRHAL_INDIRIM`, varsayılan %5), stok, eksik ürünler; fotoğraf yalnız fotoğrafsız ürüne; fotoğraflar sunucuya inerken bize özgü biçimde yeniden düzenlenir (`lib/photo-restyle.js`: 1200×1200, %8 boşluk, açık nötr zemin, hafif gölge, WebP, üst veri yok; filigran yok) | `lib/sync/irhal.js` (sayfa ayrıştırma, tarama, elle eşleme tablosu) ve `lib/sync/suca.js` (eşleme kuralları); her eşitleme saatinde (`SYNC_TIMES`, en sık `IRHAL_INTERVAL_HOURS` saatte bir) çalışır, `SUCA=0` kapatır. sucagarden.com.tr artık okunmaz |
 | Ana sayfa, kategori ve ürün sayfaları | Yazıldı; henüz derlenmedi |
 | Sepet ve sipariş (ödeme yalnızca havale / EFT), yönetici sipariş takibi | Yazıldı |
 | Yönetim: ürün/sipariş ekranları, açıklamaların yeniden yazımı | 3. aşama |

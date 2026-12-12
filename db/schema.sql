@@ -293,6 +293,9 @@ ALTER TABLE image_cache ADD COLUMN IF NOT EXISTS checked_at timestamptz;
 ALTER TABLE image_cache ADD COLUMN IF NOT EXISTS in_file boolean NOT NULL DEFAULT false;
 DROP INDEX IF EXISTS image_cache_pending_idx;
 CREATE INDEX IF NOT EXISTS image_cache_new_idx ON image_cache (created_at) WHERE fetched_at IS NULL AND fail < 3;
+-- irhaltarim.com.tr fotoğraflarının düzenleme durumu (lib/photo-restyle.js): 0 = asıl fotoğraf, N = N. sürümle düzenlendi,
+-- -N = N. sürümde düzenlenemedi (asıl fotoğraf saklı). Diğer kaynaklarda hep 0.
+ALTER TABLE image_cache ADD COLUMN IF NOT EXISTS restyled smallint NOT NULL DEFAULT 0;
 
 -- Giriş kilidi: hatalı denemeler hesap + istemci adresi (IPv4 adresi / IPv6 /64) başına, müşteride ayrıca hesap genelinde sayılır (lib/login-lock.js).
 -- Başka adresten yapılan denemeler hesabın sahibini kilitlemez. users/admins.failed_logins ve locked_until artık kullanılmaz.
