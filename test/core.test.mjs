@@ -1269,7 +1269,7 @@ test('suca: sucagarden okunamazsa son eşlenenler korunur; kısa kodda varyant d
   assert.equal(matches.get('PRS8101')?.by, 'sku');
 });
 
-test('suca: elle eşleme — SC 8638A 38 mm (akü kapasitesi yazmıyor) sucagarden 2Ah sürümüne eşlenir', async () => {
+test('suca: elle eşleme — SC 8638A 38 mm (akü kapasitesi yazmıyor) sucagarden 4Ah sürümüne eşlenir', async () => {
   const { matchSuca, SUCA_MANUAL_MATCH } = await import('../lib/sync/suca.js');
   const theirs = [
     { sku: '93592007501', title: 'Suca SC 8638A LED Ekranlı Akülü Şarjlı Budama Makası 38 mm 2Ah Bataryalı', price: 8684 },
@@ -1279,8 +1279,8 @@ test('suca: elle eşleme — SC 8638A 38 mm (akü kapasitesi yazmıyor) sucagard
   const auto = matchSuca(ours, theirs, {});
   assert.equal(auto.matches.size, 0, 'elle eşleme olmadan belirsiz');
   const r = matchSuca(ours, theirs);
-  assert.equal(SUCA_MANUAL_MATCH.S6ADF4C7B6954D, '93592007501');
-  assert.equal(r.matches.get('S6ADF4C7B6954D')?.item.sku, '93592007501');
+  assert.equal(SUCA_MANUAL_MATCH.S6ADF4C7B6954D, '49906990');
+  assert.equal(r.matches.get('S6ADF4C7B6954D')?.item.sku, '49906990');
   assert.equal(r.matches.get('S6ADF4C7B6954D')?.by, 'elle');
-  assert.ok(!r.blockedTheirs.has(theirs[1]), '4Ah sürümü artık engellenmez (ayrı ürün olarak eklenir)');
+  assert.ok(!r.blockedTheirs.has(theirs[0]), '2Ah sürümü artık engellenmez (ayrı ürün olarak eklenir)');
 });
