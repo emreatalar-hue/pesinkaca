@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { WITHDRAWAL_DAYS } from '@/lib/policy.js';
 import { headers } from 'next/headers';
 import { productBySlug, relatedProducts, subgroupName } from '@/lib/catalog.js';
 import { sellerInfo } from '@/lib/shop.js';
@@ -132,6 +133,7 @@ export default async function ProductPage({ params }) {
               <li><Icon d={ICONS.shield} /><span><strong>Resmi dağıtıcı</strong> garantili ürünler.</span></li>
             </ul>
             <Carriers logos={carrierLogos()} className="pk-carriers-pb" />
+            <p className="pk-pb-return">Teslimden itibaren {WITHDRAWAL_DAYS} gün cayma hakkı · <a href="/iade-ve-cayma">İade ve cayma koşulları</a></p>
             {(seller.mobile || seller.phone) && (
               <div className="pk-pb-help">
                 <span>Sorunuz mu var? Hemen yanıtlayalım.</span>

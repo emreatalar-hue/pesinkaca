@@ -395,3 +395,65 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
 .pk-sticky-price{display:flex;flex-direction:column;line-height:1.2;min-width:0}
 .pk-sticky-price small{font-size:11px;color:var(--pk-mute);font-weight:400}
 .pk-cmp-ship{display:block;font-size:12px;color:var(--pk-mute)}
+/* Kurumsal sayfalar: hakkımızda, iletişim, iade ve cayma, çerez politikası */
+.pk-pb-return{margin:0;font-size:13px;color:var(--pk-mute)}
+.pk-footlinks{display:flex;flex-direction:column;gap:6px}
+.pk-footlinks ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px}
+.pk-footlinks a,.pk-cc-link{display:inline-block;padding:4px 0}
+.pk-cc-link{color:inherit;font-size:inherit}
+.pk-info .pk-lead{font-size:17px;line-height:1.6}
+.pk-info h3{font-size:16px;margin:0 0 6px}
+.pk-keypoints{list-style:none;margin:16px 0 8px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.pk-keypoints li{background:#fff;border:1px solid var(--pk-line);border-radius:12px;padding:14px;font-size:15px;line-height:1.45}
+.pk-keypoints strong{display:block;font-size:17px}
+.pk-steps{padding-left:22px;line-height:1.6}
+.pk-steps li+li{margin-top:10px}
+.pk-contact-btns{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 8px}
+.pk-contact-btns .pk-btn{padding:0 20px;min-height:48px}
+.pk-about-depts{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.pk-about-dept{background:#fff;border:1px solid var(--pk-line);border-radius:12px;padding:14px 16px}
+.pk-about-dept ul{margin:0;padding-left:18px;font-size:14px;line-height:1.7}
+.pk-table-scroll{overflow-x:auto}
+.pk-cookie-table th{width:auto}
+.pk-cookie-table td:first-child{white-space:nowrap}
+.pk-cayma{background:#fff;border:1px solid var(--pk-line);border-radius:14px;padding:4px 20px 20px;margin-top:32px}
+.pk-cayma-note{font-size:14px;color:var(--pk-mute)}
+.pk-cayma-fields{display:grid;gap:12px;margin:16px 0}
+.pk-cayma-fields label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.pk-cayma-fields input,.pk-cayma-fields textarea{border:1.5px solid #C9CDC3;border-radius:10px;padding:10px 12px;font:inherit;font-weight:400;background:#fff;min-height:44px;resize:vertical}
+.pk-cayma-fields input:focus-visible,.pk-cayma-fields textarea:focus-visible{outline:3px solid #1A6DFF;outline-offset:2px}
+.pk-print-btn{display:inline-flex;padding:0 24px;min-height:48px;font:inherit;font-weight:700;cursor:pointer}
+
+/* Çerez izni bandı: sabit konumlu (içeriği kaydırmaz), masaüstünde sol altta küçük kart, mobilde alt kenarda kompakt şerit. */
+.pk-cc{position:fixed;left:16px;bottom:16px;z-index:50;width:min(420px,calc(100% - 32px));background:#fff;color:var(--pk-ink);border:1px solid var(--pk-line);border-radius:14px;box-shadow:0 10px 32px rgba(20,24,26,.22);padding:14px 16px;font-size:14px;line-height:1.45}
+.pk-cc:focus{outline:none}
+.pk-cc:focus-visible{outline:3px solid #1A6DFF;outline-offset:2px}
+.pk-cc-title{font-size:15px;margin:0 0 4px}
+.pk-cc-text{margin:0;color:var(--pk-mute)}
+.pk-cc-text a{color:var(--pk-ink);font-weight:600}
+.pk-cc-prefs{border:0;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.pk-cc-opt{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--pk-mute);cursor:pointer}
+.pk-cc-opt input{width:20px;height:20px;margin:1px 0 0;flex:0 0 auto;accent-color:var(--pk-ink)}
+.pk-cc-opt strong{display:block;color:var(--pk-ink);font-size:14px}
+.pk-cc-btns{display:flex;gap:8px;margin-top:12px}
+.pk-cc-btn{flex:1 1 0;min-height:44px;border-radius:10px;border:1.5px solid var(--pk-ink);background:#fff;color:var(--pk-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:0 10px}
+.pk-cc-btn.is-main{background:var(--pk-ink);color:#fff}
+@media (max-width:600px){
+  .pk-cc{left:0;right:0;bottom:0;width:auto;border-radius:14px 14px 0 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));font-size:13px}
+  .pk-cc-title{font-size:14px}
+  .pk-cc-btn{min-height:42px;font-size:13px}
+  /* Ürün sayfasındaki sabit "Sepete ekle" çubuğu ve karşılaştırma çubuğu açıkken bant onların üstünde durur. */
+  body:has(.pk-sticky.is-on) .pk-cc,body:has(.pk-cmp-tray) .pk-cc{bottom:calc(72px + env(safe-area-inset-bottom));border-radius:14px;margin:0 8px;padding-bottom:10px}
+  body:has(.pk-sticky.is-on):has(.pk-cmp-tray) .pk-cc{bottom:calc(128px + env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:no-preference){.pk-cc{animation:pk-cc-in .2s ease-out}}
+@keyframes pk-cc-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+@media print{
+  .pk-strip,.pk-header,.pk-footer,.pk-cc,.pk-cmp-tray,.pk-sticky,.pk-no-print{display:none!important}
+  body{background:#fff}
+  /* İade sayfasından yazdırılırken yalnız cayma formu basılır. */
+  body:has(#cayma-formu) .pk-legal>:not(#cayma-formu){display:none}
+  .pk-cayma{border:0;padding:0;margin:0}
+  .pk-cayma-fields input,.pk-cayma-fields textarea{border:0;border-bottom:1px solid #000;border-radius:0}
+}

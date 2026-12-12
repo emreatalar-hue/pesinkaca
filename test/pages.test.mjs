@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+const {
+  CONSENT_COOKIE, CONSENT_MAX_AGE, DEFAULT_CONSENT, serializeConsent, parseConsent, readConsentCookie, consentCookieLine, allows,
+} = await import('../lib/consent.js');
+const { mapsHref, waHref } = await import('../lib/contact.js');
+const policy = await import('../lib/policy.js');
+
+const NOW = Date.UTC(2026, 11, 12, 12, 0, 0);
+
+test('çerez izni: gidiş-dönüş ve varsayılan', () => {
+  assert.equal(serializeConsent({ analytics: true }, NOW), `v1.a1.${NOW / 1000}`);
+  assert.deepEqual(parseConsent(serializeConsent({ analytics: true }, NOW), NOW), { necessary: true, analytics: true, decided: true, at: NOW });
+  assert.equal(parseConsent(serializeConsent({ analytics: false }, NOW), NOW).analytics, false);
+  assert.equal(parseConsent('', NOW), DEFAULT_CONSENT);
+  assert.equal(DEFAULT_CONSENT.analytics, false, 'analiz varsayılan olarak kapalı');
+  assert.equal(DEFAULT_CONSENT.decided, false);
+});
+
+test('çerez izni: geçersiz, eski sürüm, süresi dolmuş ve gelecekteki kayıt yeniden sorulur', () => {
+  for (const v of ['v1.a2.1', 'v0.a1.1765540800', 'v2.a1.1765540800', 'x', 'v1.a1.', 'v1.a1.12abc', 'v1.a1.1765540800;']) {
+    assert.equal(parseConsent(v, NOW).decided, false, v);
+  }
+  const old = NOW - (CONSENT_MAX_AGE + 60) * 1000;
+  assert.equal(parseConsent(serializeConsent({ analytics: true }, old), NOW).decided, false, '6 aydan eski');
+  const almost = NOW - (CONSENT_MAX_AGE - 60) * 1000;
+  assert.equal(parseConsent(serializeConsent({ analytics: true }, almost), NOW).decided, true, '6 aydan yeni');
+  assert.equal(parseConsent(serializeConsent({ analytics: true }, NOW + 3600_000), NOW).decided, false, 'gelecek tarih');
+  assert.ok(CONSENT_MAX_AGE >= 180 * 86400 && CONSENT_MAX_AGE <= 186 * 86400, '~6 ay');
+});
+
+test('çerez izni: Cookie dizesinden okuma ve çerez satırı', () => {
+  assert.equal(readConsentCookie(`a=1; ${CONSENT_COOKIE}=v1.a0.5; b=2`), 'v1.a0.5');
+  assert.equal(readConsentCookie(`x${CONSENT_COOKIE}=v1.a1.5`), '', 'benzer adlı çerez karışmaz');
+  assert.equal(readConsentCookie(''), '');
+  assert.equal(readConsentCookie(`${CONSENT_COOKIE}=%E0%A4%A`), '', 'bozuk kodlama');
+  const line = consentCookieLine({ analytics: true }, { now: NOW });
+  assert.match(line, new RegExp(`^${CONSENT_COOKIE}=v1\\.a1\\.\\d+; Max-Age=${CONSENT_MAX_AGE}; Path=/; SameSite=Lax; Secure$`));
+  assert.doesNotMatch(consentCookieLine({ analytics: false }, { secure: false, now: NOW }), /Secure/);
+});
+
+test('çerez izni: kategori izinleri', () => {
+  assert.equal(allows(DEFAULT_CONSENT, 'necessary'), true, 'zorunlu her zaman açık');
+  assert.equal(allows(DEFAULT_CONSENT, 'analytics'), false);
+  assert.equal(allows({ analytics: true, decided: false }, 'analytics'), false, 'karar verilmeden izin yok');
+  assert.equal(allows(parseConsent(serializeConsent({ analytics: true }, NOW), NOW), 'analytics'), true);
+  assert.equal(allows(parseConsent(serializeConsent({ analytics: false }, NOW), NOW), 'analytics'), false);
+  assert.equal(allows(null, 'analytics'), false);
+  assert.equal(allows(parseConsent(serializeConsent({ analytics: true }, NOW), NOW), 'marketing'), false, 'bilinmeyen kategori kapalı');
+});
+
+test('iletişim: Google Haritalar arama bağlantısı', () => {
+  const href = mapsHref('Mansuroğlu Mah. 288 Sokak 31A Bayraklı / İzmir');
+  assert.ok(href.startsWith('https://www.google.com/maps/search/?api=1&query='));
+  assert.equal(decodeURIComponent(href.split('query=')[1]), 'Mansuroğlu Mah. 288 Sokak 31A Bayraklı / İzmir, Türkiye');
+  assert.equal(decodeURIComponent(mapsHref('Bayraklı, İzmir, Türkiye').split('query=')[1]), 'Bayraklı, İzmir, Türkiye');
+  assert.equal(mapsHref(''), '');
+  assert.equal(waHref('+90 532 171 48 64'), 'https://wa.me/905321714864');
+});
+
+test('politika: iade sayfasındaki süreler sözleşme metinleriyle aynı', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const contract = await readFile(new URL('../app/mesafeli-satis-sozlesmesi/page.js', import.meta.url), 'utf8');
+  const preinfo = await readFile(new URL('../app/on-bilgilendirme/page.js', import.meta.url), 'utf8');
+  for (const [name, text] of [['sözleşme', contract], ['ön bilgilendirme', preinfo]]) {
+    assert.ok(text.includes(`teslim aldığı tarihten itibaren ${policy.WITHDRAWAL_DAYS} gün`), `${name}: cayma süresi`);
+    assert.ok(text.includes(`${policy.REFUND_DAYS} gün içinde`), `${name}: geri ödeme süresi`);
+    assert.ok(text.includes(`bildiriminden itibaren ${policy.RETURN_SEND_DAYS} gün`) || text.includes(`bildirimden itibaren ${policy.RETURN_SEND_DAYS} gün`), `${name}: geri gönderme süresi`);
+    assert.ok(text.includes(`${policy.MAX_DELIVERY_DAYS} günü aşamaz`), `${name}: en uzun teslim süresi`);
+  }
+  assert.equal(policy.SHIP_WITHIN, '1–3 iş günü');
+});

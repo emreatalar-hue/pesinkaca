@@ -3,6 +3,7 @@ import { lastSyncTime, menuGroups } from '@/lib/catalog.js';
 import { currentCustomer } from '@/lib/auth.js';
 import { CartLink } from '@/components/Cart.js';
 import { CompareTray } from '@/components/Compare.js';
+import CookieConsent, { CookieSettingsLink } from '@/components/CookieConsent.js';
 import DeptMenu from '@/components/DeptMenu.js';
 import { toDepartments } from '@/lib/departments.js';
 import { sellerInfo } from '@/lib/shop.js';
@@ -102,10 +103,24 @@ export default async function RootLayout({ children }) {
                 {seller.taxOffice && seller.taxNo && <span>{seller.taxOffice} V.D. · {seller.taxNo}</span>}
               </address>
             )}
-            <span><a href="/on-bilgilendirme">Ön bilgilendirme formu</a> · <a href="/mesafeli-satis-sozlesmesi">Mesafeli satış sözleşmesi</a> · <a href="/kvkk">KVKK aydınlatma metni</a></span>
+            <nav className="pk-footlinks" aria-label="Kurumsal bilgiler">
+              <ul>
+                <li><a href="/hakkimizda">Hakkımızda</a></li>
+                <li><a href="/iletisim">İletişim</a></li>
+                <li><a href="/iade-ve-cayma">İade ve cayma</a></li>
+              </ul>
+              <ul>
+                <li><a href="/on-bilgilendirme">Ön bilgilendirme formu</a></li>
+                <li><a href="/mesafeli-satis-sozlesmesi">Mesafeli satış sözleşmesi</a></li>
+                <li><a href="/kvkk">KVKK aydınlatma metni</a></li>
+                <li><a href="/cerez-politikasi">Çerez politikası</a></li>
+                <li><CookieSettingsLink /></li>
+              </ul>
+            </nav>
           </div>
         </footer>
         <CompareTray />
+        <CookieConsent />
       </body>
     </html>
   );
