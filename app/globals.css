@@ -36,7 +36,8 @@ code{background:#fff;border:1px solid var(--pk-line);border-radius:6px;padding:1
 .pk-error{background:#F3E3DD;color:#7A2409;border-radius:10px;padding:10px 14px;margin:0;font-size:14px}
 .pk-link{background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer;color:var(--pk-ink);min-height:0}
 .pk-codes{background:#fff;border:1px solid var(--pk-line);border-radius:10px;padding:14px;font-size:14px;overflow:auto;white-space:pre-wrap}
-.pk-crumbs{font-size:13px;color:var(--pk-mute);padding:16px 0}
+.pk-crumbs{font-size:13px;color:var(--pk-mute);padding:16px 0;overflow-wrap:anywhere}
+.pk-crumb-current{color:var(--pk-ink)}
 .pk-product-top{display:flex;flex-wrap:wrap;gap:32px}
 /* Ürün galerisi (components/Gallery.js): sabit 4:3 sahne (yerleşim kayması yok), küçük resim şeridi, tam ekran görüntüleyici. */
 .pk-gallery{flex:1 1 480px;min-width:0;background:#fff;border:1px solid var(--pk-line);border-radius:14px;padding:12px;align-self:flex-start;display:flex;flex-direction:column;gap:10px}
