@@ -1065,68 +1065,9 @@ test('kargo logoları: dosya yoksa boş, varsa yol', async () => {
   assert.deepEqual(carrierLogos(d), { dhl: '/kargo/dhl.svg', aras: '/kargo/aras.png' });
 });
 
-test('suca: sucagarden.com.tr okuma, fiyat (%8 indirim) ve oran doğrulama', async () => {
-  const { fetchSucaProducts, normalizeSuca, sucaRate, sucaPrice, toSucaItem, decode } = await import('../lib/sync/suca.js');
-  const p = (id, sku, name, kurus, extra = {}) => ({
-    id, sku, name, type: 'simple', permalink: `https://www.sucagarden.com.tr/product/${id}/`, is_in_stock: true,
-    images: [{ src: `https://www.sucagarden.com.tr/wp-content/uploads/2026/12/${id}.webp` }, { src: 'https://cdn.example.com/x.jpg' }],
-    categories: [{ name: 'Yedek Par&ccedil;a ve Aksesuar' }], description: '<p>Açıklama</p>', short_description: '',
-    prices: { price: String(kurus), regular_price: String(kurus), currency_minor_unit: 2, currency_code: 'TRY' }, ...extra,
-  });
+test('suca: HTML varlık çözücü (eşleme başlıkları)', async () => {
+  const { decode } = await import('../lib/sync/suca.js');
   assert.equal(decode('Suca SC 8640A &#8211; SC 5808 &amp; Set'), 'Suca SC 8640A – SC 5808 & Set');
-  const n = normalizeSuca(p(1, '49906989', 'Suca SC 8645A', 1807600));
-  assert.equal(n.price, 18076);
-  assert.deepEqual(n.images, ['https://www.sucagarden.com.tr/wp-content/uploads/2026/12/1.webp'], 'yalnızca indirilebilen sucagarden fotoğrafı');
-  assert.equal(normalizeSuca(p(2, 'x', 'Varyasyonlu', 100, { type: 'variable' })), null);
-  assert.equal(normalizeSuca(p(3, 'x', 'USD', 100, { prices: { price: '100', currency_minor_unit: 2, currency_code: 'USD' } })), null);
-
-  // Sayfalar sırayla okunur; 100'den az dönen sayfada durulur; 50'den az ürün hata.
-  const pages = [Array.from({ length: 100 }, (_, i) => p(100 + i, String(5000 + i), `Suca Ürün ${i}`, 10000)), Array.from({ length: 48 }, (_, i) => p(300 + i, String(7000 + i), `Suca Parça ${i}`, 20000))];
-  const urls = [];
-  const fetchImpl = async (url) => (urls.push(url), { ok: true, status: 200, json: async () => pages[urls.length - 1] || [] });
-  const all = await fetchSucaProducts({ fetchImpl });
-  assert.equal(all.length, 148);
-  assert.equal(urls.length, 2);
-  assert.match(urls[0], /^https:\/\/www\.sucagarden\.com\.tr\/wp-json\/wc\/store\/v1\/products\?per_page=100&page=1$/);
-  await assert.rejects(fetchSucaProducts({ fetchImpl: async () => ({ ok: true, status: 200, json: async () => pages[1].slice(0, 10) }) }), /yalnızca 10 ürün/);
-  await assert.rejects(fetchSucaProducts({ fetchImpl: async () => ({ ok: false, status: 503, json: async () => [] }) }), /HTTP 503/);
-  // 2. sayfada 400: bildirilen toplam (X-WP-Total) okunmadıysa liste sonu sayılmaz.
-  const hdr = (n) => ({ get: (h) => (h.toLowerCase() === 'x-wp-total' ? String(n) : null) });
-  const full = Array.from({ length: 100 }, (_, i) => p(500 + i, String(9000 + i), `Suca X ${i}`, 10000));
-  let calls = 0;
-  const half = async () => (++calls === 1 ? { ok: true, status: 200, headers: hdr(148), json: async () => full } : { ok: false, status: 400, headers: hdr(148), json: async () => ({}) });
-  await assert.rejects(fetchSucaProducts({ fetchImpl: half }), /yarım kaldı \(100\/148/);
-  calls = 0;
-  const exact = async () => (++calls === 1 ? { ok: true, status: 200, headers: hdr(100), json: async () => full } : { ok: false, status: 400, headers: hdr(100), json: async () => ({}) });
-  assert.equal((await fetchSucaProducts({ fetchImpl: exact })).length, 100, 'toplam okunduysa 400 liste sonudur');
-
-  const old = process.env.SUCA_INDIRIM;
-  try {
-    delete process.env.SUCA_INDIRIM;
-    assert.equal(sucaRate(), 8);
-    for (const [v, want] of [['6', 6], ['0', 0], ['-1', 8], ['abc', 8], ['75', 8], ['', 8]]) {
-      process.env.SUCA_INDIRIM = v;
-      assert.equal(sucaRate(), want, `SUCA_INDIRIM=${v}`);
-    }
-  } finally {
-    if (old === undefined) delete process.env.SUCA_INDIRIM;
-    else process.env.SUCA_INDIRIM = old;
-  }
-  assert.deepEqual(sucaPrice(18076, 4), { price: 17352.96, listPrice: 18076 });
-  assert.deepEqual(sucaPrice(314.6, 4), { price: 302.02, listPrice: 314.6 });
-  assert.deepEqual(sucaPrice(18076, 8), { price: 16629.92, listPrice: 18076 });
-  assert.deepEqual(sucaPrice(18076), { price: 16629.92, listPrice: 18076 }, 'varsayılan %8');
-
-  const it = toSucaItem(normalizeSuca(p(9, '93592007453', 'Suca SC 5808 Akülü Testere Zinciri', 41600, { description: '<p>Zincir<img src="https://www.irhaltarim.com.tr/a.jpg"></p><IMG SRC=x>' })), { local: (u) => `/img/${u.split('/').pop()}`, rate: 4 });
-  assert.equal(it.desc, '<p>Zincir</p>', 'açıklamadaki görseller atılır (hotlink yok)');
-  assert.equal(it.source, 'suca');
-  assert.equal(it.sku, '93592007453');
-  assert.equal(it.price, 399.36);
-  assert.equal(it.listPrice, 416);
-  assert.equal(it.brand, 'Suca');
-  assert.equal(it.group, 'yedek-parca');
-  assert.deepEqual(it.images, ['/img/9.webp']);
-  assert.deepEqual(it.imageSources, ['https://www.sucagarden.com.tr/wp-content/uploads/2026/12/9.webp']);
 });
 
 test('suca: eşleme varyantları ayırır, belirsizde eşlemez', async () => {
@@ -1189,24 +1130,25 @@ test('suca: eşleme varyantları ayırır, belirsizde eşlemez', async () => {
   assert.ok(!matchedTheirs.has(theirs[4]) && !matchedTheirs.has(theirs[6]));
   // Eşlenemeyen 8638A ürünümüzle aynı olabilecek iki sucagarden ürünü eklenmez; farklı varyantlar (5 adet, zincir) eklenebilir.
   assert.deepEqual([...blockedTheirs].map((t) => t.sku).sort(), ['499069469', '49906990', '93592007501']);
-  const { SUCA_MANUAL_MATCH } = await import('../lib/sync/suca.js');
-  assert.equal(SUCA_MANUAL_MATCH['ATALAR8611-5803'], '875141275');
+  const { IRHAL_MANUAL_MATCH } = await import('../lib/sync/irhal.js');
+  assert.equal(IRHAL_MANUAL_MATCH['ATALAR8611-5803'], '21053', 'elle eşleme irhaltarim kimliğiyle');
 });
 
 test('suca: kaynak, fotoğraf ve bekletme kuralları kodda', async () => {
   const { readFileSync } = await import('node:fs');
   const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
   const cache = read('lib/img-src.js');
-  assert.match(cache, /sucagarden\\\.com\\\.tr\$\/i, path: \(p\) => p\.startsWith\('\/wp-content\/uploads\/'\)/, 'sucagarden fotoğrafları yerel saklanır');
+  assert.match(cache, /sucagarden\\\.com\\\.tr\$\/i, path: \(p\) => p\.startsWith\('\/wp-content\/uploads\/'\)/, 'eski sucagarden fotoğrafları yerel sunulmaya devam eder');
+  assert.match(cache, /irhaltarim\\\.com\\\.tr\$\/i, path: \(p\) => \/\^\\\/images\\\/urun\\\//, 'irhaltarim fotoğrafları yerel saklanır');
   const run = read('lib/sync/run.js');
   assert.match(run, /HOLD\.add\('suca'\)/, 'yeni suca ürünleri yazılana kadar bekletilir');
-  assert.match(run, /photo_source === 'suca'/, 'kaynak güncellemesi sucagarden fotoğraflarını ezmez');
-  assert.match(run, /coalesce\(photo_source, ''\) <> 'manual'\s+AND \(images IS DISTINCT FROM/, 'elle girilen fotoğraf korunur');
+  assert.match(run, /\['at', 'manual', 'suca', 'irhal'\]\.includes\(current\.photo_source\)/, 'kaynak güncellemesi sucagarden/irhaltarim fotoğraflarını ezmez');
+  assert.match(run, /coalesce\(photo_source, ''\) <> 'manual' AND jsonb_array_length\(images\) = 0/, 'elle girilen ve mevcut fotoğraf korunur; yalnız fotoğrafsız ürüne yazılır');
   assert.match(run, /o\.price < cur \* 0\.5 \|\| o\.price > cur \* 2/);
-  assert.match(read('lib/sync/sources.js'), /sucagarden\\\.com\\\.tr\)\\\/\/i\.test\(frame\.attribs\.src/, 'açıklamadaki sucagarden görselleri atılır');
+  assert.match(read('lib/sync/sources.js'), /sucagarden\\\.com\\\.tr\|irhaltarim\\\.com\\\.tr\)\\\/\/i\.test\(frame\.attribs\.src/, 'açıklamadaki sucagarden/irhaltarim görselleri atılır');
 });
 
-test('suca: sucagarden okunamazsa son eşlenenler korunur; kısa kodda varyant denetimi', async () => {
+test('suca: kaynak okunamazsa son eşlenenler korunur; kısa kodda varyant denetimi', async () => {
   const { keepLastSuca, matchSuca } = await import('../lib/sync/suca.js');
   const existing = new Map([
     ['PRS875141288', { price: '1542.53', list_price: '1606.80', in_stock: true }],
@@ -1224,7 +1166,7 @@ test('suca: sucagarden okunamazsa son eşlenenler korunur; kısa kodda varyant d
   const run = (await import('node:fs')).readFileSync(new URL('../lib/sync/run.js', import.meta.url), 'utf8');
   assert.match(run, /stats\.sucaSkus = \[\.\.\.sucaStock\.keys\(\), \.\.\.sucaGuarded\]/, 'başarılı turda eşlenen (korumaya takılanlar dahil) kodlar saklanır');
   assert.match(run, /keepLastSuca\(saved, existing, sd, sucaStock\)/, 'başarısız turda son liste uygulanır');
-  assert.match(run, /\.\.\.sucaPhotos\.keys\(\), \.\.\.sucaGuarded/, 'korumaya takılanın fotoğrafı sıfırlanmaz');
+  assert.match(run, /photo_source='irhal' AND source <> 'suca' AND NOT \(upper\(sku\) = ANY\(\$1::text\[\]\)\)`,\s+\[\[\.\.\.sucaStock\.keys\(\), \.\.\.sucaGuarded\]\]/, 'korumaya takılanın fotoğrafı sıfırlanmaz');
 
   // Kısa kod (ATALAR8611 → 8611) yalnız varyant imzası aynıysa kodla eşlenir.
   const T = (sku, title) => ({ id: sku, sku, title, price: 1000, inStock: true, images: [], desc: '', short: '', categories: [], url: null });
@@ -1269,18 +1211,19 @@ test('suca: sucagarden okunamazsa son eşlenenler korunur; kısa kodda varyant d
   assert.equal(matches.get('PRS8101')?.by, 'sku');
 });
 
-test('suca: elle eşleme — SC 8638A 38 mm (akü kapasitesi yazmıyor) sucagarden 4Ah sürümüne eşlenir', async () => {
-  const { matchSuca, SUCA_MANUAL_MATCH } = await import('../lib/sync/suca.js');
-  const theirs = [
-    { sku: '93592007501', title: 'Suca SC 8638A LED Ekranlı Akülü Şarjlı Budama Makası 38 mm 2Ah Bataryalı', price: 8684 },
-    { sku: '49906990', title: 'Suca SC 8638A LED Ekranlı Akülü Şarjlı Budama Makası 38 mm 16.8V 4 Ah', price: 10664 },
+test('suca: elle eşleme — SC 8638A 38 mm (akü kapasitesi yazmıyor) irhaltarim 4Ah sürümüne (22900) eşlenir', async () => {
+  const { matchSuca } = await import('../lib/sync/suca.js');
+  const { matchIrhal, IRHAL_MANUAL_MATCH } = await import('../lib/sync/irhal.js');
+  const P = () => [
+    { id: '20415', title: 'Suca SC 8638A LED Ekranlı Akülü Şarjlı Budama Makası 38 mm 2Ah Bataryalı', ourPrice: 8249.8 },
+    { id: '22900', title: 'Suca SC 8638A LED Ekranlı Akülü Şarjlı Budama Makası 38 mm 16.8V 4 Ah', ourPrice: 9781.2 },
   ];
   const ours = [{ sku: 'S6adf4c7b6954d', name: 'Suca SC 8638A LED Ekranlı Akülü Şarjlı Budama Makası 38 mm' }];
-  const auto = matchSuca(ours, theirs, {});
-  assert.equal(auto.matches.size, 0, 'elle eşleme olmadan belirsiz');
-  const r = matchSuca(ours, theirs);
-  assert.equal(SUCA_MANUAL_MATCH.S6ADF4C7B6954D, '49906990');
-  assert.equal(r.matches.get('S6ADF4C7B6954D')?.item.sku, '49906990');
+  assert.equal(matchSuca(ours, P().map((p) => ({ ...p, sku: `IRHAL-${p.id}` }))).matches.size, 0, 'elle eşleme olmadan belirsiz');
+  const theirs = P();
+  const r = matchIrhal(ours, theirs);
+  assert.equal(IRHAL_MANUAL_MATCH.S6ADF4C7B6954D, '22900');
+  assert.equal(r.matches.get('S6ADF4C7B6954D')?.item.id, '22900');
   assert.equal(r.matches.get('S6ADF4C7B6954D')?.by, 'elle');
-  assert.ok(!r.blockedTheirs.has(theirs[0]), '2Ah sürümü artık engellenmez (ayrı ürün olarak eklenir)');
+  assert.ok(!r.blockedTheirs.has(theirs[0]), '2Ah sürümü engellenmez (ayrı ürün)');
 });
