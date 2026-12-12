@@ -153,7 +153,7 @@ function Lines({ q, setQty, editable }) {
     <ul className="pk-lines">
       {q.lines.map((l) => (
         <li key={l.sku} className={l.inStock ? '' : 'is-out'}>
-          <SafeImg src={l.thumb} alt="" width="72" height="54" />
+          <SafeImg src={l.thumb} alt="" width="72" height="54" widths={[240]} sizes="72px" decoding="async" />
           <div className="pk-line-main">
             <a href={`/urun/${l.slug}`}>{l.name}</a>
             <small>Kod: {l.sku} · {priceText(l.price)} · {l.shippingFee > 0 ? `KDV dahil, +${priceText(l.shippingFee)} kargo` : priceNote(l.price)}</small>

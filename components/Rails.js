@@ -9,7 +9,7 @@ export default function Rails({ rails }) {
   if (!rails?.length) return null;
   return (
     <div className="pk-wrap pk-rails">
-      {rails.map((r) => (
+      {rails.map((r, ri) => (
         <section key={r.key} className="pk-rail" aria-labelledby={`pk-rail-${r.key}`}>
           <div className="pk-rail-head">
             <h2 id={`pk-rail-${r.key}`}>{r.title}</h2>
@@ -19,7 +19,8 @@ export default function Rails({ rails }) {
             </span>
           </div>
           <ul id={`pk-rail-list-${r.key}`} className="pk-rail-list">
-            {r.items.map((p) => <Card key={p.id} p={p} label={labels[p.group] || ''} />)}
+            {/* İlk rayın ilk kartları ilk ekrandadır: hemen yüklenir, ilki öncelikli (LCP). */}
+            {r.items.map((p, i) => <Card key={p.id} p={p} label={labels[p.group] || ''} priority={ri === 0 && i < 4 ? (i === 0 ? 'high' : 'eager') : undefined} />)}
           </ul>
         </section>
       ))}

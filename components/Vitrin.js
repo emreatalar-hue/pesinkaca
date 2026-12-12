@@ -6,12 +6,17 @@ import { unpackRows, BANDS, pageHref, DEFAULT_FILTERS } from '@/lib/rows.js';
 import { CompareToggle } from './Compare.js';
 import { priceNote } from '@/lib/shipping.js';
 
-export function Card({ p, label }) {
+// Kart fotoğrafı: ızgarada mobilde 2 sütun, masaüstünde ~230-330 px; varyantlar 240/400/800 (yüksek yoğunluklu ekranlar).
+export const CARD_SIZES = '(max-width: 600px) calc(50vw - 21px), 320px';
+const CARD_WIDTHS = [240, 400, 800];
+
+/** priority: 'high' (sayfanın en büyük görseli olabilecek ilk kart: hemen ve öncelikli), 'eager' (ilk satırlar), yoksa tembel. */
+export function Card({ p, label, priority }) {
   const url = `/urun/${p.slug}`;
   return (
     <li className="pk-card">
       <a className="pk-img" href={url} tabIndex={-1} aria-hidden="true">
-        <SafeImg src={p.thumb} alt="" width="300" height="225" loading="lazy" decoding="async" />
+        <SafeImg src={p.thumb} alt="" width="300" height="225" widths={CARD_WIDTHS} sizes={CARD_SIZES} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority === 'high' ? 'high' : undefined} decoding="async" />
         <span className={`pk-stock ${p.inStock ? 'is-in' : 'is-out'}`}>{p.inStock ? 'Stokta' : 'Stokta yok'}</span>
       </a>
       <div className="pk-body">
@@ -26,7 +31,8 @@ export function Card({ p, label }) {
 }
 
 /** Ürün ızgarası: kategori ve fiyat filtresi, arama, sıralama; kaydırdıkça devamı yüklenir. Gelen sıra "karışık" sıradır. */
-export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, groupCounts = null, labels, step = 60, mixedLabel = 'Karışık', showGroups = true, stockCount = null, server = null }) {
+// eager: ilk kaç kart hemen yüklenir (sayfanın ilk ekranı; React bunlar için önyükleme bağlantısı da üretir), ilki öncelikli. Ana sayfada vitrin rayların altındadır: 0.
+export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, groupCounts = null, labels, step = 60, mixedLabel = 'Karışık', showGroups = true, stockCount = null, server = null, eager = 4 }) {
   // server: { base, filters } verilirse (sayfalı kategoriler) fiyat aralığı, arama ve sıralama sunucuda tüm kategoriye
   // uygulanır: araçlar adres parametreleriyle (?fiyat=&sirala=&q=) çalışır, liste istemcide yeniden süzülmez.
   const sf = server ? { ...DEFAULT_FILTERS, ...(server.filters || {}) } : null;
@@ -208,7 +214,7 @@ export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, 
       {cat !== 'all' && showGroups && <p className="pk-catlink">Bu kategorinin tüm ürünleri için: <a href={`/kategori/${cat}`}>Kategori sayfasını aç</a></p>}
       <ul className="pk-grid">
         {/* Sayfalı kategoriler (server): sayfanın tüm ürünleri HTML'de (JS'siz de görünür, taranır); diğerleri kaydırdıkça açılır. */}
-        {(server ? list : list.slice(0, shown)).map((p) => <Card key={p.id} p={p} label={labels[p.group] || ''} />)}
+        {(server ? list : list.slice(0, shown)).map((p, i) => <Card key={p.id} p={p} label={labels[p.group] || ''} priority={i < eager ? (i === 0 ? 'high' : 'eager') : undefined} />)}
       </ul>
       {list.length === 0 && <p className="pk-empty">Bu filtrelerle ürün bulunamadı.</p>}
       {!server && <div ref={more} aria-hidden="true" />}

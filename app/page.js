@@ -31,7 +31,8 @@ export default async function HomePage() {
         moreUrl={rows.length > FIRST_ROWS ? '/api/shop/list?k=home' : null}
         total={rows.length}
         groupCounts={groupCounts}
-        labels={groupLabels} />
+        labels={groupLabels}
+        eager={rails.length ? 0 : 4} />
     </>
   );
 }
