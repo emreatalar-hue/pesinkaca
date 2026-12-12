@@ -1064,3 +1064,204 @@ test('kargo logoları: dosya yoksa boş, varsa yol', async () => {
   writeFileSync(join(d, 'README.txt'), 'x');
   assert.deepEqual(carrierLogos(d), { dhl: '/kargo/dhl.svg', aras: '/kargo/aras.png' });
 });
+
+test('suca: sucagarden.com.tr okuma, fiyat (%4 indirim) ve oran doğrulama', async () => {
+  const { fetchSucaProducts, normalizeSuca, sucaRate, sucaPrice, toSucaItem, decode } = await import('../lib/sync/suca.js');
+  const p = (id, sku, name, kurus, extra = {}) => ({
+    id, sku, name, type: 'simple', permalink: `https://www.sucagarden.com.tr/product/${id}/`, is_in_stock: true,
+    images: [{ src: `https://www.sucagarden.com.tr/wp-content/uploads/2026/12/${id}.webp` }, { src: 'https://cdn.example.com/x.jpg' }],
+    categories: [{ name: 'Yedek Par&ccedil;a ve Aksesuar' }], description: '<p>Açıklama</p>', short_description: '',
+    prices: { price: String(kurus), regular_price: String(kurus), currency_minor_unit: 2, currency_code: 'TRY' }, ...extra,
+  });
+  assert.equal(decode('Suca SC 8640A &#8211; SC 5808 &amp; Set'), 'Suca SC 8640A – SC 5808 & Set');
+  const n = normalizeSuca(p(1, '49906989', 'Suca SC 8645A', 1807600));
+  assert.equal(n.price, 18076);
+  assert.deepEqual(n.images, ['https://www.sucagarden.com.tr/wp-content/uploads/2026/12/1.webp'], 'yalnızca indirilebilen sucagarden fotoğrafı');
+  assert.equal(normalizeSuca(p(2, 'x', 'Varyasyonlu', 100, { type: 'variable' })), null);
+  assert.equal(normalizeSuca(p(3, 'x', 'USD', 100, { prices: { price: '100', currency_minor_unit: 2, currency_code: 'USD' } })), null);
+
+  // Sayfalar sırayla okunur; 100'den az dönen sayfada durulur; 50'den az ürün hata.
+  const pages = [Array.from({ length: 100 }, (_, i) => p(100 + i, String(5000 + i), `Suca Ürün ${i}`, 10000)), Array.from({ length: 48 }, (_, i) => p(300 + i, String(7000 + i), `Suca Parça ${i}`, 20000))];
+  const urls = [];
+  const fetchImpl = async (url) => (urls.push(url), { ok: true, status: 200, json: async () => pages[urls.length - 1] || [] });
+  const all = await fetchSucaProducts({ fetchImpl });
+  assert.equal(all.length, 148);
+  assert.equal(urls.length, 2);
+  assert.match(urls[0], /^https:\/\/www\.sucagarden\.com\.tr\/wp-json\/wc\/store\/v1\/products\?per_page=100&page=1$/);
+  await assert.rejects(fetchSucaProducts({ fetchImpl: async () => ({ ok: true, status: 200, json: async () => pages[1].slice(0, 10) }) }), /yalnızca 10 ürün/);
+  await assert.rejects(fetchSucaProducts({ fetchImpl: async () => ({ ok: false, status: 503, json: async () => [] }) }), /HTTP 503/);
+  // 2. sayfada 400: bildirilen toplam (X-WP-Total) okunmadıysa liste sonu sayılmaz.
+  const hdr = (n) => ({ get: (h) => (h.toLowerCase() === 'x-wp-total' ? String(n) : null) });
+  const full = Array.from({ length: 100 }, (_, i) => p(500 + i, String(9000 + i), `Suca X ${i}`, 10000));
+  let calls = 0;
+  const half = async () => (++calls === 1 ? { ok: true, status: 200, headers: hdr(148), json: async () => full } : { ok: false, status: 400, headers: hdr(148), json: async () => ({}) });
+  await assert.rejects(fetchSucaProducts({ fetchImpl: half }), /yarım kaldı \(100\/148/);
+  calls = 0;
+  const exact = async () => (++calls === 1 ? { ok: true, status: 200, headers: hdr(100), json: async () => full } : { ok: false, status: 400, headers: hdr(100), json: async () => ({}) });
+  assert.equal((await fetchSucaProducts({ fetchImpl: exact })).length, 100, 'toplam okunduysa 400 liste sonudur');
+
+  const old = process.env.SUCA_INDIRIM;
+  try {
+    delete process.env.SUCA_INDIRIM;
+    assert.equal(sucaRate(), 4);
+    for (const [v, want] of [['6', 6], ['0', 0], ['-1', 4], ['abc', 4], ['75', 4], ['', 4]]) {
+      process.env.SUCA_INDIRIM = v;
+      assert.equal(sucaRate(), want, `SUCA_INDIRIM=${v}`);
+    }
+  } finally {
+    if (old === undefined) delete process.env.SUCA_INDIRIM;
+    else process.env.SUCA_INDIRIM = old;
+  }
+  assert.deepEqual(sucaPrice(18076, 4), { price: 17352.96, listPrice: 18076 });
+  assert.deepEqual(sucaPrice(314.6, 4), { price: 302.02, listPrice: 314.6 });
+
+  const it = toSucaItem(normalizeSuca(p(9, '93592007453', 'Suca SC 5808 Akülü Testere Zinciri', 41600, { description: '<p>Zincir<img src="https://www.irhaltarim.com.tr/a.jpg"></p><IMG SRC=x>' })), { local: (u) => `/img/${u.split('/').pop()}`, rate: 4 });
+  assert.equal(it.desc, '<p>Zincir</p>', 'açıklamadaki görseller atılır (hotlink yok)');
+  assert.equal(it.source, 'suca');
+  assert.equal(it.sku, '93592007453');
+  assert.equal(it.price, 399.36);
+  assert.equal(it.listPrice, 416);
+  assert.equal(it.brand, 'Suca');
+  assert.equal(it.group, 'yedek-parca');
+  assert.deepEqual(it.images, ['/img/9.webp']);
+  assert.deepEqual(it.imageSources, ['https://www.sucagarden.com.tr/wp-content/uploads/2026/12/9.webp']);
+});
+
+test('suca: eşleme varyantları ayırır, belirsizde eşlemez', async () => {
+  const { matchSuca, sucaCodes, batteryCount, variantSignature, sucaSkuKey } = await import('../lib/sync/suca.js');
+  assert.deepEqual(sucaCodes('Suca SC 8611 + 5808 Akülü Budama Makası ve Testere 40 mm'), ['5808', '8611']);
+  assert.deepEqual(sucaCodes('Suca 8601-8603-8610 Akülü Budama Makası Üst Bıçak'), ['8601', '8603', '8610']);
+  assert.deepEqual(sucaCodes('Suca SC-8801-3 Bitki Bağlama Bandı 10 Adet'), ['88013']);
+  assert.deepEqual(sucaCodes('Suca 8612 Motoru 25.2V 20000 rpm 4000 mAh'), ['8612']);
+  assert.equal(batteryCount('Suca SC 8605 2 Akülü'), '2');
+  assert.equal(batteryCount('Suca SC 8601 Akülü Budama Makası 3 Bataryalı'), '3');
+  assert.equal(batteryCount('Suca SC 8611 Akülü Budama Makası'), '');
+  assert.equal(sucaSkuKey('PRS49906989'), '49906989');
+  assert.equal(sucaSkuKey('8801-3-05'), '8801305');
+  assert.notEqual(variantSignature('Suca SC 8611 Uzatma Aparatlı Akülü Budama Makası'), variantSignature('Suca SC 8611 Akülü Budama Makası'));
+  assert.notEqual(variantSignature('Suca 8605 Akülü Budama Makası Motoru'), variantSignature('Suca SC 8605 Akülü Budama Makası'));
+
+  const T = (sku, title, price = 1000) => ({ id: sku, sku, title, price, inStock: true, images: [], desc: '', short: '', categories: [], url: null });
+  const theirs = [
+    T('875141275', 'Suca SC 8611 + 5808 Akülü Budama Makası ve Testere', 20190),
+    T('875141276', 'Suca SC 8611 + 5808 Uzatma Aparatlı Akülü Budama Makası ve Testere', 23513),
+    T('4235356', 'Suca SC 8605 Akülü Şarjlı Budama Makası 40 mm 2 Akülü', 9718),
+    T('172768913', 'Suca SC 8605 -SC 8611-SC 8640 Akülü Budama Makası Dişli Yatağı', 1577),
+    T('49906927', 'Suca 8605 Akülü Budama Makası Motoru', 1462),
+    T('8801-3', 'Suca SC-8801-3 Bitki Bağlama Bandı 10 Adet Yeşil', 440),
+    T('8801-3-05', 'Suca SC-8801-3 Bitki Bağlama Bandı 5 Adet Yeşil', 314),
+    T('49906990', 'Suca SC 8638A LED Ekranlı Akülü Budama Makası 38 mm 16.8V 4 Ah', 10664),
+    T('93592007501', 'Suca SC 8638A LED Ekranlı Akülü Budama Makası 38 mm 2Ah Bataryalı', 8684),
+    T('875141357', 'Suca SC 7608 Akülü Budama Uzatma Aparatı Tetik Kartı', 1151),
+    T('99999', 'Suca SC 5808 Akülü Testere Zinciri', 416),
+    T('499069469', 'Suca SC 8610A LED Ekranlı Akülü Şarjlı Budama Makası 32 mm', 7804),
+  ];
+  const ours = [
+    { sku: 'PRS875141275', name: 'Suca SC 8611 + 5808 Akülü Budama Makası ve Testere' }, // kodla
+    { sku: 'PRS17113204', name: 'Suca SC 8611 + 5803 Akülü Budama Makası ve Testere 40 mm' }, // 5803 ≠ 5808
+    { sku: 'PRS17113203', name: 'Suca SC 8611 + 5803 Uzatma Aparatlı Akülü Budama Makası ve Testere 40 mm' },
+    { sku: 'ATALAR861153', name: 'Suca SC 8611 + 5808 Uzatma Aparatlı Akülü Budama Makası ve Testere 40 mm' }, // başlıkla
+    { sku: 'ATALAR8611-5803', name: 'Suca SC 8611 + 5808 Akülü Budama Makası ve Testere 40 mm' }, // kodda 5803: çelişki
+    { sku: 'PRS497664', name: 'Suca SC 8605 Akülü Şarjlı Budama Makası 40 mm 3 Akülü' }, // 3 akülü ≠ 2 akülü
+    { sku: 'SC-8605', name: 'Suca SC 8605 2 Akülü Şarjlı Budama Makası 4 cm' }, // başlıkla
+    { sku: 'PRS9', name: 'Suca 8605 Akülü Budama Makası Dişli Yatağı' }, // 8605 ≠ 8605-8611-8640
+    { sku: 'SC-8801-3', name: 'Suca SC-8801-3 Bitki Bağlama Bandı 10 Adet' }, // renk farkı önemsiz, adet aynı
+    { sku: 'S6adf4c7b6954d', name: 'Suca SC 8638A LED Ekranlı Akülü Şarjlı Budama Makası 38 mm' }, // iki aday: belirsiz
+    { sku: 'ATALAR5308SET', name: 'Suca 5803 Lityum Akülü Yüksek Dal Budama Testere ve 8608 Makası (7608 Uzatma Aparatı)' },
+    { sku: 'S692d9368c8553', name: 'Suca SC 8610 LED Ekranlı Akülü Şarjlı Budama Makası' }, // 8610 ≠ 8610A: eşlenmez ama 8610A eklenmez
+  ];
+  // Elle eşleme tablosu olmadan: kodda 5803 geçen ürün belirsiz kalır.
+  const auto = matchSuca(ours, theirs, {});
+  assert.ok(!auto.matches.has('ATALAR8611-5803') && auto.ambiguous.includes('ATALAR8611-5803'));
+  const { matches, matchedTheirs, ambiguous, blockedTheirs } = matchSuca(ours, theirs);
+  const got = Object.fromEntries([...matches].map(([k, v]) => [k, `${v.item.sku}/${v.by}`]));
+  assert.deepEqual(got, {
+    PRS875141275: '875141275/sku',
+    'ATALAR8611-5803': '875141275/elle',
+    ATALAR861153: '875141276/baslik',
+    'SC-8605': '4235356/baslik',
+    'SC-8801-3': '8801-3/baslik',
+  });
+  assert.deepEqual(ambiguous.sort(), ['S6adf4c7b6954d']);
+  assert.ok(!matchedTheirs.has(theirs[4]) && !matchedTheirs.has(theirs[6]));
+  // Eşlenemeyen 8638A ürünümüzle aynı olabilecek iki sucagarden ürünü eklenmez; farklı varyantlar (5 adet, zincir) eklenebilir.
+  assert.deepEqual([...blockedTheirs].map((t) => t.sku).sort(), ['499069469', '49906990', '93592007501']);
+  const { SUCA_MANUAL_MATCH } = await import('../lib/sync/suca.js');
+  assert.equal(SUCA_MANUAL_MATCH['ATALAR8611-5803'], '875141275');
+});
+
+test('suca: kaynak, fotoğraf ve bekletme kuralları kodda', async () => {
+  const { readFileSync } = await import('node:fs');
+  const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  const cache = read('lib/image-cache.js');
+  assert.match(cache, /sucagarden\\\.com\\\.tr\$\/i, path: \(p\) => p\.startsWith\('\/wp-content\/uploads\/'\)/, 'sucagarden fotoğrafları yerel saklanır');
+  const run = read('lib/sync/run.js');
+  assert.match(run, /HOLD\.add\('suca'\)/, 'yeni suca ürünleri yazılana kadar bekletilir');
+  assert.match(run, /photo_source === 'suca'/, 'kaynak güncellemesi sucagarden fotoğraflarını ezmez');
+  assert.match(run, /coalesce\(photo_source, ''\) <> 'manual'\s+AND \(images IS DISTINCT FROM/, 'elle girilen fotoğraf korunur');
+  assert.match(run, /o\.price < cur \* 0\.5 \|\| o\.price > cur \* 2/);
+  assert.match(read('lib/sync/sources.js'), /sucagarden\\\.com\\\.tr\)\\\/\/i\.test\(frame\.attribs\.src/, 'açıklamadaki sucagarden görselleri atılır');
+});
+
+test('suca: sucagarden okunamazsa son eşlenenler korunur; kısa kodda varyant denetimi', async () => {
+  const { keepLastSuca, matchSuca } = await import('../lib/sync/suca.js');
+  const existing = new Map([
+    ['PRS875141288', { price: '1542.53', list_price: '1606.80', in_stock: true }],
+    ['PRS49906928', { price: 241.61, list_price: null, in_stock: false }],
+  ]);
+  const sd = new Map([['PRS49906928', { price: 1, listPrice: 1 }]]); // solardepo/dalle önceliği bozulmaz
+  const stock = new Map();
+  assert.equal(keepLastSuca(['prs875141288', 'PRS49906928', 'YOK1'], existing, sd, stock), 2);
+  assert.deepEqual(sd.get('PRS875141288'), { price: 1542.53, listPrice: 1606.8 });
+  assert.deepEqual(sd.get('PRS49906928'), { price: 1, listPrice: 1 });
+  assert.equal(stock.get('PRS875141288'), true);
+  assert.equal(stock.get('PRS49906928'), false);
+  assert.equal(keepLastSuca(null, existing, new Map(), new Map()), 0);
+
+  const run = (await import('node:fs')).readFileSync(new URL('../lib/sync/run.js', import.meta.url), 'utf8');
+  assert.match(run, /stats\.sucaSkus = \[\.\.\.sucaStock\.keys\(\), \.\.\.sucaGuarded\]/, 'başarılı turda eşlenen (korumaya takılanlar dahil) kodlar saklanır');
+  assert.match(run, /keepLastSuca\(saved, existing, sd, sucaStock\)/, 'başarısız turda son liste uygulanır');
+  assert.match(run, /\.\.\.sucaPhotos\.keys\(\), \.\.\.sucaGuarded/, 'korumaya takılanın fotoğrafı sıfırlanmaz');
+
+  // Kısa kod (ATALAR8611 → 8611) yalnız varyant imzası aynıysa kodla eşlenir.
+  const T = (sku, title) => ({ id: sku, sku, title, price: 1000, inStock: true, images: [], desc: '', short: '', categories: [], url: null });
+  const theirs = [T('8611', 'Suca SC 8611 Akülü Budama Makası Şarj Adaptörü'), T('8101', 'Suca Sc-8101 Bitki Bağlama Makası')];
+  const { matches } = matchSuca([{ sku: 'ATALAR8611', name: 'Suca SC 8611 Uzatma Aparatlı Akülü Budama Makası 2 Akülü' }, { sku: 'PRS8101', name: 'Suca SC-8101 Bağlama Makası' }], theirs, {});
+  assert.ok(!matches.has('ATALAR8611'), 'makine, aynı kısa kodlu adaptöre eşlenmez');
+  // Kısa kodda model kodları ve parça sözcükleri de denetlenir.
+  const short = matchSuca(
+    [
+      { sku: 'ATALAR8610', name: 'Suca SC 8610A LED Budama Makası' },
+      { sku: 'ATALAR8611', name: 'Suca SC 8611 LED Budama Makası' },
+      { sku: 'PRS17712', name: 'Suca 8605 Akülü Budama Makası Alt Bıçak' },
+      { sku: 'PRS17711', name: 'Suca 8605 Akülü Budama Makası Tetik Kartı' },
+    ],
+    [T('8610', 'Suca SC 8610 LED Budama Makası'), T('8611', 'Suca SC 8640 LED Budama Makası'), T('17712', 'Suca 8640 Akülü Budama Makası Motoru'), T('17711', 'Suca 8605 Akülü Budama Makası Tetik Kartı')],
+    {}
+  );
+  assert.deepEqual([...short.matches.keys()], ['PRS17711'], '8610A≠8610, 8611≠8640, Alt Bıçak≠Motoru');
+
+  // Açıkça yazan kapasite / voltaj / ölçü farkı eşleşmeyi engeller; 4 cm = 40 mm.
+  const { specsConflict, titleSpecs } = await import('../lib/sync/suca.js');
+  assert.deepEqual(titleSpecs('Suca SC 8608 Akülü Budama Makası 38 mm 4 Ahx2 16.8V'), { ah: 4, v: 16.8, mm: 38 });
+  assert.deepEqual(titleSpecs('Suca 8608 Lityum Akü 4000 mAh 2,5cm'), { ah: 4, v: null, mm: 25 });
+  const spec = matchSuca(
+    [
+      { sku: 'X1', name: 'Suca SC 8638A LED Ekranlı Akülü Budama Makası 38 mm 2Ah' },
+      { sku: 'X2', name: 'Suca SC 8635A LED Ekranlı Akülü Budama Makası 35 mm 16.8V' },
+      { sku: 'SC-8605', name: 'Suca SC 8605 2 Akülü Şarjlı Budama Makası 4 cm' },
+      { sku: 'X3', name: 'Suca SC 8604 Akülü Budama Makası 30 mm' },
+    ],
+    [
+      T('49906990', 'Suca SC 8638A LED Ekranlı Akülü Budama Makası 38 mm 4 Ah'),
+      T('471444577', 'Suca SC 8635A LED Ekranlı Akülü Budama Makası 35 mm 21V'),
+      T('4235356', 'Suca SC 8605 Akülü Şarjlı Budama Makası 40 mm 2 Akülü'),
+      T('4183442', 'Suca SC 8604 Akülü Budama Makası 40 mm'),
+    ],
+    {}
+  );
+  assert.deepEqual([...spec.matches.keys()], ['SC-8605'], '2Ah≠4Ah, 16.8V≠21V, 30 mm≠40 mm; 4 cm = 40 mm');
+  assert.deepEqual([...spec.blockedTheirs].map((t) => t.sku).sort(), ['4183442', '471444577', '49906990'], 'eşlenmeyenle çelişen ürün eklenmez, engellenir');
+  assert.ok(specsConflict('… 30 mm', '… 3 cm') === false && specsConflict('… 30 mm', '… 34 mm') === true);
+  assert.equal(matches.get('PRS8101')?.by, 'sku');
+});
