@@ -5,6 +5,8 @@ import { FIRST_ROWS } from '@/lib/rows.js';
 import { thresholdText, feeText } from '@/lib/shipping.js';
 
 export const dynamic = 'force-dynamic'; // ürünler her açılışta karışık sırada gelir
+// Ana sayfa kendi adresini canonical gösterir (izleme parametreli adresler tek adrese toplanır). Başlık/açıklama kök düzenden gelir.
+export const metadata = { alternates: { canonical: '/' } };
 
 export default async function HomePage() {
   // Vitrinler okunamazsa (ör. veritabanı hatası) ana sayfa tüm ürün listesiyle yine açılır.

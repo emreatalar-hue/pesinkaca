@@ -1,17 +1,36 @@
 import { many } from '@/lib/db.js';
+import { SUBGROUPS } from '@/lib/sync/subgroups.js';
+import { lastMod } from '@/lib/seo.js';
 
 export const dynamic = 'force-dynamic';
 
+// Kategori sayfasında listelenen ürünler (stokta olmayanlar dahil) ve stokta, satışa uygun ürünler.
+const LISTED = 'NOT p.pending AND p.price > 0';
+const LIVE = `p.in_stock AND ${LISTED}`;
+
 export default async function sitemap() {
   const base = process.env.APP_URL || 'https://pesinkaca.com';
-  const cats = await many('SELECT slug FROM categories');
-  // Stokta olmayan ürünlerin sayfaları açık kalır ama site haritasında öne çıkarılmaz.
-  const subs = await many("SELECT DISTINCT p.group_slug, p.subgroup FROM products p JOIN categories c ON c.slug = p.group_slug WHERE p.in_stock AND NOT p.pending AND p.price > 0 AND p.subgroup <> 'diger'");
-  const products = await many('SELECT slug, synced_at FROM products WHERE in_stock AND NOT pending ORDER BY synced_at DESC LIMIT 45000');
+  // lastmod: ürünün içeriği, fiyatı, stoğu ya da fotoğrafı gerçekten değiştiğinde yazılan products.updated_at.
+  // Kategoriler: stokta ürünü olmayan (boş) kategori ve alt kategoriler haritaya girmez; lastmod listelenen ürünlerinin en yenisidir.
+  const [cats, subs, products] = await Promise.all([
+    many(
+      `SELECT c.slug, max(p.updated_at) AS mod FROM categories c JOIN products p ON p.group_slug = c.slug AND ${LISTED}
+        GROUP BY c.slug HAVING count(*) FILTER (WHERE p.in_stock) > 0 ORDER BY min(c.position), c.slug`
+    ),
+    many(
+      `SELECT p.group_slug, p.subgroup, max(p.updated_at) AS mod FROM products p JOIN categories c ON c.slug = p.group_slug
+        WHERE ${LISTED} AND p.subgroup <> 'diger' GROUP BY p.group_slug, p.subgroup HAVING count(*) FILTER (WHERE p.in_stock) > 0`
+    ),
+    // Stokta olmayan ve fiyatı 0 olan ürünlerin sayfaları açık kalır ama site haritasında yer almaz.
+    many(`SELECT p.slug, p.updated_at FROM products p WHERE ${LIVE} ORDER BY p.updated_at DESC LIMIT 45000`),
+  ]);
+  // Yalnız tanımlı alt kategoriler (tanımsız adres 404 verir).
+  const known = (g, s) => (SUBGROUPS[g] || []).some((d) => d.slug === s);
+  const newest = cats.reduce((m, c) => (lastMod(c.mod) && (!m || lastMod(c.mod) > m) ? lastMod(c.mod) : m), undefined);
   return [
-    { url: base, changeFrequency: 'hourly', priority: 1 },
-    ...cats.map((c) => ({ url: `${base}/kategori/${c.slug}`, changeFrequency: 'daily', priority: 0.8 })),
-    ...subs.map((s) => ({ url: `${base}/kategori/${s.group_slug}/${s.subgroup}`, changeFrequency: 'daily', priority: 0.7 })),
-    ...products.map((p) => ({ url: `${base}/urun/${p.slug}`, lastModified: p.synced_at, changeFrequency: 'daily', priority: 0.6 })),
+    { url: base, lastModified: newest, changeFrequency: 'hourly', priority: 1 },
+    ...cats.map((c) => ({ url: `${base}/kategori/${c.slug}`, lastModified: lastMod(c.mod), changeFrequency: 'daily', priority: 0.8 })),
+    ...subs.filter((s) => known(s.group_slug, s.subgroup)).map((s) => ({ url: `${base}/kategori/${s.group_slug}/${s.subgroup}`, lastModified: lastMod(s.mod), changeFrequency: 'daily', priority: 0.7 })),
+    ...products.map((p) => ({ url: `${base}/urun/${p.slug}`, lastModified: lastMod(p.updated_at), changeFrequency: 'daily', priority: 0.6 })),
   ];
 }

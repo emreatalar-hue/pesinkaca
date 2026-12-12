@@ -1,6 +1,6 @@
 import { sellerLines } from '@/lib/legal.js';
 
-export const metadata = { title: 'KVKK aydınlatma metni' };
+export const metadata = { title: 'KVKK aydınlatma metni', alternates: { canonical: '/kvkk' } };
 export const dynamic = 'force-dynamic';
 
 export default function Kvkk() {

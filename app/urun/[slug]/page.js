@@ -13,9 +13,10 @@ import { AlertForm, QuestionForm } from '@/components/ProductForms.js';
 import { CompareToggle } from '@/components/Compare.js';
 import { publicQuestions } from '@/lib/engage.js';
 import { productMetaDescription } from '@/lib/meta.js';
-import { isShippingExtra, SHIPPING_FEE, feeText, priceNote } from '@/lib/shipping.js';
+import { isShippingExtra, feeText, priceNote, handlingText } from '@/lib/shipping.js';
 import Carriers from '@/components/Carriers.js';
 import { carrierLogos } from '@/lib/carrier-logos.js';
+import { productTitle, productJsonLd, isPriced } from '@/lib/seo.js';
 
 export const dynamic = 'force-dynamic';
 const labels = Object.fromEntries(groups.map((g) => [g.slug, g.name]));
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }) {
   const image = p.images?.[0] || { url: '/opengraph-image.png', width: 1200, height: 630, alt: 'peşin kaça? — KDV dahil peşin fiyatlar' };
   const description = productMetaDescription(p);
   return {
-    title: `${p.name} fiyatı: ${priceText(Number(p.price))}`,
+    title: productTitle(p.name, p.price), // uzunsa " | pesinkaca.com" eki atılır (lib/seo.js)
     description,
     alternates: { canonical: `/urun/${p.slug}` },
     openGraph: { type: 'website', siteName: 'peşin kaça?', locale: 'tr_TR', url: `/urun/${p.slug}`, title: p.name, description, images: [image] },
@@ -79,28 +80,13 @@ export default async function ProductPage({ params }) {
   const price = Number(p.price);
   // Birim fiyatı eşiğin (1.500 TL) altındaysa kargo ayrıca alınır (her ürün için bir kez); üzerindeyse ücretsizdir.
   const shipExtra = isShippingExtra(price);
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: p.name,
-    sku: p.sku,
-    // Yerel fotoğraflar (/img/...) göreli adrestir; yapılandırılmış veride tam adres gerekir.
-    image: (p.images || []).map((u) => (String(u).startsWith('/') ? `${base}${u}` : u)),
-    description: plain(p.short_html) || plain(p.description_html).slice(0, 500),
-    ...(p.brand ? { brand: { '@type': 'Brand', name: p.brand } } : {}),
-    offers: {
-      '@type': 'Offer',
-      price: price.toFixed(2),
-      priceCurrency: 'TRY',
-      availability: p.in_stock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      url: `${base}/urun/${p.slug}`,
-      shippingDetails: { '@type': 'OfferShippingDetails', shippingRate: { '@type': 'MonetaryAmount', value: shipExtra ? SHIPPING_FEE : 0, currency: 'TRY' }, shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'TR' } },
-    },
-  };
+  // Fiyatı 0 / geçersiz ürün satılmaz: JSON-LD'de fiyat yazılmaz, sayfada fiyat yerine iletişim notu gösterilir.
+  const priced = isPriced(p.price);
+  const jsonLd = productJsonLd(p, base, plain(p.short_html) || plain(p.description_html).slice(0, 500));
   return (
     <div className="pk-wrap pk-product">
       {/* JSON içindeki "<" kaçırılır; ürün metni betik etiketini kapatamaz. */}
-      <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      {jsonLd && <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />}
       <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbLd).replace(/</g, '\\u003c') }} />
       <nav className="pk-crumbs" aria-label="Konum">
         <a href="/">Ana sayfa</a> / <a href={`/kategori/${p.group_slug}`}>{labels[p.group_slug]}</a>{subName && <> / <a href={`/kategori/${p.group_slug}/${p.subgroup}`}>{subName}</a></>} / <span>{p.sku}</span>
@@ -117,21 +103,24 @@ export default async function ProductPage({ params }) {
           <div className="pk-pricebox" id="pk-pricebox">
             <div className="pk-pb-head">
               <span className="pk-pb-label">{p.price_label || 'peşin fiyat'}</span>
-              <span className={`pk-pb-stock ${p.in_stock ? 'is-in' : 'is-out'}`}>{p.in_stock ? 'Stokta' : 'Stokta yok'}</span>
+              <span className={`pk-pb-stock ${p.in_stock && priced ? 'is-in' : 'is-out'}`}>{p.in_stock && priced ? 'Stokta' : 'Stokta yok'}</span>
             </div>
+            {priced ? <>
             <div className="pk-price pk-price-lg"><span>{priceText(price)}</span></div>
             <p className="pk-pb-sub">{shipExtra ? `KDV dahil, kargo hariç: sepette bu ürün için ${feeText()} kargo ücreti eklenir.` : 'Kargo ve KDV dahil, ödemede ek ücret çıkmaz.'}</p>
             <AddToCart sku={p.sku} inStock={p.in_stock} />
+            </> : <p className="pk-pb-sub"><strong>Stokta yok</strong> / fiyat bilgisi için bize ulaşın.</p>}
             <ul className="pk-pb-trust">
-              {shipExtra ? (
+              {priced && (shipExtra ? (
                 <li><Icon d={ICONS.truck} /><span><strong>Kargo ücreti {feeText()},</strong> KDV dahil</span></li>
               ) : (
                 <li><Icon d={ICONS.truck} /><span><strong>Ücretsiz kargo,</strong> KDV ve kargo ücreti dahil</span></li>
-              )}
+              ))}
               <li><Icon d={ICONS.bank} /><span><strong>Sadece EFT / havale ile,</strong> tek çekim / taksit yok!</span></li>
               <li><Icon d={ICONS.shield} /><span><strong>Resmi dağıtıcı</strong> garantili ürünler.</span></li>
             </ul>
             <Carriers logos={carrierLogos()} className="pk-carriers-pb" />
+            {priced && <p className="pk-meta">{handlingText()}</p>}
             {(seller.mobile || seller.phone) && (
               <div className="pk-pb-help">
                 <span>Sorunuz mu var? Hemen yanıtlayalım.</span>
@@ -151,7 +140,7 @@ export default async function ProductPage({ params }) {
             )}
           </div>
           <div className="pk-pb-more">
-            <AlertForm slug={p.slug} inStock={p.in_stock} />
+            <AlertForm slug={p.slug} inStock={p.in_stock && priced} />
             <CompareToggle slug={p.slug} name={p.name} inline />
             <p className="pk-meta pk-b2b"><a className="pk-b2b-link" href={`/teklif?urun=${encodeURIComponent(p.slug)}`}>Kurumsal / toplu alım için teklif isteyin</a></p>
           </div>
@@ -168,7 +157,7 @@ export default async function ProductPage({ params }) {
           )}
         </div>
       </div>
-      <StickyBuy sku={p.sku} inStock={p.in_stock} price={priceText(price)} note={priceNote(price)} />
+      <StickyBuy sku={p.sku} inStock={p.in_stock && priced} price={priceText(price)} note={priceNote(price)} />
       <section className="pk-desc">
         <h2>Açıklama</h2>
         <div className="pk-prose" dangerouslySetInnerHTML={{ __html: p.description_html }} />

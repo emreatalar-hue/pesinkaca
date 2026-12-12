@@ -2,7 +2,7 @@ import { sellerLines } from '@/lib/legal.js';
 import { PAY_DAYS } from '@/lib/shop-rules.js';
 import { thresholdText, feeText } from '@/lib/shipping.js';
 
-export const metadata = { title: 'Mesafeli satış sözleşmesi' };
+export const metadata = { title: 'Mesafeli satış sözleşmesi', alternates: { canonical: '/mesafeli-satis-sozlesmesi' } };
 export const dynamic = 'force-dynamic';
 
 export default function DistanceSale() {

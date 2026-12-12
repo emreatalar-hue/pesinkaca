@@ -2,7 +2,7 @@ import { sellerLines } from '@/lib/legal.js';
 import { PAY_DAYS } from '@/lib/shop-rules.js';
 import { thresholdText, feeText } from '@/lib/shipping.js';
 
-export const metadata = { title: 'Ön bilgilendirme formu' };
+export const metadata = { title: 'Ön bilgilendirme formu', alternates: { canonical: '/on-bilgilendirme' } };
 export const dynamic = 'force-dynamic';
 
 export default function PreInfo() {

@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation';
 import CategoryView from '@/components/CategoryView.js';
+import { headers } from 'next/headers';
 import { categoryPage, subgroupName } from '@/lib/catalog.js';
+import { categoryDescription, categoryCrumbLd } from '@/lib/seo.js';
 import groups from '@/lib/sync/groups.js';
 import subTexts from '@/data/subgroup-texts.json';
 import { parsePage, pageHref, parseCatFilters, isFiltered } from '@/lib/rows.js';
@@ -8,13 +10,6 @@ import { parsePage, pageHref, parseCatFilters, isFiltered } from '@/lib/rows.js'
 export const dynamic = 'force-dynamic';
 const allLabels = Object.fromEntries(groups.map((g) => [g.slug, g.name]));
 const SLUG = /^[a-z0-9-]{1,60}$/;
-// Arama sonuçlarında görünen uzunluğa göre kısaltır: 160 karakteri aşarsa son cümle ya da kelime sonunda keser.
-const short = (t) => {
-  if (t.length <= 160) return t;
-  const cut = t.slice(0, 160);
-  const end = cut.lastIndexOf('. ');
-  return end > 80 ? cut.slice(0, end + 1) : `${cut.slice(0, cut.lastIndexOf(' '))}…`;
-};
 
 export async function generateMetadata({ params, searchParams }) {
   const { slug, alt } = await params;
@@ -26,7 +21,7 @@ export async function generateMetadata({ params, searchParams }) {
   if (!group || !name) return {};
   // Süzülmüş adresler dizine alınmaz; canonical yalın alt kategori sayfasıdır.
   if (isFiltered(parseCatFilters(sp))) return { title: `${name} fiyatları · ${group}`, robots: { index: false, follow: true }, alternates: { canonical: `/kategori/${slug}/${alt}` } };
-  return { title: `${name} fiyatları · ${group}${suffix}`, description: short((Object.hasOwn(subTexts, slug) && Object.hasOwn(subTexts[slug], alt) && subTexts[slug][alt]) || `${group} / ${name}: KDV dahil güncel peşin fiyatlar.`), alternates: { canonical: pageHref(`/kategori/${slug}/${alt}`, page) } };
+  return { title: `${name} fiyatları · ${group}${suffix}`, description: categoryDescription(page === 1 && Object.hasOwn(subTexts, slug) && Object.hasOwn(subTexts[slug], alt) ? subTexts[slug][alt] : '', `${group} / ${name}: KDV dahil güncel peşin fiyatlar.${page > 1 ? ` Sayfa ${page}.` : ''}`), alternates: { canonical: pageHref(`/kategori/${slug}/${alt}`, page) } };
 }
 
 export default async function SubCategoryPage({ params, searchParams }) {
@@ -35,5 +30,12 @@ export default async function SubCategoryPage({ params, searchParams }) {
   const page = parsePage(sp.sayfa);
   const data = page && SLUG.test(slug) && SLUG.test(alt) ? await categoryPage(slug, alt, page, parseCatFilters(sp)) : null;
   if (!data) notFound();
-  return <CategoryView data={data} />;
+  const nonce = (await headers()).get('x-nonce') || undefined;
+  const crumbLd = categoryCrumbLd(process.env.APP_URL || 'https://pesinkaca.com', data.category, data.sub);
+  return (
+    <>
+      <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbLd).replace(/</g, '\\u003c') }} />
+      <CategoryView data={data} />
+    </>
+  );
 }
