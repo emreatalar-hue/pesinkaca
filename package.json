@@ -12,7 +12,7 @@
     "sync": "node scripts/sync.mjs --once",
     "create-admin": "node scripts/create-admin.mjs",
     "gen-keys": "node scripts/gen-keys.mjs",
-    "test": "node --test test/core.test.mjs test/mails.test.mjs test/seo.test.mjs test/pages.test.mjs test/pay.test.mjs test/media.test.mjs test/feed.test.mjs"
+    "test": "node --test test/core.test.mjs test/mails.test.mjs test/seo.test.mjs test/pages.test.mjs test/pay.test.mjs test/media.test.mjs test/feed.test.mjs test/categories.test.mjs"
   },
   "dependencies": {
     "fast-xml-parser": "^5.12.1",
