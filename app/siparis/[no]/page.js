@@ -5,6 +5,10 @@ import { ORDER_NO_RE, bankStatus, BANK_UNAVAILABLE_TEXT, PAY_DAYS } from '@/lib/
 import { currentCustomer } from '@/lib/auth.js';
 import { priceText } from '@/lib/format.js';
 import { CopyButton } from '@/components/CopyButton.js';
+import BankAccounts from '@/components/BankAccounts.js';
+import ReceiptUpload from '@/components/ReceiptUpload.js';
+import { receiptSummary } from '@/lib/receipts.js';
+import { fastLimit, overFastLimit, RECEIPT_MAX_PER_ORDER } from '@/lib/pay-rules.js';
 import Carriers from '@/components/Carriers.js';
 import { carrierLogos } from '@/lib/carrier-logos.js';
 
@@ -15,11 +19,23 @@ const payByText = (d) => {
   const t = d ? new Date(d).getTime() + PAY_DAYS * 86400000 : NaN;
   return Number.isFinite(t) ? new Date(t).toLocaleDateString('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric' }) : '';
 };
+// JavaScript'siz dekont gönderiminden dönüşte gösterilen sonuç (?dekont=ok|kod). Kodlar app/api/shop/receipt/route.js ile aynıdır.
+const RECEIPT_FLASH = {
+  ok: 'Dekontunuz yüklendi. Ödemeniz hesabımızda görününce siparişiniz hazırlanır.',
+  size: 'Dosya en çok 5 MB olabilir.',
+  type: 'Yalnız JPG, PNG, WebP görsel ya da PDF dekont yüklenebilir.',
+  empty: 'Bir dosya seçin.',
+  rate: 'Çok fazla deneme yapıldı. Lütfen bir süre sonra tekrar deneyin.',
+  limit: 'Bu siparişe yüklenebilecek en çok dekont sayısına ulaşıldı.',
+  duplicate: 'Bu dekont bu siparişe zaten yüklenmiş.',
+  closed: 'Bu sipariş için dekont yüklenemez.',
+  server: 'Dekont şu an kaydedilemedi. Lütfen tekrar deneyin ya da WhatsApp ile gönderin.',
+};
 const when = (d) => (d ? new Date(d).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'long', timeStyle: 'short' }) : '');
 
 export default async function OrderPage({ params, searchParams }) {
   const { no } = await params;
-  const { k } = await searchParams;
+  const { k, dekont } = await searchParams;
   if (!ORDER_NO_RE.test(no)) notFound();
   const me = await currentCustomer();
   const o = await orderForViewer(no, { key: typeof k === 'string' ? k : '', userId: me?.id });
@@ -28,6 +44,10 @@ export default async function OrderPage({ params, searchParams }) {
   const waiting = o.status === 'odeme-bekleniyor';
   const payBy = waiting ? payByText(o.createdAt) : '';
   const c = o.customer || {};
+  const receipts = await receiptSummary(o.id).catch(() => ({ count: 0, lastAt: null }));
+  const fast = fastLimit();
+  const overFast = overFastLimit(o.total, fast);
+  const flash = typeof dekont === 'string' && RECEIPT_FLASH[dekont] ? { ok: dekont === 'ok', text: RECEIPT_FLASH[dekont] } : null;
   return (
     <div className="pk-wrap pk-mid">
       <h1>{waiting ? 'Siparişiniz alındı' : 'Sipariş durumu'}</h1>
@@ -35,39 +55,50 @@ export default async function OrderPage({ params, searchParams }) {
       {k && <p className="pk-note"><strong>Bu sayfayı kaydedin.</strong> Sipariş numaranızı ({o.orderNo}) ve bu sayfanın adresini not alın; sipariş durumunu bu adresten takip edebilirsiniz. Adres siparişinize özeldir, başkasıyla paylaşmayın.</p>}
 
       {waiting && (
-        <section className="pk-bank">
-          <h2>Havale / EFT ile ödeme</h2>
-          <p>Aşağıdaki hesaba <strong>{priceText(o.total)}</strong>{o.shipping > 0 ? ` (${priceText(o.shipping)} kargo ücreti dahil)` : ''} gönderin ve açıklama alanına sipariş numaranızı (<strong>{o.orderNo}</strong>) yazın. Ödemeniz hesabımıza geçince siparişiniz hazırlanır ve kargoya verilir. {payBy ? <>Ödemenizi <strong>{payBy}</strong> tarihine kadar yapmanızı rica ederiz; bu tarihe kadar ödemesi yapılmayan siparişler iptal edilebilir.</> : `${PAY_DAYS} gün içinde ödemesi yapılmayan siparişler iptal edilebilir.`}</p>
-          {banks.length ? (
-            <ul className="pk-banklist">
-              {banks.map((b) => (
-                <li key={b.iban}>
-                  <span>{b.bank}</span>
-                  <span className="pk-amount">Alıcı: <strong>{b.holder}</strong> <CopyButton text={b.holder} label="Alıcı adını kopyala" /></span>
-                  <span className="pk-iban">{b.iban} <CopyButton text={b.iban.replace(/\s/g, '')} label="IBAN'ı kopyala" /></span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="pk-error" role="alert">{BANK_UNAVAILABLE_TEXT}</p>
-          )}
-          <p className="pk-amount">Gönderilecek tutar: <strong>{priceText(o.total)}</strong> <CopyButton text={Number(o.total).toFixed(2).replace('.', ',')} label="Tutarı kopyala" /></p>
-          <p className="pk-amount">Açıklamaya yazılacak sipariş numarası: <strong>{o.orderNo}</strong> <CopyButton text={o.orderNo} label="Sipariş numarasını kopyala" /></p>
+        <section className="pk-bank" aria-labelledby="pk-pay-title">
+          <h2 id="pk-pay-title">Havale / EFT ile ödeme</h2>
+          <p>Aşağıdaki hesaba <strong>{priceText(o.total)}</strong>{o.shipping > 0 ? ` (${priceText(o.shipping)} kargo ücreti dahil)` : ''} gönderin. Ödemeniz hesabımıza geçince siparişiniz hazırlanır ve kargoya verilir. {payBy ? <>Ödemenizi <strong>{payBy}</strong> tarihine kadar yapmanızı rica ederiz; bu tarihe kadar ödemesi yapılmayan siparişler iptal edilebilir.</> : `${PAY_DAYS} gün içinde ödemesi yapılmayan siparişler iptal edilebilir.`}</p>
+          <div className="pk-orderno-callout">
+            <p><strong>Açıklamaya sipariş numaranızı yazın:</strong> <span className="pk-orderno" translate="no">{o.orderNo}</span></p>
+            <CopyButton text={o.orderNo} label="Sipariş numarasını kopyala" done="Sipariş no kopyalandı" />
+          </div>
+          {banks.length ? <BankAccounts accounts={banks} /> : <p className="pk-error" role="alert">{BANK_UNAVAILABLE_TEXT}</p>}
+          <p className="pk-amount">Gönderilecek tutar: <strong>{priceText(o.total)}</strong> <CopyButton text={Number(o.total).toFixed(2).replace('.', ',')} label="Tutarı kopyala" done="Tutar kopyalandı" /></p>
+          <ul className="pk-paynotes" aria-label="Havale süreleri">
+            <li><strong>Aynı bankadan:</strong> anında hesabımıza geçer.</li>
+            <li>
+              <strong>Başka bankadan FAST ile:</strong> 7/24 anında ({fast ? `FAST limiti olan ${priceText(fast)} ve altındaki tutarlarda` : 'FAST işlem limitinin altındaki tutarlarda'}); limitin üstündeki tutarlar EFT ile mesai saatlerinde gönderilir.
+              {overFast && <> <strong>Sipariş tutarınız FAST limitinin üzerinde olduğundan ödemeniz EFT ile mesai saatlerinde hesabımıza geçer.</strong></>}
+            </li>
+          </ul>
+
+          <section id="dekont" className="pk-receipt" aria-labelledby="pk-receipt-title">
+            <h3 id="pk-receipt-title">Dekontu yükleyin</h3>
+            {receipts.count > 0 ? (
+              <p className="pk-receipt-done" role="status"><strong>Dekont yüklendi</strong>{receipts.lastAt ? ` (${when(receipts.lastAt)})` : ''}{receipts.count > 1 ? ` · ${receipts.count} dosya` : ''}. Ödemeniz hesabımızda görününce siparişiniz hazırlanır.</p>
+            ) : (
+              <p>Havaleyi yaptıktan sonra dekontu (ekran görüntüsü ya da PDF) buradan yükleyebilirsiniz; ödemenizi daha hızlı eşleştiririz.</p>
+            )}
+            {flash && <p className={flash.ok ? 'pk-ok' : 'pk-error'} role={flash.ok ? 'status' : 'alert'}>{flash.text}</p>}
+            {receipts.count < RECEIPT_MAX_PER_ORDER && <ReceiptUpload orderNo={o.orderNo} orderKey={typeof k === 'string' ? k : ''} count={receipts.count} />}
+          </section>
+
           {sellerInfo().mobile && (
             <div className="pk-wa-notify">
-              <p><strong>Havaleyi yaptınız mı?</strong> Bize WhatsApp'tan haber verin; sipariş numaranız mesaja otomatik eklenir, dekontu da aynı mesaja ekleyebilirsiniz.</p>
+              <p><strong>Havaleyi yaptınız mı?</strong> Dilerseniz WhatsApp&apos;tan da haber verin; sipariş numaranız mesaja otomatik eklenir, dekontu da aynı mesaja ekleyebilirsiniz.</p>
               <a
                 className="pk-btn pk-btn-wa"
                 href={waHref(sellerInfo().mobile, `Merhaba, ${o.orderNo} numaralı siparişimin havalesini yaptım. Tutar: ${priceText(o.total)}${o.shipping > 0 ? ` (${priceText(o.shipping)} kargo dahil)` : ''}.`)}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Havale yaptığımı WhatsApp'tan bildir
+                Havale yaptığımı WhatsApp&apos;tan bildir<span className="pk-sr"> (yeni sekmede açılır)</span>
               </a>
             </div>
           )}
         </section>
       )}
+      {!waiting && receipts.count > 0 && <p className="pk-note">Dekont yüklendi{receipts.lastAt ? ` (${when(receipts.lastAt)})` : ''}.</p>}
 
       <h2>Ürünler</h2>
       <ul className="pk-lines">

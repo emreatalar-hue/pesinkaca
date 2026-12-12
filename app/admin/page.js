@@ -11,6 +11,7 @@ import { AdminQuestions, AdminQuoteRequests, AdminCoupons } from '@/components/A
 import { adminQuestions, adminQuoteRequests } from '@/lib/engage.js';
 import { adminCoupons } from '@/lib/coupons.js';
 import { mailConfigured } from '@/lib/mailer.js';
+import { receiptsForOrders, pendingWithReceipt } from '@/lib/receipts.js';
 
 export const metadata = { title: 'Yönetim paneli', robots: { index: false, follow: false } };
 const when = (d) => (d ? new Date(d).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' }) : '-');
@@ -21,7 +22,11 @@ export default async function AdminPage({ searchParams }) {
   if (st.state !== 'ok') redirect('/admin/giris');
   const { durum } = await searchParams;
   const filter = STATUS[durum] ? durum : 'odeme-bekleniyor';
-  const orders = await adminOrders(durum === 'tumu' ? null : filter);
+  const orderRows = await adminOrders(durum === 'tumu' ? null : filter);
+  // Havale dekontları (yalnız özet bilgi; dosya /api/admin/dekont/<id> adresinden açılır).
+  const receiptMap = await receiptsForOrders(orderRows.map((o) => o.id)).catch(() => ({}));
+  const orders = orderRows.map((o) => ({ ...o, receipts: receiptMap[o.id] || [] }));
+  const withReceipt = await pendingWithReceipt().catch(() => 0);
   const oc = Object.fromEntries((await orderCounts()).map((r) => [r.status, r.n]));
   const counts = await one(`SELECT count(*)::int AS total, count(*) FILTER (WHERE in_stock)::int AS stock,
       count(*) FILTER (WHERE in_stock AND price < 200000 AND group_slug <> 'yedek-parca')::int AS home,
@@ -49,6 +54,7 @@ export default async function AdminPage({ searchParams }) {
         ))}
         <a className={`pk-chip ${durum === 'tumu' ? 'is-on' : ''}`} href="/admin?durum=tumu">Tümü</a>
       </nav>
+      {withReceipt > 0 && <p className="pk-note" role="status"><strong>Dekont yüklenmiş, ödemesi bekleyen {withReceipt} sipariş var.</strong> Banka hesabında ödemeyi doğrulayıp siparişi &quot;Ödeme alındı&quot; olarak işaretleyin.</p>}
       <AdminOrders orders={JSON.parse(JSON.stringify(orders))} />
       {!mailConfigured() && <p className="pk-error">SMTP ayarlı değil: sipariş, soru, teklif ve stok/fiyat bildirim e-postaları gönderilmiyor (kayıtlar saklanır; ayar yapılınca gönderilir).</p>}
       <h2>Ürün soruları ({questions.pending.length})</h2>

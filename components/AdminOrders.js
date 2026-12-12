@@ -3,6 +3,27 @@ import { useState } from 'react';
 import { priceText } from '@/lib/format.js';
 import { NEXT } from '@/lib/order-flow.js';
 
+const kb = (n) => (n >= 1048576 ? `${(n / 1048576).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+
+function Receipts({ list, orderNo }) {
+  if (!list?.length) return null;
+  return (
+    <div className="pk-admin-receipts">
+      <strong>Havale dekontu ({list.length})</strong>
+      <ul>
+        {list.map((r, i) => (
+          <li key={r.id}>
+            {i + 1}. {r.type === 'application/pdf' ? 'PDF' : 'Görsel'} · {kb(r.size)} · {new Date(r.createdAt).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'short', timeStyle: 'short' })}
+            {' · '}
+            {r.type !== 'application/pdf' && <><a href={`/api/admin/dekont/${r.id}`} target="_blank" rel="noopener noreferrer">Görüntüle<span className="pk-sr"> ({orderNo} dekont {i + 1}, yeni sekmede)</span></a>{' · '}</>}
+            <a href={`/api/admin/dekont/${r.id}?indir=1`}>İndir<span className="pk-sr"> ({orderNo} dekont {i + 1})</span></a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function Row({ o }) {
   const [state, setState] = useState(o);
   const [tracking, setTracking] = useState(o.tracking || '');
@@ -26,6 +47,7 @@ function Row({ o }) {
     <details className="pk-order">
       <summary>
         <strong>{o.orderNo}</strong> · {new Date(o.createdAt).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'short', timeStyle: 'short' })} · {c.name} · <strong>{priceText(o.total)}</strong> · <span className={`pk-st pk-st-${state.status}`}>{state.statusLabel}</span>
+        {o.receipts?.length > 0 && <> <span className="pk-st pk-st-dekont">Dekont yüklendi</span></>}
       </summary>
       <div className="pk-order-body">
         <ul>
@@ -39,6 +61,7 @@ function Row({ o }) {
             {' · '}<strong>Toplam {priceText(o.total)}</strong>
           </p>
         )}
+        <Receipts list={o.receipts} orderNo={o.orderNo} />
         <p>{c.phone} · {c.email}<br />{c.address}, {c.district} / {c.city}</p>
         {c.invoice === 'kurumsal' && <p>Fatura: {c.company} · {c.taxOffice} · {c.taxNo}</p>}
         {c.note && <p>Not: {c.note}</p>}

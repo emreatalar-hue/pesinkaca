@@ -140,9 +140,6 @@ a.pk-band{display:inline-flex;align-items:center;text-decoration:none}
 .pk-paynote,.pk-note{background:#fff;border:1px solid var(--pk-line);border-radius:10px;padding:12px 14px;margin:0;font-size:14px}
 .pk-bank{background:#fff;border:2px solid var(--pk-ink);border-radius:14px;padding:16px 20px;margin:20px 0}
 .pk-bank h2{margin-top:0}
-.pk-banklist{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:10px}
-.pk-banklist li{display:flex;flex-direction:column;gap:2px;padding:10px 12px;background:#F6F7F3;border-radius:10px}
-.pk-iban{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;font-weight:700;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pk-amount{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0}
 .pk-amount+.pk-amount{margin-top:10px}
 .pk-copy{min-height:36px;border:1.5px solid var(--pk-ink);background:#fff;border-radius:8px;padding:0 10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
@@ -395,3 +392,45 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
 .pk-sticky-price{display:flex;flex-direction:column;line-height:1.2;min-width:0}
 .pk-sticky-price small{font-size:11px;color:var(--pk-mute);font-weight:400}
 .pk-cmp-ship{display:block;font-size:12px;color:var(--pk-mute)}
+/* Havale ödeme sayfası: banka kartları, IBAN QR, açıklama uyarısı, dekont yükleme */
+.pk-orderno-callout{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:#FFF6C7;border:2px solid var(--pk-ink);border-left-width:8px;border-radius:10px;padding:12px 14px;margin:12px 0 16px}
+.pk-orderno-callout p{margin:0;font-size:16px}
+.pk-orderno{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:18px;background:var(--pk-accent);padding:0 6px;border-radius:6px;white-space:nowrap}
+.pk-bankcards{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:12px}
+.pk-bankcard{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:14px 16px;background:#F6F7F3;border:1px solid var(--pk-line);border-radius:12px}
+.pk-bankcard-info{flex:1 1 280px;min-width:0}
+.pk-bankcard-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;min-height:32px}
+.pk-bankcard-head h3{margin:0;font-size:16px}
+.pk-bank-logo{height:32px;width:auto;max-width:160px;object-fit:contain}
+.pk-bank-badge{display:inline-flex;align-items:center;min-height:32px;padding:2px 12px;border-radius:8px;background:var(--pk-ink);color:#fff;font-weight:700;font-size:15px;letter-spacing:.01em}
+.pk-bankcard-fields{margin:0;display:grid;gap:8px}
+.pk-bankcard-fields div{display:grid;gap:2px}
+.pk-bankcard-fields dt{font-size:13px;color:var(--pk-mute)}
+.pk-bankcard-fields dd{margin:0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.pk-holder{font-weight:700}
+.pk-iban{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:17px;font-weight:700;letter-spacing:.02em;word-spacing:.15em;overflow-wrap:anywhere}
+.pk-copy{min-height:44px;min-width:44px}
+.pk-copy:focus-visible,.pk-receipt-form input[type=file]:focus-visible,.pk-receipt-form .pk-btn:focus-visible,.pk-btn-wa:focus-visible{outline:3px solid #1A6DFF;outline-offset:2px}
+.pk-copy.is-done{background:#DDF3E4;border-color:#1E7B3A}
+.pk-qr{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;flex:0 0 auto}
+.pk-qr svg{display:block;width:148px;height:148px;background:#fff;border-radius:6px}
+.pk-qr figcaption{font-size:12px;color:var(--pk-mute);max-width:170px;text-align:center;line-height:1.3}
+.pk-paynotes{margin:12px 0 0;padding-left:20px;font-size:14px;display:grid;gap:4px}
+.pk-receipt{margin-top:20px;padding-top:16px;border-top:1px solid var(--pk-line);scroll-margin-top:16px}
+.pk-receipt h3{margin:0 0 6px;font-size:17px}
+.pk-receipt p{margin:0 0 8px}
+.pk-receipt-done{background:#DDF3E4;border-radius:10px;padding:10px 14px}
+.pk-receipt-form{display:grid;gap:8px;max-width:520px}
+.pk-receipt-label{font-weight:600}
+.pk-receipt-form input[type=file]{font:inherit;font-size:15px;padding:10px;border:1.5px dashed #9AA095;border-radius:10px;background:#fff;min-height:48px;max-width:100%}
+.pk-receipt-form .pk-btn{border:0;font:inherit;font-weight:700;cursor:pointer;padding:0 20px;justify-self:start;min-height:48px}
+.pk-receipt-form .pk-btn[disabled]{opacity:.6;cursor:progress}
+.pk-receipt-hint{font-size:13px;color:var(--pk-mute)}
+.pk-receipt-msg{margin:0;font-size:14px}
+.pk-ok{background:#DDF3E4;color:#14532D;border-radius:10px;padding:10px 14px;margin:0;font-size:14px}
+.pk-st-dekont{background:#DDF3E4;border:1px solid #1E7B3A}
+.pk-admin-receipts{background:#F1F8F3;border:1px solid #1E7B3A;border-radius:8px;padding:8px 12px;margin:8px 0}
+.pk-admin-receipts ul{margin:4px 0 0;padding-left:18px}
+@media (max-width:600px){.pk-bank{padding:14px 12px}.pk-bankcard{flex-direction:column;align-items:stretch;padding:12px}.pk-qr{align-self:center}.pk-qr svg{width:132px;height:132px}.pk-iban{font-size:16px}.pk-receipt-form .pk-btn{justify-self:stretch}.pk-orderno-callout .pk-copy{flex:1 1 100%}}
+.pk-qr svg{forced-color-adjust:none}
+@media (forced-colors:active){.pk-bank-badge{border:1px solid CanvasText}}

@@ -304,3 +304,21 @@ CREATE TABLE IF NOT EXISTS login_locks (
   updated_at   timestamptz NOT NULL DEFAULT now()
 );
 ALTER TABLE login_locks ADD COLUMN IF NOT EXISTS window_start timestamptz NOT NULL DEFAULT now();
+
+-- Havale dekontu (2026-12): müşteri sipariş sayfasından yükler (JPEG/PNG/WebP/PDF, en çok 5 MB, sipariş başına en çok 5).
+-- Dosya uygulamada AES-256-GCM ile şifrelenir (data_enc = iv + etiket + şifreli veri; anahtar kimliği key_id; bağlam sipariş + dekont kimliği).
+-- digest: dosya özetinin anahtarlı özeti (aynı dosyanın aynı siparişe ikinci kez yüklenmesini önler). Yalnız yönetici panelinden açılır.
+CREATE TABLE IF NOT EXISTS order_receipts (
+  id            uuid PRIMARY KEY,
+  order_id      uuid NOT NULL REFERENCES orders (id) ON DELETE CASCADE,
+  content_type  text NOT NULL CHECK (content_type IN ('image/jpeg', 'image/png', 'image/webp', 'application/pdf')),
+  size          integer NOT NULL CHECK (size > 0 AND size <= 5242880),
+  key_id        text NOT NULL,
+  data_enc      bytea NOT NULL,
+  digest        text NOT NULL,
+  ip            text,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  notified_at   timestamptz,
+  UNIQUE (order_id, digest)
+);
+CREATE INDEX IF NOT EXISTS order_receipts_order ON order_receipts (order_id, created_at);
