@@ -8,11 +8,12 @@ import { toDepartments } from '@/lib/departments.js';
 import { sellerInfo } from '@/lib/shop.js';
 import { headers } from 'next/headers';
 import { waHref } from '@/lib/contact.js';
+import { thresholdText, feeText } from '@/lib/shipping.js';
 
 export const metadata = {
   metadataBase: new URL(process.env.APP_URL || 'https://pesinkaca.com'),
-  title: { default: 'Peşin Kaça? | Kargo ve KDV dahil peşin fiyatlar', template: '%s | pesinkaca.com' },
-  description: 'Tarım, bahçe ve deniz ürünlerinde fiyat sormaya gerek yok: gördüğünüz fiyat kargo ve KDV dahil güncel peşin fiyattır.',
+  title: { default: 'Peşin Kaça? | KDV dahil peşin fiyatlar', template: '%s | pesinkaca.com' },
+  description: `Tarım, bahçe ve deniz ürünlerinde fiyat sormaya gerek yok: gördüğünüz fiyat KDV dahil güncel peşin fiyattır; ${thresholdText()} ve üzeri ürünlerde kargo da dahildir.`,
   applicationName: 'peşin kaça?',
   appleWebApp: { title: 'peşin kaça?' },
   openGraph: { type: 'website', siteName: 'peşin kaça?', locale: 'tr_TR' },
@@ -52,7 +53,7 @@ export default async function RootLayout({ children }) {
     <html lang="tr">
       <body>
         <div className="pk-strip">
-          <span>Tüm fiyatlara kargo ve KDV dahildir</span>
+          <span>Tüm fiyatlara KDV dahildir · {thresholdText()} ve üzeri ürünlerde kargo ücretsiz</span>
           {(seller.mobile || seller.phone) && (
             <span>
               Sorunuz mu var?{' '}
@@ -87,7 +88,7 @@ export default async function RootLayout({ children }) {
         <footer className="pk-footer">
           <div className="pk-wrap">
             <a className="pk-logo pk-logo-foot" href="/" aria-label="peşin kaça? ana sayfa">peşin<span>kaça?</span></a>
-            <span>Tüm fiyatlara kargo ve KDV dahildir. Ödeme havale / EFT ile alınır.</span>
+            <span>Tüm fiyatlara KDV dahildir. {thresholdText()} ve üzeri ürünlerde kargo ücretsizdir; {thresholdText()} altındaki her ürün için {feeText()} kargo ücreti eklenir. Ödeme havale / EFT ile alınır.</span>
             {seller.title && (
               <address className="pk-seller">
                 <span>{seller.title}</span>

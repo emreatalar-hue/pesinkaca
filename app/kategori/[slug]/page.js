@@ -17,7 +17,7 @@ export async function generateMetadata({ params, searchParams }) {
   if (isFiltered(parseCatFilters(sp))) return { title: `${name} fiyatları`, robots: { index: false, follow: true }, alternates: { canonical: `/kategori/${slug}` } };
   // Her sayfa kendi adresini canonical gösterir (1. sayfa yalın adres); başlıkta sayfa numarası yer alır.
   const suffix = page > 1 ? ` – Sayfa ${page}` : '';
-  return { title: `${name} fiyatları${suffix}`, description: `${name}: kargo ve KDV dahil güncel peşin fiyatlar.${page > 1 ? ` Sayfa ${page}.` : ''}`, alternates: { canonical: pageHref(`/kategori/${slug}`, page) } };
+  return { title: `${name} fiyatları${suffix}`, description: `${name}: KDV dahil güncel peşin fiyatlar.${page > 1 ? ` Sayfa ${page}.` : ''}`, alternates: { canonical: pageHref(`/kategori/${slug}`, page) } };
 }
 
 export default async function CategoryPage({ params, searchParams }) {

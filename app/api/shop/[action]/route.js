@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { quote, createOrder } from '@/lib/shop.js';
 import { priceWithCoupon } from '@/lib/coupons.js';
+import { grandTotal } from '@/lib/shipping.js';
 import { validateCustomer, ordersOpen } from '@/lib/shop-rules.js';
 import { currentCustomer } from '@/lib/auth.js';
 import { clientIp } from '@/lib/ip.js';
@@ -34,7 +35,8 @@ export async function POST(request, { params }) {
       : (await rateLimit(`coupon:${ip}`, 20, 600))
         ? await priceWithCoupon(q.total, body.coupon.slice(0, 60))
         : { ...(await priceWithCoupon(q.total)), couponError: 'Çok fazla kupon denemesi yapıldı. Lütfen biraz sonra tekrar deneyin.' };
-    return okJson({ lines: q.lines.map(({ productId, ...l }) => l), subtotal: p.subtotal, discount: p.discount, total: p.total, coupon: p.coupon, couponError: p.couponError, missing: q.missing });
+    // Kargo indirimden etkilenmez: toplam = ara toplam − indirim + kargo (sipariş oluştururken de aynı hesap yapılır).
+    return okJson({ lines: q.lines.map(({ productId, ...l }) => l), subtotal: p.subtotal, discount: p.discount, shipping: q.shipping, total: grandTotal(p.subtotal, p.discount, q.shipping), coupon: p.coupon, couponError: p.couponError, missing: q.missing });
   }
 
   // Sipariş: adres başına saatte en fazla 10 sipariş denemesi.
@@ -47,7 +49,7 @@ export async function POST(request, { params }) {
     const coupon = typeof body.coupon === 'string' && body.coupon.trim() ? body.coupon.slice(0, 60) : undefined;
     const r = await createOrder({ items: body.items, customer: v.value, userId: me?.id, expectedTotal: Number(body.expectedTotal), coupon });
     if (r.error) return fail(409, r.error, { refresh: Boolean(r.refresh), coupon: Boolean(r.coupon) });
-    audit('order_create', { kind: me ? 'customer' : null, id: me?.id || null, ip, meta: { orderNo: r.orderNo, total: r.total, coupon: r.coupon || undefined } });
+    audit('order_create', { kind: me ? 'customer' : null, id: me?.id || null, ip, meta: { orderNo: r.orderNo, total: r.total, shipping: r.shipping || undefined, coupon: r.coupon || undefined } });
     return okJson({ orderNo: r.orderNo, url: `/siparis/${r.orderNo}?k=${encodeURIComponent(r.key)}` });
   } catch (err) {
     console.error('[order]', err.message);

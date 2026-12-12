@@ -2,6 +2,7 @@ import Vitrin from '@/components/Vitrin.js';
 import Rails from '@/components/Rails.js';
 import { homeProducts, homeRails, groupLabels, menuGroups } from '@/lib/catalog.js';
 import { FIRST_ROWS } from '@/lib/rows.js';
+import { thresholdText, feeText } from '@/lib/shipping.js';
 
 export const dynamic = 'force-dynamic'; // ürünler her açılışta karışık sırada gelir
 
@@ -15,8 +16,8 @@ export default async function HomePage() {
     <>
       <section className="pk-wrap pk-hero pk-hero-home">
         <div className="pk-hero-text">
-          <h1>Kargo ve KDV dahil peşin fiyatlar, tek sayfada.</h1>
-          <p>Fiyat sormaya gerek yok: gördüğünüz fiyat, kargo ve KDV dahil güncel peşin fiyattır. Ek masraf çıkmaz.</p>
+          <h1>KDV dahil peşin fiyatlar, tek sayfada.</h1>
+          <p>Fiyat sormaya gerek yok: gördüğünüz fiyat KDV dahil güncel peşin fiyattır. {thresholdText()} ve üzeri ürünlerde kargo da dahildir; {thresholdText()} altındaki ürünlerde ürün başına {feeText()} kargo ücreti sepette ayrıca gösterilir.</p>
         </div>
         <ul className="pk-stats" aria-label="Mağaza özeti">
           <li><strong>{nf.format(stockTotal)}</strong><span>ürün stokta</span></li>

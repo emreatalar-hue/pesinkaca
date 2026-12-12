@@ -382,3 +382,16 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
 /* Ürün açıklaması kutunun tüm genişliğini kullanır */
 .pk-desc .pk-prose{max-width:none}
 .pk-prose table{display:block;max-width:100%;overflow-x:auto}.pk-prose iframe{max-width:100%}
+/* Kargo: sepet/sipariş kargo satırı, açıklama ve kargo firmaları (müşteri seçmez) */
+.pk-shipnote{font-size:13px;color:var(--pk-mute);margin:0 0 4px}
+.pk-carriers{font-size:13px;color:var(--pk-mute);margin:12px 0;display:flex;flex-direction:column;gap:8px}
+.pk-carriers p{margin:0}
+.pk-carriers strong{color:var(--pk-ink)}
+.pk-carrier-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pk-carrier-list li{display:flex;align-items:center}
+.pk-carrier-list img{height:28px;width:auto;display:block;background:#fff;border:1px solid var(--pk-line);border-radius:8px;padding:4px 8px}
+.pk-carrier-badge{display:inline-block;background:#F7F8F4;border:1px solid var(--pk-line);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600;color:var(--pk-ink)}
+.pk-carriers-pb{margin:0;border-top:1px solid var(--pk-line);padding-top:14px}
+.pk-sticky-price{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.pk-sticky-price small{font-size:11px;color:var(--pk-mute);font-weight:400}
+.pk-cmp-ship{display:block;font-size:12px;color:var(--pk-mute)}

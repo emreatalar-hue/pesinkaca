@@ -3,6 +3,7 @@ import { groupLabels } from '@/lib/catalog.js';
 import groups from '@/lib/sync/groups.js';
 import subTexts from '@/data/subgroup-texts.json';
 import { pageHref, pageWindow } from '@/lib/rows.js';
+import { thresholdText, feeText } from '@/lib/shipping.js';
 
 const allLabels = Object.fromEntries(groups.map((g) => [g.slug, g.name]));
 
@@ -35,7 +36,7 @@ export default function CategoryView({ data }) {
         {sub && page === 1 && (
           <div className="pk-prose">
             {Object.hasOwn(subTexts, category.slug) && Object.hasOwn(subTexts[category.slug], sub.slug) && <p>{subTexts[category.slug][sub.slug]}</p>}
-            <p>Sayfadaki tüm fiyatlara kargo ve KDV dahildir; gördüğünüz tutar ödeyeceğiniz tutardır.</p>
+            <p>Sayfadaki tüm fiyatlara KDV dahildir. {thresholdText()} ve üzeri ürünlerde kargo da dahildir; {thresholdText()} altındaki ürünlerde ürün başına {feeText()} kargo ücreti eklenir.</p>
           </div>
         )}
       </section>

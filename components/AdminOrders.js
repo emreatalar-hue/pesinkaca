@@ -31,7 +31,14 @@ function Row({ o }) {
         <ul>
           {o.items.map((i) => <li key={i.sku}>{i.qty} × {i.name} ({i.sku}) · {priceText(i.price * i.qty)}</li>)}
         </ul>
-        {o.discount > 0 && <p>Ara toplam {priceText(o.subtotal)} · Kupon {o.couponCode || '-'}: -{priceText(o.discount)} · <strong>Toplam {priceText(o.total)}</strong></p>}
+        {(o.discount > 0 || o.shipping > 0) && (
+          <p>
+            Ara toplam {priceText(o.subtotal)}
+            {o.discount > 0 && <> · Kupon {o.couponCode || '-'}: -{priceText(o.discount)}</>}
+            {o.shipping > 0 && <> · Kargo: +{priceText(o.shipping)}</>}
+            {' · '}<strong>Toplam {priceText(o.total)}</strong>
+          </p>
+        )}
         <p>{c.phone} · {c.email}<br />{c.address}, {c.district} / {c.city}</p>
         {c.invoice === 'kurumsal' && <p>Fatura: {c.company} · {c.taxOffice} · {c.taxNo}</p>}
         {c.note && <p>Not: {c.note}</p>}

@@ -103,7 +103,7 @@ CREATE TABLE IF NOT EXISTS products (
   images           jsonb NOT NULL DEFAULT '[]',
   thumb            text,
   photo_source     text,                        -- 'at': fotoğraflar magaza.atalarmakina.com'dan
-  price            numeric(12,2) NOT NULL,      -- sitede gösterilen fiyat (kargo ve KDV dahil)
+  price            numeric(12,2) NOT NULL,      -- sitede gösterilen fiyat (KDV dahil; kargo kuralı lib/shipping.js)
   list_price       numeric(12,2),
   price_label      text NOT NULL DEFAULT '',    -- ör. "havale fiyatı"
   in_stock         boolean NOT NULL DEFAULT true,
@@ -267,6 +267,13 @@ ALTER TABLE orders ADD COLUMN IF NOT EXISTS coupon_code text;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS discount numeric(12,2) NOT NULL DEFAULT 0;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS subtotal numeric(12,2);
 UPDATE orders SET subtotal = total WHERE subtotal IS NULL;
+-- Kargo ücreti (2026-12): birim fiyatı KARGO_ESIK (1.500 TL) altındaki her sepet satırı için KARGO_UCRETI (300 TL).
+-- total = subtotal − discount + shipping. Kargo indirimden etkilenmez; kuponun en az tutarı ürün ara toplamına bakar.
+-- Eski siparişlerde shipping = 0 (o dönemde kargo fiyatlara dahildi), toplamları değişmez.
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS shipping numeric(12,2) NOT NULL DEFAULT 0;
+-- Kategori yazılarındaki eski "kargo dahil" cümlesi yeni kargo kuralıyla değiştirilir (yalnız eski cümle varsa; tekrar çalışınca değişmez).
+UPDATE categories SET description_html = replace(description_html, 'Sayfadaki tüm fiyatlara kargo ve KDV dahildir; gördüğünüz tutar ödeyeceğiniz tutardır.', 'Sayfadaki tüm fiyatlara KDV dahildir. 1.500 TL ve üzeri ürünlerde kargo da dahildir; 1.500 TL altındaki her ürün için 300 TL kargo ücreti eklenir.')
+ WHERE description_html LIKE '%tüm fiyatlara kargo ve KDV dahildir%';
 -- Kaynak sitelerden (kadmec.com) indirilip bizde saklanan ürün fotoğrafları. Site bunları /img/<id> adresinden sunar.
 CREATE TABLE IF NOT EXISTS image_cache (
   id            text PRIMARY KEY,

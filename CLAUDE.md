@@ -8,7 +8,7 @@
 
 ## Site kuralları (Emre'nin kararları)
 - Ödeme yalnızca havale/EFT'dir; kartla ödeme eklenmez.
-- Fiyatlar "kargo ve KDV dahil" gösterilir; tüm ürünlerde kargo ücretsizdir. Sitede "200.000 altı" ifadesi kullanılmaz.
+- Fiyatlar KDV dahil gösterilir. Birim fiyatı 1.500 TL ve üzeri ürünlerde kargo ücretsizdir ("kargo ve KDV dahil"). 1.500 TL altındaki her sepet satırı (her farklı ürün) için 300 TL kargo ücreti eklenir; adet ücreti çoğaltmaz (Emre'nin kararı, 2026-12-12). Eşik/ücret `KARGO_ESIK` / `KARGO_UCRETI`; kuralın merkezi `lib/shipping.js`. Kargo firmaları DHL, Yurtiçi ve Aras; ürün tedarikçisine göre satıcı belirler, müşteriye seçtirilmez. Sitede "200.000 altı" ifadesi kullanılmaz.
 - Ana sayfada stokta olmayan, 200.000 üzeri ve yedek parça kategorisindeki ürünler gösterilmez; ana sayfa sırası karışık ve değişkendir. Her kategori tüm ürünlerini gösterir.
 - Ürün kaynakları: kadmec.com XML, sualtiscooter.com, magaza.atalarmakina.com (yalnız belirli markalar; Kadıoğlu/Kadmec/Nutmec için yalnız fotoğraf), batiteknoloji.com. Kadıoğlu kuralları: görseller sunucuya bir kez indirilir (hotlink yok), günde ~3 çekim, ürün sayfası taranmaz.
 - Tomking deniz motorlarının açıklamasında "Liman kaydı yapılmaz" notu bulunur.

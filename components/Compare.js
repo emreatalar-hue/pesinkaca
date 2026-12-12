@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import { priceText } from '@/lib/format.js';
+import { priceNote } from '@/lib/shipping.js';
 import { COMPARE_MAX, attrRows, cleanSlugs, differs, toggleSlug } from '@/lib/compare-rules.js';
 import { AddToCart } from './Cart.js';
 import SafeImg from './SafeImg.js';
@@ -171,7 +172,7 @@ export function CompareView() {
 
   const cat = (p) => [p.groupName, p.subgroupName].filter(Boolean).join(' › ') || '—';
   const base = [
-    { key: 'Fiyat (kargo ve KDV dahil)', cells: products.map((p) => <><strong className="pk-cmp-price">{priceText(p.price)}</strong>{p.priceLabel && <small> {p.priceLabel}</small>}</>), values: products.map((p) => p.price) },
+    { key: 'Fiyat (KDV dahil)', cells: products.map((p) => <><strong className="pk-cmp-price">{priceText(p.price)}</strong>{p.priceLabel && <small> {p.priceLabel}</small>}<small className="pk-cmp-ship"> {priceNote(p.price)}</small></>), values: products.map((p) => p.price) },
     { key: 'Stok', cells: products.map((p) => <span className={`pk-stock pk-static ${p.inStock ? 'is-in' : 'is-out'}`}>{p.inStock ? 'Stokta' : 'Stokta yok'}</span>), values: products.map((p) => p.inStock) },
     { key: 'Marka', values: products.map((p) => p.brand || '—') },
     { key: 'Kategori', values: products.map(cat) },

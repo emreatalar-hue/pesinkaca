@@ -4,6 +4,7 @@ import { priceText } from '@/lib/format.js';
 import SafeImg from './SafeImg.js';
 import { unpackRows, BANDS, pageHref, DEFAULT_FILTERS } from '@/lib/rows.js';
 import { CompareToggle } from './Compare.js';
+import { priceNote } from '@/lib/shipping.js';
 
 export function Card({ p, label }) {
   const url = `/urun/${p.slug}`;
@@ -17,7 +18,7 @@ export function Card({ p, label }) {
         <CompareToggle slug={p.slug} name={p.name} />
         <div className="pk-sku">{label} · Kod: {p.sku}</div>
         <h3 className="pk-title"><a href={url}>{p.name}</a></h3>
-        <div className="pk-price"><span>{priceText(p.price)}</span> <small>{p.label ? `${p.label} · ` : ''}kargo ve KDV dahil</small></div>
+        <div className="pk-price"><span>{priceText(p.price)}</span> <small>{p.label ? `${p.label} · ` : ''}{priceNote(p.price)}</small></div>
         <a className="pk-btn" href={url}>Ürünü incele</a>
       </div>
     </li>

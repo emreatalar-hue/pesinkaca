@@ -1,9 +1,11 @@
+import { thresholdText } from '@/lib/shipping.js';
+
 // Web uygulaması bildirimi: telefona "Ana ekrana ekle" yapıldığında ad, simge ve renkler.
 export default function manifest() {
   return {
-    name: 'peşin kaça? · Kargo ve KDV dahil peşin fiyatlar',
+    name: 'peşin kaça? · KDV dahil peşin fiyatlar',
     short_name: 'peşin kaça?',
-    description: 'Gördüğünüz fiyat, kargo ve KDV dahil ödeyeceğiniz peşin fiyattır.',
+    description: `Gördüğünüz fiyat KDV dahil peşin fiyattır; ${thresholdText()} ve üzeri ürünlerde kargo da dahildir.`,
     start_url: '/',
     display: 'standalone',
     background_color: '#F4F5F1',

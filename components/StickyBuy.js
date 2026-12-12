@@ -6,7 +6,7 @@ import { useCart } from '@/components/Cart.js';
  * Mobilde ürün sayfası: fiyat kutusu ekrandan çıkınca altta sabit "Sepete ekle" çubuğu görünür.
  * Masaüstünde CSS ile gizlidir.
  */
-export default function StickyBuy({ sku, inStock, price }) {
+export default function StickyBuy({ sku, inStock, price, note = '' }) {
   const { add } = useCart();
   const [show, setShow] = useState(false);
   const [done, setDone] = useState(false);
@@ -21,7 +21,7 @@ export default function StickyBuy({ sku, inStock, price }) {
   return (
     // Gizliyken inert: ekran okuyucudan ve klavye sırasından çıkar (aria-hidden + odaklanabilir öğe sorunu olmaz).
     <div className={`pk-sticky ${show ? 'is-on' : ''}`} inert={!show}>
-      <strong>{price}</strong>
+      <span className="pk-sticky-price"><strong>{price}</strong>{note && <small>{note}</small>}</span>
       {done ? (
         <a className="pk-btn" href="/sepet">Sepete git</a>
       ) : (

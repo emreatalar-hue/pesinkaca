@@ -22,7 +22,7 @@ export default async function AccountPage() {
             {orders.map((o) => (
               <tr key={o.order_no}>
                 <th scope="row"><a href={`/siparis/${o.order_no}`}>{o.order_no}</a></th>
-                <td>{new Date(o.created_at).toLocaleDateString('tr-TR', { timeZone: 'Europe/Istanbul' })} · {priceText(Number(o.total))} · {STATUS[o.status] || o.status}</td>
+                <td>{new Date(o.created_at).toLocaleDateString('tr-TR', { timeZone: 'Europe/Istanbul' })} · {priceText(Number(o.total))}{Number(o.shipping) > 0 ? ` (${priceText(Number(o.shipping))} kargo dahil)` : ''} · {STATUS[o.status] || o.status}</td>
               </tr>
             ))}
           </tbody>

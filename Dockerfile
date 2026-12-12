@@ -5,6 +5,9 @@ COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
+# Kargo eşiği/ücreti (isteğe bağlı; boşsa 1500 / 300). Derlemeye yazılır: Easypanel'de ortam değişkeni olarak verilir.
+ARG KARGO_ESIK=
+ARG KARGO_UCRETI=
 # Derleme belleği sınırlı: 1 GB'lık sunucuda derleme diğer servisleri sıkıştırmasın.
 RUN NODE_OPTIONS=--max-old-space-size=768 npm run build && npm prune --omit=dev && rm -rf .next/cache
 

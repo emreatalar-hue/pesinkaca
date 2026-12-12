@@ -5,6 +5,8 @@ import { ORDER_NO_RE, bankStatus, BANK_UNAVAILABLE_TEXT, PAY_DAYS } from '@/lib/
 import { currentCustomer } from '@/lib/auth.js';
 import { priceText } from '@/lib/format.js';
 import { CopyButton } from '@/components/CopyButton.js';
+import Carriers from '@/components/Carriers.js';
+import { carrierLogos } from '@/lib/carrier-logos.js';
 
 export const metadata = { title: 'Siparişiniz', robots: { index: false, follow: false }, referrer: 'no-referrer' };
 export const dynamic = 'force-dynamic';
@@ -35,7 +37,7 @@ export default async function OrderPage({ params, searchParams }) {
       {waiting && (
         <section className="pk-bank">
           <h2>Havale / EFT ile ödeme</h2>
-          <p>Aşağıdaki hesaba <strong>{priceText(o.total)}</strong> gönderin ve açıklama alanına sipariş numaranızı (<strong>{o.orderNo}</strong>) yazın. Ödemeniz hesabımıza geçince siparişiniz hazırlanır ve kargoya verilir. {payBy ? <>Ödemenizi <strong>{payBy}</strong> tarihine kadar yapmanızı rica ederiz; bu tarihe kadar ödemesi yapılmayan siparişler iptal edilebilir.</> : `${PAY_DAYS} gün içinde ödemesi yapılmayan siparişler iptal edilebilir.`}</p>
+          <p>Aşağıdaki hesaba <strong>{priceText(o.total)}</strong>{o.shipping > 0 ? ` (${priceText(o.shipping)} kargo ücreti dahil)` : ''} gönderin ve açıklama alanına sipariş numaranızı (<strong>{o.orderNo}</strong>) yazın. Ödemeniz hesabımıza geçince siparişiniz hazırlanır ve kargoya verilir. {payBy ? <>Ödemenizi <strong>{payBy}</strong> tarihine kadar yapmanızı rica ederiz; bu tarihe kadar ödemesi yapılmayan siparişler iptal edilebilir.</> : `${PAY_DAYS} gün içinde ödemesi yapılmayan siparişler iptal edilebilir.`}</p>
           {banks.length ? (
             <ul className="pk-banklist">
               {banks.map((b) => (
@@ -56,7 +58,7 @@ export default async function OrderPage({ params, searchParams }) {
               <p><strong>Havaleyi yaptınız mı?</strong> Bize WhatsApp'tan haber verin; sipariş numaranız mesaja otomatik eklenir, dekontu da aynı mesaja ekleyebilirsiniz.</p>
               <a
                 className="pk-btn pk-btn-wa"
-                href={waHref(sellerInfo().mobile, `Merhaba, ${o.orderNo} numaralı siparişimin havalesini yaptım. Tutar: ${priceText(o.total)}.`)}
+                href={waHref(sellerInfo().mobile, `Merhaba, ${o.orderNo} numaralı siparişimin havalesini yaptım. Tutar: ${priceText(o.total)}${o.shipping > 0 ? ` (${priceText(o.shipping)} kargo dahil)` : ''}.`)}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -80,13 +82,12 @@ export default async function OrderPage({ params, searchParams }) {
           </li>
         ))}
       </ul>
-      {o.discount > 0 && (
-        <>
-          <div className="pk-subtotal"><span>Ara toplam</span><span>{priceText(o.subtotal)}</span></div>
-          <div className="pk-subtotal pk-discount"><span>Kupon indirimi{o.couponCode ? ` (${o.couponCode})` : ''}</span><span>-{priceText(o.discount)}</span></div>
-        </>
-      )}
-      <div className="pk-total"><span>Toplam (kargo ve KDV dahil)</span><strong>{priceText(o.total)}</strong></div>
+      {(o.discount > 0 || o.shipping > 0) && <div className="pk-subtotal"><span>Ara toplam (ürünler, KDV dahil)</span><span>{priceText(o.subtotal)}</span></div>}
+      {o.discount > 0 && <div className="pk-subtotal pk-discount"><span>Kupon indirimi{o.couponCode ? ` (${o.couponCode})` : ''}</span><span>-{priceText(o.discount)}</span></div>}
+      {o.shipping > 0 && <div className="pk-subtotal pk-shipline"><span>Kargo</span><span>{priceText(o.shipping)}</span></div>}
+      {/* Eski siparişlerde (shipping 0) kargo fiyatlara dahildi; yeni siparişlerde 0 ise tüm ürünler kargo ücretsizdir. */}
+      <div className="pk-total"><span>{o.shipping > 0 ? 'Toplam (KDV ve kargo dahil)' : 'Toplam (kargo ve KDV dahil)'}</span><strong>{priceText(o.total)}</strong></div>
+      <Carriers logos={carrierLogos()} />
 
       <h2>Teslimat</h2>
       <p>{c.name} · {c.phone}<br />{c.address}<br />{c.district} / {c.city}</p>

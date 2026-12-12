@@ -2,6 +2,8 @@
 import { useEffect, useState, useCallback } from 'react';
 import { priceText } from '@/lib/format.js';
 import SafeImg from './SafeImg.js';
+import Carriers from './Carriers.js';
+import { priceNote, feeText, thresholdText } from '@/lib/shipping.js';
 
 // Sepet tarayıcıda (localStorage) yalnızca ürün kodu ve adet olarak tutulur; fiyat ve stok her seferinde sunucudan alınır.
 const KEY = 'pk_cart_v1';
@@ -72,7 +74,7 @@ export function useQuote(items, ready, coupon = '') {
   useEffect(() => {
     if (!ready) return;
     if (!items.length) {
-      setQ({ ok: true, lines: [], subtotal: 0, discount: 0, total: 0, missing: [] });
+      setQ({ ok: true, lines: [], subtotal: 0, discount: 0, shipping: 0, total: 0, missing: [] });
       return;
     }
     let live = true;
@@ -86,17 +88,21 @@ export function useQuote(items, ready, coupon = '') {
   return q;
 }
 
-/** Toplam satırları: kupon uygulandıysa ara toplam ve indirim ayrıca gösterilir. */
+/** Toplam satırları: ara toplam, kargo (satır satır açıklamalı), kupon indirimi ve ödenecek toplam. Tutarları sunucu hesaplar. */
 function Totals({ q }) {
+  const shipping = Number(q.shipping || 0);
+  const shipLines = (q.lines || []).filter((l) => l.inStock && l.shippingFee > 0);
   return (
     <>
-      {q.discount > 0 && (
-        <>
-          <div className="pk-subtotal"><span>Ara toplam</span><span>{priceText(q.subtotal)}</span></div>
-          <div className="pk-subtotal pk-discount"><span>Kupon indirimi ({q.coupon})</span><span>-{priceText(q.discount)}</span></div>
-        </>
-      )}
-      <div className="pk-total"><span>Toplam (kargo ve KDV dahil)</span><strong>{priceText(q.total)}</strong></div>
+      <div className="pk-subtotal"><span>Ara toplam (ürünler, KDV dahil)</span><span>{priceText(q.subtotal)}</span></div>
+      {q.discount > 0 && <div className="pk-subtotal pk-discount"><span>Kupon indirimi ({q.coupon})</span><span>-{priceText(q.discount)}</span></div>}
+      <div className="pk-subtotal pk-shipline"><span>Kargo</span><span>{shipping > 0 ? priceText(shipping) : 'Ücretsiz'}</span></div>
+      <p className="pk-shipnote">
+        {shipLines.length
+          ? <>{thresholdText()} altındaki her ürün için {feeText()} kargo ücreti eklenir (aynı üründen birden fazla adet tek kargo sayılır): {shipLines.map((l) => l.name).join(', ')}.{shipLines.length < q.lines.filter((l) => l.inStock).length ? ` Diğer ürünlerde kargo ücretsizdir.` : ''}</>
+          : <>{thresholdText()} ve üzeri ürünlerde kargo ücretsizdir.</>}
+      </p>
+      <div className="pk-total"><span>Toplam (KDV ve kargo dahil)</span><strong>{priceText(q.total)}</strong></div>
     </>
   );
 }
@@ -150,7 +156,7 @@ function Lines({ q, setQty, editable }) {
           <SafeImg src={l.thumb} alt="" width="72" height="54" />
           <div className="pk-line-main">
             <a href={`/urun/${l.slug}`}>{l.name}</a>
-            <small>Kod: {l.sku} · {priceText(l.price)}</small>
+            <small>Kod: {l.sku} · {priceText(l.price)} · {l.shippingFee > 0 ? `KDV dahil, +${priceText(l.shippingFee)} kargo` : priceNote(l.price)}</small>
             {!l.inStock && <strong className="pk-warn">Bu ürün şu an stokta yok; siparişe eklenemez.</strong>}
           </div>
           {editable ? (
@@ -173,7 +179,7 @@ function Lines({ q, setQty, editable }) {
   );
 }
 
-export function CartView({ updated = false }) {
+export function CartView({ updated = false, logos = {} }) {
   const { items, ready, setQty } = useCart();
   const q = useQuote(items, ready);
   // Artık bulunmayan ürünleri sepetten sessizce çıkar.
@@ -189,7 +195,8 @@ export function CartView({ updated = false }) {
       {updated && <p className="pk-error" role="alert">Sepetinizdeki fiyat ya da stok bilgisi güncellendi. Lütfen yeni tutarı kontrol edip siparişi yeniden tamamlayın.</p>}
       <Lines q={q} setQty={setQty} editable />
       <Totals q={q} />
-      <p className="pk-meta">Ödeme yalnızca havale / EFT ile alınır. Gösterilen fiyatlar havale fiyatıdır; kargo ücretsizdir.</p>
+      <p className="pk-meta">Ödeme yalnızca havale / EFT ile alınır. Gösterilen fiyatlar havale fiyatıdır; {thresholdText()} ve üzeri ürünlerde kargo ücretsizdir.</p>
+      <Carriers logos={logos} />
       {blocked ? <p className="pk-error">Stokta olmayan ürünleri sepetten çıkarın.</p> : <a className="pk-btn" href="/odeme">Siparişi tamamla</a>}
       <ol className="pk-steps" aria-label="Havale ile sipariş nasıl tamamlanır">
         <li><strong>Siparişi oluşturun.</strong> Sipariş numaranız ve şirket banka hesaplarımız gösterilir.</li>
@@ -202,7 +209,7 @@ export function CartView({ updated = false }) {
 
 const CITIES = ['Adana','Adıyaman','Afyonkarahisar','Ağrı','Aksaray','Amasya','Ankara','Antalya','Ardahan','Artvin','Aydın','Balıkesir','Bartın','Batman','Bayburt','Bilecik','Bingöl','Bitlis','Bolu','Burdur','Bursa','Çanakkale','Çankırı','Çorum','Denizli','Diyarbakır','Düzce','Edirne','Elazığ','Erzincan','Erzurum','Eskişehir','Gaziantep','Giresun','Gümüşhane','Hakkari','Hatay','Iğdır','Isparta','İstanbul','İzmir','Kahramanmaraş','Karabük','Karaman','Kars','Kastamonu','Kayseri','Kilis','Kırıkkale','Kırklareli','Kırşehir','Kocaeli','Konya','Kütahya','Malatya','Manisa','Mardin','Mersin','Muğla','Muş','Nevşehir','Niğde','Ordu','Osmaniye','Rize','Sakarya','Samsun','Şanlıurfa','Siirt','Sinop','Şırnak','Sivas','Tekirdağ','Tokat','Trabzon','Tunceli','Uşak','Van','Yalova','Yozgat','Zonguldak'];
 
-export function CheckoutForm({ me, open = true }) {
+export function CheckoutForm({ me, open = true, logos = {} }) {
   const { items, ready } = useCart();
   const [coupon, setCoupon] = useState(''); // sunucuya gönderilen kod; indirimi sunucu hesaplar
   const [code, setCode] = useState('');
@@ -307,6 +314,7 @@ export function CheckoutForm({ me, open = true }) {
           {coupon && q.couponError && <p className="pk-error" role="alert">{q.couponError} Kupon uygulanmadı; aşağıdaki toplam indirimsizdir. <button type="button" className="pk-link" onClick={() => { setCoupon(''); setCode(''); }}>Temizle</button></p>}
         </form>
         <Totals q={q} />
+        <Carriers logos={logos} />
         <a href="/sepet" className="pk-link">Sepeti düzenle</a>
       </aside>
     </div>

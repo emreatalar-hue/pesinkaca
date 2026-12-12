@@ -780,8 +780,8 @@ test('ürün meta açıklaması: etiketler, satır sonları ve 155 karakter', as
   // Kısa açıklama önceliklidir; kısa metin kısaltılmaz.
   assert.equal(productMetaDescription({ name: 'X', short_html: '<p>Kısa &amp; net.</p>', description_html: '<p>Uzun</p>' }), 'Kısa & net.');
   // Yalnızca etiket satırları varsa ya da açıklama boşsa yedek metin.
-  assert.equal(productMetaDescription({ name: 'Makita DF333', description_html: '<p>Ürün Adı: Makita DF333<br>Kategori: Matkap</p>' }), 'Makita DF333 – kargo ve KDV dahil peşin fiyat');
-  assert.equal(productMetaDescription({ name: 'Makita DF333' }), 'Makita DF333 – kargo ve KDV dahil peşin fiyat');
+  assert.equal(productMetaDescription({ name: 'Makita DF333', description_html: '<p>Ürün Adı: Makita DF333<br>Kategori: Matkap</p>' }), 'Makita DF333 – KDV dahil peşin fiyat');
+  assert.equal(productMetaDescription({ name: 'Makita DF333' }), 'Makita DF333 – KDV dahil peşin fiyat');
   assert.ok(productMetaDescription({ name: 'A'.repeat(200) }).length <= 155);
   assert.equal(clip('a'.repeat(155)), 'a'.repeat(155));
   assert.equal(clip(`${'a'.repeat(150)} bcdefgh`), `${'a'.repeat(150)}…`);
@@ -973,4 +973,94 @@ test('kategori süzgeci: parametreler, bağlantılar ve parametreli SQL', async 
   assert.ok(w.params.includes('testere'));
   assert.equal(categoryWhere().params.length, 0);
   assert.match(categoryWhere().order, /^in_stock DESC/);
+});
+
+test('kargo: 1.500 TL altındaki her satıra 300 TL, adet çoğaltmaz, eşik dahil ücretsiz', async () => {
+  const { shippingFor, isShippingExtra, shippingConfig, parseAmount, grandTotal, priceNote, SHIPPING_THRESHOLD, SHIPPING_FEE, CARRIERS } = await import('../lib/shipping.js');
+  assert.equal(SHIPPING_THRESHOLD, 1500);
+  assert.equal(SHIPPING_FEE, 300);
+  assert.equal(isShippingExtra(1499.99), true);
+  assert.equal(isShippingExtra('1499'), true);
+  assert.equal(isShippingExtra(1500), false, 'eşik dahil değildir: 1.500 TL kargo dahil');
+  assert.equal(isShippingExtra(25000), false);
+  assert.equal(isShippingExtra(0), false);
+  assert.equal(isShippingExtra('abc'), false);
+  const s = shippingFor([
+    { sku: 'A', price: 250, qty: 3 },
+    { sku: 'B', price: 1499.9, qty: 1 },
+    { sku: 'C', price: 1500, qty: 2 },
+    { sku: 'D', price: 900, qty: 1, inStock: false },
+  ]);
+  assert.equal(s.total, 600, 'iki ucuz satır: 2 × 300, adet çoğaltmaz, stokta olmayan sayılmaz');
+  assert.equal(s.count, 2);
+  assert.deepEqual(s.lines, [{ sku: 'A', fee: 300 }, { sku: 'B', fee: 300 }, { sku: 'C', fee: 0 }]);
+  assert.equal(shippingFor([]).total, 0);
+  assert.equal(shippingFor(null).total, 0);
+  // Ortam değişkenleri doğrulanır; geçersizse varsayılan.
+  assert.deepEqual(shippingConfig({ KARGO_ESIK: '2.000', KARGO_UCRETI: '349,90' }), { threshold: 2000, fee: 349.9 });
+  assert.deepEqual(shippingConfig({ KARGO_ESIK: '', KARGO_UCRETI: undefined }), { threshold: 1500, fee: 300 });
+  assert.deepEqual(shippingConfig({ KARGO_ESIK: '-5', KARGO_UCRETI: 'yüz' }), { threshold: 1500, fee: 300 });
+  assert.equal(parseAmount('1e9', 7), 7);
+  assert.equal(parseAmount('Infinity', 7), 7);
+  const zero = shippingConfig({ KARGO_UCRETI: '0' });
+  assert.equal(isShippingExtra(100, zero), false, 'ücret 0 ise kargo eklenmez');
+  assert.equal(shippingFor([{ sku: 'A', price: 2500 }], shippingConfig({ KARGO_ESIK: '3000' })).total, 300);
+  // Toplam = ara toplam − indirim + kargo (kuruş hassas); kargo indirimden etkilenmez.
+  assert.equal(grandTotal(1000.1, 100.05, 300), 1200.05);
+  assert.equal(grandTotal(0.1, 0, 0.2), 0.3);
+  assert.equal(priceNote(25000), 'kargo ve KDV dahil');
+  assert.equal(priceNote(999), 'KDV dahil, kargo hariç (+300 TL kargo)');
+  assert.deepEqual(CARRIERS.map((c) => c.id), ['dhl', 'yurtici', 'aras']);
+});
+
+test('kargolu sipariş: e-posta ve Bizimhesap kargo satırı, belge toplamı = sipariş toplamı', async () => {
+  const { bizimhesapPayload, orderMailText } = await import('../lib/order-format.js');
+  const k = (n) => Math.round(n * 100);
+  const base = {
+    // A (1.000 TL × 2) ve B (99,99 TL) kargolu; C (5.000 TL) ücretsiz. Ara toplam 7.099,99; %10 kupon 710,00; kargo 600.
+    o: { id: 'u3', order_no: 'PK-261212-00003', subtotal: '7099.99', discount: '710.00', shipping: '600.00', total: '6989.99', coupon_code: 'YUZDE10', status: 'odeme-alindi', created_at: '2026-12-12T10:00:00Z', paid_at: '2026-12-12T12:00:00Z' },
+    c: { name: 'Ali Veli', phone: '05321234567', email: 'ali@ornek.com', city: 'İzmir', district: 'Bornova', address: 'Örnek Mah. 1 Sok. No 2', invoice: 'bireysel', note: '' },
+    items: [
+      { sku: 'A', name: 'A', unit_price: '1000.00', quantity: 2 },
+      { sku: 'B', name: 'B', unit_price: '99.99', quantity: 1 },
+      { sku: 'C', name: 'C', unit_price: '5000.00', quantity: 1 },
+    ],
+  };
+  const p = bizimhesapPayload(base, 'FIRM', 20);
+  assert.equal(p.details.length, 4, 'üç ürün + kargo satırı');
+  const ship = p.details[3];
+  assert.equal(ship.productId, 'KARGO');
+  assert.equal(ship.productName, 'Kargo ücreti');
+  assert.equal(ship.total, 600);
+  assert.equal(ship.discount, 0, 'kupon kargoya dağıtılmaz');
+  assert.equal(k(ship.net) + k(ship.tax), k(ship.total));
+  assert.equal(k(p.amounts.total), k(6989.99), 'belge toplamı sipariş toplamına eşit');
+  assert.equal(k(p.amounts.discount), k(p.details.slice(0, 3).reduce((s, d) => s + d.discount, 0)));
+  for (const d of p.details) assert.equal(k(d.total), k(d.net) + k(d.tax));
+  // Kargosuz (eski) siparişte kargo satırı yok.
+  assert.equal(bizimhesapPayload({ ...base, o: { ...base.o, shipping: '0', total: '6389.99' } }, 'FIRM', 20).details.length, 3);
+  assert.equal(bizimhesapPayload({ ...base, o: { ...base.o, shipping: undefined, total: '6389.99' } }, 'FIRM', 20).details.length, 3);
+  const t = orderMailText(base, 'https://pesinkaca.com');
+  assert.match(t, /Ara toplam: 7\.099,99 TL/);
+  assert.match(t, /Kupon indirimi \(YUZDE10\): -710 TL/);
+  assert.match(t, /Kargo: \+600 TL/);
+  assert.match(t, /Toplam \(KDV ve kargo dahil\): 6\.989,99 TL/);
+  // Yalnız kargolu (kuponsuz) sipariş: ara toplam ve kargo gösterilir, kupon satırı yok.
+  const t2 = orderMailText({ ...base, o: { ...base.o, discount: '0', coupon_code: null, total: '7699.99' } });
+  assert.match(t2, /Ara toplam: 7\.099,99 TL/);
+  assert.ok(!/Kupon/.test(t2));
+  assert.match(t2, /Toplam \(KDV ve kargo dahil\): 7\.699,99 TL/);
+});
+
+test('kargo logoları: dosya yoksa boş, varsa yol', async () => {
+  const { carrierLogos } = await import('../lib/carrier-logos.js');
+  const { mkdtempSync, writeFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const d = mkdtempSync(join(tmpdir(), 'kargo-'));
+  writeFileSync(join(d, 'aras.png'), 'x');
+  writeFileSync(join(d, 'dhl.svg'), 'x');
+  writeFileSync(join(d, '.gitkeep'), '');
+  writeFileSync(join(d, 'README.txt'), 'x');
+  assert.deepEqual(carrierLogos(d), { dhl: '/kargo/dhl.svg', aras: '/kargo/aras.png' });
 });

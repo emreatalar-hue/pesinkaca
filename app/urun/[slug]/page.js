@@ -13,6 +13,9 @@ import { AlertForm, QuestionForm } from '@/components/ProductForms.js';
 import { CompareToggle } from '@/components/Compare.js';
 import { publicQuestions } from '@/lib/engage.js';
 import { productMetaDescription } from '@/lib/meta.js';
+import { isShippingExtra, SHIPPING_FEE, feeText, priceNote } from '@/lib/shipping.js';
+import Carriers from '@/components/Carriers.js';
+import { carrierLogos } from '@/lib/carrier-logos.js';
 
 export const dynamic = 'force-dynamic';
 const labels = Object.fromEntries(groups.map((g) => [g.slug, g.name]));
@@ -25,7 +28,7 @@ export async function generateMetadata({ params }) {
   if (!p) return {};
   // Sayfadaki openGraph kök düzendekinin yerine geçer (birleştirilmez): site bilgileri burada yeniden verilir.
   // Ürün fotoğrafı yoksa sitenin paylaşım görseline düşülür; boş liste görseli tamamen siler.
-  const image = p.images?.[0] || { url: '/opengraph-image.png', width: 1200, height: 630, alt: 'peşin kaça? — Kargo ve KDV dahil peşin fiyatlar' };
+  const image = p.images?.[0] || { url: '/opengraph-image.png', width: 1200, height: 630, alt: 'peşin kaça? — KDV dahil peşin fiyatlar' };
   const description = productMetaDescription(p);
   return {
     title: `${p.name} fiyatı: ${priceText(Number(p.price))}`,
@@ -74,6 +77,8 @@ export default async function ProductPage({ params }) {
     ].map((x, i) => ({ '@type': 'ListItem', position: i + 1, ...x })),
   };
   const price = Number(p.price);
+  // Birim fiyatı eşiğin (1.500 TL) altındaysa kargo ayrıca alınır (her ürün için bir kez); üzerindeyse ücretsizdir.
+  const shipExtra = isShippingExtra(price);
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -89,7 +94,7 @@ export default async function ProductPage({ params }) {
       priceCurrency: 'TRY',
       availability: p.in_stock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       url: `${base}/urun/${p.slug}`,
-      shippingDetails: { '@type': 'OfferShippingDetails', shippingRate: { '@type': 'MonetaryAmount', value: 0, currency: 'TRY' }, shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'TR' } },
+      shippingDetails: { '@type': 'OfferShippingDetails', shippingRate: { '@type': 'MonetaryAmount', value: shipExtra ? SHIPPING_FEE : 0, currency: 'TRY' }, shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'TR' } },
     },
   };
   return (
@@ -115,13 +120,18 @@ export default async function ProductPage({ params }) {
               <span className={`pk-pb-stock ${p.in_stock ? 'is-in' : 'is-out'}`}>{p.in_stock ? 'Stokta' : 'Stokta yok'}</span>
             </div>
             <div className="pk-price pk-price-lg"><span>{priceText(price)}</span></div>
-            <p className="pk-pb-sub">Kargo ve KDV dahil, ödemede ek ücret çıkmaz.</p>
+            <p className="pk-pb-sub">{shipExtra ? `KDV dahil, kargo hariç: sepette bu ürün için ${feeText()} kargo ücreti eklenir.` : 'Kargo ve KDV dahil, ödemede ek ücret çıkmaz.'}</p>
             <AddToCart sku={p.sku} inStock={p.in_stock} />
             <ul className="pk-pb-trust">
-              <li><Icon d={ICONS.truck} /><span><strong>Ücretsiz kargo,</strong> KDV ve kargo ücreti dahil</span></li>
+              {shipExtra ? (
+                <li><Icon d={ICONS.truck} /><span><strong>Kargo ücreti {feeText()},</strong> KDV dahil</span></li>
+              ) : (
+                <li><Icon d={ICONS.truck} /><span><strong>Ücretsiz kargo,</strong> KDV ve kargo ücreti dahil</span></li>
+              )}
               <li><Icon d={ICONS.bank} /><span><strong>Sadece EFT / havale ile,</strong> tek çekim / taksit yok!</span></li>
               <li><Icon d={ICONS.shield} /><span><strong>Resmi dağıtıcı</strong> garantili ürünler.</span></li>
             </ul>
+            <Carriers logos={carrierLogos()} className="pk-carriers-pb" />
             {(seller.mobile || seller.phone) && (
               <div className="pk-pb-help">
                 <span>Sorunuz mu var? Hemen yanıtlayalım.</span>
@@ -158,7 +168,7 @@ export default async function ProductPage({ params }) {
           )}
         </div>
       </div>
-      <StickyBuy sku={p.sku} inStock={p.in_stock} price={priceText(price)} />
+      <StickyBuy sku={p.sku} inStock={p.in_stock} price={priceText(price)} note={priceNote(price)} />
       <section className="pk-desc">
         <h2>Açıklama</h2>
         <div className="pk-prose" dangerouslySetInnerHTML={{ __html: p.description_html }} />

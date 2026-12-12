@@ -26,7 +26,7 @@ export async function generateMetadata({ params, searchParams }) {
   if (!group || !name) return {};
   // Süzülmüş adresler dizine alınmaz; canonical yalın alt kategori sayfasıdır.
   if (isFiltered(parseCatFilters(sp))) return { title: `${name} fiyatları · ${group}`, robots: { index: false, follow: true }, alternates: { canonical: `/kategori/${slug}/${alt}` } };
-  return { title: `${name} fiyatları · ${group}${suffix}`, description: short((Object.hasOwn(subTexts, slug) && Object.hasOwn(subTexts[slug], alt) && subTexts[slug][alt]) || `${group} / ${name}: kargo ve KDV dahil güncel peşin fiyatlar.`), alternates: { canonical: pageHref(`/kategori/${slug}/${alt}`, page) } };
+  return { title: `${name} fiyatları · ${group}${suffix}`, description: short((Object.hasOwn(subTexts, slug) && Object.hasOwn(subTexts[slug], alt) && subTexts[slug][alt]) || `${group} / ${name}: KDV dahil güncel peşin fiyatlar.`), alternates: { canonical: pageHref(`/kategori/${slug}/${alt}`, page) } };
 }
 
 export default async function SubCategoryPage({ params, searchParams }) {
