@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { priceText } from '@/lib/format.js';
 import SafeImg from './SafeImg.js';
 import Carriers from './Carriers.js';
@@ -217,6 +217,46 @@ export function CheckoutForm({ me, open = true, logos = {} }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [invoice, setInvoice] = useState('bireysel');
+  // Siparişe özel ön bilgilendirme formu ve mesafeli satış sözleşmesi: form bilgileri değiştikçe sunucu yeniden doldurur.
+  const [form, setForm] = useState({ name: me?.name || '', email: me?.email || '' });
+  const [legal, setLegal] = useState(null); // { sig, preInfo, contract, hash } ya da { sig, error }
+  const [legalTick, setLegalTick] = useState(0);
+  const [consent, setConsent] = useState(false);
+  const [consentReset, setConsentReset] = useState(false);
+  const consentRef = useRef(false);
+  consentRef.current = consent;
+  const lastHash = useRef(null);
+  const [openDoc, setOpenDoc] = useState({ pre: false, contract: false });
+  const legalCustomer = { name: form.name || '', phone: form.phone || '', email: form.email || '', city: form.city || '', district: form.district || '', address: form.address || '', invoice, company: form.company || '', taxOffice: form.taxOffice || '', taxNo: form.taxNo || '' };
+  const legalSig = JSON.stringify({ items, coupon: q?.coupon || '', c: legalCustomer, t: legalTick });
+  const legalReady = Boolean(ready && q?.ok && q.lines?.length && (q.forCoupon ?? '') === coupon);
+  useEffect(() => {
+    if (!legalReady) return;
+    let live = true;
+    const sig = legalSig;
+    const t = setTimeout(() => {
+      post('/api/shop/legal', { items, coupon: q.coupon || undefined, customer: legalCustomer }).then((r) => {
+        if (!live) return;
+        if (!r.ok) {
+          setLegal({ sig, error: r.error || 'Sözleşme metni yüklenemedi.' });
+          return;
+        }
+        // Müşteri onay verdikten sonra metin değiştiyse onay kaldırılır; güncel metni yeniden onaylaması gerekir.
+        if (lastHash.current && lastHash.current !== r.hash && consentRef.current) {
+          setConsent(false);
+          setConsentReset(true);
+        }
+        lastHash.current = r.hash;
+        setLegal({ sig, preInfo: r.preInfo, contract: r.contract, hash: r.hash });
+      });
+    }, 400);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [legalSig, legalReady]);
+  const legalCurrent = legal && !legal.error && legal.sig === legalSig;
   if (!open) return <p className="pk-error" role="alert">Sipariş alımı şu an geçici olarak kapalı. Lütfen daha sonra tekrar deneyin.</p>;
   if (!ready || !q) return <p className="pk-meta">Sepetiniz yükleniyor…</p>;
   if (!q.ok) return <p className="pk-error" role="alert">{q.error}</p>;
@@ -228,7 +268,12 @@ export function CheckoutForm({ me, open = true, logos = {} }) {
     setBusy(true);
     setError('');
     const f = Object.fromEntries(new FormData(e.currentTarget));
-    const r = await post('/api/shop/order', { items, expectedTotal: q.total, coupon: q.coupon || undefined, customer: { ...f, invoice, consent: f.consent === 'on' } });
+    if (!legalCurrent) {
+      setBusy(false);
+      setError('Sözleşme metni güncelleniyor; lütfen birkaç saniye sonra tekrar deneyin.');
+      return;
+    }
+    const r = await post('/api/shop/order', { items, expectedTotal: q.total, coupon: q.coupon || undefined, legalHash: legal.hash, customer: { ...f, invoice, consent: consent === true } });
     if (r.ok) {
       clearCart();
       window.location.href = r.url;
@@ -237,6 +282,15 @@ export function CheckoutForm({ me, open = true, logos = {} }) {
     if (r.coupon) {
       // Kupon bu arada geçersizleşti: kupon kaldırılır, tutar yeniden hesaplanır, müşteri yeni tutarı görüp tekrar onaylar.
       setCoupon('');
+      setBusy(false);
+      setError(r.error);
+      return;
+    }
+    if (r.legal) {
+      // Metin bu arada değişti (ör. satıcı bilgisi ya da fiyat güncellendi): yeniden yüklenir, müşteri tekrar onaylar.
+      setConsent(false);
+      setForm(f);
+      setLegalTick((n) => n + 1);
       setBusy(false);
       setError(r.error);
       return;
@@ -251,7 +305,12 @@ export function CheckoutForm({ me, open = true, logos = {} }) {
 
   return (
     <div className="pk-checkout">
-      <form className="pk-form" onSubmit={submit}>
+      <form
+        className="pk-form"
+        onSubmit={submit}
+        onInput={(e) => setForm(Object.fromEntries(new FormData(e.currentTarget)))}
+        onChange={(e) => setForm(Object.fromEntries(new FormData(e.currentTarget)))}
+      >
         <h2>Teslimat bilgileri</h2>
         <label>Ad soyad<input name="name" autoComplete="name" required minLength={3} maxLength={120} defaultValue={me?.name || ''} /></label>
         <label>Cep telefonu<input name="phone" type="tel" autoComplete="tel" inputMode="tel" required placeholder="05XX XXX XX XX" /></label>
@@ -286,13 +345,34 @@ export function CheckoutForm({ me, open = true, logos = {} }) {
           <li><strong>Havale / EFT yapın.</strong> Açıklamaya sipariş numaranızı yazın.</li>
           <li><strong>Kargoya verilir.</strong> Ödeme hesabımıza geçince siparişiniz hazırlanır; durumunu sipariş sayfanızdan izlersiniz.</li>
         </ol>
+        <h2>Ön bilgilendirme ve sözleşme</h2>
+        <p className="pk-meta">Aşağıdaki metinler bu siparişin satıcı, alıcı, ürün, kargo ve tutar bilgileriyle doldurulmuştur; bilgilerinizi değiştirdiğinizde güncellenir. Onayladığınız metin siparişinizle birlikte saklanır ve sipariş onayı e-postanızla size gönderilir.</p>
+        {legal?.error && <p className="pk-error" role="alert">{legal.error}</p>}
+        {!legal && <p className="pk-meta">Sözleşme metni hazırlanıyor…</p>}
+        {legal && !legal.error && (
+          <div className={`pk-legal-docs ${legalCurrent ? '' : 'is-stale'}`} aria-busy={!legalCurrent}>
+            <details id="pk-doc-pre" className="pk-legal-panel" open={openDoc.pre} onToggle={(e) => { const v = e.currentTarget.open; setOpenDoc((d) => (d.pre === v ? d : { ...d, pre: v })); }}>
+              <summary>Ön bilgilendirme formu (siparişinize özel)</summary>
+              <div className="pk-legal" dangerouslySetInnerHTML={{ __html: legal.preInfo }} />
+            </details>
+            <details id="pk-doc-contract" className="pk-legal-panel" open={openDoc.contract} onToggle={(e) => { const v = e.currentTarget.open; setOpenDoc((d) => (d.contract === v ? d : { ...d, contract: v })); }}>
+              <summary>Mesafeli satış sözleşmesi (siparişinize özel)</summary>
+              <div className="pk-legal" dangerouslySetInnerHTML={{ __html: legal.contract }} />
+            </details>
+          </div>
+        )}
+        {consentReset && !consent && <p className="pk-error" role="alert">Bilgileriniz değiştiği için sözleşme metni güncellendi; lütfen güncel metni kontrol edip yeniden onaylayın.</p>}
         <label className="pk-check pk-consent">
-          <input type="checkbox" name="consent" required />
-          <span><a href="/on-bilgilendirme" target="_blank">Ön bilgilendirme formunu</a> ve <a href="/mesafeli-satis-sozlesmesi" target="_blank">mesafeli satış sözleşmesini</a> okudum, onaylıyorum. Siparişi tamamladığımda ödeme yükümlülüğü altına girdiğimi biliyorum.</span>
+          <input type="checkbox" name="consent" required checked={consent} disabled={!legalCurrent && !consent} onChange={(e) => { setConsent(e.target.checked); if (e.target.checked) setConsentReset(false); }} />
+          <span>
+            Yukarıdaki, siparişime özel{' '}
+            <a href="#pk-doc-pre" onClick={() => setOpenDoc((d) => ({ ...d, pre: true }))}>ön bilgilendirme formunu</a> ve{' '}
+            <a href="#pk-doc-contract" onClick={() => setOpenDoc((d) => ({ ...d, contract: true }))}>mesafeli satış sözleşmesini</a> okudum, onaylıyorum. Siparişi tamamladığımda ödeme yükümlülüğü altına girdiğimi biliyorum.
+          </span>
         </label>
         <p className="pk-meta">Kişisel verileriniz siparişinizin teslimi ve faturalandırılması için işlenir. Ayrıntılar: <a href="/kvkk" target="_blank">KVKK aydınlatma metni</a>.</p>
         {error && <p className="pk-error" role="alert">{error}</p>}
-        <button disabled={busy || (q.forCoupon ?? '') !== coupon}>{busy ? 'Sipariş oluşturuluyor…' : 'Siparişi tamamla'}</button>
+        <button disabled={busy || (q.forCoupon ?? '') !== coupon || !legalCurrent}>{busy ? 'Sipariş oluşturuluyor…' : 'Siparişi tamamla'}</button>
       </form>
       <aside className="pk-summary-box">
         <h2>Sipariş özeti</h2>

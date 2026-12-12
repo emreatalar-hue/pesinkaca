@@ -457,3 +457,12 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
   .pk-cayma{border:0;padding:0;margin:0}
   .pk-cayma-fields input,.pk-cayma-fields textarea{border:0;border-bottom:1px solid #000;border-radius:0}
 }
+/* Siparişe özel ön bilgilendirme / sözleşme metinleri (lib/legal-docs.js) */
+.pk-doc-items th{width:auto;color:var(--pk-mute)}
+.pk-doc-items th[align=right],.pk-doc-items td[align=right]{text-align:right;padding-left:8px}
+.pk-legal-docs{display:grid;gap:8px;margin:8px 0 12px}
+.pk-legal-docs.is-stale{opacity:.6}
+.pk-legal-panel{border:1px solid #E7E9E3;border-radius:8px;padding:8px 12px;background:#fff}
+.pk-legal-panel summary{cursor:pointer;font-weight:600}
+.pk-legal-panel .pk-legal{max-height:420px;overflow:auto;font-size:14px;overflow-wrap:anywhere}
+.pk-legal-panel .pk-specs{font-size:14px}

@@ -304,3 +304,47 @@ CREATE TABLE IF NOT EXISTS login_locks (
   updated_at   timestamptz NOT NULL DEFAULT now()
 );
 ALTER TABLE login_locks ADD COLUMN IF NOT EXISTS window_start timestamptz NOT NULL DEFAULT now();
+
+-- Müşteriye giden sipariş e-postaları (2026-12): sipariş onayı, ödeme hatırlatma ve durum e-postaları.
+-- Her sipariş ve tür için tek satır (UNIQUE): aynı e-posta iki kez gönderilmez. İşçi (scripts/sync.mjs, dakikada bir)
+-- 'bekliyor' satırlarını gönderir; hata olursa tries artar, retry_at katlanarak ertelenir, sınırda 'hata' olur.
+CREATE TABLE IF NOT EXISTS order_mails (
+  id          bigserial PRIMARY KEY,
+  order_id    uuid NOT NULL REFERENCES orders (id) ON DELETE CASCADE,
+  kind        text NOT NULL CHECK (kind IN ('onay', 'hatirlatma', 'odeme-alindi', 'kargoda', 'teslim-edildi', 'iptal')),
+  status      text NOT NULL DEFAULT 'bekliyor' CHECK (status IN ('bekliyor', 'gonderildi', 'hata', 'atlandi')),
+  tries       integer NOT NULL DEFAULT 0,
+  retry_at    timestamptz,
+  last_error  text,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  sent_at     timestamptz,
+  UNIQUE (order_id, kind)
+);
+CREATE INDEX IF NOT EXISTS order_mails_due ON order_mails (created_at) WHERE status = 'bekliyor';
+-- Sipariş sayfası erişim anahtarı (e-postadaki bağlantı için, şifreli; veritabanında ayrıca yalnız özeti access_hash'te).
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS access_key_enc text;
+-- Kargo firması (lib/shipping.js CARRIERS: dhl | yurtici | aras); takip numarası tracking sütunundadır.
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS carrier text;
+-- Müşterinin ödeme adımında onayladığı, siparişe özel doldurulmuş ön bilgilendirme formu ve mesafeli satış sözleşmesi
+-- (lib/legal-docs.js), metinlerin özeti ve onay zamanı. Bir kez yazılır; aşağıdaki tetikleyici sonradan değiştirilmesini engeller.
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS pre_info_html text;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS contract_html text;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS legal_hash text;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS consent_at timestamptz;
+CREATE OR REPLACE FUNCTION orders_legal_immutable() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF (OLD.pre_info_html IS NOT NULL AND NEW.pre_info_html IS DISTINCT FROM OLD.pre_info_html)
+     OR (OLD.contract_html IS NOT NULL AND NEW.contract_html IS DISTINCT FROM OLD.contract_html)
+     OR (OLD.legal_hash IS NOT NULL AND NEW.legal_hash IS DISTINCT FROM OLD.legal_hash)
+     OR (OLD.consent_at IS NOT NULL AND NEW.consent_at IS DISTINCT FROM OLD.consent_at) THEN
+    RAISE EXCEPTION 'Onaylanmış sözleşme metni değiştirilemez (sipariş %).', OLD.order_no;
+  END IF;
+  RETURN NEW;
+END $$;
+DO $do$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'orders_legal_immutable' AND tgrelid = 'orders'::regclass) THEN
+    CREATE TRIGGER orders_legal_immutable BEFORE UPDATE OF pre_info_html, contract_html, legal_hash, consent_at ON orders
+      FOR EACH ROW EXECUTE FUNCTION orders_legal_immutable();
+  END IF;
+END $do$;

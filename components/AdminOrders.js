@@ -2,10 +2,17 @@
 import { useState } from 'react';
 import { priceText } from '@/lib/format.js';
 import { NEXT } from '@/lib/order-flow.js';
+import { CARRIERS } from '@/lib/shipping.js';
+
+// Müşteri e-postaları (lib/customer-mail.js MAIL_KIND_LABEL ile aynı adlar; istemci paketine sunucu modülü alınmaz).
+const MAIL_LABEL = { onay: 'Sipariş onayı', hatirlatma: 'Ödeme hatırlatma', 'odeme-alindi': 'Ödeme alındı', kargoda: 'Kargoya verildi', 'teslim-edildi': 'Teslim edildi', iptal: 'İptal' };
+const MAIL_STATE = { bekliyor: 'bekliyor', gonderildi: 'gönderildi', hata: 'gönderilemedi', atlandi: 'gönderilmedi (gerek kalmadı)' };
+const short = (d) => (d ? new Date(d).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'short', timeStyle: 'short' }) : '');
 
 function Row({ o }) {
   const [state, setState] = useState(o);
   const [tracking, setTracking] = useState(o.tracking || '');
+  const [carrier, setCarrier] = useState(o.carrier || '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   async function change(status) {
@@ -13,8 +20,8 @@ function Row({ o }) {
     setBusy(true);
     setError('');
     try {
-      const r = await (await fetch('/api/admin/order-status', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ orderNo: o.orderNo, status, tracking: tracking !== (state.tracking || '') ? tracking : undefined }) })).json();
-      if (r.ok) setState({ ...state, status: r.status, statusLabel: r.statusLabel, tracking: tracking || state.tracking });
+      const r = await (await fetch('/api/admin/order-status', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ orderNo: o.orderNo, status, tracking: tracking !== (state.tracking || '') ? tracking : undefined, carrier: carrier !== (state.carrier || '') ? carrier : undefined }) })).json();
+      if (r.ok) setState({ ...state, status: r.status, statusLabel: r.statusLabel, tracking: tracking || state.tracking, carrier: carrier || state.carrier });
       else setError(r.error || 'Güncellenemedi.');
     } catch {
       setError('Sunucuya ulaşılamadı.');
@@ -46,15 +53,39 @@ function Row({ o }) {
           E-posta bildirimi: {o.notifiedAt ? 'gönderildi' : 'gönderilmedi'}
           {' · '}Bizimhesap: {o.bhUrl ? <a href={o.bhUrl} target="_blank" rel="noopener noreferrer">aktarıldı</a> : o.bhGuid ? 'aktarıldı' : o.bhError ? `hata: ${o.bhError}` : 'ödeme alınınca aktarılır'}
         </p>
+        <p className="pk-meta">
+          Müşteri e-postaları:{' '}
+          {o.mails?.length
+            ? o.mails.map((m, n) => (
+                <span key={m.kind}>
+                  {n > 0 && ' · '}
+                  {MAIL_LABEL[m.kind] || m.kind}: <span className={m.status === 'hata' ? 'pk-warn' : undefined}>{MAIL_STATE[m.status] || m.status}</span>
+                  {m.status === 'gonderildi' && m.sentAt ? ` (${short(m.sentAt)})` : ''}
+                  {m.status === 'bekliyor' && m.tries > 0 ? ` (${m.tries}. deneme başarısız, yeniden denenecek)` : ''}
+                  {(m.status === 'hata' || (m.status === 'bekliyor' && m.tries > 0)) && m.lastError ? ` – ${m.lastError}` : ''}
+                </span>
+              ))
+            : 'yok'}
+          {o.hasLegal ? <> · <a href={`/admin/sozlesme/${encodeURIComponent(o.orderNo)}`} target="_blank" rel="noopener">Onaylanan sözleşme metni</a>{o.consentAt ? ` (onay: ${short(o.consentAt)})` : ''}</> : ' · Sözleşme metni saklanmamış (eski sipariş)'}
+        </p>
         {(state.status === 'odeme-alindi' || state.status === 'kargoda') && (
-          <label className="pk-inline">Kargo takip no <input value={tracking} maxLength={60} onChange={(e) => setTracking(e.target.value)} /></label>
+          <>
+            <label className="pk-inline">Kargo firması{' '}
+              <select value={carrier} onChange={(e) => setCarrier(e.target.value)}>
+                <option value="">Seçilmedi</option>
+                {CARRIERS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </label>
+            <label className="pk-inline">Kargo takip no <input value={tracking} maxLength={60} onChange={(e) => setTracking(e.target.value)} /></label>
+            {state.status === 'odeme-alindi' && <p className="pk-meta">Firma ve takip numarasını "Kargoya verildi"den önce girerseniz müşterinin "kargoya verildi" e-postasında takip bağlantısı yer alır (numara sonradan girilecekse e-posta 15 dakika bekletilir).</p>}
+          </>
         )}
         <div className="pk-actions">
           {NEXT[state.status]?.map(([s, label]) => (
             <button key={s} type="button" className={`pk-btn ${s === 'iptal' ? 'is-ghost' : ''}`} disabled={busy} onClick={() => change(s)}>{label}</button>
           ))}
           {(state.status === 'odeme-alindi' || state.status === 'kargoda') && (
-            <button type="button" className="pk-btn is-ghost" disabled={busy} onClick={() => change(state.status)}>Takip no kaydet</button>
+            <button type="button" className="pk-btn is-ghost" disabled={busy} onClick={() => change(state.status)}>Kargo bilgisini kaydet</button>
           )}
         </div>
         {error && <p className="pk-error" role="alert">{error}</p>}

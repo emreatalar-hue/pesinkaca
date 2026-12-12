@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { quote, createOrder } from '@/lib/shop.js';
+import { quote, createOrder, legalPreview } from '@/lib/shop.js';
 import { priceWithCoupon } from '@/lib/coupons.js';
 import { grandTotal } from '@/lib/shipping.js';
 import { validateCustomer, ordersOpen } from '@/lib/shop-rules.js';
@@ -15,7 +15,7 @@ const okJson = (data) => NextResponse.json({ ok: true, ...data }, { headers: { '
 
 export async function POST(request, { params }) {
   const { action } = await params;
-  if (action !== 'quote' && action !== 'order') return fail(404, 'Bulunamadı.');
+  if (action !== 'quote' && action !== 'order' && action !== 'legal') return fail(404, 'Bulunamadı.');
   if (!sameOrigin(request)) return fail(403, 'Geçersiz istek kaynağı.');
   const ip = clientIp(request.headers);
   let body;
@@ -39,6 +39,16 @@ export async function POST(request, { params }) {
     return okJson({ lines: q.lines.map(({ productId, ...l }) => l), subtotal: p.subtotal, discount: p.discount, shipping: q.shipping, total: grandTotal(p.subtotal, p.discount, q.shipping), coupon: p.coupon, couponError: p.couponError, missing: q.missing });
   }
 
+  // Ödeme adımı: siparişe özel doldurulmuş ön bilgilendirme formu ve mesafeli satış sözleşmesi (önizleme).
+  // Müşteri yalnız kendi yazdığı bilgileri geri alır; hiçbir şey kaydedilmez.
+  if (action === 'legal') {
+    if (!(await rateLimit(`legal:${ip}`, 120, 60))) return fail(429, 'Çok fazla istek. Lütfen biraz sonra tekrar deneyin.');
+    const coupon = typeof body.coupon === 'string' && body.coupon.trim() ? body.coupon.slice(0, 60) : undefined;
+    const r = await legalPreview({ items: body.items, coupon, customer: body.customer && typeof body.customer === 'object' ? body.customer : {} });
+    if (r.error) return fail(409, r.error);
+    return okJson(r);
+  }
+
   // Sipariş: adres başına saatte en fazla 10 sipariş denemesi.
   if (!(await rateLimit(`order:${ip}`, 10, 3600))) return fail(429, 'Çok fazla sipariş denemesi yapıldı. Lütfen daha sonra tekrar deneyin.');
   if (!ordersOpen()) return fail(503, 'Sipariş alımı şu an geçici olarak kapalı. Lütfen daha sonra tekrar deneyin.');
@@ -47,8 +57,8 @@ export async function POST(request, { params }) {
   const me = await currentCustomer();
   try {
     const coupon = typeof body.coupon === 'string' && body.coupon.trim() ? body.coupon.slice(0, 60) : undefined;
-    const r = await createOrder({ items: body.items, customer: v.value, userId: me?.id, expectedTotal: Number(body.expectedTotal), coupon });
-    if (r.error) return fail(409, r.error, { refresh: Boolean(r.refresh), coupon: Boolean(r.coupon) });
+    const r = await createOrder({ items: body.items, customer: v.value, userId: me?.id, expectedTotal: Number(body.expectedTotal), coupon, legalHash: typeof body.legalHash === 'string' ? body.legalHash.slice(0, 128) : '' });
+    if (r.error) return fail(409, r.error, { refresh: Boolean(r.refresh), coupon: Boolean(r.coupon), legal: Boolean(r.legal) });
     audit('order_create', { kind: me ? 'customer' : null, id: me?.id || null, ip, meta: { orderNo: r.orderNo, total: r.total, shipping: r.shipping || undefined, coupon: r.coupon || undefined } });
     return okJson({ orderNo: r.orderNo, url: `/siparis/${r.orderNo}?k=${encodeURIComponent(r.key)}` });
   } catch (err) {

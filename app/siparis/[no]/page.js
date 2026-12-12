@@ -7,6 +7,7 @@ import { priceText } from '@/lib/format.js';
 import { CopyButton } from '@/components/CopyButton.js';
 import Carriers from '@/components/Carriers.js';
 import { carrierLogos } from '@/lib/carrier-logos.js';
+import { carrierName, trackingUrl, handlingSentence } from '@/lib/shipping.js';
 
 export const metadata = { title: 'Siparişiniz', robots: { index: false, follow: false }, referrer: 'no-referrer' };
 export const dynamic = 'force-dynamic';
@@ -31,13 +32,22 @@ export default async function OrderPage({ params, searchParams }) {
   return (
     <div className="pk-wrap pk-mid">
       <h1>{waiting ? 'Siparişiniz alındı' : 'Sipariş durumu'}</h1>
-      <p className="pk-meta">Sipariş no: <strong>{o.orderNo}</strong> · {when(o.createdAt)} · Durum: <strong>{o.statusLabel}</strong>{o.tracking ? ` · Kargo takip no: ${o.tracking}` : ''}</p>
+      <p className="pk-meta">
+        Sipariş no: <strong>{o.orderNo}</strong> · {when(o.createdAt)} · Durum: <strong>{o.statusLabel}</strong>
+        {o.carrier && carrierName(o.carrier) ? ` · Kargo: ${carrierName(o.carrier)}` : ''}
+        {o.tracking ? <> · Kargo takip no: {trackingUrl(o.carrier, o.tracking) ? <a href={trackingUrl(o.carrier, o.tracking)} target="_blank" rel="noopener noreferrer">{o.tracking}</a> : o.tracking}</> : ''}
+      </p>
+      {o.hasLegal && (
+        <p className="pk-meta">
+          <a href={`/siparis/${encodeURIComponent(o.orderNo)}/sozlesme${typeof k === 'string' && k ? `?k=${encodeURIComponent(k)}` : ''}`}>Sözleşme metniniz</a> (onayladığınız ön bilgilendirme formu ve mesafeli satış sözleşmesi)
+        </p>
+      )}
       {k && <p className="pk-note"><strong>Bu sayfayı kaydedin.</strong> Sipariş numaranızı ({o.orderNo}) ve bu sayfanın adresini not alın; sipariş durumunu bu adresten takip edebilirsiniz. Adres siparişinize özeldir, başkasıyla paylaşmayın.</p>}
 
       {waiting && (
         <section className="pk-bank">
           <h2>Havale / EFT ile ödeme</h2>
-          <p>Aşağıdaki hesaba <strong>{priceText(o.total)}</strong>{o.shipping > 0 ? ` (${priceText(o.shipping)} kargo ücreti dahil)` : ''} gönderin ve açıklama alanına sipariş numaranızı (<strong>{o.orderNo}</strong>) yazın. Ödemeniz hesabımıza geçince siparişiniz hazırlanır ve kargoya verilir. {payBy ? <>Ödemenizi <strong>{payBy}</strong> tarihine kadar yapmanızı rica ederiz; bu tarihe kadar ödemesi yapılmayan siparişler iptal edilebilir.</> : `${PAY_DAYS} gün içinde ödemesi yapılmayan siparişler iptal edilebilir.`}</p>
+          <p>Aşağıdaki hesaba <strong>{priceText(o.total)}</strong>{o.shipping > 0 ? ` (${priceText(o.shipping)} kargo ücreti dahil)` : ''} gönderin ve açıklama alanına sipariş numaranızı (<strong>{o.orderNo}</strong>) yazın. Ödemeniz hesabımıza geçince siparişiniz hazırlanır. {handlingSentence()} {payBy ? <>Ödemenizi <strong>{payBy}</strong> tarihine kadar yapmanızı rica ederiz; bu tarihe kadar ödemesi yapılmayan siparişler iptal edilebilir.</> : `${PAY_DAYS} gün içinde ödemesi yapılmayan siparişler iptal edilebilir.`}</p>
           {banks.length ? (
             <ul className="pk-banklist">
               {banks.map((b) => (
