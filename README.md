@@ -9,7 +9,7 @@ Next.js (App Router) + Node.js + PostgreSQL. Bu depo 1. aşamadır: altyapı, g�
 | Şifreleme, parola, iki adımlı doğrulama, IP kuralları, sepet ve sipariş kuralları | Yazıldı, birim testleri geçiyor (`npm test`) |
 | Veritabanı şeması, oturumlar, giriş/kayıt, yönetici girişi, IP kısıtlaması | Yazıldı; gerçek veritabanıyla henüz çalıştırılmadı |
 | Ürün eşitleme (kadmec.com, sualtiscooter.com, magaza.atalarmakina.com) | WordPress eklentisinden taşındı; henüz çalıştırılmadı |
-| sucagarden.com.tr (Suca): fiyat (%`SUCA_INDIRIM` indirimli, varsayılan %4), stok, fotoğraf ve eksik ürünler | `lib/sync/suca.js`; her eşitleme saatinde (`SYNC_TIMES`) çalışır, `SUCA=0` kapatır. Eşleme kuralları dosyanın başında |
+| sucagarden.com.tr (Suca): fiyat (%`SUCA_INDIRIM` indirimli, varsayılan %8), stok, fotoğraf ve eksik ürünler | `lib/sync/suca.js`; her eşitleme saatinde (`SYNC_TIMES`) çalışır, `SUCA=0` kapatır. Eşleme kuralları dosyanın başında |
 | Ana sayfa, kategori ve ürün sayfaları | Yazıldı; henüz derlenmedi |
 | Sepet ve sipariş (ödeme yalnızca havale / EFT), yönetici sipariş takibi | Yazıldı |
 | Yönetim: ürün/sipariş ekranları, açıklamaların yeniden yazımı | 3. aşama |

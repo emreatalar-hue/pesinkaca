@@ -1065,7 +1065,7 @@ test('kargo logoları: dosya yoksa boş, varsa yol', async () => {
   assert.deepEqual(carrierLogos(d), { dhl: '/kargo/dhl.svg', aras: '/kargo/aras.png' });
 });
 
-test('suca: sucagarden.com.tr okuma, fiyat (%4 indirim) ve oran doğrulama', async () => {
+test('suca: sucagarden.com.tr okuma, fiyat (%8 indirim) ve oran doğrulama', async () => {
   const { fetchSucaProducts, normalizeSuca, sucaRate, sucaPrice, toSucaItem, decode } = await import('../lib/sync/suca.js');
   const p = (id, sku, name, kurus, extra = {}) => ({
     id, sku, name, type: 'simple', permalink: `https://www.sucagarden.com.tr/product/${id}/`, is_in_stock: true,
@@ -1103,8 +1103,8 @@ test('suca: sucagarden.com.tr okuma, fiyat (%4 indirim) ve oran doğrulama', asy
   const old = process.env.SUCA_INDIRIM;
   try {
     delete process.env.SUCA_INDIRIM;
-    assert.equal(sucaRate(), 4);
-    for (const [v, want] of [['6', 6], ['0', 0], ['-1', 4], ['abc', 4], ['75', 4], ['', 4]]) {
+    assert.equal(sucaRate(), 8);
+    for (const [v, want] of [['6', 6], ['0', 0], ['-1', 8], ['abc', 8], ['75', 8], ['', 8]]) {
       process.env.SUCA_INDIRIM = v;
       assert.equal(sucaRate(), want, `SUCA_INDIRIM=${v}`);
     }
@@ -1114,6 +1114,8 @@ test('suca: sucagarden.com.tr okuma, fiyat (%4 indirim) ve oran doğrulama', asy
   }
   assert.deepEqual(sucaPrice(18076, 4), { price: 17352.96, listPrice: 18076 });
   assert.deepEqual(sucaPrice(314.6, 4), { price: 302.02, listPrice: 314.6 });
+  assert.deepEqual(sucaPrice(18076, 8), { price: 16629.92, listPrice: 18076 });
+  assert.deepEqual(sucaPrice(18076), { price: 16629.92, listPrice: 18076 }, 'varsayılan %8');
 
   const it = toSucaItem(normalizeSuca(p(9, '93592007453', 'Suca SC 5808 Akülü Testere Zinciri', 41600, { description: '<p>Zincir<img src="https://www.irhaltarim.com.tr/a.jpg"></p><IMG SRC=x>' })), { local: (u) => `/img/${u.split('/').pop()}`, rate: 4 });
   assert.equal(it.desc, '<p>Zincir</p>', 'açıklamadaki görseller atılır (hotlink yok)');
