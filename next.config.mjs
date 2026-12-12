@@ -21,7 +21,7 @@ export default {
   // Kargo eşiği ve ücreti (lib/shipping.js) derleme anında hem sunucu hem tarayıcı paketine yazılır: ürün kartında,
   // sepette ve sunucudaki sipariş hesabında aynı değer kullanılır. Değiştirildiğinde yeniden derleme gerekir.
   env: { KARGO_ESIK: process.env.KARGO_ESIK || '', KARGO_UCRETI: process.env.KARGO_UCRETI || '' },
-  serverExternalPackages: ['pg', 'sanitize-html'],
+  serverExternalPackages: ['pg', 'sanitize-html', 'sharp'],
   // Düşük bellekli sunucuda derleme: tek işçi ve webpack bellek iyileştirmeleri.
   experimental: { webpackMemoryOptimizations: true, cpus: 1, workerThreads: false },
 };

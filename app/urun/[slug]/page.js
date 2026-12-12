@@ -7,7 +7,7 @@ import { telHref, waHref } from '@/lib/contact.js';
 import { Card } from '@/components/Vitrin.js';
 import { priceText } from '@/lib/format.js';
 import { AddToCart } from '@/components/Cart.js';
-import SafeImg from '@/components/SafeImg.js';
+import Gallery from '@/components/Gallery.js';
 import groups from '@/lib/sync/groups.js';
 import { AlertForm, QuestionForm } from '@/components/ProductForms.js';
 import { CompareToggle } from '@/components/Compare.js';
@@ -106,11 +106,7 @@ export default async function ProductPage({ params }) {
         <a href="/">Ana sayfa</a> / <a href={`/kategori/${p.group_slug}`}>{labels[p.group_slug]}</a>{subName && <> / <a href={`/kategori/${p.group_slug}/${p.subgroup}`}>{subName}</a></>} / <span>{p.sku}</span>
       </nav>
       <div className="pk-product-top">
-        <div className="pk-gallery">
-          {(p.images?.length ? p.images : [p.thumb]).filter(Boolean).map((src, i) => (
-            <SafeImg key={src} src={src} alt={i === 0 ? p.name : ''} loading={i === 0 ? 'eager' : 'lazy'} />
-          ))}
-        </div>
+        <Gallery images={(p.images?.length ? p.images : [p.thumb]).filter(Boolean)} name={p.name} />
         <div className="pk-summary">
           <div className="pk-sku">{labels[p.group_slug]} · Kod: {p.sku}</div>
           <h1>{p.name}</h1>
