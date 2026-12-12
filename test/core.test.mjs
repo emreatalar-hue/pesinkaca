@@ -1175,7 +1175,8 @@ test('suca: eşleme varyantları ayırır, belirsizde eşlemez', async () => {
   // Elle eşleme tablosu olmadan: kodda 5803 geçen ürün belirsiz kalır.
   const auto = matchSuca(ours, theirs, {});
   assert.ok(!auto.matches.has('ATALAR8611-5803') && auto.ambiguous.includes('ATALAR8611-5803'));
-  const { matches, matchedTheirs, ambiguous, blockedTheirs } = matchSuca(ours, theirs);
+  // Belirsizlik kuralı, SC 8638A için sonradan eklenen elle eşleme olmadan sınanır (o eşleme ayrı testte).
+  const { matches, matchedTheirs, ambiguous, blockedTheirs } = matchSuca(ours, theirs, { 'ATALAR8611-5803': '875141275' });
   const got = Object.fromEntries([...matches].map(([k, v]) => [k, `${v.item.sku}/${v.by}`]));
   assert.deepEqual(got, {
     PRS875141275: '875141275/sku',
@@ -1266,4 +1267,20 @@ test('suca: sucagarden okunamazsa son eşlenenler korunur; kısa kodda varyant d
   assert.deepEqual([...spec.blockedTheirs].map((t) => t.sku).sort(), ['4183442', '471444577', '49906990'], 'eşlenmeyenle çelişen ürün eklenmez, engellenir');
   assert.ok(specsConflict('… 30 mm', '… 3 cm') === false && specsConflict('… 30 mm', '… 34 mm') === true);
   assert.equal(matches.get('PRS8101')?.by, 'sku');
+});
+
+test('suca: elle eşleme — SC 8638A 38 mm (akü kapasitesi yazmıyor) sucagarden 2Ah sürümüne eşlenir', async () => {
+  const { matchSuca, SUCA_MANUAL_MATCH } = await import('../lib/sync/suca.js');
+  const theirs = [
+    { sku: '93592007501', title: 'Suca SC 8638A LED Ekranlı Akülü Şarjlı Budama Makası 38 mm 2Ah Bataryalı', price: 8684 },
+    { sku: '49906990', title: 'Suca SC 8638A LED Ekranlı Akülü Şarjlı Budama Makası 38 mm 16.8V 4 Ah', price: 10664 },
+  ];
+  const ours = [{ sku: 'S6adf4c7b6954d', name: 'Suca SC 8638A LED Ekranlı Akülü Şarjlı Budama Makası 38 mm' }];
+  const auto = matchSuca(ours, theirs, {});
+  assert.equal(auto.matches.size, 0, 'elle eşleme olmadan belirsiz');
+  const r = matchSuca(ours, theirs);
+  assert.equal(SUCA_MANUAL_MATCH.S6ADF4C7B6954D, '93592007501');
+  assert.equal(r.matches.get('S6ADF4C7B6954D')?.item.sku, '93592007501');
+  assert.equal(r.matches.get('S6ADF4C7B6954D')?.by, 'elle');
+  assert.ok(!r.blockedTheirs.has(theirs[1]), '4Ah sürümü artık engellenmez (ayrı ürün olarak eklenir)');
 });
