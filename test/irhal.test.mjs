@@ -211,7 +211,8 @@ test('irhal: eşleme — 182 ürünlük veri, elle eşlemeler, varyantlar, belir
   const expect = { S6ADF4C7B6954D: /8638A .*16\.8V 4 Ah/, 'ATALAR8611-5803': /SC 8611 \+ 5808 Akülü/, PRS8750: /Yedek Akü/, PRS8749: /Bıçak Takımı/, '8903-14': /Sc-8101 Asma/, 935920074840: /8638A Budama Makası ve SC 5805 Budama Testere Seti$/, 935920074842: /8635A .*Seti Uzatma Aparatlı/,
     PRS2978735: /^Suca 8612-8645 .*Batarya 25\.2v$/, PRS172768926: /^Suca 8601-8603-8604 .*Dişli Gövdesi$/, PRS904427112: /^Suca SC 8645 Budama Makası Uzatma Aparatı/,
     PRS904427111: /^Suca SC 7612 Uzatma Aparatı \(8635A/, PRS4235357: /Lityum Batarya 21V$/, PRS1727552309: /^Suca SC 8611-SC 8640 .*Bıçak Hareket Dişlisi$/,
-    PRS4235360: /^Suca 8605-8611-8640 .*Bıçak Hareket Dişlisi$/, PRS875141334: /8608A-8614A .*Şarj Adaptörü$/, PRS343106351: /Bataryası 21v 4 Ah$/ };
+    PRS4235360: /^Suca 8605-8611-8640 .*Bıçak Hareket Dişlisi$/, PRS875141334: /8608A-8614A .*Şarj Adaptörü$/, PRS343106351: /Bataryası 21v 4 Ah$/,
+    S692D9368C8553: /^Suca SC 8610A LED Ekranlı Akülü Şarjlı Budama Makası 32 mm$/, 'SC-8601-K': /^Suca SC-8601 Akülü Budama Makası 2 Bataryalı$/ };
   for (const [k, id] of Object.entries(I.IRHAL_MANUAL_MATCH)) assert.match(byId.get(id)?.title || '', expect[k], `${k} → ${id}`);
   const ours = [
     { sku: 'S6adf4c7b6954d', name: 'Suca SC 8638A LED Ekranlı Akülü Şarjlı Budama Makası 38 mm' },
@@ -222,7 +223,7 @@ test('irhal: eşleme — 182 ürünlük veri, elle eşlemeler, varyantlar, belir
     { sku: 'PRS4235356', name: 'Suca SC 8605 Akülü Şarjlı Budama Makası 40 mm 2 Akülü' },
     { sku: 'PRS497664', name: 'Suca SC 8605 Akülü Şarjlı Budama Makası 40 mm 3 Akülü' }, // irhaltarim'de 3 akülü yok
     { sku: 'PRS1727552817', name: 'Suca SC 5808 Lityum Akülü Testere Yedek Zincir 1/4 - 22.5 Diş' }, // irhaltarim markası Gardenpro
-    { sku: 'S692d9368c8553', name: 'Suca SC 8610 LED Ekranlı Akülü Şarjlı Budama Makası' }, // 8610 ≠ 8610A
+    { sku: 'S692d9368c8553', name: 'Suca SC 8610 LED Ekranlı Akülü Şarjlı Budama Makası' }, // Emre: 8610A 32 mm ile aynı (elle)
     { sku: '8903-14', name: 'Suca Sc-8101 Asma Bağlama Makası – Bağlama Bandı Ve Zımba Hediyeli' }, // eski sucagarden satırı
     { sku: '93592007501', name: 'Suca SC 8638A LED Ekranlı Akülü Şarjlı Budama Makası 38 mm 2Ah Bataryalı' }, // eski sucagarden satırı
     { sku: '935920074841', name: 'Suca SC 8635 Budama Makası ve SC 5805 Budama Testere Seti' }, // karşılığı kesin değil
@@ -245,6 +246,7 @@ test('irhal: eşleme — 182 ürünlük veri, elle eşlemeler, varyantlar, belir
     PRS875141290: '21073/baslik-alt',
     PRS172768908: '20253/baslik-alt',
     X2000: '20253/baslik-alt',
+    S692D9368C8553: '20551/elle',
   });
   // Alt küme eşlemesi yalnız irhaltarim'de (matchIrhal) açıktır; varsayılan matchSuca birebir kod kümesi ister.
   const { matchSuca } = await import('../lib/sync/suca.js');
@@ -253,9 +255,10 @@ test('irhal: eşleme — 182 ürünlük veri, elle eşlemeler, varyantlar, belir
   const amb = I.matchIrhal([{ sku: 'Y1', name: 'Suca 8611 Akülü Budama Makası Bıçak Hareket Dişlisi' }], products, {});
   assert.deepEqual(amb.ambiguous, ['Y1']);
   assert.ok(amb.blockedTheirs.has(byId.get('21621')) && amb.blockedTheirs.has(byId.get('20427')));
-  assert.ok(!r.matches.has('PRS497664') && !r.matches.has('S692D9368C8553') && !r.matches.has('935920074841'));
-  // Eşlenemeyen 8610 ürünümüzle aynı olabilecek 8610A eklenmez.
-  assert.ok(r.blockedTheirs.has(byId.get('20551')));
+  assert.ok(!r.matches.has('PRS497664') && !r.matches.has('935920074841'));
+  // Elle eşleme olmadan 8610 ürünümüz eşlenmez ve onunla aynı olabilecek 8610A yeni ürün olarak eklenmez.
+  const noManual = I.matchIrhal([ours[8]], products, {});
+  assert.ok(!noManual.matches.size && noManual.blockedTheirs.has(byId.get('20551')));
   assert.ok(!r.blockedTheirs.has(byId.get('23074')), '"Testeresi" ≠ "Testere Seti": engellenmez (sahibine soruldu)');
   // Gardenpro markalı ürün eşlenirse fiyat için kullanılır; eşlenmezse yeni ürün olarak eklenmez (isSuca=false).
   assert.equal(byId.get('21672').isSuca, false);
@@ -290,7 +293,9 @@ test('irhal: fiyat koruması ve öncelik run.js içinde (solardepo → dalle →
   assert.ok(run.indexOf('seen.add(`IRHAL-${id}`)') < run.indexOf('Başarıyla okunan kaynaklarda artık bulunmayan'), 'satıştan kaldırma döngüsünden önce');
   assert.match(run, /if \(suca\.noMap\) for \(const \[k, row\] of existing\) if \(row\.source === 'suca'\) seen\.add\(k\);/, 'ilk turda harita yokken eski satırlar korunur');
   assert.match(run, /suca\.blocked\.has\(p\) \|\| IRHAL_NO_ADD\[p\.id\]/, 'sorusu açık ürün eklenmez');
-  assert.ok(I.IRHAL_NO_ADD['20032'] && I.IRHAL_NO_ADD['23074']);
+  assert.ok(!I.IRHAL_NO_ADD['20032'] && I.IRHAL_NO_ADD['23074']);
+  assert.equal(I.IRHAL_MANUAL_MATCH.S692D9368C8553, '20551');
+  assert.equal(I.IRHAL_MANUAL_MATCH['SC-8601-K'], '13496');
   assert.doesNotMatch(run + readFileSync(new URL('../lib/sync/suca.js', import.meta.url), 'utf8'), /fetchSucaProducts|sucaPrice|wp-json|SUCA_MANUAL_MATCH/, 'sucagarden okuması kaldırıldı');
 });
 

@@ -7,5 +7,6 @@
   "SC-8605": "Mükerrer: PRS4235356 ile aynı ürün (Suca SC 8605 2 Akülü)",
   "PRS557151239": "Mükerrer: PRS297873401 ile aynı ürün (Suca SC 8604 3 Akülü)",
   "PRS4183443": "Mükerrer: PRS4183442 ile aynı ürün (Suca SC 8604 32 mm)",
-  "PRS89690304": "Mükerrer: PRS89690230 ile aynı ürün (Suca SC 8601 3 Akülü)"
+  "PRS89690304": "Mükerrer: PRS89690230 ile aynı ürün (Suca SC 8601 3 Akülü)",
+  "PRS341000092": "Başlığı (8608 Bıçak Hareket Dişlisi) ile kodu (8614-8635 parçası) çelişiyor; Emre: pasif yapılsın. irhaltarim'deki 8608-8638 ve 8614-8635 dişlileri ayrı ürün olarak eklenir"
 }
