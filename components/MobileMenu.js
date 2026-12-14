@@ -17,10 +17,15 @@ export default function MobileMenu({ depts }) {
   const closeBtn = useRef(null);
   const returnFocus = useRef(false);
 
-  useEffect(() => setJs(true), []);
+  // Hydrate'ten önce dokunulduysa <details> tarayıcının kendisiyle açılmıştır: DOM durumunu state'e eşitle.
+  useEffect(() => {
+    setJs(true);
+    if (box.current?.open) setOpen(true);
+  }, []);
 
   const close = useCallback((focusBack = true) => {
     returnFocus.current = focusBack;
+    if (box.current) box.current.open = false;
     setOpen(false);
   }, []);
 

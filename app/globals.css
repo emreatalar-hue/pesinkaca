@@ -582,7 +582,7 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
   .pk-mnav{display:block}
   .pk-mnav-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px 0 8px;border:1.5px solid var(--pk-ink);border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;list-style:none;user-select:none;-webkit-user-select:none;background:#fff}
   .pk-mnav-btn::-webkit-details-marker{display:none}
-  .pk-mnav-btn:focus-visible{outline:3px solid #1A6DFF;outline-offset:2px}
+  .pk-mnav-btn:focus-visible{outline:3px solid #1A6DFF;outline-offset:-3px}
   .pk-mnav[open]>.pk-mnav-btn{background:var(--pk-ink);color:#fff}
   .pk-mnav-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 8px 16px}
   .pk-mnav-head h2{margin:0;font-size:19px}
