@@ -454,7 +454,7 @@ test('alt kategoriler', async () => {
 
 test('vitrin satırlarını sıkıştırma ve iletişim bağlantıları', async () => {
   const { packRows, unpackRows } = await import('../lib/rows.js');
-  const r = [{ id: 'a', sku: 'S1', name: 'Ürün', price: 10.5, inStock: true, group: 'tarim', slug: 'urun', thumb: null, label: 'havale fiyatı' }];
+  const r = [{ id: 'a', sku: 'S1', name: 'Ürün', price: 10.5, inStock: true, group: 'tarim', slug: 'urun', thumb: null, label: 'havale fiyatı', auto: false }, { id: 'b', sku: 'KBK-1', name: 'KBK Keçe', price: 400, inStock: true, group: 'yedek-parca', slug: 'kbk-kece', thumb: null, label: 'havale fiyatı', auto: true }];
   assert.deepEqual(unpackRows(JSON.parse(JSON.stringify(packRows(r)))), r);
   assert.deepEqual(unpackRows(null), []);
   const { waHref, telHref } = await import('../lib/contact.js');
@@ -997,9 +997,9 @@ test('kargo: 1.500 TL altındaki her satıra 300 TL, adet çoğaltmaz, eşik dah
   assert.equal(shippingFor([]).total, 0);
   assert.equal(shippingFor(null).total, 0);
   // Ortam değişkenleri doğrulanır; geçersizse varsayılan.
-  assert.deepEqual(shippingConfig({ KARGO_ESIK: '2.000', KARGO_UCRETI: '349,90' }), { threshold: 2000, fee: 349.9 });
-  assert.deepEqual(shippingConfig({ KARGO_ESIK: '', KARGO_UCRETI: undefined }), { threshold: 1500, fee: 300 });
-  assert.deepEqual(shippingConfig({ KARGO_ESIK: '-5', KARGO_UCRETI: 'yüz' }), { threshold: 1500, fee: 300 });
+  assert.deepEqual(shippingConfig({ KARGO_ESIK: '2.000', KARGO_UCRETI: '349,90' }), { threshold: 2000, fee: 349.9, autoFee: 349.9 });
+  assert.deepEqual(shippingConfig({ KARGO_ESIK: '', KARGO_UCRETI: undefined }), { threshold: 1500, fee: 300, autoFee: 300 });
+  assert.deepEqual(shippingConfig({ KARGO_ESIK: '-5', KARGO_UCRETI: 'yüz' }), { threshold: 1500, fee: 300, autoFee: 300 });
   assert.equal(parseAmount('1e9', 7), 7);
   assert.equal(parseAmount('Infinity', 7), 7);
   const zero = shippingConfig({ KARGO_UCRETI: '0' });

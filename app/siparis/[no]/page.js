@@ -11,7 +11,7 @@ import { receiptSummary } from '@/lib/receipts.js';
 import { fastLimit, overFastLimit, RECEIPT_MAX_PER_ORDER } from '@/lib/pay-rules.js';
 import Carriers from '@/components/Carriers.js';
 import { carrierLogos } from '@/lib/carrier-logos.js';
-import { carrierName, trackingUrl, handlingSentence } from '@/lib/shipping.js';
+import { carrierName, trackingUrl, handlingSentence, shippingSplit, lineShipLabel, AUTO_SHIP_LABEL } from '@/lib/shipping.js';
 
 export const metadata = { title: 'Siparişiniz', robots: { index: false, follow: false }, referrer: 'no-referrer' };
 export const dynamic = 'force-dynamic';
@@ -45,6 +45,8 @@ export default async function OrderPage({ params, searchParams }) {
   const waiting = o.status === 'odeme-bekleniyor';
   const payBy = waiting ? payByText(o.createdAt) : '';
   const c = o.customer || {};
+  // Kargo dökümü: otomotiv parçalarının tek seferlik ücreti ayrı satırda (kayıtlı tutarla uyuşmazsa tek "Kargo" satırı).
+  const split = o.shipping > 0 ? shippingSplit(o.items, o.shipping) : null;
   const receipts = await receiptSummary(o.id).catch(() => ({ count: 0, lastAt: null }));
   const fast = fastLimit();
   const overFast = overFastLimit(o.total, fast);
@@ -116,7 +118,7 @@ export default async function OrderPage({ params, searchParams }) {
           <li key={i.sku}>
             <div className="pk-line-main">
               {i.slug ? <a href={`/urun/${i.slug}`}>{i.name}</a> : <span>{i.name}</span>}
-              <small>Kod: {i.sku} · {priceText(i.price)}</small>
+              <small>Kod: {i.sku} · {priceText(i.price)}{split?.autoFee && i.auto ? ' · otomotiv parçası (sepete tek kargo)' : ''}</small>
             </div>
             <span className="pk-line-qty">{i.qty} adet</span>
             <strong className="pk-line-sum">{priceText(i.price * i.qty)}</strong>
@@ -125,7 +127,12 @@ export default async function OrderPage({ params, searchParams }) {
       </ul>
       {(o.discount > 0 || o.shipping > 0) && <div className="pk-subtotal"><span>Ara toplam (ürünler, KDV dahil)</span><span>{priceText(o.subtotal)}</span></div>}
       {o.discount > 0 && <div className="pk-subtotal pk-discount"><span>Kupon indirimi{o.couponCode ? ` (${o.couponCode})` : ''}</span><span>-{priceText(o.discount)}</span></div>}
-      {o.shipping > 0 && <div className="pk-subtotal pk-shipline"><span>Kargo</span><span>{priceText(o.shipping)}</span></div>}
+      {o.shipping > 0 && (split?.autoFee
+        ? <>
+            {split.lineFees > 0 && <div className="pk-subtotal pk-shipline"><span>{lineShipLabel()}</span><span>{priceText(split.lineFees)}</span></div>}
+            <div className="pk-subtotal pk-shipline"><span>{AUTO_SHIP_LABEL}</span><span>{priceText(split.autoFee)}</span></div>
+          </>
+        : <div className="pk-subtotal pk-shipline"><span>Kargo</span><span>{priceText(o.shipping)}</span></div>)}
       {/* Eski siparişlerde (shipping 0) kargo fiyatlara dahildi; yeni siparişlerde 0 ise tüm ürünler kargo ücretsizdir. */}
       <div className="pk-total"><span>{o.shipping > 0 ? 'Toplam (KDV ve kargo dahil)' : 'Toplam (kargo ve KDV dahil)'}</span><strong>{priceText(o.total)}</strong></div>
       <Carriers logos={carrierLogos()} />

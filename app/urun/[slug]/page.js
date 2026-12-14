@@ -14,7 +14,7 @@ import { AlertForm, QuestionForm } from '@/components/ProductForms.js';
 import { CompareToggle } from '@/components/Compare.js';
 import { publicQuestions } from '@/lib/engage.js';
 import { productMetaDescription } from '@/lib/meta.js';
-import { isShippingExtra, feeText, priceNote, handlingText } from '@/lib/shipping.js';
+import { isShippingExtra, isAutoShippingExtra, isAutoPart, feeText, autoFeeText, thresholdText, priceNote, handlingText } from '@/lib/shipping.js';
 import Carriers from '@/components/Carriers.js';
 import { carrierLogos } from '@/lib/carrier-logos.js';
 import { productTitle, productJsonLd, isPriced } from '@/lib/seo.js';
@@ -80,7 +80,9 @@ export default async function ProductPage({ params }) {
   };
   const price = Number(p.price);
   // Birim fiyatı eşiğin (1.500 TL) altındaysa kargo ayrıca alınır (her ürün için bir kez); üzerindeyse ücretsizdir.
-  const shipExtra = isShippingExtra(price);
+  // Otomotiv parçalarında (isAutoPart) "sepete tek kargo": sepetteki otomotiv parçalarının toplamı eşiğin altındaysa bir kez ücret.
+  const auto = isAutoPart(p);
+  const shipExtra = auto ? isAutoShippingExtra(price) : isShippingExtra(price);
   // Fiyatı 0 / geçersiz ürün satılmaz: JSON-LD'de fiyat yazılmaz, sayfada fiyat yerine iletişim notu gösterilir.
   const priced = isPriced(p.price);
   const jsonLd = productJsonLd(p, base, plain(p.short_html) || plain(p.description_html).slice(0, 500));
@@ -104,12 +106,19 @@ export default async function ProductPage({ params }) {
             </div>
             {priced ? <>
             <div className="pk-price pk-price-lg"><span>{priceText(price)}</span></div>
-            <p className="pk-pb-sub">{shipExtra ? `KDV dahil, kargo hariç: sepette bu ürün için ${feeText()} kargo ücreti eklenir.` : 'Kargo ve KDV dahil, ödemede ek ücret çıkmaz.'}</p>
+            <p className="pk-pb-sub">{shipExtra
+              ? (auto
+                ? `KDV dahil, kargo hariç. Sepete tek kargo: ${thresholdText()} altı otomotiv siparişlerine sepette bir kez ${autoFeeText()} kargo eklenir; otomotiv parçalarınızın toplamı ${thresholdText()} ve üzerindeyse kargo ücretsizdir.`
+                : `KDV dahil, kargo hariç: sepette bu ürün için ${feeText()} kargo ücreti eklenir.`)
+              : 'Kargo ve KDV dahil, ödemede ek ücret çıkmaz.'}</p>
             <AddToCart sku={p.sku} inStock={p.in_stock} />
             </> : <p className="pk-pb-sub"><strong>Stokta yok</strong> / fiyat bilgisi için bize ulaşın.</p>}
             <ul className="pk-pb-trust">
-              {priced && (shipExtra ? (
+              {priced && (shipExtra ? (auto ? (
+                <li><Icon d={ICONS.truck} /><span><strong>Sepete tek kargo {autoFeeText()},</strong> {thresholdText()} ve üzeri otomotiv siparişinde ücretsiz</span></li>
+              ) : (
                 <li><Icon d={ICONS.truck} /><span><strong>Kargo ücreti {feeText()},</strong> KDV dahil</span></li>
+              )
               ) : (
                 <li><Icon d={ICONS.truck} /><span><strong>Ücretsiz kargo,</strong> KDV ve kargo ücreti dahil</span></li>
               ))}
@@ -155,7 +164,7 @@ export default async function ProductPage({ params }) {
           )}
         </div>
       </div>
-      <StickyBuy sku={p.sku} inStock={p.in_stock && priced} price={priceText(price)} note={priceNote(price)} />
+      <StickyBuy sku={p.sku} inStock={p.in_stock && priced} price={priceText(price)} note={priceNote(price, { auto })} />
       <section className="pk-desc">
         <h2>Açıklama</h2>
         <div className="pk-prose" dangerouslySetInnerHTML={{ __html: p.description_html }} />

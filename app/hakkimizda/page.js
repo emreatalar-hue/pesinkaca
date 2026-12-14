@@ -1,7 +1,7 @@
 import { menuGroups } from '@/lib/catalog.js';
 import { DEPARTMENTS, toDepartments } from '@/lib/departments.js';
 import { sellerInfo } from '@/lib/shop.js';
-import { CARRIERS, feeText, thresholdText } from '@/lib/shipping.js';
+import { CARRIERS, feeText, thresholdText, autoRuleSentence } from '@/lib/shipping.js';
 import { SHIP_WITHIN, WITHDRAWAL_DAYS } from '@/lib/policy.js';
 
 export const metadata = {
@@ -30,7 +30,7 @@ export default async function AboutPage() {
       <ul>
         <li><strong>Ödeme yalnızca havale / EFT ile alınır.</strong> Kartla ödeme ve taksit seçeneği yoktur; bu yüzden gösterilen fiyat doğrudan peşin fiyattır.</li>
         <li><strong>Tüm fiyatlara KDV dahildir.</strong> Ödeme adımında vergi ya da gizli ücret çıkmaz; varsa kargo ücreti sepette ayrı gösterilir.</li>
-        <li><strong>Kargo:</strong> Birim fiyatı {thresholdText()} ve üzeri olan ürünlerde kargo ücretsizdir. {thresholdText()} altındaki her ürün için (adetten bağımsız) {feeText()} kargo ücreti eklenir ve sepette ayrı satırda gösterilir.</li>
+        <li><strong>Kargo:</strong> Birim fiyatı {thresholdText()} ve üzeri olan ürünlerde kargo ücretsizdir. {thresholdText()} altındaki her ürün için (adetten bağımsız) {feeText()} kargo ücreti eklenir ve sepette ayrı satırda gösterilir. {autoRuleSentence()}</li>
         <li><strong>Gönderim:</strong> Siparişler, ödemeniz hesabımıza geçtikten sonra {SHIP_WITHIN} içinde kargoya verilir. Ürünler, tedarikçisine göre {carrierText} firmalarından biriyle gönderilir; kargo firmasını biz belirleriz.</li>
         <li><strong>İade:</strong> Teslimden itibaren {WITHDRAWAL_DAYS} gün içinde cayma hakkınızı kullanabilirsiniz. Ayrıntılar: <a href="/iade-ve-cayma">İade ve cayma hakkı</a>.</li>
       </ul>

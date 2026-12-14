@@ -9,7 +9,7 @@ import { toDepartments } from '@/lib/departments.js';
 import { sellerInfo } from '@/lib/shop.js';
 import { headers } from 'next/headers';
 import { waHref } from '@/lib/contact.js';
-import { thresholdText, feeText } from '@/lib/shipping.js';
+import { thresholdText, feeText, autoFeeText } from '@/lib/shipping.js';
 
 export const metadata = {
   metadataBase: new URL(process.env.APP_URL || 'https://pesinkaca.com'),
@@ -89,7 +89,7 @@ export default async function RootLayout({ children }) {
         <footer className="pk-footer">
           <div className="pk-wrap">
             <a className="pk-logo pk-logo-foot" href="/" aria-label="peşin kaça? ana sayfa">peşin<span>kaça?</span></a>
-            <span>Tüm fiyatlara KDV dahildir. {thresholdText()} ve üzeri ürünlerde kargo ücretsizdir; {thresholdText()} altındaki her ürün için {feeText()} kargo ücreti eklenir. Ödeme havale / EFT ile alınır.</span>
+            <span>Tüm fiyatlara KDV dahildir. {thresholdText()} ve üzeri ürünlerde kargo ücretsizdir; {thresholdText()} altındaki her ürün için {feeText()} kargo ücreti eklenir; otomotiv yedek parçalarında sepete tek kargo ({thresholdText()} altı otomotiv siparişine bir kez {autoFeeText()}). Ödeme havale / EFT ile alınır.</span>
             {seller.title && (
               <address className="pk-seller">
                 <span>{seller.title}</span>

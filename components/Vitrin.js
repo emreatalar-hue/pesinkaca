@@ -23,7 +23,7 @@ export function Card({ p, label, priority }) {
         <CompareToggle slug={p.slug} name={p.name} />
         <div className="pk-sku">{label} · Kod: {p.sku}</div>
         <h3 className="pk-title"><a href={url}>{p.name}</a></h3>
-        <div className="pk-price"><span>{priceText(p.price)}</span> <small>{p.label ? `${p.label} · ` : ''}{priceNote(p.price)}</small></div>
+        <div className="pk-price"><span>{priceText(p.price)}</span> <small>{p.label ? `${p.label} · ` : ''}{priceNote(p.price, { auto: p.auto === true })}</small></div>
         <a className="pk-btn" href={url}>Ürünü incele</a>
       </div>
     </li>
