@@ -108,6 +108,8 @@ test('ad, marka, kodlar ve fotoğraflar', () => {
   assert.equal(p.name, 'KBK Ford Transit V347 Şanzıman Kuyruk Keçesi Altı İleri - OEM No 6C1R 7052 AA');
   assert.deepEqual(p.attrs['Parça tipi'], ['Muadil (1. kalite)']);
   assert.match(p.desc, /1\. kalite muadil/);
+  assert.match(p.short, /1\. kalite muadil parça; OEM No: 6C1R 7052 AA/);
+  assert.doesNotMatch(bySku.get('KBK-1059').desc, /OEM numarası/);
   assert.deepEqual(p.attrs['Ford OEM kodu'], ['6C1R 7052 AA']);
   assert.deepEqual(p.attrs['Ford Finish kodu'], ['1 476 743']);
   assert.deepEqual(p.attrs['Uyumlu araç'], ['Ford Transit V347']);
