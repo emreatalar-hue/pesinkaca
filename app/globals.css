@@ -541,3 +541,77 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
 .pk-notfound .pk-topsearch{margin:16px 0 28px}
 .pk-notfound-cats{list-style:none;padding:0;margin:0 0 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 16px}
 .pk-notfound-cats small{color:#5b6157}
+/* Üst şerit, başlık ve mobil kategori çekmecesi (components/MobileMenu.js).
+   Masaüstü (≥ 761 px) görünümü değişmez: simgeler ve kısa metinler gizlidir, çekmece hiç görünmez. */
+.pk-strip-row{display:contents}
+.pk-strip-short,.pk-strip-ico,.pk-hdr-ico,.pk-mnav{display:none}
+.pk-strip-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:760px){
+  html{scroll-padding-top:72px}
+  /* Şerit: en çok iki kısa satır (KDV/kargo; iletişim simgeleri + fiyat güncelleme). */
+  .pk-strip{font-size:12px;line-height:1.35;padding:5px 12px;gap:2px 12px}
+  .pk-strip-full{display:none}
+  .pk-strip-short{display:inline}
+  .pk-strip-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 12px;width:100%}
+  .pk-strip-contact{display:inline-flex;align-items:center;gap:2px}
+  .pk-strip-sep{display:none}
+  .pk-strip-contact a{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:30px;border-radius:8px}
+  .pk-strip-contact a:focus-visible{outline:2px solid var(--pk-accent);outline-offset:-2px}
+  .pk-strip-ico{display:block}
+  .pk-strip-wa{color:#7EE2A0!important}
+  .pk-strip-num{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  /* Başlık: tek satır (menü, logo, hesap, sepet) + arama. Başlık yapışkandır; üst satır kayar, arama ekranın üstünde kalır. */
+  .pk-header{position:sticky;top:-50px;z-index:30}
+  .pk-mnav-open .pk-header,.pk-header:has(.pk-mnav[open]){z-index:60}
+  .pk-header .pk-catnav{display:none}
+  .pk-header-in{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:44px 44px;align-items:center;gap:6px 8px;padding:6px 12px 8px}
+  .pk-header-in .pk-mnav{grid-column:1;grid-row:1}
+  .pk-header-in .pk-logo{grid-column:2;grid-row:1;font-size:21px;white-space:nowrap;justify-self:start}
+  .pk-header-in>nav{grid-column:3;grid-row:1}
+  .pk-header-in .pk-topsearch{grid-column:1/-1;grid-row:2;max-width:none;flex:none}
+  .pk-topsearch input{font-size:16px}
+  .pk-header-in nav{flex-wrap:nowrap;gap:2px;align-items:center}
+  .pk-header-in nav a{padding:0;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;position:relative;border-radius:10px}
+  .pk-header-in nav a:focus-visible{outline:3px solid #1A6DFF;outline-offset:-3px}
+  .pk-hdr-ico{display:block}
+  .pk-hdr-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .pk-cartlink .pk-badge{position:absolute;top:2px;right:0;min-width:19px;height:19px;font-size:11px;padding:0 5px}
+  /* Ana sayfa / arama filtre kutusu yapışkan aramanın altında durur. */
+  .pk-bar{top:64px}
+  /* Kategori düğmesi ve çekmece */
+  .pk-mnav{display:block}
+  .pk-mnav-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px 0 8px;border:1.5px solid var(--pk-ink);border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;list-style:none;user-select:none;-webkit-user-select:none;background:#fff}
+  .pk-mnav-btn::-webkit-details-marker{display:none}
+  .pk-mnav-btn:focus-visible{outline:3px solid #1A6DFF;outline-offset:2px}
+  .pk-mnav[open]>.pk-mnav-btn{background:var(--pk-ink);color:#fff}
+  .pk-mnav-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 8px 16px}
+  .pk-mnav-head h2{margin:0;font-size:19px}
+  .pk-mnav-close{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--pk-line);border-radius:10px;background:#fff;color:var(--pk-ink);cursor:pointer;padding:0}
+  .pk-mnav-body{padding:0 8px 16px}
+  .pk-mnav-all{display:flex;align-items:center;min-height:48px;padding:0 12px;margin-bottom:4px;border-radius:10px;background:var(--pk-accent);font-weight:700;text-decoration:none;color:var(--pk-ink)}
+  .pk-mnav-dept{border-bottom:1px solid #E7E9E3}
+  .pk-mnav-dept>summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 12px;font-weight:700;font-size:15.5px;cursor:pointer;list-style:none;border-radius:10px}
+  .pk-mnav-dept>summary::-webkit-details-marker{display:none}
+  .pk-mnav-dept>summary>span{flex:1}
+  .pk-mnav-dept>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);margin-right:4px}
+  .pk-mnav-dept[open]>summary::after{transform:rotate(-135deg) translateY(-1px)}
+  .pk-mnav-dept[open]>summary{background:#F1F2EC}
+  .pk-mnav small{color:var(--pk-mute);font-weight:500;font-size:13px}
+  .pk-mnav-dept ul{list-style:none;margin:0;padding:4px 0 10px}
+  .pk-mnav-dept li a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:0 12px 0 24px;border-radius:8px;text-decoration:none;color:var(--pk-ink);font-size:15px}
+  .pk-mnav-dept li a:hover,.pk-mnav-all:hover{background:#F1F2EC}
+  .pk-mnav-all:hover{background:#FFE14D}
+  .pk-mnav-dept>summary:focus-visible,.pk-mnav-body a:focus-visible,.pk-mnav-close:focus-visible{outline:3px solid #1A6DFF;outline-offset:-3px}
+  /* JavaScript yokken: başlığın altında açılan liste (düğme görünür kalır, yeniden dokununca kapanır). */
+  .pk-mnav:not(.is-js) .pk-mnav-panel{position:absolute;left:0;right:0;top:100%;z-index:60;max-height:75vh;overflow-y:auto;background:#fff;border-bottom:1px solid var(--pk-line);box-shadow:0 12px 32px rgba(20,24,26,.18)}
+  /* JavaScript ile: soldan kayan tam boy çekmece; arka plan karartılır. Katman sırası: çekmece (60) > çerez bandı (50) > yapışkan başlık (30). */
+  .pk-mnav.is-js .pk-mnav-panel{position:fixed;top:0;bottom:0;left:0;z-index:2;width:min(86vw,360px);overflow-y:auto;overscroll-behavior:contain;background:#fff;box-shadow:8px 0 32px rgba(20,24,26,.25);padding-bottom:env(safe-area-inset-bottom)}
+  .pk-mnav-backdrop{position:fixed;inset:0;z-index:1;background:rgba(14,16,17,.5)}
+}
+@media (max-width:374px){.pk-header-in{gap:6px 4px;padding-left:8px;padding-right:8px}.pk-header-in .pk-logo{font-size:18px}.pk-mnav-btn{padding:0 8px 0 6px;font-size:13px}}
+@media (max-width:760px) and (prefers-reduced-motion:no-preference){
+  .pk-mnav.is-js[open] .pk-mnav-panel{animation:pk-mnav-in .22s ease-out}
+  .pk-mnav.is-js[open] .pk-mnav-backdrop{animation:pk-mnav-fade .22s ease-out}
+}
+@keyframes pk-mnav-in{from{transform:translateX(-100%)}to{transform:none}}
+@keyframes pk-mnav-fade{from{opacity:0}to{opacity:1}}

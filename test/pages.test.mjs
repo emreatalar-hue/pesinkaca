@@ -73,3 +73,36 @@ test('politika: iade sayfasındaki süreler sözleşme metinleriyle aynı', asyn
   }
   assert.equal(policy.SHIP_WITHIN, '1–3 iş günü');
 });
+
+test('mobil menü: bölümler, kısa tarih ve CSP uyumlu işaretleme', async () => {
+  const { toDepartments } = await import('../lib/departments.js');
+  const { shortStamp } = await import('../lib/format.js');
+  const { readFile } = await import('node:fs/promises');
+  const depts = toDepartments([
+    { slug: 'tarim', name: 'Tarım', n: 3 },
+    { slug: 'otomotiv-yedek-parca', name: 'Otomotiv Yedek Parça', n: 9 },
+    { slug: 'yeni-grup', name: 'Yeni', n: 1 },
+  ]);
+  assert.deepEqual(depts.map((d) => d.key), ['tarim-bahce', 'yedek', 'diger']);
+  assert.equal(depts[1].items[0].slug, 'otomotiv-yedek-parca', 'otomotiv grubu Yedek Parça ve Hırdavat altında');
+  assert.equal(shortStamp('2026-12-14T18:20:00Z'), '14.12 21:20', 'İstanbul saati, gün.ay saat:dakika');
+  assert.equal(shortStamp('2026-01-05T06:07:00Z'), '05.01 09:07');
+
+  const menu = await readFile(new URL('../components/MobileMenu.js', import.meta.url), 'utf8');
+  assert.match(menu, /^'use client';/);
+  assert.match(menu, /<details[\s\S]*<summary/, 'JavaScript olmadan da açılır (details/summary)');
+  assert.match(menu, /href=\{`\/kategori\/\$\{c\.slug\}`\}/, 'kategori bağlantıları HTML içinde');
+  assert.match(menu, /aria-modal/);
+  assert.match(menu, /'Escape'/);
+  assert.match(menu, /pk-noscroll/);
+  assert.doesNotMatch(menu, /dangerouslySetInnerHTML|<script/, 'satır içi betik yok');
+  const layout = await readFile(new URL('../app/layout.js', import.meta.url), 'utf8');
+  assert.match(layout, /<MobileMenu depts=\{depts\} \/>/);
+  assert.match(layout, /<DeptMenu depts=\{depts\} \/>/, 'masaüstü menüsü yerinde');
+  const css = await readFile(new URL('../app/globals.css', import.meta.url), 'utf8');
+  const z = (re) => Number(css.match(re)?.[1]);
+  const header = z(/\.pk-header\{position:sticky;top:-?\d+px;z-index:(\d+)\}/);
+  const headerOpen = z(/\.pk-mnav-open \.pk-header,[^{]+\{z-index:(\d+)\}/);
+  const banner = z(/\.pk-cc\{position:fixed;[^}]*z-index:(\d+)/);
+  assert.ok(headerOpen > banner && banner > header, `katman sırası çekmece (${headerOpen}) > çerez bandı (${banner}) > yapışkan arama (${header})`);
+});

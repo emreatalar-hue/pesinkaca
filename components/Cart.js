@@ -131,7 +131,8 @@ export function CartLink() {
   const { count } = useCart();
   return (
     <a href="/sepet" className="pk-cartlink">
-      Sepet{count > 0 && <span className="pk-badge" aria-label={`${count} ürün`}>{count}</span>}
+      <svg className="pk-hdr-ico" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path d="M3 4h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.1M9.5 20.5a1 1 0 1 0 0-.01M17 20.5a1 1 0 1 0 0-.01" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <span className="pk-hdr-lbl">Sepet</span>{count > 0 && <span className="pk-badge" aria-label={`${count} ürün`}>{count}</span>}
     </a>
   );
 }

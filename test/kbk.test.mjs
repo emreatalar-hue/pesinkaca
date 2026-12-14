@@ -174,7 +174,7 @@ test('Otomotiv Yedek Parça kategorisi: grup, menü başlığı, metinler, yönl
   assert.deepEqual(menu.map((d) => [d.name, d.items.map((i) => i.slug)]), [['Yedek Parça ve Hırdavat', ['yedek-parca', 'otomotiv-yedek-parca']]]);
   // Eski adres kalıcı olarak yeni kategoriye yönlenir.
   const cfg = (await import('../next.config.mjs')).default;
-  assert.deepEqual(await cfg.redirects(), [{ source: '/kategori/yedek-parca/otomotiv', destination: '/kategori/otomotiv-yedek-parca', permanent: true }]);
+  assert.deepEqual((await cfg.redirects()).find((r) => r.source === '/kategori/yedek-parca/otomotiv'), { source: '/kategori/yedek-parca/otomotiv', destination: '/kategori/otomotiv-yedek-parca', permanent: true });
   // Kategori sayfası: alt kategori sayfalarında otomotiv kargo cümlesi bu gruba bağlı.
   assert.match(read('components/CategoryView.js'), /const autoCat = category\.slug === AUTO_GROUP/);
   assert.doesNotMatch(read('components/CategoryView.js'), /'otomotiv'/);
