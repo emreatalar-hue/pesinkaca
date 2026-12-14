@@ -16,7 +16,7 @@ test('otomotiv parçası tanımı: source kbk (alt kategori tek başına yetmez)
   assert.equal(isAutoPart({ source: 'kbk' }), true);
   assert.equal(isAutoPart({ auto: true }), true, 'sunucunun işaretlediği satır / kart');
   assert.equal(isAutoPart({ source: 'kadmec' }), false);
-  assert.equal(isAutoPart({ group_slug: 'yedek-parca', subgroup: 'otomotiv' }), false, 'alt kategori başlıktan yeniden hesaplanır; kargo kuralı kaynağa bakar');
+  assert.equal(isAutoPart({ group_slug: 'otomotiv-yedek-parca', subgroup: 'ford-transit' }), false, 'kategori elle değiştirilebilir; kargo kuralı kaynağa bakar');
   assert.equal(isAutoPart({ auto: 'true' }), false);
   assert.equal(isAutoPart(null), false);
 });
@@ -173,7 +173,7 @@ test('müşteri e-postası: otomotiv tek kargo ayrı satır', async () => {
 test('Merchant feed ve JSON-LD: otomotiv parçasının tek başına kargo ücreti', async () => {
   const F = await import('../lib/merchant-feed.js');
   const { productJsonLd } = await import('../lib/seo.js');
-  const p = { id: '1', sku: 'KBK-1', slug: 'kbk-kece-kbk-1', name: 'KBK Keçe', brand: 'KBK', group_slug: 'yedek-parca', subgroup: 'otomotiv', description_html: '<p>Keçe</p>', short_html: '', images: ['/kbk/1.webp'], thumb: '/kbk/1.webp', price: '400', in_stock: true, attrs: {}, source: 'kbk' };
+  const p = { id: '1', sku: 'KBK-1', slug: 'kbk-kece-kbk-1', name: 'KBK Keçe', brand: 'KBK', group_slug: 'otomotiv-yedek-parca', subgroup: 'ford-transit', description_html: '<p>Keçe</p>', short_html: '', images: ['/kbk/1.webp'], thumb: '/kbk/1.webp', price: '400', in_stock: true, attrs: {}, source: 'kbk' };
   assert.equal(F.feedItem(p, 'https://pesinkaca.com', { threshold: 1500, fee: 300 }).shipping, '300.00 TRY');
   assert.equal(F.feedItem(p, 'https://pesinkaca.com', { threshold: 1500, fee: 300, autoFee: 150 }).shipping, '150.00 TRY');
   assert.equal(F.feedItem({ ...p, price: '1800' }, 'https://pesinkaca.com', { threshold: 1500, fee: 300 }).shipping, '0.00 TRY');

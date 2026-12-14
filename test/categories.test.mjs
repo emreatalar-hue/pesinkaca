@@ -360,3 +360,21 @@ test('r3: işletim sistemi yazan dizüstü yazılıma, GT model adlı kasa ekran
   assert.equal(subgroupFor('ag-urunleri', 'Cudy Challenger AX3000 Wi-Fi 6 Mesh VPN Router AP'), 'router-modem');
   assert.equal(subgroupFor('ag-urunleri', 'Cudy Voyager Pro AX1800 Wi-Fi 6 VPN Router AP'), 'router-modem');
 });
+
+test('Otomotiv Yedek Parça: başlık kuralları bu gruba ürün almaz, bu gruptan ürün taşımaz', () => {
+  assert.ok(groups.some((g) => g.slug === 'otomotiv-yedek-parca'));
+  // Gruptaki ürün ("Yağ Pompası", "Conta", "Turbo", "Piston" geçse de) yerinde kalır.
+  for (const n of ['KBK Ford Transit T15 Yağ Pompa Kapağı Rekorlu', 'KBK Ford Focus Alüminyum Külbütör Kapak Contası ZTEC Motor', 'Ford Transit Piston Segman Takımı', 'Kurutma Makinesi'])
+    assert.equal(groupFromTitle(n, 'otomotiv-yedek-parca'), null, n);
+  // Otomotiv sözcükleri geçen başka ürünler bu gruba girmez (kaynak grubunda ya da kendi kurallarına göre kalır).
+  for (const [n, g] of [
+    ['Ford Transit Yedek Conta Takımı', 'tarim'],
+    ['Oto Yedek Parça Seti Renault Uyumlu', 'aksesuar'],
+    ['KBK Ford Transit Şanzıman Aks Keçesi', 'yedek-parca'],
+    ['Araç Akü Şarj Cihazı 12V', 'elektronik'],
+  ]) assert.notEqual(groupFromTitle(n, g), 'otomotiv-yedek-parca', n);
+  assert.equal(SUBGROUPS['yedek-parca'].some((s) => s.slug === 'otomotiv'), false, 'eski alt kategori kalktı');
+  assert.deepEqual(SUBGROUPS['otomotiv-yedek-parca'].map((s) => s.slug), ['ford-transit', 'ford-connect', 'ford-ranger', 'ford-focus-fiesta', 'renault-dacia']);
+  assert.equal(subgroupName('otomotiv-yedek-parca', 'ford-focus-fiesta'), 'Ford Focus, Fiesta ve diğer binek');
+  assert.ok(subTexts['otomotiv-yedek-parca'].diger.length > 80);
+});

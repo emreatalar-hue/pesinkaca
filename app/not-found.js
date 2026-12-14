@@ -7,7 +7,7 @@ export const metadata = { title: 'Sayfa bulunamadı', robots: { index: false, fo
 export default async function NotFound() {
   // Kategoriler okunamazsa (ör. veritabanı hatası) sayfa yine açılır, yalnız liste gösterilmez.
   const cats = (await menuGroups().catch(() => []))
-    .filter((c) => c.slug !== 'yedek-parca')
+    .filter((c) => !['yedek-parca', 'otomotiv-yedek-parca'].includes(c.slug))
     .sort((a, b) => b.n - a.n)
     .slice(0, 8);
   return (

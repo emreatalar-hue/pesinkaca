@@ -680,12 +680,12 @@ test('ana sayfa vitrinleri: yedek parça ve aksesuar havuzlara girmez', async ()
   const { RAIL_SQL } = await import('../lib/catalog.js');
   const { CATEGORY_RAILS } = await import('../lib/rails.js');
   const flat = (s) => s.replace(/\s+/g, ' ');
-  assert.match(flat(RAIL_SQL.sold), /p\.group_slug NOT IN \('yedek-parca', 'aksesuar'\)/, 'çok satanlar');
-  assert.match(flat(RAIL_SQL.fresh), /group_slug NOT IN \('yedek-parca', 'aksesuar'\)/, 'yeni eklenenler');
-  assert.match(flat(RAIL_SQL.popular), /group_slug NOT IN \('yedek-parca', 'aksesuar'\)/, 'popüler tamamlama');
+  assert.match(flat(RAIL_SQL.sold), /p\.group_slug NOT IN \('yedek-parca', 'otomotiv-yedek-parca', 'aksesuar'\)/, 'çok satanlar');
+  assert.match(flat(RAIL_SQL.fresh), /group_slug NOT IN \('yedek-parca', 'otomotiv-yedek-parca', 'aksesuar'\)/, 'yeni eklenenler');
+  assert.match(flat(RAIL_SQL.popular), /group_slug NOT IN \('yedek-parca', 'otomotiv-yedek-parca', 'aksesuar'\)/, 'popüler tamamlama');
   // Kategori vitrinleri yalnızca tanımlı gruplardan beslenir.
   const railGroups = CATEGORY_RAILS.flatMap((r) => r.groups);
-  assert.ok(!railGroups.includes('yedek-parca') && !railGroups.includes('aksesuar'));
+  assert.ok(!railGroups.includes('yedek-parca') && !railGroups.includes('otomotiv-yedek-parca') && !railGroups.includes('aksesuar'));
 });
 
 test('süreç içi önbellek: süre, eşzamanlı istek, hata ve boyut', async () => {

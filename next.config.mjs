@@ -18,6 +18,11 @@ export default {
       { source: '/:section(admin|api|hesap|giris|kayit|sepet|odeme|siparis|bildirim)/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
     ];
   },
+  // Kalıcı yönlendirmeler (308). Otomotiv parçaları 2026-12-14'te Yedek Parça > Otomotiv alt kategorisinden kendi ana kategorisine
+  // (Otomotiv Yedek Parça, "Yedek Parça ve Hırdavat" başlığı altında) taşındı; eski adres yeni kategoriye gider (sorgu dizesi korunur).
+  async redirects() {
+    return [{ source: '/kategori/yedek-parca/otomotiv', destination: '/kategori/otomotiv-yedek-parca', permanent: true }];
+  },
   // Kargo eşiği ve ücreti (lib/shipping.js) derleme anında hem sunucu hem tarayıcı paketine yazılır: ürün kartında,
   // sepette ve sunucudaki sipariş hesabında aynı değer kullanılır. Değiştirildiğinde yeniden derleme gerekir.
   env: { KARGO_ESIK: process.env.KARGO_ESIK || '', KARGO_UCRETI: process.env.KARGO_UCRETI || '', KARGO_UCRETI_OTOMOTIV: process.env.KARGO_UCRETI_OTOMOTIV || '' },

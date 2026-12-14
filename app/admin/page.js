@@ -29,7 +29,7 @@ export default async function AdminPage({ searchParams }) {
   const withReceipt = await pendingWithReceipt().catch(() => 0);
   const oc = Object.fromEntries((await orderCounts()).map((r) => [r.status, r.n]));
   const counts = await one(`SELECT count(*)::int AS total, count(*) FILTER (WHERE in_stock)::int AS stock,
-      count(*) FILTER (WHERE in_stock AND price < 200000 AND group_slug <> 'yedek-parca')::int AS home,
+      count(*) FILTER (WHERE in_stock AND price < 200000 AND group_slug NOT IN ('yedek-parca', 'otomotiv-yedek-parca', 'aksesuar'))::int AS home,
       count(*) FILTER (WHERE rewritten)::int AS rewritten, count(*) FILTER (WHERE pending)::int AS pending,
       count(*) FILTER (WHERE pending AND rewrite_fail >= 3)::int AS stuck FROM products`);
   const sync = await one('SELECT started_at, finished_at, ok, log FROM sync_runs ORDER BY id DESC LIMIT 1');

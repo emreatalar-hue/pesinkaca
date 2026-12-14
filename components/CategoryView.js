@@ -4,6 +4,7 @@ import groups from '@/lib/sync/groups.js';
 import subTexts from '@/data/subgroup-texts.json';
 import { pageHref, pageWindow } from '@/lib/rows.js';
 import { thresholdText, feeText, autoRuleSentence } from '@/lib/shipping.js';
+import { AUTO_GROUP } from '@/lib/sync/title-groups.js';
 
 const allLabels = Object.fromEntries(groups.map((g) => [g.slug, g.name]));
 
@@ -11,8 +12,9 @@ const allLabels = Object.fromEntries(groups.map((g) => [g.slug, g.name]));
 export default function CategoryView({ data }) {
   const { category, subs, sub, rows, page = 1, pages = 1, filters = null } = data;
   const total = data.stock ?? subs.reduce((s, x) => s + x.n, 0); // düğmelerdeki sayılar stoktaki ürünlerdir
-  // Otomotiv parçaları (KBK, Yedek Parça > Otomotiv) "sepete tek kargo" kuralıyla gönderilir (lib/shipping.js).
-  const autoSub = category.slug === 'yedek-parca' && sub?.slug === 'otomotiv';
+  // Otomotiv Yedek Parça kategorisi (KBK) "sepete tek kargo" kuralıyla gönderilir (lib/shipping.js). Ana kategori sayfasında kural
+  // kategori yazısındadır (lib/sync/groups.js); alt kategori sayfalarında aşağıdaki cümle gösterilir.
+  const autoCat = category.slug === AUTO_GROUP;
   const base = sub ? `/kategori/${category.slug}/${sub.slug}` : `/kategori/${category.slug}`;
   return (
     <>
@@ -35,11 +37,10 @@ export default function CategoryView({ data }) {
         {/* Kategori yazısı yalnızca yönetici ya da eşitleme tarafından yazılır ve kayıt sırasında temizlenir. */}
         {/* Yazı yalnız 1. sayfada: diğer sayfalar aynı metni tekrar etmez. */}
         {!sub && page === 1 && <div className="pk-prose" dangerouslySetInnerHTML={{ __html: category.description_html }} />}
-        {!sub && page === 1 && category.slug === 'yedek-parca' && <div className="pk-prose"><p>{autoRuleSentence()}</p></div>}
         {sub && page === 1 && (
           <div className="pk-prose">
             {Object.hasOwn(subTexts, category.slug) && Object.hasOwn(subTexts[category.slug], sub.slug) && <p>{subTexts[category.slug][sub.slug]}</p>}
-            {autoSub
+            {autoCat
               ? <p>Sayfadaki tüm fiyatlara KDV dahildir. {autoRuleSentence()}</p>
               : <p>Sayfadaki tüm fiyatlara KDV dahildir. {thresholdText()} ve üzeri ürünlerde kargo da dahildir; {thresholdText()} altındaki ürünlerde ürün başına {feeText()} kargo ücreti eklenir.</p>}
           </div>

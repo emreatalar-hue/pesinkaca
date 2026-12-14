@@ -99,7 +99,7 @@ test('ad, marka, kodlar ve fotoğraflar', () => {
     assert.doesNotMatch(it.name, /\s{2}|TDCİ|DCİ/);
     assert.equal(it.brand, KBK_BRAND);
     assert.equal(it.source, 'kbk');
-    assert.equal(it.group, 'yedek-parca');
+    assert.equal(it.group, 'otomotiv-yedek-parca');
     assert.ok(it.attrs['Uyumlu araç']?.[0], `uyumlu araç yok: ${it.sku}`);
     for (const img of it.images) assert.ok(existsSync(new URL(`../public${img}`, import.meta.url)), img);
   }
@@ -120,16 +120,66 @@ test('ad, marka, kodlar ve fotoğraflar', () => {
   assert.equal(cleanDesc('Ford Focus / C - Max 1.6 TDCİ'), 'Ford Focus / C-Max 1.6 TDCi');
 });
 
-test('kategori: tüm KBK ürünleri Yedek Parça → Otomotiv; başlık kuralları taşımaz; diğer ürünler etkilenmez', () => {
+test('kategori: tüm KBK ürünleri Otomotiv Yedek Parça grubunda, araca göre alt kategoride; başlık kuralları taşımaz', () => {
+  const counts = {};
   for (const it of items) {
+    // lib/sync/run.js ile aynı: upsert it.group yazar, regroupByTitle başlık kuralı uygular, ardından alt kategori.
+    assert.equal(groupFromTitle(it.name, it.group), null, it.name);
     const g = groupFromTitle(it.name, it.group) || it.group;
-    assert.equal(g, 'yedek-parca', it.name);
-    assert.equal(subgroupFor(g, it.name), 'otomotiv', it.name);
+    assert.equal(g, 'otomotiv-yedek-parca', it.name);
+    const s = subgroupFor(g, it.name);
+    assert.notEqual(s, 'diger', it.name);
+    counts[s] = (counts[s] || 0) + 1;
   }
-  assert.ok(subTexts['yedek-parca'].otomotiv.length > 80);
+  assert.deepEqual(counts, { 'ford-transit': 76, 'ford-connect': 10, 'ford-ranger': 19, 'ford-focus-fiesta': 43, 'renault-dacia': 5 });
+  for (const s of Object.keys(counts)) assert.ok(subTexts['otomotiv-yedek-parca'][s].length > 80, s);
+  // Örnekler: birden çok araç yazan parça ilk araca göre.
+  for (const [n, s] of [
+    ['KBK Ford Connect / Focus Aks Keçesi (KONVENTER MUHAFAZADA) - OEM No 3S4P 7H260 AA', 'ford-connect'],
+    ['KBK Ford Focus / C-Max Enjektör Keçesi ACM (4\'lü Paket) - OEM No 3M5Q 9R524 AA', 'ford-focus-fiesta'],
+    ['KBK Ford Taunus Emme Manifold "T" Rekoru P100 1.6 - 2.0 Motor', 'ford-focus-fiesta'],
+    ['KBK Ford Sierra Boş Termostat Contasız (REKORLU) - OEM No 83HF 8592 AC', 'ford-focus-fiesta'],
+    ['KBK Ford Ranger 3.2 TDCi Turbo Yağ Tahliye Boru (Transit V347 Uyumlu)', 'ford-ranger'],
+    ['KBK Renault / Dacia 1.5 dCi Motor JR5 Şanzıman Aks Keçesi SAĞ', 'renault-dacia'],
+    ['KBK Ford Transit T12 / T15 / V184 / V347 / V363 Kasa Kapak Kilidi', 'ford-transit'],
+  ]) assert.equal(subgroupFor('otomotiv-yedek-parca', n), s, n);
+  // Eski Yedek Parça > Otomotiv alt kategorisi kalktı (adres next.config.mjs'te yeni kategoriye yönlenir).
+  assert.equal(subTexts['yedek-parca'].otomotiv, undefined);
+  assert.equal(subgroupFor('yedek-parca', 'KBK Ford Transit V347 Şanzıman Aks Keçesi'), 'diger');
   for (const [n, s] of [
     ['Stihl MS 251 Testere Yağ Pompası', 'testere'],
     ['Honda GX160 Jeneratör Karbüratör', 'jenerator-motor'],
     ['Kubota Turbo Yağ Borusu', 'diger'],
   ]) assert.equal(subgroupFor('yedek-parca', n), s, n);
+});
+
+test('Otomotiv Yedek Parça kategorisi: grup, menü başlığı, metinler, yönlendirme ve kargo cümlesi', async () => {
+  const { readFileSync } = await import('node:fs');
+  const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  const groups = (await import('../lib/sync/groups.js')).default;
+  const { DEPARTMENTS, toDepartments } = await import('../lib/departments.js');
+  const g = groups.find((x) => x.slug === 'otomotiv-yedek-parca');
+  assert.equal(g?.name, 'Otomotiv Yedek Parça');
+  assert.ok(!g.pattern, 'kaynak kategori eşlemesiyle başka ürün bu gruba düşmez');
+  const text = g.text.join(' ');
+  assert.match(text, /1\. kalite muadil/);
+  assert.match(text, /sepete tek kargo/i);
+  assert.match(text, /1\.500 TL altındaysa bir kez 300 TL/);
+  assert.match(text, /1\.500 TL ve üzerindeyse kargo ücretsiz/);
+  const yedek = DEPARTMENTS.find((d) => d.key === 'yedek');
+  assert.equal(yedek.name, 'Yedek Parça ve Hırdavat');
+  assert.ok(yedek.groups.includes('otomotiv-yedek-parca'));
+  assert.equal(DEPARTMENTS.filter((d) => d.groups.includes('otomotiv-yedek-parca')).length, 1);
+  const menu = toDepartments([{ slug: 'yedek-parca', name: 'Yedek Parça', n: 300 }, { slug: 'otomotiv-yedek-parca', name: 'Otomotiv Yedek Parça', n: 153 }]);
+  assert.deepEqual(menu.map((d) => [d.name, d.items.map((i) => i.slug)]), [['Yedek Parça ve Hırdavat', ['yedek-parca', 'otomotiv-yedek-parca']]]);
+  // Eski adres kalıcı olarak yeni kategoriye yönlenir.
+  const cfg = (await import('../next.config.mjs')).default;
+  assert.deepEqual(await cfg.redirects(), [{ source: '/kategori/yedek-parca/otomotiv', destination: '/kategori/otomotiv-yedek-parca', permanent: true }]);
+  // Kategori sayfası: alt kategori sayfalarında otomotiv kargo cümlesi bu gruba bağlı.
+  assert.match(read('components/CategoryView.js'), /const autoCat = category\.slug === AUTO_GROUP/);
+  assert.doesNotMatch(read('components/CategoryView.js'), /'otomotiv'/);
+  // Eşitleme: KBK kaynağı her zaman bu gruba; alt kategori eklenirken yazılır.
+  const run = read('lib/sync/run.js');
+  assert.match(run, /r\.source === 'kbk' \? KBK_GROUP : groupFromTitle/);
+  assert.match(run, /holdNew\(it\), subgroupFor\(it\.group, it\.name\)\]/);
 });
