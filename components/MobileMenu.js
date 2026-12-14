@@ -47,7 +47,12 @@ export default function MobileMenu({ depts }) {
       }
       if (e.key !== 'Tab' || !panel.current) return;
       // Odak çekmecenin içinde döner (yalnız görünen öğeler: kapalı bölümlerin bağlantıları atlanır).
-      const items = [...panel.current.querySelectorAll('a[href],button,summary')].filter((el) => el.getClientRects().length);
+      const items = [...panel.current.querySelectorAll('a[href],button,summary')].filter((el) => {
+        // Kapalı bir bölümün içindeki öğeler (kendi başlığı hariç) atlanır: tarayıcı onlara odaklanamaz.
+        const dept = el.closest('details:not([open])');
+        if (dept && dept !== box.current && el.parentElement !== dept) return false;
+        return el.getClientRects().length > 0;
+      });
       if (!items.length) return;
       const first = items[0];
       const last = items[items.length - 1];
