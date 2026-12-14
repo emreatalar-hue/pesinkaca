@@ -116,7 +116,7 @@ function Totals({ q }) {
       <p className="pk-shipnote">
         {shipLines.length > 0 && <>{thresholdText()} altındaki her ürün için {feeText()} kargo ücreti eklenir (aynı üründen birden fazla adet tek kargo sayılır): {shipLines.map((l) => l.name).join(', ')}. </>}
         {autoLines.length > 0 && (autoFee > 0
-          ? <>Otomotiv parçalarına sepete tek kargo: {autoLines.length > 1 ? `${autoLines.length} otomotiv parçası için` : 'otomotiv parçası için'} yalnız bir kez {priceText(autoFee)} kargo eklenir; {priceText(auto.remaining)} daha otomotiv parçası eklerseniz ({thresholdText()} ve üzeri) kargo ücretsiz olur. </>
+          ? <>Otomotiv parçalarına sepete tek kargo: {autoLines.length > 1 ? `${autoLines.length} otomotiv parçası için` : 'otomotiv parçası için'} yalnız bir kez {priceText(autoFee)} kargo eklenir; {priceText(auto.remaining)} daha otomotiv parçası eklerseniz ({thresholdText()} ve üzeri) otomotiv kargosu ücretsiz olur. </>
           : <>Otomotiv parçalarınızın toplamı {thresholdText()} ve üzerinde olduğu için kargo ücretsizdir. </>)}
         {shipLines.length === 0 && autoLines.length === 0
           ? <>{thresholdText()} ve üzeri ürünlerde kargo ücretsizdir.</>

@@ -103,7 +103,7 @@ test('tek ürün ücreti, kart/ürün notu ve metinler', () => {
   assert.equal(priceNote(400, { auto: true }), 'KDV dahil · Sepete tek kargo: 1.500 TL altı otomotiv siparişine bir kez +300 TL');
   assert.equal(priceNote(2000, { auto: true }), 'kargo ve KDV dahil');
   assert.equal(priceNote(999), 'KDV dahil, kargo hariç (+300 TL kargo)', 'otomotiv dışı not değişmez');
-  assert.equal(AUTO_SHIP_LABEL, 'Otomotiv parçaları kargo (tek seferlik)');
+  assert.equal(AUTO_SHIP_LABEL, 'Otomotiv parçaları kargosu (tek seferlik)');
   assert.equal(lineShipLabel(), 'Kargo (1.500 TL altındaki her ürün için 300 TL)');
   assert.match(autoRuleSentence(), /^Otomotiv yedek parçalarında sepete tek kargo uygulanır: .*1\.500 TL ve üzerindeyse kargo ücretsizdir, altındaysa .*yalnız bir kez 300 TL kargo/);
 });
