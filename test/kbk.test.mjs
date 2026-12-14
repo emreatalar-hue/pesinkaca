@@ -79,7 +79,7 @@ test('fiyatı 0 / fiyatı yazmayan satırlar eklenmez; SİPARİŞ AL damgalı am
   for (const sku of ['KBK-1008', 'KBK-1013', 'KBK-1096', 'KBK-4006']) assert.ok(!bySku.has(sku), sku);
   assert.equal(bySku.get('KBK-7004').price, 1440); // 800 TL
   assert.equal(bySku.get('KBK-OEM-BK3Q8K520B2B').price, 1800); // 1000 TL
-  assert.equal(bySku.get('KBK-OEM-BK3Q8K520B2B').name, 'KBK Ford Transit V347 155PS Motor Blok Su Dağıtıcı Manifold - OEM BK3Q 8K520 B2B');
+  assert.equal(bySku.get('KBK-OEM-BK3Q8K520B2B').name, 'KBK Ford Transit V347 155PS Motor Blok Su Dağıtıcı Manifold - OEM No BK3Q 8K520 B2B');
   for (const it of items) assert.ok(it.price > 0 && it.inStock, it.sku);
 });
 
@@ -89,7 +89,7 @@ test('ürün kodları benzersiz ve sabit biçimde; aynı KBK kodu (KOD.2010) iki
   for (const r of rows) assert.match(r.sku, /^KBK-(\d{4}|\d{4}-[A-Z0-9]+|OEM-[A-Z0-9]+)$/);
   assert.ok(bySku.has('KBK-2010-4M5Q9J323AE') && bySku.has('KBK-2010-1S4Q6K679BC') && !bySku.has('KBK-2010'));
   const noCode = bySku.get('KBK-OEM-1C1Q6K677AE');
-  assert.equal(noCode.name, 'KBK Ford Transit V184 Turbo Yağlama Boru - OEM 1C1Q 6K677 AE');
+  assert.equal(noCode.name, 'KBK Ford Transit V184 Turbo Yağlama Boru - OEM No 1C1Q 6K677 AE');
   assert.equal(noCode.price, 1170);
 });
 
@@ -105,7 +105,9 @@ test('ad, marka, kodlar ve fotoğraflar', () => {
   }
   assert.equal(items.filter((it) => it.images.length).length, 129);
   const p = bySku.get('KBK-1001');
-  assert.equal(p.name, 'KBK Ford Transit V347 Şanzıman Kuyruk Keçesi Altı İleri - OEM 6C1R 7052 AA');
+  assert.equal(p.name, 'KBK Ford Transit V347 Şanzıman Kuyruk Keçesi Altı İleri - OEM No 6C1R 7052 AA');
+  assert.deepEqual(p.attrs['Parça tipi'], ['Muadil (1. kalite)']);
+  assert.match(p.desc, /1\. kalite muadil/);
   assert.deepEqual(p.attrs['Ford OEM kodu'], ['6C1R 7052 AA']);
   assert.deepEqual(p.attrs['Ford Finish kodu'], ['1 476 743']);
   assert.deepEqual(p.attrs['Uyumlu araç'], ['Ford Transit V347']);
