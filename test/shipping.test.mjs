@@ -137,7 +137,7 @@ test('sözleşme metinleri: otomotiv tek kargo satırı ve kural cümlesi', asyn
   };
   const d = orderDocs({ seller, payDays: 3, order });
   for (const html of [d.preInfo, d.contract]) {
-    assert.match(html, /Otomotiv parçaları kargo \(tek seferlik\)<\/td><td align="right">300 TL/);
+    assert.match(html, /Otomotiv parçaları kargosu \(tek seferlik\)<\/td><td align="right">300 TL/);
     assert.match(html, /Kargo \(1\.500 TL altındaki her ürün için 300 TL\)<\/td><td align="right">300 TL/);
     assert.match(html, /KBK Keçe <small>\(Kod: KBK-1\)<\/small> <small>\(otomotiv parçası, sepete tek kargo\)<\/small>/);
     assert.match(html, /Otomotiv yedek parçalarında sepete tek kargo uygulanır/);
@@ -164,7 +164,7 @@ test('müşteri e-postası: otomotiv tek kargo ayrı satır', async () => {
   ];
   const m = buildCustomerMail('onay', { o, c: { name: 'A', email: 'a@b.c' }, items, key: 'k'.repeat(32), base: 'https://pesinkaca.com', bank: { accounts: [], missing: true }, seller: {}, payDays: 3 });
   assert.match(m.text, /Kargo \(1\.500 TL altındaki her ürün için 300 TL\): 300 TL/);
-  assert.match(m.text, /Otomotiv parçaları kargo \(tek seferlik\): 300 TL/);
+  assert.match(m.text, /Otomotiv parçaları kargosu \(tek seferlik\): 300 TL/);
   // Kayıtlı tutar uyuşmazsa tek "Kargo" satırı.
   const odd = buildCustomerMail('onay', { o: { ...o, shipping: '450.00', total: '1500.00' }, c: { name: 'A', email: 'a@b.c' }, items, key: null, base: 'https://pesinkaca.com', bank: { accounts: [], missing: true }, seller: {}, payDays: 3 });
   assert.match(odd.text, /\nKargo: 450 TL/);
