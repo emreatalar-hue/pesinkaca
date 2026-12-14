@@ -21,7 +21,11 @@ export default {
   // Kalıcı yönlendirmeler (308). Otomotiv parçaları 2026-12-14'te Yedek Parça > Otomotiv alt kategorisinden kendi ana kategorisine
   // (Otomotiv Yedek Parça, "Yedek Parça ve Hırdavat" başlığı altında) taşındı; eski adres yeni kategoriye gider (sorgu dizesi korunur).
   async redirects() {
-    return [{ source: '/kategori/yedek-parca/otomotiv', destination: '/kategori/otomotiv-yedek-parca', permanent: true }];
+    return [
+      // www.pesinkaca.com → pesinkaca.com (kalıcı): Google'da tek adres, oturum ve sepet tek alan adında kalır. Sorgu dizesi korunur.
+      { source: '/:path*', has: [{ type: 'host', value: 'www.pesinkaca.com' }], destination: 'https://pesinkaca.com/:path*', permanent: true },
+      { source: '/kategori/yedek-parca/otomotiv', destination: '/kategori/otomotiv-yedek-parca', permanent: true },
+    ];
   },
   // Kargo eşiği ve ücreti (lib/shipping.js) derleme anında hem sunucu hem tarayıcı paketine yazılır: ürün kartında,
   // sepette ve sunucudaki sipariş hesabında aynı değer kullanılır. Değiştirildiğinde yeniden derleme gerekir.
