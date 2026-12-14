@@ -146,7 +146,7 @@ export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, 
         {showGroups && (
           <div className="pk-chips-head">
             <button type="button" className="pk-chips-toggle" aria-expanded={chipsOpen} aria-controls="pk-chips" onClick={toggleChips}>
-              Kategoriler{cat !== 'all' && labels[cat] ? `: ${labels[cat]}` : ''} <span aria-hidden="true">{chipsOpen ? '▴' : '▾'}</span>
+              Filtrele{cat !== 'all' && labels[cat] ? `: ${labels[cat]}` : ''} <span aria-hidden="true">{chipsOpen ? '▴' : '▾'}</span>
             </button>
             {cat !== 'all' && !chipsOpen && (
               <button type="button" className="pk-chips-clear" onClick={() => setCat('all')}>Tümünü göster</button>
