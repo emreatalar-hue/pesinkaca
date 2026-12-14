@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { loadKbkRows, toKbkItem, skipReason, kbkPrice, isBolt, isPackPart, cleanDesc, KBK_BRAND } from '../lib/sync/kbk.js';
+import { loadKbkRows, toKbkItem, skipReason, kbkPrice, isBolt, isPackPart, packSize, cleanDesc, KBK_BRAND } from '../lib/sync/kbk.js';
 import { subgroupFor } from '../lib/sync/subgroups.js';
 import { groupFromTitle } from '../lib/sync/title-groups.js';
 import subTexts from '../data/subgroup-texts.json' with { type: 'json' };
@@ -11,14 +11,13 @@ const rows = await loadKbkRows();
 const items = rows.map(toKbkItem).filter(Boolean);
 const bySku = new Map(items.map((it) => [it.sku, it]));
 
-test('PDF satır sayıları: 202 satır, 151 ürün; civata 22, fiyatı 0 olan 25, SİPARİŞ AL 4', () => {
+test('PDF satır sayıları: 202 satır, 153 ürün; civata 22, fiyatı 0 olan 26, fiyatı yazmayan 1', () => {
   assert.equal(rows.length, 202);
   const count = (why) => rows.filter((r) => skipReason(r) === why).length;
   assert.equal(count('civata'), 22);
-  assert.equal(count('fiyat-0'), 25);
-  assert.equal(count('siparis'), 4);
-  assert.equal(count('fiyat-yok'), 0);
-  assert.equal(items.length, 151);
+  assert.equal(count('fiyat-0'), 26);
+  assert.equal(count('fiyat-yok'), 1); // KBK-1096: fiyat yerine "SİPARİŞ AL"
+  assert.equal(items.length, 153);
 });
 
 test('fiyat: × 1,5 × 1,2 (KDV), 4\'lü pakette × 4', () => {
@@ -46,8 +45,24 @@ test("enjektör / külbütör 4'lü paket; (DÖRT ADET) yeniden çarpılmaz", ()
   assert.equal(four.price, 50.4);
   assert.doesNotMatch(four.name, /4'lü Paket/);
   assert.ok(isPackPart('Ford Ranger KULBUTOR keçesi') && isPackPart('enjektor pulu'));
-  assert.equal(items.filter((it) => / \(4'lü Paket\)/.test(it.name)).length, 21);
-  for (const it of items) assert.equal(/ \(4'lü Paket\)/.test(it.name), isPackPart(it.name) && !/DÖRT ADET/.test(it.name), it.sku);
+  assert.equal(items.filter((it) => / \(4'lü Paket\)/.test(it.name)).length, 12);
+  for (const it of items) assert.equal(/ \((4|100)'lü Paket\)/.test(it.name), isPackPart(it.name) && !/DÖRT ADET/.test(it.name), it.sku);
+});
+
+test("enjektör bakır pul ve enjektör fiberi 100'lü paket (× 100)", () => {
+  const big = ['KBK-1024', 'KBK-2004', 'KBK-2005', 'KBK-3012', 'KBK-4008', 'KBK-4009', 'KBK-4010', 'KBK-4011', 'KBK-4046'];
+  assert.deepEqual(items.filter((it) => / \(100'lü Paket\)/.test(it.name)).map((it) => it.sku).sort(), [...big].sort());
+  for (const sku of big.slice(0, 8)) {
+    assert.equal(bySku.get(sku).price, 1440, sku); // 8 TL × 1,8 × 100
+    assert.deepEqual(bySku.get(sku).attrs['Paket içeriği'], ['100 adet']);
+  }
+  assert.equal(bySku.get('KBK-4046').price, 360); // 2 TL × 1,8 × 100
+  assert.equal(kbkPrice(8, 100), 1440);
+  assert.equal(packSize('Ford Focus Karter Tapası Bakır Pullu'), 1);
+  assert.equal(packSize('Ford Transit V347 Şanzıman Vites Kol Seçici Fiberi'), 1);
+  assert.equal(packSize('Ford Focus Enjektör Keçesi ACM'), 4);
+  assert.equal(packSize('Ford Focus Enjektör Bakır Pul Üç Tırnak 2mm'), 100);
+  assert.deepEqual(bySku.get('KBK-1006').attrs['Paket içeriği'], ['4 adet']);
 });
 
 test('civata / cıvata yazan satırlar eklenmez (KOD.1020 keçe istisnası eklenir)', () => {
@@ -60,8 +75,11 @@ test('civata / cıvata yazan satırlar eklenmez (KOD.1020 keçe istisnası eklen
   assert.equal(seal.price, 46.8);
 });
 
-test('fiyatı 0 / SİPARİŞ AL satırları eklenmez', () => {
-  for (const sku of ['KBK-1008', 'KBK-1013', 'KBK-1096', 'KBK-7004', 'KBK-OEM-BK3Q8K520B2B', 'KBK-4006']) assert.ok(!bySku.has(sku), sku);
+test('fiyatı 0 / fiyatı yazmayan satırlar eklenmez; SİPARİŞ AL damgalı ama fiyatlı satırlar eklenir', () => {
+  for (const sku of ['KBK-1008', 'KBK-1013', 'KBK-1096', 'KBK-4006']) assert.ok(!bySku.has(sku), sku);
+  assert.equal(bySku.get('KBK-7004').price, 1440); // 800 TL
+  assert.equal(bySku.get('KBK-OEM-BK3Q8K520B2B').price, 1800); // 1000 TL
+  assert.equal(bySku.get('KBK-OEM-BK3Q8K520B2B').name, 'KBK Ford Transit V347 155PS Motor Blok Su Dağıtıcı Manifold - OEM BK3Q 8K520 B2B');
   for (const it of items) assert.ok(it.price > 0 && it.inStock, it.sku);
 });
 

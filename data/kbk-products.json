@@ -1,6 +1,6 @@
 {
  "source": "KBK Makine Yedek Parça San. resimli fiyat listesi (PDF, 02.01.2025 / 10.01.2025)",
- "note": "Ham PDF satırları. Fiyat = pdfPrice × 1,5 × 1,2 (KDV); civata satırları, fiyatı 0 olan ve 'SİPARİŞ AL' satırları alınmaz; enjektör / külbütör 4'lü paket (× 4). Kurallar: lib/sync/kbk.js",
+ "note": "Ham PDF satırları. Fiyat = pdfPrice × 1,5 × 1,2 (KDV); civata satırları (KOD.1020 hariç) ve fiyatı 0 / yazmayan satırlar alınmaz; enjektör / külbütör 4'lü paket (× 4), enjektör bakır pul / fiberi 100'lü paket (× 100). Kurallar: lib/sync/kbk.js",
  "rows": [
   {
    "sku": "KBK-1001",

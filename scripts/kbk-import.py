@@ -4,7 +4,7 @@
 #   python3 -I scripts/kbk-import.py <liste.pdf> <depo kökü> <fotoğraf çıktı klasörü>
 #   node scripts/kbk-photos.mjs <fotoğraf çıktı klasörü>        # public/kbk/<kod>.webp üretir
 # JSON'a PDF'teki her satır ham haliyle yazılır (atlanacaklar dahil); fiyat kuralları, civata/sıfır fiyat elemesi ve 4'lü paket
-# kuralı lib/sync/kbk.js'tedir. Ürün kodu (sku) burada bir kez verilir ve sabittir:
+# kuralları lib/sync/kbk.js'tedir. Ürün kodu (sku) burada bir kez verilir ve sabittir:
 #   KBK kodu olan satır     → KBK-<kod>                    (KOD.1001 → KBK-1001)
 #   aynı KBK kodu iki satırda → KBK-<kod>-<OEM, boşluksuz> (ikisi de; sıraya bağlı değil)
 #   KBK kodu yok            → KBK-OEM-<OEM, boşluksuz>
@@ -132,7 +132,7 @@ for r in rows:
 
 data = {
     'source': 'KBK Makine Yedek Parça San. resimli fiyat listesi (PDF, 02.01.2025 / 10.01.2025)',
-    'note': "Ham PDF satırları. Fiyat = pdfPrice × 1,5 × 1,2 (KDV); civata satırları, fiyatı 0 olan ve 'SİPARİŞ AL' satırları alınmaz; enjektör / külbütör 4'lü paket (× 4). Kurallar: lib/sync/kbk.js",
+    'note': "Ham PDF satırları. Fiyat = pdfPrice × 1,5 × 1,2 (KDV); civata satırları (KOD.1020 hariç) ve fiyatı 0 / yazmayan satırlar alınmaz; enjektör / külbütör 4'lü paket (× 4), enjektör bakır pul / fiberi 100'lü paket (× 100). Kurallar: lib/sync/kbk.js",
     'rows': [{k: r[k] for k in ('sku', 'kod', 'oem', 'finish', 'desc', 'priceText', 'pdfPrice', 'order', 'section', 'page', 'image')} for r in rows],
 }
 with open(os.path.join(ROOT, 'data', 'kbk-products.json'), 'w', encoding='utf-8') as f:
