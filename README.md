@@ -13,7 +13,8 @@ Next.js (App Router) + Node.js + PostgreSQL. Bu depo 1. aşamadır: altyapı, g�
 | KBK Makine otomotiv yedek parçaları (PDF fiyat listesinden): `data/kbk-products.json` + `public/kbk/` fotoğrafları, `lib/sync/kbk.js` (× 1,5 × 1,2 KDV, civata hariç, enjektör/külbütör 4'lü, enjektör bakır pul/fiberi 100'lü paket), kendi ana kategorisi Otomotiv Yedek Parça (`otomotiv-yedek-parca`, menüde "Yedek Parça ve Hırdavat" altında; alt kategoriler araca göre: Ford Transit, Ford Connect, Ford Ranger, Ford Focus/Fiesta ve diğer binek, Renault/Dacia). Eski adres `/kategori/yedek-parca/otomotiv` → `/kategori/otomotiv-yedek-parca` (308, `next.config.mjs`) | Yeni liste gelince: `python3 -I scripts/kbk-import.py <liste.pdf> . <klasör>` ve `node scripts/kbk-photos.mjs <klasör>`; satır/fotoğraf eşlemesi gözle kontrol edilir. `KBK=0` kapatır |
 | Ana sayfa, kategori ve ürün sayfaları | Yazıldı; henüz derlenmedi |
 | Sepet ve sipariş (ödeme yalnızca havale / EFT), yönetici sipariş takibi | Yazıldı |
-| Yönetim: ürün/sipariş ekranları, açıklamaların yeniden yazımı | 3. aşama |
+| Yönetim paneli (`/admin`): özet, siparişler (havale onayı, kargo), ürünler (elle fiyat, stok, gizleme; eşitleme bunları ezmez), müşteriler (tam e-posta ile arama), soru/teklif/kupon, eşitleme durumu, e-posta ayar denetimi ve deneme e-postası, güvenlik (IP kuralları, oturumlar, parola değişikliği, denetim kaydı) | Yazıldı (2026-12) |
+| Açıklamaların yeniden yazımı | 3. aşama |
 | Güvenlik taraması ve açıkların kapatılması | Son aşama |
 
 İlk kurulumda `npm install` ve `npm run build` çıktısındaki hatalar düzeltilmelidir; kod, paketlerin kurulamadığı bir ortamda yazıldı.
@@ -31,6 +32,10 @@ Next.js (App Router) + Node.js + PostgreSQL. Bu depo 1. aşamadır: altyapı, g�
 
 Paket sürümleri depodaki `package-lock.json` ile sabitlenir; Dockerfile `npm ci` kullanır. Paket eklerken ya da güncellerken `npm install` çalıştırın ve güncellenen `package-lock.json` dosyasını da depoya ekleyin.
 
+**E-posta (destek@pesinkaca.com):** SMTP bilgileri yalnız Easypanel ortam değişkenlerinde tutulur: `SMTP_HOST`, `SMTP_PORT` (465 SSL ya da 587 STARTTLS), `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `SMTP_FROM_NAME`, `MUSTERI_EPOSTA_GONDEREN`, isteğe bağlı `MUSTERI_EPOSTA_YANIT`, `SIPARIS_BILDIRIM_EPOSTA`. Alan adına posta sağlayıcısının verdiği MX, SPF (`v=spf1 …`), DKIM ve DMARC (`_dmarc`: `v=DMARC1; p=none; rua=mailto:destek@pesinkaca.com` ile başlanabilir) kayıtları eklenir. Değişkenleri girip yeniden dağıttıktan sonra Yönetim > E-posta sayfasından kayıtlar denetlenir ve deneme e-postası gönderilir.
+
+**Elle ürün kararları:** yönetimde girilen fiyat, stok ve gizleme `products.admin_*` sütunlarında tutulur; tetikleyiciler (`products_ov_*`) eşitlemenin yazdığı değeri `source_*` sütunlarına alır ve geçerli değeri elle girilenle değiştirir. Kaynak fiyatı 0 olan ürün elle "stokta" yapılsa da satılmaz.
+
 ## Güvenlik tasarımı
 
 - **Şifreli veri:** e-posta, ad, telefon, sipariş müşteri bilgileri, ödeme bildirimleri ve doğrulama anahtarları AES-256-GCM ile şifrelenir. Anahtarlar yalnızca ortam değişkenlerindedir. Her şifreli değer sütununa bağlıdır; başka sütuna kopyalanırsa çözülmez. Anahtar değişimi: `DATA_KEYS` başına yeni anahtar eklenir, eskisi sonda kalır.
@@ -41,7 +46,7 @@ Paket sürümleri depodaki `package-lock.json` ile sabitlenir; Dockerfile `npm c
 - **Kaba kuvvet:** IP başına hız sınırı; 5 hatalı parolada hesap 15 dakika kilitlenir.
 - **Enjeksiyon:** tüm sorgular parametreli. Kaynak sitelerden gelen HTML kayıt öncesi temizlenir.
 - **Tarayıcı:** istek başına nonce'lu İçerik Güvenlik Politikası, HSTS, çerçevelenme engeli; durum değiştiren isteklerde kaynak (Origin) denetimi.
-- **Denetim kaydı:** giriş, hatalı giriş, 2FA ve IP kuralı değişiklikleri `audit_log` tablosuna yazılır.
+- **Denetim kaydı:** giriş, hatalı giriş, 2FA, IP kuralı, ürün düzenleme, yönetici parola değişikliği ve deneme e-postası `audit_log` tablosuna yazılır; Yönetim > Güvenlik sayfasında görünür.
 
 Uygulama yalnızca Easypanel'in vekili (Traefik) arkasında çalıştırılmalıdır; istemci adresi vekilin yazdığı `X-Forwarded-For` değerinden okunur. Önünde Cloudflare varsa `TRUSTED_PROXY_HOPS=2` yapın.
 

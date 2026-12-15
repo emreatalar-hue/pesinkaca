@@ -615,3 +615,15 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
 }
 @keyframes pk-mnav-in{from{transform:translateX(-100%)}to{transform:none}}
 @keyframes pk-mnav-fade{from{opacity:0}to{opacity:1}}
+/* Yönetim paneli */
+.pk-admin-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:8px 0 20px}
+.pk-admin-nav{display:flex;flex-wrap:wrap;gap:8px}
+.pk-admin-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0 20px;padding:0;list-style:none}
+.pk-admin-stats > *{background:#fff;border:1px solid var(--pk-line);border-radius:10px;padding:12px 14px;font-size:14px}
+.pk-admin-stats strong{display:block;font-size:22px}
+.pk-table-wrap{overflow-x:auto;margin:8px 0 16px}
+.pk-admin-table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+.pk-admin-table th,.pk-admin-table td{border-bottom:1px solid var(--pk-line);padding:8px 10px;text-align:left;vertical-align:top}
+.pk-admin-table th{font-weight:700;background:#F6F7F3}
+.pk-admin-table code{word-break:break-all}
+@media (max-width:600px){.pk-admin-nav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.pk-admin-nav .pk-chip{white-space:nowrap}}

@@ -375,3 +375,63 @@ ALTER TABLE products ADD COLUMN IF NOT EXISTS updated_at timestamptz;
 UPDATE products SET updated_at = synced_at WHERE updated_at IS NULL;
 ALTER TABLE products ALTER COLUMN updated_at SET DEFAULT now();
 ALTER TABLE products ALTER COLUMN updated_at SET NOT NULL;
+-- Yönetici panelinden ürün düzenleme (2026-12): elle fiyat, stok zorlaması ve sitede gizleme. Eşitleme bunları ezmez:
+-- kaynaktan gelen değer source_price / source_in_stock / hold_pending sütunlarına yazılır, sitede kullanılan price / in_stock /
+-- pending ise yönetici değeri varsa ondan hesaplanır. Tetikleyiciler sütuna özeldir (UPDATE OF): bir sorgu price'ı yazıyorsa
+-- yazılan değer her zaman kaynak değeridir (yönetici sorguları yalnız admin_* sütunlarını yazar). Adlar alfabetik sırayla çalışır:
+-- önce yönetici değeri, sonra fiyat, stok, gizlilik. Yönetici değeri kaldırılınca son kaynak değerine dönülür.
+ALTER TABLE products ADD COLUMN IF NOT EXISTS admin_price numeric(12,2) CHECK (admin_price IS NULL OR admin_price > 0);
+ALTER TABLE products ADD COLUMN IF NOT EXISTS admin_stock boolean;               -- NULL: kaynağa göre
+ALTER TABLE products ADD COLUMN IF NOT EXISTS admin_hidden boolean NOT NULL DEFAULT false;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS admin_changed_at timestamptz;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS source_price numeric(12,2);
+ALTER TABLE products ADD COLUMN IF NOT EXISTS source_in_stock boolean;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS hold_pending boolean;
+-- İlk kurulumda bir kez doldurulur (boşken); tetikleyici sütunlarına dokunmadığı için tetikleyici çalışmaz.
+UPDATE products SET source_price = price WHERE source_price IS NULL;
+UPDATE products SET source_in_stock = in_stock WHERE source_in_stock IS NULL;
+UPDATE products SET hold_pending = pending WHERE hold_pending IS NULL;
+CREATE INDEX IF NOT EXISTS products_admin_changed ON products (admin_changed_at) WHERE admin_price IS NOT NULL OR admin_stock IS NOT NULL OR admin_hidden;
+
+CREATE OR REPLACE FUNCTION products_ov_insert() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  NEW.source_price := NEW.price;
+  NEW.source_in_stock := NEW.in_stock;
+  NEW.hold_pending := NEW.pending;
+  NEW.admin_price := NULL;
+  NEW.admin_stock := NULL;
+  NEW.admin_hidden := false;
+  RETURN NEW;
+END $$;
+CREATE OR REPLACE FUNCTION products_ov_admin() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  NEW.price := COALESCE(NEW.admin_price, NEW.source_price, NEW.price);
+  NEW.in_stock := COALESCE(NEW.admin_stock, NEW.source_in_stock, NEW.in_stock) AND NEW.price > 0;
+  NEW.pending := NEW.admin_hidden OR COALESCE(NEW.hold_pending, NEW.pending);
+  RETURN NEW;
+END $$;
+CREATE OR REPLACE FUNCTION products_ov_price() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  NEW.source_price := NEW.price;
+  IF NEW.admin_price IS NOT NULL THEN NEW.price := NEW.admin_price; END IF;
+  -- Stok zorlaması fiyatı 0 olan ürünü satışa açmaz (fiyat koruması, lib/price-guard.js).
+  IF NEW.admin_stock IS NOT NULL THEN NEW.in_stock := NEW.admin_stock AND NEW.price > 0; END IF;
+  RETURN NEW;
+END $$;
+CREATE OR REPLACE FUNCTION products_ov_stock() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  NEW.source_in_stock := NEW.in_stock;
+  IF NEW.admin_stock IS NOT NULL THEN NEW.in_stock := NEW.admin_stock AND NEW.price > 0; END IF;
+  RETURN NEW;
+END $$;
+CREATE OR REPLACE FUNCTION products_ov_pending() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  NEW.hold_pending := NEW.pending;
+  IF NEW.admin_hidden THEN NEW.pending := true; END IF;
+  RETURN NEW;
+END $$;
+CREATE OR REPLACE TRIGGER products_ov_0_insert BEFORE INSERT ON products FOR EACH ROW EXECUTE FUNCTION products_ov_insert();
+CREATE OR REPLACE TRIGGER products_ov_1_admin BEFORE UPDATE OF admin_price, admin_stock, admin_hidden ON products FOR EACH ROW EXECUTE FUNCTION products_ov_admin();
+CREATE OR REPLACE TRIGGER products_ov_2_price BEFORE UPDATE OF price ON products FOR EACH ROW EXECUTE FUNCTION products_ov_price();
+CREATE OR REPLACE TRIGGER products_ov_3_stock BEFORE UPDATE OF in_stock ON products FOR EACH ROW EXECUTE FUNCTION products_ov_stock();
+CREATE OR REPLACE TRIGGER products_ov_4_pending BEFORE UPDATE OF pending ON products FOR EACH ROW EXECUTE FUNCTION products_ov_pending();

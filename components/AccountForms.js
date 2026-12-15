@@ -84,24 +84,23 @@ export function TwoFactorSettings({ enabled }) {
   );
 }
 
-/** Yönetici paneli: IP izin listesi ve elle eşitleme. */
-export function AdminTools({ rules, myIp, envRules }) {
+/** Yönetici paneli: IP izin listesi. */
+export function AdminIpRules({ rules, myIp, envRules }) {
   const [msg, setMsg] = useState('');
   async function run(action, data) {
     setMsg('Çalışıyor…');
     const r = await post('/api/admin/' + action, data);
-    if (r.ok && action !== 'sync') return window.location.reload();
-    setMsg(r.ok ? 'Eşitleme isteği alındı; bir dakika içinde başlar ve birkaç dakika sürer. Sonucu "Son eşitleme" bölümünde görürsünüz.' : r.error);
+    if (r.ok) return window.location.reload();
+    setMsg(r.error);
   }
   return (
     <div>
       {msg && <p className="pk-error" role="status">{msg}</p>}
-      <h2>IP kısıtlaması</h2>
       <p>Şu an bağlandığınız adres: <code>{myIp || 'bilinmiyor'}</code>. Liste boşsa panele her adresten (parola ve iki adımlı doğrulamayla) girilebilir.</p>
       {envRules.length > 0 && <p>Sunucu ayarından gelen kurallar (buradan silinemez): <code>{envRules.join(', ')}</code></p>}
       <ul>
         {rules.map((r) => (
-          <li key={r.id}><code>{r.rule}</code> {r.note} <button type="button" className="pk-link" onClick={() => run('ip-remove', { id: r.id })}>Sil</button></li>
+          <li key={r.id}><code>{r.rule}</code> {r.note} <button type="button" className="pk-link" onClick={() => run('ip-remove', { id: r.id })}>Sil<span className="pk-sr"> ({r.rule})</span></button></li>
         ))}
       </ul>
       <form className="pk-form pk-inline" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); run('ip-add', { rule: f.get('rule'), note: f.get('note') }); }}>
@@ -109,8 +108,22 @@ export function AdminTools({ rules, myIp, envRules }) {
         <label>Not<input name="note" placeholder="Ofis" maxLength={120} /></label>
         <button>Ekle</button>
       </form>
-      <h2>Eşitleme</h2>
-      <button type="button" className="pk-btn" onClick={() => run('sync')}>Şimdi eşitle</button>
+    </div>
+  );
+}
+
+/** Yönetici paneli: elle eşitleme isteği. */
+export function AdminSyncButton() {
+  const [msg, setMsg] = useState('');
+  async function run() {
+    setMsg('Çalışıyor…');
+    const r = await post('/api/admin/sync');
+    setMsg(r.ok ? 'Eşitleme isteği alındı; bir dakika içinde başlar ve birkaç dakika sürer. Sonucu bu sayfayı yenileyerek görürsünüz.' : r.error);
+  }
+  return (
+    <div>
+      <button type="button" className="pk-btn" onClick={run}>Şimdi eşitle</button>
+      {msg && <p className="pk-note" role="status">{msg}</p>}
     </div>
   );
 }

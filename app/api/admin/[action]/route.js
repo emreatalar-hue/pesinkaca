@@ -9,6 +9,12 @@ import { STATUS, ORDER_NO_RE } from '@/lib/shop-rules.js';
 import { answerQuestion, hideQuestion, markQuoteHandled } from '@/lib/engage.js';
 import { createCoupon, setCouponActive } from '@/lib/coupons.js';
 import { cleanAnswer, validateCouponInput } from '@/lib/engage-rules.js';
+import { validateProductInput, validatePasswordChange } from '@/lib/admin-rules.js';
+import { updateProductAdmin, closeOtherAdminSessions } from '@/lib/admin-data.js';
+import { rateLimit } from '@/lib/security.js';
+import { verifyPassword, passwordProblem, hashPassword } from '@/lib/password.js';
+import { verifySecondFactor, getAccount } from '@/lib/accounts.js';
+import { sendTestMail } from '@/lib/mail-check.js';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -118,6 +124,48 @@ export async function POST(request, { params }) {
     audit('sync_manual', { kind: 'admin', id: st.admin.id, ip: st.ip });
     await query('INSERT INTO sync_requests DEFAULT VALUES');
     return NextResponse.json({ ok: true });
+  }
+
+  // Ürün: elle fiyat, stok zorlaması, sitede gizleme (yalnız admin_* sütunları; eşitleme bunları ezmez).
+  if (action === 'product-update') {
+    const v = validateProductInput(body);
+    if (v.error) return fail(400, v.error);
+    const product = await updateProductAdmin(v.value.id, v.value);
+    if (!product) return fail(404, 'Ürün bulunamadı.');
+    audit('product_admin_update', { kind: 'admin', id: st.admin.id, ip: st.ip, meta: { sku: product.sku, price: v.value.price, stock: v.value.stock, hidden: v.value.hidden } });
+    return NextResponse.json({ ok: true, product });
+  }
+
+  if (action === 'sessions-close-others') {
+    const r = await closeOtherAdminSessions(st.admin.id, st.session.id);
+    audit('admin_sessions_closed', { kind: 'admin', id: st.admin.id, ip: st.ip, meta: { closed: r.rowCount } });
+    return NextResponse.json({ ok: true, closed: r.rowCount });
+  }
+
+  if (action === 'password-change') {
+    if (!(await rateLimit(`admin-password:${st.admin.id}`, 5, 900))) return fail(429, 'Çok fazla deneme yapıldı. 15 dakika sonra tekrar deneyin.');
+    const v = validatePasswordChange(body);
+    if (v.error) return fail(400, v.error);
+    const problem = passwordProblem(v.value.next, { min: 14 });
+    if (problem) return fail(400, problem);
+    const admin = await getAccount('admin', st.admin.id);
+    const ok = admin && (await verifyPassword(v.value.current, admin.password_hash)) && (await verifySecondFactor('admin', admin, v.value.code));
+    if (!ok) {
+      audit('admin_password_change_failed', { kind: 'admin', id: st.admin.id, ip: st.ip });
+      return fail(401, 'Şu anki parola ya da kod hatalı.');
+    }
+    await query('UPDATE admins SET password_hash = $2 WHERE id = $1', [st.admin.id, await hashPassword(v.value.next)]);
+    await closeOtherAdminSessions(st.admin.id, st.session.id);
+    audit('admin_password_changed', { kind: 'admin', id: st.admin.id, ip: st.ip });
+    return NextResponse.json({ ok: true });
+  }
+
+  // Deneme e-postası: SMTP ayarlarını sınamak için girilen adrese kısa bir ileti (saatte en çok 5).
+  if (action === 'mail-test') {
+    if (!(await rateLimit(`mail-test:${st.admin.id}`, 5, 3600))) return fail(429, 'Saatte en çok 5 deneme e-postası gönderilebilir.');
+    const r = await sendTestMail(body.to);
+    audit('mail_test', { kind: 'admin', id: st.admin.id, ip: st.ip, meta: { ok: r.ok } });
+    return r.ok ? NextResponse.json({ ok: true }) : fail(400, r.error);
   }
 
   return fail(404, 'Bulunamadı.');
