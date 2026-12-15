@@ -10,7 +10,9 @@ export const metadata = { title: 'Siparişler · Yönetim', ...ADMIN_META };
 export default async function AdminOrdersPage({ searchParams }) {
   const st = await requireAdminPage();
   const { durum, no } = await searchParams;
-  const search = typeof no === 'string' ? no.trim().slice(0, 20) : '';
+  const raw = typeof no === 'string' ? no.trim().slice(0, 20) : '';
+  const search = /^[A-Z0-9-]{3,20}$/.test(raw.toUpperCase()) ? raw : '';
+  const badSearch = raw && !search;
   const filter = STATUS[durum] ? durum : 'odeme-bekleniyor';
   const orderRows = await adminOrders(durum === 'tumu' ? null : filter, search);
   // Havale dekontları (yalnız özet bilgi; dosya /api/admin/dekont/<id> adresinden açılır).
@@ -34,6 +36,7 @@ export default async function AdminOrdersPage({ searchParams }) {
           <a className={`pk-chip ${durum === 'tumu' ? 'is-on' : ''}`} href="/admin/siparisler?durum=tumu">Tümü</a>
         </nav>
       )}
+      {badSearch && <p className="pk-error" role="status">Sipariş numarası en az 3 karakter olmalı ve yalnız harf, rakam ve tire içermeli.</p>}
       {search && <p><a href="/admin/siparisler">Aramayı temizle</a> · &quot;{search}&quot; ile başlayan siparişler</p>}
       {withReceipt > 0 && <p className="pk-note" role="status"><strong>Dekont yüklenmiş, ödemesi bekleyen {withReceipt} sipariş var.</strong> Banka hesabında ödemeyi doğrulayıp siparişi &quot;Ödeme alındı&quot; olarak işaretleyin.</p>}
       <AdminOrders orders={JSON.parse(JSON.stringify(orders))} />

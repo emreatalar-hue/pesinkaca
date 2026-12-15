@@ -36,7 +36,7 @@ export default async function AdminProductsPage({ searchParams }) {
       <AdminPager base="/admin/urunler" params={f} page={list.page} pages={list.pages} />
       <h2>Kategoriler</h2>
       <table className="pk-specs">
-        <thead><tr><th scope="col">Kategori</th><td>Ürün · sitede satışta · gizli</td></tr></thead>
+        <thead><tr><th scope="col">Kategori</th><th scope="col">Ürün · sitede satışta · gizli</th></tr></thead>
         <tbody>
           {cats.map((c) => (
             <tr key={c.slug}><th scope="row"><a href={`/admin/urunler?kategori=${encodeURIComponent(c.slug)}`}>{c.name}</a></th><td>{c.total} · {c.live} · {c.hidden}</td></tr>

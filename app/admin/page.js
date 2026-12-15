@@ -13,9 +13,9 @@ export const metadata = { title: 'Yönetim paneli', ...ADMIN_META };
 
 export default async function AdminPage({ searchParams }) {
   const sp = await searchParams;
-  // Eski adres: /admin?durum=... → sipariş listesi.
-  if (sp?.durum) redirect(`/admin/siparisler?durum=${encodeURIComponent(String(sp.durum))}`);
   const st = await requireAdminPage();
+  // Eski adres: /admin?durum=... → sipariş listesi (yetki denetiminden sonra).
+  if (sp?.durum) redirect(`/admin/siparisler?durum=${encodeURIComponent(String(sp.durum))}`);
   const oc = Object.fromEntries((await orderCounts()).map((r) => [r.status, r.n]));
   const withReceipt = await pendingWithReceipt().catch(() => 0);
   const counts = await one(`SELECT count(*)::int AS total, count(*) FILTER (WHERE in_stock)::int AS stock,
@@ -36,7 +36,7 @@ export default async function AdminPage({ searchParams }) {
     <div className="pk-wrap">
       <h1>Yönetim paneli</h1>
       <AdminNav active="ozet" admin={st.admin} />
-      {bank.missing && <p className="pk-error" role="alert"><strong>Banka hesabı gösterilemiyor:</strong> BANKA_HESAPLARI ortam değişkeni {bank.reason === 'yok' ? 'tanımlı değil' : 'geçerli hesap içermiyor (biçim ya da IBAN denetim hanesi hatalı)'}. Müşterilere IBAN yerine WhatsApp/telefon uyarısı gösteriliyor. Easypanel'de düzeltin.</p>}
+      {bank.missing && <p className="pk-error" role="alert"><strong>Banka hesabı gösterilemiyor:</strong> BANKA_HESAPLARI ortam değişkeni {bank.reason === 'yok' ? 'tanımlı değil' : 'geçerli hesap içermiyor (biçim ya da IBAN denetim hanesi hatalı)'}. Müşterilere IBAN yerine WhatsApp/telefon uyarısı gösteriliyor. Easypanel'de düzeltin. Biçim: Banka adı|Hesap sahibi|IBAN (birden fazlaysa ";" ile).</p>}
       {!bank.missing && bank.dropped > 0 && <p className="pk-error">BANKA_HESAPLARI içinde {bank.dropped} geçersiz satır atıldı; yalnız geçerli {bank.accounts.length} hesap gösteriliyor.</p>}
       {!sellerLines().complete && <p className="pk-error">Satıcı bilgileri eksik: SATICI_UNVAN, SATICI_ADRES, SATICI_TELEFON, SATICI_EPOSTA ortam değişkenlerini ekleyin.</p>}
       {!mailReady && <p className="pk-error">E-posta gönderimi kapalı: SMTP ayarları ya da gönderen adresi (MUSTERI_EPOSTA_GONDEREN) eksik. Kayıtlar saklanıyor; ayar yapılınca gönderilir. Ayrıntı: <a href="/admin/eposta">E-posta</a>.</p>}

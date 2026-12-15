@@ -406,7 +406,7 @@ END $$;
 CREATE OR REPLACE FUNCTION products_ov_admin() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   NEW.price := COALESCE(NEW.admin_price, NEW.source_price, NEW.price);
-  NEW.in_stock := COALESCE(NEW.admin_stock, NEW.source_in_stock, NEW.in_stock) AND NEW.price > 0;
+  NEW.in_stock := COALESCE(NEW.admin_stock, NEW.source_in_stock, NEW.in_stock) AND NEW.price > 0;  -- elle karar varsa ov_9 yeniden hesaplar
   NEW.pending := NEW.admin_hidden OR COALESCE(NEW.hold_pending, NEW.pending);
   RETURN NEW;
 END $$;
@@ -414,14 +414,11 @@ CREATE OR REPLACE FUNCTION products_ov_price() RETURNS trigger LANGUAGE plpgsql 
 BEGIN
   NEW.source_price := NEW.price;
   IF NEW.admin_price IS NOT NULL THEN NEW.price := NEW.admin_price; END IF;
-  -- Stok zorlaması fiyatı 0 olan ürünü satışa açmaz (fiyat koruması, lib/price-guard.js).
-  IF NEW.admin_stock IS NOT NULL THEN NEW.in_stock := NEW.admin_stock AND NEW.price > 0; END IF;
-  RETURN NEW;
+  RETURN NEW;  -- in_stock'a dokunmaz: aynı komut stoğu da yazıyorsa ov_3 kaynak değerini görmeli
 END $$;
 CREATE OR REPLACE FUNCTION products_ov_stock() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   NEW.source_in_stock := NEW.in_stock;
-  IF NEW.admin_stock IS NOT NULL THEN NEW.in_stock := NEW.admin_stock AND NEW.price > 0; END IF;
   RETURN NEW;
 END $$;
 CREATE OR REPLACE FUNCTION products_ov_pending() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -430,8 +427,20 @@ BEGIN
   IF NEW.admin_hidden THEN NEW.pending := true; END IF;
   RETURN NEW;
 END $$;
+-- Son adım (her güncellemede, ad sırasıyla en sonda): elle fiyat ya da stok kararı olan üründe stok yeniden hesaplanır.
+-- Kaynak fiyatı ya da geçerli fiyatı 0 olan ürün, elle "stokta" yapılsa ve elle fiyat girilse de satışa açılmaz (lib/price-guard.js).
+-- Kaynak sütunlarına dokunmaz. Elle karar yoksa eşitlemenin yazdığı değer olduğu gibi kalır.
+CREATE OR REPLACE FUNCTION products_ov_final() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.admin_stock IS NOT NULL OR NEW.admin_price IS NOT NULL THEN
+    NEW.in_stock := COALESCE(NEW.admin_stock, NEW.source_in_stock, NEW.in_stock)
+      AND NEW.price > 0 AND COALESCE(NEW.source_price, NEW.price) > 0;
+  END IF;
+  RETURN NEW;
+END $$;
 CREATE OR REPLACE TRIGGER products_ov_0_insert BEFORE INSERT ON products FOR EACH ROW EXECUTE FUNCTION products_ov_insert();
 CREATE OR REPLACE TRIGGER products_ov_1_admin BEFORE UPDATE OF admin_price, admin_stock, admin_hidden ON products FOR EACH ROW EXECUTE FUNCTION products_ov_admin();
 CREATE OR REPLACE TRIGGER products_ov_2_price BEFORE UPDATE OF price ON products FOR EACH ROW EXECUTE FUNCTION products_ov_price();
 CREATE OR REPLACE TRIGGER products_ov_3_stock BEFORE UPDATE OF in_stock ON products FOR EACH ROW EXECUTE FUNCTION products_ov_stock();
 CREATE OR REPLACE TRIGGER products_ov_4_pending BEFORE UPDATE OF pending ON products FOR EACH ROW EXECUTE FUNCTION products_ov_pending();
+CREATE OR REPLACE TRIGGER products_ov_9_final BEFORE UPDATE ON products FOR EACH ROW EXECUTE FUNCTION products_ov_final();

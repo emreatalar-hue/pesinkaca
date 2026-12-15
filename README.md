@@ -34,7 +34,7 @@ Paket sürümleri depodaki `package-lock.json` ile sabitlenir; Dockerfile `npm c
 
 **E-posta (destek@pesinkaca.com):** SMTP bilgileri yalnız Easypanel ortam değişkenlerinde tutulur: `SMTP_HOST`, `SMTP_PORT` (465 SSL ya da 587 STARTTLS), `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `SMTP_FROM_NAME`, `MUSTERI_EPOSTA_GONDEREN`, isteğe bağlı `MUSTERI_EPOSTA_YANIT`, `SIPARIS_BILDIRIM_EPOSTA`. Alan adına posta sağlayıcısının verdiği MX, SPF (`v=spf1 …`), DKIM ve DMARC (`_dmarc`: `v=DMARC1; p=none; rua=mailto:destek@pesinkaca.com` ile başlanabilir) kayıtları eklenir. Değişkenleri girip yeniden dağıttıktan sonra Yönetim > E-posta sayfasından kayıtlar denetlenir ve deneme e-postası gönderilir.
 
-**Elle ürün kararları:** yönetimde girilen fiyat, stok ve gizleme `products.admin_*` sütunlarında tutulur; tetikleyiciler (`products_ov_*`) eşitlemenin yazdığı değeri `source_*` sütunlarına alır ve geçerli değeri elle girilenle değiştirir. Kaynak fiyatı 0 olan ürün elle "stokta" yapılsa da satılmaz.
+**Elle ürün kararları:** yönetimde girilen fiyat, stok ve gizleme `products.admin_*` sütunlarında tutulur; tetikleyiciler (`products_ov_*`) eşitlemenin yazdığı değeri `source_*` sütunlarına alır ve geçerli değeri elle girilenle değiştirir. Kaynak fiyatı 0 olan ürün, elle fiyat ve "stokta" girilse de satışa açılmaz (`products_ov_9_final`).
 
 ## Güvenlik tasarımı
 

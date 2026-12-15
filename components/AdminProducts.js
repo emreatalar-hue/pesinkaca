@@ -55,7 +55,7 @@ function Row({ p }) {
           <label className="pk-check"><input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} /> Sitede gizle</label>
           <button disabled={busy}>Kaydet</button>
         </form>
-        <p className="pk-meta">Elle girilen değerler eşitlemede korunur; kaynaktan gelen fiyat ve stok arka planda güncellenmeye devam eder. Alanı boşaltıp &quot;Kaynağa göre&quot; seçerseniz son kaynak değerine döner. Fiyatı 0 olan ürün stok zorlamasıyla da satışa açılmaz.</p>
+        <p className="pk-meta">Elle girilen değerler eşitlemede korunur; kaynaktan gelen fiyat ve stok arka planda güncellenmeye devam eder. Alanı boşaltıp &quot;Kaynağa göre&quot; seçerseniz son kaynak değerine döner. Kaynak fiyatı 0 olan ürün, elle fiyat ve stok girilse de satışa açılmaz.</p>
         {msg && <p className={msg === 'Kaydedildi.' ? 'pk-note' : 'pk-error'} role="status">{msg}</p>}
       </div>
     </details>
