@@ -1,4 +1,4 @@
-// Havale dekontu: yalnız tam yetkili yönetici (izinli IP + 2FA) açar. Görseller sayfada, PDF ve ?indir=1 dosya olarak iner.
+// Havale dekontu: yalnız tam yetkili yönetici açar (IP kuralı varsa izinli adres; ikinci adım yalnız ADMIN_IKI_ADIM açıksa). Görseller sayfada, PDF ve ?indir=1 dosya olarak iner.
 // Yanıt önbelleğe alınmaz, tür koklanmaz ve kum havuzunda (sandbox) açılır; her açılış denetim kaydına yazılır.
 import { NextResponse } from 'next/server';
 import { adminState } from '@/lib/auth.js';

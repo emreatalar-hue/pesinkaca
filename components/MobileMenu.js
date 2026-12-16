@@ -150,6 +150,10 @@ export default function MobileMenu({ depts }) {
               </details>
             );
           })}
+          <ul className="pk-mnav-extra" aria-label="Hesap ve sipariş">
+            <li><a href="/siparis-takip">Sipariş takibi</a></li>
+            <li><a href="/hesap">Hesabım</a></li>
+          </ul>
         </div>
       </div>
     </details>

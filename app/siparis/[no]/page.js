@@ -12,6 +12,7 @@ import { receiptSummary } from '@/lib/receipts.js';
 import { fastLimit, overFastLimit, RECEIPT_MAX_PER_ORDER } from '@/lib/pay-rules.js';
 import Carriers from '@/components/Carriers.js';
 import { carrierLogos } from '@/lib/carrier-logos.js';
+import { orderSteps } from '@/lib/order-steps.js';
 import { carrierName, trackingUrl, handlingSentence, shippingSplit, lineShipLabel, AUTO_SHIP_LABEL } from '@/lib/shipping.js';
 
 export const metadata = { title: 'Siparişiniz', robots: { index: false, follow: false }, referrer: 'no-referrer' };
@@ -35,6 +36,22 @@ const RECEIPT_FLASH = {
 };
 const when = (d) => (d ? new Date(d).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'long', timeStyle: 'short' }) : '');
 
+// Adım çizelgesi: Sipariş alındı → Ödeme alındı → Kargoda → Teslim edildi (iptalde yalnız "İptal edildi").
+function OrderSteps({ status }) {
+  const { cancelled, steps } = orderSteps(status);
+  if (cancelled) return <p className="pk-steps-cancel" role="status"><strong>İptal edildi</strong></p>;
+  return (
+    <ol className="pk-steps" aria-label="Sipariş adımları">
+      {steps.map((st) => (
+        <li key={st.label} className={`is-${st.state}`} aria-current={st.state === 'current' ? 'step' : undefined}>
+          <span className="pk-step-dot" aria-hidden="true">{st.state === 'done' ? '✓' : ''}</span>
+          <span className="pk-step-lbl">{st.label}<span className="pk-sr">{st.state === 'done' ? ' (tamamlandı)' : st.state === 'current' ? ' (şu anki adım)' : ' (bekleniyor)'}</span></span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export default async function OrderPage({ params, searchParams }) {
   const { no } = await params;
   const { k, dekont } = await searchParams;
@@ -55,6 +72,7 @@ export default async function OrderPage({ params, searchParams }) {
   return (
     <div className="pk-wrap pk-mid">
       <h1>{waiting ? 'Siparişiniz alındı' : 'Sipariş durumu'}</h1>
+      <OrderSteps status={o.status} />
       <p className="pk-meta">
         Sipariş no: <strong>{o.orderNo}</strong> · {when(o.createdAt)} · Durum: <strong>{o.statusLabel}</strong>
         {o.carrier && carrierName(o.carrier) ? ` · Kargo: ${carrierName(o.carrier)}` : ''}

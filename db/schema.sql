@@ -444,3 +444,15 @@ CREATE OR REPLACE TRIGGER products_ov_2_price BEFORE UPDATE OF price ON products
 CREATE OR REPLACE TRIGGER products_ov_3_stock BEFORE UPDATE OF in_stock ON products FOR EACH ROW EXECUTE FUNCTION products_ov_stock();
 CREATE OR REPLACE TRIGGER products_ov_4_pending BEFORE UPDATE OF pending ON products FOR EACH ROW EXECUTE FUNCTION products_ov_pending();
 CREATE OR REPLACE TRIGGER products_ov_9_final BEFORE UPDATE ON products FOR EACH ROW EXECUTE FUNCTION products_ov_final();
+
+-- Müşteri "Şifremi unuttum" belirteçleri (2026-12, lib/password-reset.js). Belirtecin kendisi saklanmaz; yalnız SHA-256 özeti.
+-- 30 dakika geçerli, tek kullanımlık (used_at); yeni istek ve başarılı yenileme kullanıcının diğer satırlarını siler.
+-- Not: login_locks artık yöneticide de hesap genelinde sayar (15 dakikada 10 hata → 15 dk; lib/login-lock.js ADMIN_ACCOUNT_RULE).
+CREATE TABLE IF NOT EXISTS password_resets (
+  token_hash text PRIMARY KEY,
+  user_id    uuid NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  expires_at timestamptz NOT NULL,
+  used_at    timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS password_resets_user ON password_resets (user_id);

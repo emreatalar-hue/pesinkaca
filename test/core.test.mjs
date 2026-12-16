@@ -383,7 +383,7 @@ test('sipariş bildirimi ve Bizimhesap', async () => {
   const tOk = orderMailText(x, 'https://pesinkaca.com', bankStatus('Örnek Bankası|Örnek Ltd|TR420001000000000000000001', () => {}));
   assert.match(tOk, /TR42 0001 0000 0000 0000 0000 01/, 'geçerli hesap e-postada listelenir');
   assert.ok(!tOk.includes(BANK_UNAVAILABLE_TEXT));
-  assert.match(t, /Ali Veli/);
+  assert.ok(!/Ali Veli|ali@ornek\.com|5321234567|Örnek Mah/.test(t), 'satıcı bildiriminde müşterinin kişisel verisi yok');
   assert.match(t, /2 adet/);
 });
 
@@ -925,7 +925,7 @@ test('fotoğraf indirme: yönlendirmeler izin listesinden geçer (SSRF)', async 
   }
 });
 
-test('giriş kilidi: müşteri hesabında dağıtık denemeye hesap geneli eşik; yönetici kendi adresinden girer', async () => {
+test('giriş kilidi: müşteri hesabında dağıtık denemeye hesap geneli eşik', async () => {
   const { checkPassword } = await import('../lib/accounts.js');
   const { memoryLockStore, ACCOUNT_RULE } = await import('../lib/login-lock.js');
   const { hashPassword } = await import('../lib/password.js');
@@ -950,9 +950,9 @@ test('giriş kilidi: müşteri hesabında dağıtık denemeye hesap geneli eşik
   t += 61 * 60_000;
   await checkPassword('customer', 'x', 'yanlis', ipOf(40), { find, locks: l2 });
   assert.equal((await checkPassword('customer', 'x', 'Doğru-parola-123', '203.0.113.50', { find, locks: l2 }))?.id, 'c1');
-  // Yönetici: farklı adreslerden 60 hata olsa da kendi adresinden doğru parolayla ikinci adıma geçer.
-  for (let i = 0; i < 60; i++) await login('admin', 'yanlis', ipOf(100 + i));
-  assert.equal((await login('admin', 'Doğru-parola-123', '203.0.113.20'))?.id, 'a1');
+  // Yönetici: hesap geneli kilit ayrıntılı olarak test/guvenlik.test.mjs'de denenir (15 dakikada 10 hata → 15 dk kilit).
+  for (let i = 0; i < 9; i++) await login('admin', 'yanlis', ipOf(100 + i));
+  assert.equal((await login('admin', 'Doğru-parola-123', '203.0.113.20'))?.id, 'a1', '10 hatanın altında yönetici girer');
 });
 
 test('kategori süzgeci: parametreler, bağlantılar ve parametreli SQL', async () => {

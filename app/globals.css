@@ -712,3 +712,28 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
   .pk-readmore-cb:focus-visible~.pk-readmore-btn{outline:3px solid #1A6DFF;outline-offset:2px;border-radius:4px}
 }
 /* === w-urun sonu === */
+/* Güvenlik/hesap: sipariş takibi bağlantısı (başlık, mobil menü) ve sipariş adım çizelgesi */
+.pk-header-in nav a.pk-track-link{font-size:13px;font-weight:600;color:var(--pk-mute);align-self:center}
+.pk-header-in nav a.pk-track-link:hover{color:#0B6B3A}
+@media (max-width:760px){.pk-header-in nav a.pk-track-link{display:none}}
+.pk-mnav-extra{list-style:none;margin:12px 0 0;padding:8px 0 0;border-top:1px solid #E7E9E3}
+.pk-mnav-extra a{display:flex;align-items:center;min-height:46px;padding:0 12px;border-radius:8px;text-decoration:none;color:var(--pk-ink);font-size:15px;font-weight:600}
+.pk-mnav-extra a:hover{background:#F1F2EC}
+.pk-mnav-extra a:focus-visible{outline:3px solid #1A6DFF;outline-offset:-3px}
+.pk-steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:8px 0 16px;padding:0;counter-reset:pk-step}
+.pk-steps li{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:13.5px;color:var(--pk-mute)}
+.pk-steps li::before{content:"";position:absolute;top:13px;left:-50%;width:100%;height:3px;background:var(--pk-line);z-index:0}
+.pk-steps li:first-child::before{display:none}
+.pk-steps li.is-done::before,.pk-steps li.is-current::before{background:#1f5f3a}
+.pk-step-dot{position:relative;z-index:1;width:28px;height:28px;border-radius:50%;border:2px solid #9AA095;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;box-sizing:border-box}
+.pk-steps li.is-done .pk-step-dot{background:#1f5f3a;border-color:#1f5f3a}
+.pk-steps li.is-current .pk-step-dot{border-color:#1f5f3a;box-shadow:inset 0 0 0 5px #fff;background:#1f5f3a}
+.pk-steps li.is-done,.pk-steps li.is-current{color:var(--pk-ink)}
+.pk-steps li.is-current .pk-step-lbl{font-weight:700}
+.pk-steps-cancel{display:inline-block;background:#F3E3DD;color:#7A2409;border-radius:10px;padding:8px 14px;margin:8px 0 16px}
+@media (max-width:600px){
+  .pk-steps{grid-template-columns:none;gap:0}
+  .pk-steps li{flex-direction:row;align-items:center;gap:12px;text-align:left;min-height:40px}
+  .pk-steps li::before{top:-50%;left:13px;width:3px;height:100%}
+}
+@media (forced-colors:active){.pk-step-dot{border-color:CanvasText}.pk-steps li.is-done .pk-step-dot,.pk-steps li.is-current .pk-step-dot{background:Highlight}}

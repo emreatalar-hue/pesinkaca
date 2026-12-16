@@ -102,6 +102,7 @@ export default async function RootLayout({ children }) {
               <button type="submit">Ara</button>
             </form>
             <nav aria-label="Ana menü">
+              <a href="/siparis-takip" className="pk-track-link">Sipariş takibi</a>
               <a href="/hesap" className="pk-acct">
                 <svg className="pk-hdr-ico" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.5-8 5.5V21h16v-1.5c0-3-3.6-5.5-8-5.5Z" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" /></svg>
                 <span className="pk-hdr-lbl">{firstName ? `Merhaba, ${firstName}` : 'Giriş yap'}</span>
@@ -141,6 +142,7 @@ export default async function RootLayout({ children }) {
                 <li><a href="/hakkimizda">Hakkımızda</a></li>
                 <li><a href="/iletisim">İletişim</a></li>
                 <li><a href="/iade-ve-cayma">İade ve cayma</a></li>
+                <li><a href="/siparis-takip">Sipariş takibi</a></li>
               </ul>
               <ul>
                 <li><a href="/on-bilgilendirme">Ön bilgilendirme formu</a></li>

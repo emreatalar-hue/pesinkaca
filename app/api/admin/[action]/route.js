@@ -27,7 +27,7 @@ export async function POST(request, { params }) {
   const { action } = await params;
   if (AUTH_ACTIONS.has(action)) return handleAuth('admin', action, request);
 
-  // Buradan sonrası yalnızca izinli IP'den, ikinci adımı geçmiş yönetici içindir.
+  // Buradan sonrası yalnızca tam yetkili yönetici içindir (IP kuralı varsa izinli adres; ikinci adım yalnız ADMIN_IKI_ADIM açıksa).
   const st = await adminState();
   if (st.state === 'blocked') return new NextResponse('Not Found', { status: 404 });
   if (!sameOrigin(request)) return fail(403, 'Geçersiz istek kaynağı.');
