@@ -327,9 +327,11 @@ export function CheckoutForm({ me, open = true, logos = {} }) {
     setError(r.error || 'Sipariş oluşturulamadı.');
   }
 
+  const submitOff = busy || (q.forCoupon ?? '') !== coupon || !legalCurrent;
   return (
     <div className="pk-checkout">
       <form
+        id="pk-checkout-form"
         className="pk-form"
         onSubmit={submit}
         onInput={(e) => setForm(Object.fromEntries(new FormData(e.currentTarget)))}
@@ -396,7 +398,7 @@ export function CheckoutForm({ me, open = true, logos = {} }) {
         </label>
         <p className="pk-meta">Kişisel verileriniz siparişinizin teslimi ve faturalandırılması için işlenir. Ayrıntılar: <a href="/kvkk" target="_blank">KVKK aydınlatma metni</a>.</p>
         {error && <p className="pk-error" role="alert">{error}</p>}
-        <button disabled={busy || (q.forCoupon ?? '') !== coupon || !legalCurrent}>{busy ? 'Sipariş oluşturuluyor…' : 'Siparişi tamamla'}</button>
+        <button disabled={submitOff}>{busy ? 'Sipariş oluşturuluyor…' : 'Siparişi tamamla'}</button>
       </form>
       <aside className="pk-summary-box">
         <h2>Sipariş özeti</h2>
@@ -418,6 +420,9 @@ export function CheckoutForm({ me, open = true, logos = {} }) {
           {coupon && q.couponError && <p className="pk-error" role="alert">{q.couponError} Kupon uygulanmadı; aşağıdaki toplam indirimsizdir. <button type="button" className="pk-link" onClick={() => { setCoupon(''); setCode(''); }}>Temizle</button></p>}
         </form>
         <Totals q={q} />
+        {/* Özetteki düğme soldaki sipariş formunu gönderir (form özniteliği): eksik alan ya da onay varsa tarayıcı o alana götürür. */}
+        {error && <p className="pk-error pk-summary-error">{error}</p>}
+        <button type="submit" form="pk-checkout-form" className="pk-btn pk-summary-submit" disabled={submitOff}>{busy ? 'Sipariş oluşturuluyor…' : 'Siparişi tamamla'}</button>
         <Carriers logos={logos} />
         <a href="/sepet" className="pk-link">Sepeti düzenle</a>
       </aside>

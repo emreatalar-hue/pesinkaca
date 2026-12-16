@@ -663,3 +663,8 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
   .pk-added-acts{flex:1 1 100%;min-width:0}
   .pk-added-rel ul{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:42%;overflow-x:auto;padding-bottom:4px}
 }
+/* Sipariş özetindeki "Siparişi tamamla" (masaüstü; mobilde özet formun üstünde olduğundan gizli, formun altındaki düğme kullanılır) */
+.pk-summary-box .pk-summary-submit{width:100%;min-height:52px;margin:14px 0 4px;font-size:16px}
+.pk-summary-box .pk-summary-submit:disabled{opacity:.55;cursor:not-allowed}
+.pk-summary-error{font-size:14px;margin:12px 0 0}
+@media (max-width:800px){.pk-summary-box .pk-summary-submit,.pk-summary-error{display:none}}
