@@ -1,9 +1,9 @@
 // Yönetici hesabı oluşturur:  node scripts/create-admin.mjs <kullanıcı adı>
 // Parola komut satırına yazılmaz (kabuk geçmişine düşmesin diye); sorulur ya da ADMIN_PASSWORD ortam değişkeninden okunur.
-import { createInterface } from 'node:readline/promises';
 import { pool } from '../lib/db.js';
 import { createAdmin } from '../lib/accounts.js';
 import { passwordProblem } from '../lib/password.js';
+import { askHidden, closeInput } from './hidden-input.mjs';
 
 const username = process.argv[2];
 if (!username || !/^[a-z0-9._-]{3,40}$/i.test(username)) {
@@ -12,9 +12,21 @@ if (!username || !/^[a-z0-9._-]{3,40}$/i.test(username)) {
 }
 let password = process.env.ADMIN_PASSWORD;
 if (!password) {
-  const rl = createInterface({ input: process.stdin, output: process.stdout });
-  password = await rl.question('Parola (en az 14 karakter): ');
-  rl.close();
+  let again;
+  try {
+    password = await askHidden('Parola (en az 14 karakter, ekranda görünmez): ');
+    again = await askHidden('Parola (tekrar): ');
+  } catch (e) {
+    console.error(`${e.message} Hesap oluşturulmadı.`);
+    await pool().end();
+    process.exit(1);
+  }
+  closeInput();
+  if (password !== again) {
+    console.error('Parolalar aynı değil. Hesap oluşturulmadı.');
+    await pool().end();
+    process.exit(1);
+  }
 }
 const problem = passwordProblem(password, { min: 14 });
 if (problem) {
@@ -22,5 +34,5 @@ if (problem) {
   process.exit(1);
 }
 const id = await createAdmin({ username, password });
-console.log(id ? `Yönetici oluşturuldu: ${username}. İlk girişte iki adımlı doğrulama kurulumu istenecek.` : 'Bu kullanıcı adı zaten var.');
+console.log(id ? `Yönetici oluşturuldu: ${username}. https://pesinkaca.com/admin/giris adresinden girin.` : 'Bu kullanıcı adı zaten var. Parolasını yenilemek için: node scripts/admin-password.mjs ' + username.toLowerCase());
 await pool().end();
