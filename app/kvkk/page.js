@@ -19,11 +19,11 @@ export default function Kvkk() {
       <p>6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) uyarınca, veri sorumlusu sıfatıyla aşağıda bilgileri yer alan şirket tarafından, pesinkaca.com üzerinden elde edilen kişisel verileriniz bu metinde açıklanan şekilde işlenir.</p>
 
       <h2>1. Veri sorumlusu</h2>
-      {complete ? <table className="pk-specs"><tbody>{rows.map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td>{v}</td></tr>)}</tbody></table> : <p className="pk-error">Veri sorumlusu bilgileri güncelleniyor.</p>}
+      {complete ? <table className="pk-specs"><tbody>{rows.map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td>{/^https?:\/\//.test(v) ? <a href={v} target="_blank" rel="noopener noreferrer">{v}</a> : v}</td></tr>)}</tbody></table> : <p className="pk-error">Veri sorumlusu bilgileri güncelleniyor.</p>}
 
       <h2>2. İşlenen kişisel veriler</h2>
       <ul>
-        <li><strong>Kimlik ve iletişim:</strong> ad soyad, telefon, e-posta, teslimat adresi; varsa fatura bilgileri (fatura unvanı, vergi dairesi / numarası ya da T.C. kimlik numarası).</li>
+        <li><strong>Kimlik ve iletişim:</strong> ad soyad, telefon, e-posta, teslimat adresi; kurumsal fatura istediğinizde fatura unvanı, vergi dairesi ve vergi numarası (şahıs işletmelerinde vergi numarası alanına yazılan T.C. kimlik numarası). Bireysel faturada T.C. kimlik numarası istenmez.</li>
         <li><strong>Müşteri işlem:</strong> sipariş içeriği, tutarı, sipariş notu, ödeme eşleştirme bilgisi, sipariş ve kargo durumu; üyelik hâlinde hesap bilgileri.</li>
         <li><strong>İşlem güvenliği:</strong> IP adresi, tarayıcı bilgisi, oturum kayıtları ve giriş denemeleri; yönetici hesaplarında iki adımlı doğrulama kayıtları.</li>
         <li><strong>Talep ve form verileri:</strong> ürün sorusu, stok / fiyat bildirimi ve kurumsal teklif formlarında verdiğiniz bilgiler.</li>
@@ -40,14 +40,14 @@ export default function Kvkk() {
       <h2>5. Toplama yöntemi ve hukuki sebepler</h2>
       <p>Kişisel verileriniz, sitedeki sipariş, üyelik ve iletişim formları ile çerezler aracılığıyla elektronik ortamda, kısmen otomatik yollarla toplanır. Verileriniz KVKK'nın 5. maddesinin 2. fıkrası uyarınca:</p>
       <ul>
-        <li>bir sözleşmenin kurulması veya ifasıyla doğrudan ilgili olması (sipariş, teslimat, üyelik; m. 5/2-c),</li>
+        <li>bir sözleşmenin kurulması veya ifasıyla doğrudan ilgili olması (sipariş, teslimat, üyelik; ürün sorusu, stok / fiyat bildirimi ve kurumsal teklif formlarında talebinizin yanıtlanması; m. 5/2-c),</li>
         <li>veri sorumlusunun hukuki yükümlülüğünü yerine getirebilmesi (faturalandırma, vergi ve tüketici mevzuatı kapsamındaki saklama; m. 5/2-ç),</li>
         <li>temel hak ve özgürlüklerinize zarar vermemek kaydıyla veri sorumlusunun meşru menfaati (işlem güvenliği, kötüye kullanımın önlenmesi; m. 5/2-f)</li>
       </ul>
-      <p>hukuki sebeplerine; ürün sorusu, stok / fiyat bildirimi ve teklif formları ile analiz çerezlerinde ise açık rızanıza (m. 5/1) dayanılarak işlenir.</p>
+      <p>hukuki sebeplerine; analiz çerezlerinde ise açık rızanıza (m. 5/1) dayanılarak işlenir.</p>
 
       <h2>6. Aktarım</h2>
-      <p>Verileriniz yalnızca amaçla sınırlı ve ölçülü olarak şu alıcılarla paylaşılır: siparişinizin teslimi için kargo firmaları ({carriers}); hizmet aldığımız barındırma ve e-posta gönderim hizmeti sağlayıcıları; talep hâlinde ve mevzuat gereği yetkili kamu kurum ve kuruluşları ile yargı mercileri. Verileriniz pazarlama amacıyla üçüncü kişilerle paylaşılmaz.</p>
+      <p>Verileriniz yalnızca amaçla sınırlı ve ölçülü olarak şu alıcılarla paylaşılır: siparişinizin teslimi için kargo firmaları ({carriers}); faturalandırma ve muhasebe kayıtları için muhasebe ve e-fatura hizmet sağlayıcısı (Bizimhesap); hizmet aldığımız barındırma ve e-posta gönderim hizmeti sağlayıcıları; talep hâlinde ve mevzuat gereği yetkili kamu kurum ve kuruluşları ile yargı mercileri. Verileriniz pazarlama amacıyla üçüncü kişilerle paylaşılmaz.</p>
 
       <h2>7. Saklama ve güvenlik</h2>
       <p>Sipariş, iletişim ve form bilgileriniz veritabanında şifrelenmiş olarak saklanır ve ilgili mevzuatta öngörülen süreler boyunca tutulur; süre sonunda silinir, yok edilir ya da anonim hâle getirilir. Bağlantılar HTTPS ile şifrelenir.</p>

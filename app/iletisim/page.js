@@ -42,7 +42,7 @@ export default function ContactPage() {
       </table>
 
       <h2>Şirket bilgileri</h2>
-      {rows.length ? <table className="pk-specs"><tbody>{rows.map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td>{v}</td></tr>)}</tbody></table> : <p className="pk-error">Şirket bilgileri güncelleniyor.</p>}
+      {rows.length ? <table className="pk-specs"><tbody>{rows.map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td>{/^https?:\/\//.test(v) ? <a href={v} target="_blank" rel="noopener noreferrer">{v}</a> : v}</td></tr>)}</tbody></table> : <p className="pk-error">Şirket bilgileri güncelleniyor.</p>}
 
       <h2>Sık sorulan konular</h2>
       <ul>

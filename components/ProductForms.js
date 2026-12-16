@@ -20,13 +20,12 @@ function Honeypot() {
   );
 }
 
-function Consent({ purpose }) {
-  return (
-    <label className="pk-check pk-consent">
-      <input type="checkbox" name="consent" required />
-      <span><a href="/kvkk" target="_blank">KVKK aydınlatma metnini</a> okudum; bilgilerimin {purpose} işlenmesini kabul ediyorum.</span>
-    </label>
-  );
+/**
+ * KVKK bilgilendirmesi (aydınlatma; açık rıza değildir, onay kutusu yoktur). Bu formlardaki veriler talebin yanıtlanması
+ * için KVKK m. 5/2-c'ye dayanılarak işlenir; ayrıntılar /kvkk sayfasındadır.
+ */
+function PrivacyNote() {
+  return <p className="pk-meta pk-privacy-note">Kişisel verileriniz talebinizi yanıtlamak için işlenir. Ayrıntılar: <a href="/kvkk" target="_blank">KVKK aydınlatma metni</a>.</p>;
 }
 
 function useSubmit(url, build) {
@@ -36,7 +35,7 @@ function useSubmit(url, build) {
     const form = e.currentTarget;
     const f = Object.fromEntries(new FormData(form));
     setState({ busy: true, error: '', done: null });
-    const r = await post(url, { ...build(f), website: f.website || '', consent: f.consent === 'on' });
+    const r = await post(url, { ...build(f), website: f.website || '' });
     if (r.ok) {
       form.reset();
       setState({ busy: false, error: '', done: r });
@@ -72,9 +71,9 @@ export function AlertForm({ slug, inStock }) {
       <strong>{label}</strong>
       <Honeypot />
       <label>E-posta<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
-      <Consent purpose={inStock ? 'fiyat düşüşü bildirimi için' : 'stok bildirimi için'} />
       {state.error && <p className="pk-error" role="alert">{state.error}</p>}
       <button disabled={state.busy}>{state.busy ? 'Kaydediliyor…' : 'Haber ver'}</button>
+      <PrivacyNote />
     </form>
   );
 }
@@ -92,9 +91,9 @@ export function QuestionForm({ slug }) {
       <label>Görünecek adınız (isteğe bağlı)<input name="name" maxLength={40} autoComplete="given-name" placeholder="ör. Ayşe K." /></label>
       <label>E-posta (yayınlanmaz, yalnızca cevabı bildirmek için)<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
       <label>Sorunuz<textarea name="question" required minLength={10} maxLength={500} rows={4} /></label>
-      <Consent purpose="sorumun cevaplanması ve cevabın bana e-postayla bildirilmesi için" />
       {state.error && <p className="pk-error" role="alert">{state.error}</p>}
       <button disabled={state.busy}>{state.busy ? 'Gönderiliyor…' : 'Soruyu gönder'}</button>
+      <PrivacyNote />
     </form>
   );
 }
@@ -114,9 +113,9 @@ export function QuoteRequestForm({ slug }) {
       <label>E-posta<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
       <label>Adet<input name="quantity" type="number" inputMode="numeric" required min={1} max={100000} step={1} defaultValue={1} /></label>
       <label>Not (isteğe bağlı)<textarea name="note" maxLength={1000} rows={4} placeholder="Teslim yeri, istenen tarih, fatura bilgisi vb." /></label>
-      <Consent purpose="teklif hazırlanması ve benimle iletişime geçilmesi için" />
       {state.error && <p className="pk-error" role="alert">{state.error}</p>}
       <button disabled={state.busy}>{state.busy ? 'Gönderiliyor…' : 'Teklif iste'}</button>
+      <PrivacyNote />
     </form>
   );
 }

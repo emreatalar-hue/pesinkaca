@@ -32,3 +32,4 @@ Bu depodaki her iş aşağıdaki zincirle yapılır. Ana oturum **şef ajandır*
 Her ajan sıfırdan başlar: ona bu dosyadaki site kurallarını ve görevi eksiksiz ama öz ver. Kontrol aşaması hiçbir zaman atlanmaz.
 <!-- EKIP-MODU:BITIS -->
 - Otomotiv yedek parçaları (source='kbk', lib/shipping.js AUTO_SOURCES) tek gönderi sayılır: bu satırların toplamı 1.500 TL altıysa sepete bir kez `KARGO_UCRETI_OTOMOTIV` (varsayılan `KARGO_UCRETI`) eklenir, 1.500 TL ve üzeriyse ücretsizdir. Diğer ürünlerde satır başı kural aynen geçerlidir.
+- Cayma hâlinde geri ödeme (Emre'nin kararı, 2026-12-16; Mesafeli Sözleşmeler Yönetmeliği m. 12): satıcı, cayma bildiriminin ulaştığı tarihten itibaren 14 gün içinde malın teslim masrafları (ödenen kargo ücreti) dahil tahsil edilen tüm ödemeleri iade eder; kısmi caymada iade edilen ürünlere düşen kargo ücreti de iade edilir. İade kargo ücreti alıcıdan alınmaz. Metinler: `lib/legal-docs.js` (`refundRule`) ve `app/iade-ve-cayma/page.js`.

@@ -477,7 +477,7 @@ test('ürün sorusu, bildirim ve teklif formları', async () => {
   assert.match(validateQuestion({ ...q, question: 'kısa' }).error, /en az 10/);
   assert.match(validateQuestion({ ...q, question: 'x'.repeat(501) }).error, /en fazla 500/);
   assert.match(validateQuestion({ ...q, email: 'yok' }).error, /e-posta/);
-  assert.match(validateQuestion({ ...q, consent: 'on' }).error, /KVKK/);
+  assert.equal(validateQuestion({ ...q, consent: undefined }).error, undefined, 'aydınlatma onay kutusu yok: consent istenmez');
   assert.match(validateQuestion({ ...q, slug: '../x' }).error, /Ürün/);
   assert.match(validateQuestion({ ...q, question: 'Ucuzunu www.ornek.com adresinde buldum' }).error, /web adresi/);
   assert.equal(validateQuestion({ ...q, name: 'x'.repeat(80) }).value.name.length, 40);
@@ -486,7 +486,7 @@ test('ürün sorusu, bildirim ve teklif formları', async () => {
   assert.equal(cleanAnswer('Evet, 2 yıl garantilidir.').value, 'Evet, 2 yıl garantilidir.');
 
   assert.equal(validateAlert({ slug: 'a', email: 'a@b.co', consent: true }).value.email, 'a@b.co');
-  assert.match(validateAlert({ slug: 'a', email: 'a@b.co' }).error, /KVKK/);
+  assert.equal(validateAlert({ slug: 'a', email: 'a@b.co' }).error, undefined, 'consent istenmez');
   assert.equal(alertKindFor(false), 'stok');
   assert.equal(alertKindFor(true), 'fiyat');
   assert.equal(priceDropped(990, 1000), true, 'tam %1 düşüş');
@@ -591,7 +591,8 @@ test('soru, bildirim ve teklif e-posta metinleri', async () => {
   assert.match(questionAnsweredMail(q, 'https://x.co').text, /60 dakika\./);
   const a = alertMail({ kind: 'fiyat', name: 'Vapor', slug: 'v', price: '9900', price_at: '10000' }, 'TOKEN_abc', 'https://x.co');
   assert.match(a.subject, /Fiyatı düştü/);
-  assert.match(a.text, /10\.000 TL iken 9\.900 TL/);
+  assert.match(a.text, /Güncel fiyat: 9\.900 TL/);
+  assert.doesNotMatch(a.text, /10\.000 TL/, 'eski fiyat gösterilmez');
   assert.match(a.text, /https:\/\/x\.co\/bildirim\/iptal\?t=TOKEN_abc/);
   assert.match(alertMail({ kind: 'stok', name: 'Vapor', slug: 'v', price: '9900', price_at: '9900' }, 't', 'https://x.co').subject, /Stoğa geldi/);
   const r = quoteRequestMail({ created_at: '2026-12-10T10:00:00Z', product_name: null, quantity: 3 }, { company: 'Firma', name: 'Ali', phone: '05321234567', email: 'a@b.co', note: '' }, 'https://x.co');

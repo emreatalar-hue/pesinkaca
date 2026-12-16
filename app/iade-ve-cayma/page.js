@@ -2,11 +2,11 @@ import { sellerInfo } from '@/lib/shop.js';
 import { PAY_DAYS } from '@/lib/shop-rules.js';
 import { telHref, waHref } from '@/lib/contact.js';
 import { PrintButton } from '@/components/PrintButton.js';
-import { MAX_DELIVERY_DAYS, REFUND_DAYS, RETURN_SEND_DAYS, SHIP_WITHIN, WITHDRAWAL_DAYS } from '@/lib/policy.js';
+import { MAX_DELIVERY_DAYS, REFUND_DAYS, RETURN_SEND_DAYS, SHIP_WITHIN, WITHDRAWAL_DAYS, WITHDRAWAL_EXCEPTIONS } from '@/lib/policy.js';
 
 export const metadata = {
   title: 'İade ve cayma hakkı',
-  description: '14 gün içinde gerekçe göstermeden cayma hakkı, ücretsiz iade kargosu, 14 gün içinde IBAN\'a geri ödeme ve yazdırılabilir cayma formu.',
+  description: '14 gün içinde gerekçe göstermeden cayma hakkı, ücretsiz iade kargosu, ödenen kargo ücreti dahil 14 gün içinde IBAN\'a geri ödeme ve yazdırılabilir cayma formu.',
   alternates: { canonical: '/iade-ve-cayma' },
 };
 export const dynamic = 'force-dynamic';
@@ -34,11 +34,11 @@ export default function ReturnsPage() {
       <ul className="pk-keypoints">
         <li><strong>{WITHDRAWAL_DAYS} gün</strong> içinde gerekçe göstermeden cayabilirsiniz.</li>
         <li><strong>Ücretsiz iade:</strong> iade kargo ücreti sizden alınmaz.</li>
-        <li><strong>{REFUND_DAYS} gün içinde geri ödeme:</strong> bildiriminiz bize ulaştıktan sonra, bildirdiğiniz IBAN'a.</li>
+        <li><strong>{REFUND_DAYS} gün içinde geri ödeme:</strong> ödediğiniz kargo ücreti dahil, bildiriminiz bize ulaştıktan sonra bildirdiğiniz IBAN'a.</li>
       </ul>
 
       <h2 id="cayma-hakki">Cayma hakkı</h2>
-      <p>6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği uyarınca, ürünü teslim aldığınız tarihten itibaren <strong>{WITHDRAWAL_DAYS} gün</strong> içinde herhangi bir gerekçe göstermeden ve cezai şart ödemeden sözleşmeden cayabilirsiniz. Cayma hakkını, siparişin verildiği andan ürünün teslimine kadar olan sürede de kullanabilirsiniz.</p>
+      <p>6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği uyarınca, ürünü teslim aldığınız tarihten itibaren <strong>{WITHDRAWAL_DAYS} gün</strong> içinde herhangi bir gerekçe göstermeden ve cezai şart ödemeden sözleşmeden cayabilirsiniz. Cayma hakkını, siparişin verildiği andan ürünün teslimine kadar olan sürede de kullanabilirsiniz. Siparişinizdeki ürünler ayrı ayrı teslim edilirse cayma süresi son ürünün, birden fazla parçadan oluşan üründe ise son parçanın teslim alındığı tarihten itibaren başlar.</p>
       <p>Siparişler, ödemeniz hesabımıza geçtikten sonra {SHIP_WITHIN} içinde kargoya verilir; teslimat her hâlükârda siparişin bize ulaştığı tarihten itibaren {MAX_DELIVERY_DAYS} günü aşmaz. Henüz ödemesini yapmadığınız bir siparişten vazgeçtiyseniz ödeme yapmamanız yeterlidir: {PAY_DAYS} gün içinde ödemesi yapılmayan siparişler iptal edilebilir. Dilerseniz bize yazarak hemen iptal ettirebilirsiniz.</p>
 
       <h2 id="nasil">Cayma hakkı nasıl kullanılır?</h2>
@@ -53,7 +53,7 @@ export default function ReturnsPage() {
           <strong>Paketleyin.</strong> Ürünü varsa aksesuarları, kullanım kılavuzu ve garanti belgesiyle birlikte, taşıma sırasında zarar görmeyecek şekilde (mümkünse kendi kutusunda) paketleyin. Pakete sipariş numaranızı yazmanız işlemi hızlandırır.
         </li>
         <li>
-          <strong>Geri ödeme.</strong> Cayma bildiriminizin bize ulaştığı tarihten itibaren <strong>{REFUND_DAYS} gün</strong> içinde, iade ettiğiniz ürünlerin bedelini bildirdiğiniz banka hesabına (IBAN) havale / EFT ile iade ederiz. Ödemeler yalnızca havale / EFT ile alındığı için geri ödeme de banka hesabına yapılır; IBAN'ın alıcı adına olması işlemi kolaylaştırır.
+          <strong>Geri ödeme.</strong> Cayma bildiriminizin bize ulaştığı tarihten itibaren <strong>{REFUND_DAYS} gün</strong> içinde, ürünün size teslim masrafları (ödediğiniz kargo ücreti) dahil olmak üzere bizden yaptığınız tüm ödemeleri bildirdiğiniz banka hesabına (IBAN) havale / EFT ile iade ederiz. Siparişteki ürünlerin yalnız bir kısmını iade ederseniz, iade ettiğiniz ürünlerin bedeli ile bu ürünlere düşen kargo ücreti iade edilir. Ödemeler yalnızca havale / EFT ile alındığı için geri ödeme de banka hesabına yapılır; IBAN'ın alıcı adına olması işlemi kolaylaştırır.
         </li>
       </ol>
       <p>Cayma süresi içinde ürünü işleyişine, teknik özelliklerine ve kullanım talimatlarına uygun şekilde kullanmanız hâlinde meydana gelen değişiklik ve bozulmalardan sorumlu değilsiniz. Ürünün bu kapsamın dışında kullanılmasından doğan değer kaybı için mevzuat hükümleri uygulanır.</p>
@@ -61,10 +61,7 @@ export default function ReturnsPage() {
       <h2 id="istisnalar">Cayma hakkının kullanılamadığı durumlar</h2>
       <p>Mesafeli Sözleşmeler Yönetmeliği'nin 15. maddesinde sayılan istisnalar saklıdır. Sitemizdeki ürünler açısından öne çıkanlar şunlardır:</p>
       <ul>
-        <li>Alıcının istekleri veya kişisel ihtiyaçları doğrultusunda hazırlanan ürünler (ör. siparişe özel ölçü ya da donanımla üretilen makine ve tesisler).</li>
-        <li>Tesliminden sonra ambalaj, bant, mühür, paket gibi koruyucu unsurları açılmış olan ve iadesi sağlık ve hijyen açısından uygun olmayan ürünler.</li>
-        <li>Tesliminden sonra başka ürünlerle karışan ve doğası gereği ayrıştırılması mümkün olmayan ürünler.</li>
-        <li>Tesliminden sonra koruyucu unsurları (ambalaj, bant, mühür, paket) açılmış bilgisayar sarf malzemeleri (ör. toner, kartuş) ile maddi ortamda sunulan dijital içerik ve yazılımlar.</li>
+        {WITHDRAWAL_EXCEPTIONS.map((x) => <li key={x}>{x}</li>)}
       </ul>
       <p>Bir ürünün istisna kapsamında olup olmadığından emin değilseniz siparişten önce bize sorun.</p>
 

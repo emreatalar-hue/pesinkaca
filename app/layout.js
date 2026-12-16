@@ -130,6 +130,8 @@ export default async function RootLayout({ children }) {
                   {seller.email && <a href={`mailto:${seller.email}`}>{seller.email}</a>}
                 </span>
                 {seller.taxOffice && seller.taxNo && <span>{seller.taxOffice} V.D. · {seller.taxNo}</span>}
+                {(seller.mersis || seller.kep) && <span>{[seller.mersis && `MERSİS ${seller.mersis}`, seller.kep && `KEP ${seller.kep}`].filter(Boolean).join(' · ')}</span>}
+                {seller.chamber && <span>Meslek odası: {seller.chamberUrl ? <a href={seller.chamberUrl} target="_blank" rel="noopener noreferrer">{seller.chamber}</a> : seller.chamber}</span>}
               </address>
             )}
             <nav className="pk-footlinks" aria-label="Kurumsal bilgiler">
