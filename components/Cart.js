@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { priceText } from '@/lib/format.js';
 import SafeImg from './SafeImg.js';
 import Carriers from './Carriers.js';
+import { showAdded } from './AddedDialog.js';
 import { priceNote, feeText, thresholdText, AUTO_SHIP_LABEL } from '@/lib/shipping.js';
 
 // Sepet tarayıcıda (localStorage) yalnızca ürün kodu ve adet olarak tutulur; fiyat ve stok her seferinde sunucudan alınır.
@@ -137,7 +138,8 @@ export function CartLink() {
   );
 }
 
-export function AddToCart({ sku, inStock }) {
+/** info verilirse (ad, fotoğraf, fiyat, öneriler) eklemeden sonra "Ürün sepetinizde" penceresi açılır (components/AddedDialog.js). */
+export function AddToCart({ sku, inStock, info = null }) {
   const { add } = useCart();
   const [qty, setQty] = useState(1);
   const [done, setDone] = useState(false);
@@ -156,6 +158,7 @@ export function AddToCart({ sku, inStock }) {
         onClick={() => {
           add(sku, qty);
           setDone(true);
+          if (info) showAdded({ ...info, qty });
         }}
       >
         Sepete ekle

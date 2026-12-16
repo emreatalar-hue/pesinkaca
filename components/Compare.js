@@ -209,7 +209,7 @@ export function CompareView() {
             ))}
             <tr className="pk-cmp-buy">
               <th scope="row"><span className="pk-sr">Sepete ekle</span></th>
-              {products.map((p) => <td key={p.slug}><AddToCart sku={p.sku} inStock={p.inStock} /></td>)}
+              {products.map((p) => <td key={p.slug}><AddToCart sku={p.sku} inStock={p.inStock} info={{ name: p.name, thumb: p.thumb || '', price: Number(p.price) || 0, note: priceNote(p.price, { auto: p.auto === true }) }} /></td>)}
             </tr>
           </tbody>
         </table>

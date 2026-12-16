@@ -4,6 +4,7 @@ import { currentCustomer } from '@/lib/auth.js';
 import { CartLink } from '@/components/Cart.js';
 import { CompareTray } from '@/components/Compare.js';
 import CookieConsent, { CookieSettingsLink } from '@/components/CookieConsent.js';
+import AddedDialog from '@/components/AddedDialog.js';
 import DeptMenu from '@/components/DeptMenu.js';
 import MobileMenu from '@/components/MobileMenu.js';
 import { toDepartments } from '@/lib/departments.js';
@@ -148,6 +149,7 @@ export default async function RootLayout({ children }) {
           </div>
         </footer>
         <CompareTray />
+        <AddedDialog />
         <CookieConsent />
       </body>
     </html>

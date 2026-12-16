@@ -79,6 +79,14 @@ export default async function ProductPage({ params }) {
     ].map((x, i) => ({ '@type': 'ListItem', position: i + 1, ...x })),
   };
   const price = Number(p.price);
+  // Sepete ekleme penceresi: ürünün kısa bilgisi ve aynı kategoriden stokta, fiyatlı en çok 4 öneri.
+  const addedInfo = {
+    name: p.name,
+    thumb: p.thumb || p.images?.[0]?.url || '',
+    price,
+    note: priceNote(price, { auto: isAutoPart(p) }),
+    related: related.filter((r) => r.inStock && Number(r.price) > 0).slice(0, 4).map((r) => ({ slug: r.slug, name: r.name, thumb: r.thumb || '', price: Number(r.price) })),
+  };
   // Birim fiyatı eşiğin (1.500 TL) altındaysa kargo ayrıca alınır (her ürün için bir kez); üzerindeyse ücretsizdir.
   // Otomotiv parçalarında (isAutoPart) "sepete tek kargo": sepetteki otomotiv parçalarının toplamı eşiğin altındaysa bir kez ücret.
   const auto = isAutoPart(p);
@@ -111,7 +119,7 @@ export default async function ProductPage({ params }) {
                 ? `KDV dahil, kargo hariç. Sepete tek kargo: ${thresholdText()} altı otomotiv siparişlerine sepette bir kez ${autoFeeText()} kargo eklenir; otomotiv parçalarınızın toplamı ${thresholdText()} ve üzerindeyse kargo ücretsizdir.`
                 : `KDV dahil, kargo hariç: sepette bu ürün için ${feeText()} kargo ücreti eklenir.`)
               : 'Kargo ve KDV dahil, ödemede ek ücret çıkmaz.'}</p>
-            <AddToCart sku={p.sku} inStock={p.in_stock} />
+            <AddToCart sku={p.sku} inStock={p.in_stock} info={addedInfo} />
             </> : <p className="pk-pb-sub"><strong>Stokta yok</strong> / fiyat bilgisi için bize ulaşın.</p>}
             <ul className="pk-pb-trust">
               {priced && (shipExtra ? (auto ? (
@@ -164,7 +172,7 @@ export default async function ProductPage({ params }) {
           )}
         </div>
       </div>
-      <StickyBuy sku={p.sku} inStock={p.in_stock && priced} price={priceText(price)} note={priceNote(price, { auto })} />
+      <StickyBuy sku={p.sku} inStock={p.in_stock && priced} price={priceText(price)} note={priceNote(price, { auto })} info={addedInfo} />
       <section className="pk-desc">
         <h2>Açıklama</h2>
         <div className="pk-prose" dangerouslySetInnerHTML={{ __html: p.description_html }} />
