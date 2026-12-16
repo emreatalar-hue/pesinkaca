@@ -18,6 +18,9 @@ import { isShippingExtra, isAutoShippingExtra, isAutoPart, feeText, autoFeeText,
 import Carriers from '@/components/Carriers.js';
 import { carrierLogos } from '@/lib/carrier-logos.js';
 import { productTitle, productJsonLd, isPriced } from '@/lib/seo.js';
+import { warrantyLine } from '@/lib/warranty.js';
+import { shipBySentence } from '@/lib/ship-date.js';
+import SafePay from '@/components/SafePay.js';
 
 export const dynamic = 'force-dynamic';
 const labels = Object.fromEntries(groups.map((g) => [g.slug, g.name]));
@@ -93,6 +96,10 @@ export default async function ProductPage({ params }) {
   const shipExtra = auto ? isAutoShippingExtra(price) : isShippingExtra(price);
   // Fiyatı 0 / geçersiz ürün satılmaz: JSON-LD'de fiyat yazılmaz, sayfada fiyat yerine iletişim notu gösterilir.
   const priced = isPriced(p.price);
+  // Garanti satırı: Kadıoğlu/Kadmec/Nutmec ve KBK ürünlerinde "Üretici", diğerlerinde "Resmi dağıtıcı" (lib/warranty.js).
+  const warranty = warrantyLine(p);
+  // Stoktaki ürünlerde tahmini kargoya veriliş tarihi (iş günü; hafta sonu ve resmi tatiller atlanır). Teslim tarihi değildir.
+  const shipBy = p.in_stock && priced ? shipBySentence() : null;
   const jsonLd = productJsonLd(p, base, plain(p.short_html) || plain(p.description_html).slice(0, 500));
   return (
     <div className="pk-wrap pk-product">
@@ -120,6 +127,8 @@ export default async function ProductPage({ params }) {
                 : `KDV dahil, kargo hariç: sepette bu ürün için ${feeText()} kargo ücreti eklenir.`)
               : 'Kargo ve KDV dahil, ödemede ek ücret çıkmaz.'}</p>
             <AddToCart sku={p.sku} inStock={p.in_stock} info={addedInfo} />
+            {shipBy && <p className="pk-shipby">{shipBy.lead} <strong>{shipBy.date}</strong> {shipBy.tail}</p>}
+            <SafePay seller={seller} compact />
             </> : <p className="pk-pb-sub"><strong>Stokta yok</strong> / fiyat bilgisi için bize ulaşın.</p>}
             <ul className="pk-pb-trust">
               {priced && (shipExtra ? (auto ? (
@@ -131,7 +140,7 @@ export default async function ProductPage({ params }) {
                 <li><Icon d={ICONS.truck} /><span><strong>Ücretsiz kargo,</strong> KDV ve kargo ücreti dahil</span></li>
               ))}
               <li><Icon d={ICONS.bank} /><span><strong>Sadece EFT / havale ile,</strong> tek çekim / taksit yok!</span></li>
-              <li><Icon d={ICONS.shield} /><span><strong>Resmi dağıtıcı</strong> garantili ürünler.</span></li>
+              <li><Icon d={ICONS.shield} /><span><strong>{warranty.strong}</strong> {warranty.rest}</span></li>
             </ul>
             <Carriers logos={carrierLogos()} className="pk-carriers-pb" />
             {priced && <p className="pk-meta">{handlingText()} içinde kargoya verilir.</p>}

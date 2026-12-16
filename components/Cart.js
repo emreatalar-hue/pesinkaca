@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { priceText } from '@/lib/format.js';
 import SafeImg from './SafeImg.js';
 import Carriers from './Carriers.js';
+import SafePay from './SafePay.js';
 import { showAdded } from './AddedDialog.js';
 import { priceNote, feeText, thresholdText, AUTO_SHIP_LABEL } from '@/lib/shipping.js';
 
@@ -233,7 +234,7 @@ export function CartView({ updated = false, logos = {} }) {
 
 const CITIES = ['Adana','Adıyaman','Afyonkarahisar','Ağrı','Aksaray','Amasya','Ankara','Antalya','Ardahan','Artvin','Aydın','Balıkesir','Bartın','Batman','Bayburt','Bilecik','Bingöl','Bitlis','Bolu','Burdur','Bursa','Çanakkale','Çankırı','Çorum','Denizli','Diyarbakır','Düzce','Edirne','Elazığ','Erzincan','Erzurum','Eskişehir','Gaziantep','Giresun','Gümüşhane','Hakkari','Hatay','Iğdır','Isparta','İstanbul','İzmir','Kahramanmaraş','Karabük','Karaman','Kars','Kastamonu','Kayseri','Kilis','Kırıkkale','Kırklareli','Kırşehir','Kocaeli','Konya','Kütahya','Malatya','Manisa','Mardin','Mersin','Muğla','Muş','Nevşehir','Niğde','Ordu','Osmaniye','Rize','Sakarya','Samsun','Şanlıurfa','Siirt','Sinop','Şırnak','Sivas','Tekirdağ','Tokat','Trabzon','Tunceli','Uşak','Van','Yalova','Yozgat','Zonguldak'];
 
-export function CheckoutForm({ me, open = true, logos = {} }) {
+export function CheckoutForm({ me, open = true, logos = {}, seller }) {
   const { items, ready } = useCart();
   const [coupon, setCoupon] = useState(''); // sunucuya gönderilen kod; indirimi sunucu hesaplar
   const [code, setCode] = useState('');
@@ -366,6 +367,7 @@ export function CheckoutForm({ me, open = true, logos = {} }) {
 
         <h2>Ödeme</h2>
         <p className="pk-paynote"><strong>Havale / EFT.</strong> Siparişiniz oluşunca banka hesap bilgilerimiz ve sipariş numaranız gösterilir. Ödemeyi yaparken açıklamaya sipariş numarasını yazmanız yeterlidir.</p>
+        <SafePay seller={seller || undefined} />
         <ol className="pk-steps" aria-label="Havale ile sipariş nasıl tamamlanır">
           <li><strong>Siparişi oluşturun.</strong> Sipariş numaranız ve şirket banka hesaplarımız gösterilir.</li>
           <li><strong>Havale / EFT yapın.</strong> Açıklamaya sipariş numaranızı yazın.</li>

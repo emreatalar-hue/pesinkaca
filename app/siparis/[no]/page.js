@@ -6,6 +6,7 @@ import { currentCustomer } from '@/lib/auth.js';
 import { priceText } from '@/lib/format.js';
 import { CopyButton } from '@/components/CopyButton.js';
 import BankAccounts from '@/components/BankAccounts.js';
+import SafePay from '@/components/SafePay.js';
 import ReceiptUpload from '@/components/ReceiptUpload.js';
 import { receiptSummary } from '@/lib/receipts.js';
 import { fastLimit, overFastLimit, RECEIPT_MAX_PER_ORDER } from '@/lib/pay-rules.js';
@@ -75,6 +76,7 @@ export default async function OrderPage({ params, searchParams }) {
             <CopyButton text={o.orderNo} label="Sipariş numarasını kopyala" done="Sipariş no kopyalandı" />
           </div>
           {banks.length ? <BankAccounts accounts={banks} /> : <p className="pk-error" role="alert">{BANK_UNAVAILABLE_TEXT}</p>}
+          <SafePay seller={sellerInfo()} />
           <p className="pk-amount">Gönderilecek tutar: <strong>{priceText(o.total)}</strong> <CopyButton text={Number(o.total).toFixed(2).replace('.', ',')} label="Tutarı kopyala" done="Tutar kopyalandı" /></p>
           <ul className="pk-paynotes" aria-label="Havale süreleri">
             <li><strong>Aynı bankadan:</strong> anında hesabımıza geçer.</li>

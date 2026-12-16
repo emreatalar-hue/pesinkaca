@@ -668,3 +668,47 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
 .pk-summary-box .pk-summary-submit:disabled{opacity:.55;cursor:not-allowed}
 .pk-summary-error{font-size:14px;margin:12px 0 0}
 @media (max-width:800px){.pk-summary-box .pk-summary-submit,.pk-summary-error{display:none}}
+/* === w-urun: güvenli havale, kargoya veriliş tarihi, mobil ana sayfa ilk ekranı, kategori yazısı "Devamını oku" === */
+.pk-safepay{display:flex;gap:10px;align-items:flex-start;background:#F1F7F2;border:1px solid #CFE3D5;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:14px;line-height:1.5;color:var(--pk-ink)}
+.pk-safepay-ico{flex:0 0 auto;color:#0B5A31;margin-top:1px}
+.pk-safepay-h{margin:0}
+.pk-safepay ul{margin:4px 0 0;padding-left:18px}
+.pk-safepay li+li{margin-top:2px}
+.pk-safepay a{font-weight:700;white-space:nowrap}
+.pk-safepay.is-compact{margin:0;padding:10px 12px;font-size:13px;color:var(--pk-mute)}
+.pk-safepay.is-compact strong{color:var(--pk-ink)}
+.pk-safepay.is-compact .pk-safepay-ico{width:18px;height:18px}
+.pk-shipby{margin:0;font-size:14px;color:var(--pk-ink)}
+.pk-hero-short,.pk-homecats,.pk-readmore-cb,.pk-readmore-btn{display:none}
+.pk-readmore{position:relative}
+@media (max-width:760px){
+  /* Ana sayfa: kısa açılış, ince istatistik şeridi ve yatay kaydırılan kategori kısayolları; ürünler ilk ekrana yaklaşır. */
+  .pk-hero-home{padding-top:14px;padding-bottom:0;gap:8px}
+  .pk-hero-home h1{font-size:20px;margin:0 0 2px}
+  .pk-hero-home .pk-hero-long{display:none}
+  .pk-hero-home .pk-hero-short{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pk-hero-home .pk-stats{width:100%;display:flex;flex-wrap:nowrap;gap:0;overflow-x:auto;scrollbar-width:none;padding:6px 0;border-top:1px solid var(--pk-line);border-bottom:1px solid var(--pk-line)}
+  .pk-hero-home .pk-stats::-webkit-scrollbar{display:none}
+  .pk-hero-home .pk-stats li{display:flex;align-items:baseline;gap:4px;flex:0 0 auto;white-space:nowrap;background:none;border:0;border-radius:0;padding:0 8px;grid-column:auto}
+  .pk-hero-home .pk-stats li:first-child{padding-left:0}
+  .pk-hero-home .pk-stats li+li{border-left:1px solid var(--pk-line)}
+  .pk-hero-home .pk-stats strong{font-size:13px;line-height:1.4;letter-spacing:0}
+  .pk-hero-home .pk-stats span{font-size:12px}
+  .pk-hero-home .pk-stat-more{display:none}
+  .pk-homecats{display:block;padding-top:10px;padding-bottom:2px}
+  .pk-homecats ul{list-style:none;margin:0 -16px;padding:0 16px 4px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+  .pk-homecats ul::-webkit-scrollbar{display:none}
+  .pk-homecats li{flex:0 0 auto}
+  .pk-homecats a{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border:1px solid var(--pk-line);border-radius:999px;background:#fff;color:var(--pk-ink);font-size:14px;font-weight:600;white-space:nowrap;text-decoration:none}
+  .pk-homecats a:focus-visible{outline:3px solid #1A6DFF;outline-offset:-3px}
+  /* Kategori yazısı: 2 satır + "Devamını oku" (JavaScript'siz; metin HTML'de tam). */
+  .pk-readmore-text{max-height:3.3em;overflow:hidden}
+  .pk-readmore-text>:first-child{margin-top:0}
+  .pk-readmore-cb{display:block;position:absolute;width:1px;height:1px;opacity:0;margin:0;pointer-events:none}
+  .pk-readmore-cb:checked~.pk-readmore-text{max-height:none}
+  .pk-readmore-btn{display:inline-flex;align-items:center;min-height:36px;font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer}
+  .pk-readmore-close,.pk-readmore-cb:checked~.pk-readmore-btn .pk-readmore-open{display:none}
+  .pk-readmore-cb:checked~.pk-readmore-btn .pk-readmore-close{display:inline}
+  .pk-readmore-cb:focus-visible~.pk-readmore-btn{outline:3px solid #1A6DFF;outline-offset:2px;border-radius:4px}
+}
+/* === w-urun sonu === */

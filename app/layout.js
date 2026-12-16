@@ -13,14 +13,15 @@ import { sellerInfo } from '@/lib/shop.js';
 import { headers } from 'next/headers';
 import { waHref } from '@/lib/contact.js';
 import { thresholdText, feeText, autoFeeText } from '@/lib/shipping.js';
+import { SITE_NAME, SITE_ALT_NAMES, HOME_TITLE, HOME_DESCRIPTION } from '@/lib/brand.js';
 
 export const metadata = {
   metadataBase: new URL(process.env.APP_URL || 'https://pesinkaca.com'),
-  title: { default: 'Peşin Kaça? | KDV dahil peşin fiyatlar', template: '%s | pesinkaca.com' },
-  description: `Tarım, bahçe ve deniz ürünlerinde fiyat sormaya gerek yok: gördüğünüz fiyat KDV dahil güncel peşin fiyattır; ${thresholdText()} ve üzeri ürünlerde kargo da dahildir.`,
-  applicationName: 'peşin kaça?',
-  appleWebApp: { title: 'peşin kaça?' },
-  openGraph: { type: 'website', siteName: 'peşin kaça?', locale: 'tr_TR' },
+  title: { default: HOME_TITLE, template: '%s | pesinkaca.com' },
+  description: HOME_DESCRIPTION,
+  applicationName: SITE_NAME,
+  appleWebApp: { title: SITE_NAME },
+  openGraph: { type: 'website', siteName: SITE_NAME, locale: 'tr_TR' },
   twitter: { card: 'summary_large_image' },
 };
 
@@ -44,7 +45,8 @@ export default async function RootLayout({ children }) {
   const orgLd = {
     '@context': 'https://schema.org',
     '@type': 'OnlineStore',
-    name: 'peşinkaça?',
+    name: SITE_NAME,
+    alternateName: [...SITE_ALT_NAMES],
     url: base,
     logo: `${base}/logo.png`,
     image: `${base}/icon-512.png`,

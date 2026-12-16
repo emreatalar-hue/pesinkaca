@@ -8,6 +8,20 @@ import { AUTO_GROUP } from '@/lib/sync/title-groups.js';
 
 const allLabels = Object.fromEntries(groups.map((g) => [g.slug, g.name]));
 
+/**
+ * Mobilde (≤ 760 px) 2 satıra kısalan kategori yazısı + "Devamını oku". JavaScript'siz: gizli onay kutusu ve etiket (CSS).
+ * Metin HTML'de her zaman tamdır; masaüstünde kutu ve düğme görünmez, yazı olduğu gibi gösterilir.
+ */
+function MoreText({ id, children }) {
+  return (
+    <div className="pk-readmore">
+      <input type="checkbox" id={id} className="pk-readmore-cb" />
+      {children}
+      <label htmlFor={id} className="pk-readmore-btn"><span className="pk-readmore-open">Devamını oku</span><span className="pk-readmore-close">Daha az göster</span></label>
+    </div>
+  );
+}
+
 /** Kategori ya da alt kategori sayfası: başlık, alt kategori seçimi, kategori yazısı ve ürünler. */
 export default function CategoryView({ data }) {
   const { category, subs, sub, rows, page = 1, pages = 1, filters = null } = data;
@@ -36,14 +50,16 @@ export default function CategoryView({ data }) {
         )}
         {/* Kategori yazısı yalnızca yönetici ya da eşitleme tarafından yazılır ve kayıt sırasında temizlenir. */}
         {/* Yazı yalnız 1. sayfada: diğer sayfalar aynı metni tekrar etmez. */}
-        {!sub && page === 1 && <div className="pk-prose" dangerouslySetInnerHTML={{ __html: category.description_html }} />}
+        {!sub && page === 1 && category.description_html && <MoreText id="pk-catdesc-more"><div className="pk-prose pk-readmore-text" dangerouslySetInnerHTML={{ __html: category.description_html }} /></MoreText>}
         {sub && page === 1 && (
-          <div className="pk-prose">
+          <MoreText id="pk-catdesc-more">
+          <div className="pk-prose pk-readmore-text">
             {Object.hasOwn(subTexts, category.slug) && Object.hasOwn(subTexts[category.slug], sub.slug) && <p>{subTexts[category.slug][sub.slug]}</p>}
             {autoCat
               ? <p>Sayfadaki tüm fiyatlara KDV dahildir. {autoRuleSentence()}</p>
               : <p>Sayfadaki tüm fiyatlara KDV dahildir. {thresholdText()} ve üzeri ürünlerde kargo da dahildir; {thresholdText()} altındaki ürünlerde ürün başına {feeText()} kargo ücreti eklenir.</p>}
           </div>
+          </MoreText>
         )}
       </section>
       <Vitrin
