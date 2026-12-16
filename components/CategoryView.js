@@ -66,7 +66,7 @@ export default function CategoryView({ data }) {
         rows={rows}
         total={data.total ?? rows.length}
         stockCount={data.stockCount ?? rows.filter((r) => r.inStock).length}
-        server={{ base, filters }}
+        server={{ base, filters, brands: data.brands }}
         labels={{ ...groupLabels, ...allLabels }} showGroups={false} mixedLabel="Önerilen" />
       {pages > 1 && (
         // Taranabilir sayfa bağlantıları: kategorinin tüm ürünleri sayfalar boyunca gösterilir.

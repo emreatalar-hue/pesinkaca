@@ -464,3 +464,20 @@ ALTER TABLE products ADD COLUMN IF NOT EXISTS mpn text;
 -- taramasına düşmesin. thumb için hash (uzun adreslerde btree sınırı yok).
 CREATE INDEX IF NOT EXISTS products_images_gin ON products USING gin (images);
 CREATE INDEX IF NOT EXISTS products_thumb_hash ON products USING hash (thumb);
+-- Site araması (lib/search.js): Türkçe harf ve büyük/küçük harf katlama. lib/search.js FOLD_FROM/FOLD_TO ile aynı eşleme
+-- (önce Türkçe harfler sadeleşir, sonra küçük harfe çevrilir; 'I' açıkça 'i' olur, tr_TR yerel ayarında da aynı sonuç).
+CREATE OR REPLACE FUNCTION pk_fold(text) RETURNS text LANGUAGE sql IMMUTABLE PARALLEL SAFE
+  AS $$ SELECT lower(translate($1, 'ıİIişŞğĞüÜöÖçÇâÂîÎûÛ', 'iiiissgguuooccaaiiuu')) $$;
+-- Trigram indeksi (pg_trgm): "%kelime%" aramaları indeksle yapılır. Uzantı kurulamazsa (yetki yoksa) şema yine uygulanır;
+-- arama indekssiz (tam tarama) çalışmaya devam eder, yalnız benzer yazım (yazım hatası) önerisi kapalı kalır.
+DO $$
+BEGIN
+  BEGIN
+    CREATE EXTENSION IF NOT EXISTS pg_trgm;
+  EXCEPTION WHEN OTHERS THEN
+    RAISE NOTICE 'pg_trgm kurulamadı (%); arama indekssiz çalışır', SQLERRM;
+  END;
+  IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_trgm') THEN
+    EXECUTE $i$CREATE INDEX IF NOT EXISTS products_search_trgm ON products USING gin (pk_fold(name || ' ' || coalesce(brand, '') || ' ' || sku) gin_trgm_ops)$i$;
+  END IF;
+END $$;

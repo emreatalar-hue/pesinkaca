@@ -1,10 +1,11 @@
 import { sellerInfo } from '@/lib/shop.js';
 import { CONSENT_COOKIE, CONSENT_MAX_AGE } from '@/lib/consent.js';
 import { CookieSettingsLink } from '@/components/CookieConsent.js';
+import { analyticsConfig } from '@/lib/analytics.js';
 
 export const metadata = {
   title: 'Çerez politikası',
-  description: 'pesinkaca.com\'da kullanılan çerezler ve tarayıcı kayıtları: oturum, sepet, karşılaştırma ve çerez tercihi. Analiz çerezleri yalnız onayınızla kullanılır.',
+  description: 'pesinkaca.com\'da kullanılan çerezler ve tarayıcı kayıtları: oturum, sepet, karşılaştırma ve çerez tercihi. Analiz ve pazarlama çerezleri yalnız onayınızla kullanılır.',
   alternates: { canonical: '/cerez-politikasi' },
 };
 export const dynamic = 'force-dynamic';
@@ -14,7 +15,7 @@ export const dynamic = 'force-dynamic';
 const COOKIES = [
   ['__Host-pk_s', 'Zorunlu', 'Müşteri oturumu: giriş yaptığınızda hesabınızın açık kalmasını sağlar. Yalnız giriş yapan ziyaretçilere yazılır; içeriği rastgele bir oturum anahtarıdır.', 'En çok 30 gün (doğrulama adımında 10 dakika) ya da çıkış yapana kadar'],
   ['__Host-pk_a', 'Zorunlu', 'Yönetici oturumu: yalnız site yöneticilerinin paneline giriş için kullanılır; müşterilere yazılmaz.', 'En çok 12 saat; 30 dakika hareketsizlikte sona erer'],
-  [CONSENT_COOKIE, 'Zorunlu', 'Çerez tercihiniz (analiz çerezlerine izin verip vermediğiniz) ve tercihin tarihi.', `${Math.round(CONSENT_MAX_AGE / 86400 / 30.5)} ay`],
+  [CONSENT_COOKIE, 'Zorunlu', 'Çerez tercihiniz (analiz ve pazarlama çerezlerine izin verip vermediğiniz) ve tercihin tarihi.', `${Math.round(CONSENT_MAX_AGE / 86400 / 30.5)} ay`],
 ];
 const STORAGE = [
   ['pk_cart_v1', 'Sepetinizdeki ürünlerin kodları ve adetleri. Fiyat ve stok her seferinde sunucudan alınır.'],
@@ -22,8 +23,16 @@ const STORAGE = [
   ['pk_chips_open', 'Ana sayfadaki kategori düğmelerinin açık ya da kapalı görünme tercihi.'],
 ];
 
+// Google ölçüm çerezleri (yalnız GA4_ID / GOOGLE_ADS_ID tanımlıysa ve yalnız onayla yazılır; components/Analytics.js).
+const GOOGLE_COOKIES = [
+  ['_ga, _ga_*', 'Analiz (onaya bağlı)', 'Google Analytics 4: ziyaretleri ve sayfa görüntülemelerini ayırt etmek için rastgele bir ziyaretçi kimliği.', '2 yıla kadar'],
+  ['_gcl_au, _gcl_aw', 'Pazarlama (onaya bağlı)', 'Google Ads dönüşüm ölçümü: bir reklam tıklamasından sonra sipariş verilip verilmediğini ölçmek için.', '90 güne kadar'],
+];
+
 export default function CookiePolicy() {
   const s = sellerInfo();
+  const ga = analyticsConfig();
+  const gaCookies = GOOGLE_COOKIES.filter(([, kind]) => (kind.startsWith('Analiz') ? ga?.ga4 : ga?.ads));
   return (
     <div className="pk-wrap pk-mid pk-legal pk-info">
       <h1>Çerez politikası</h1>
@@ -33,11 +42,13 @@ export default function CookiePolicy() {
       <p>Çerezler, ziyaret ettiğiniz sitenin tarayıcınıza kaydettiği küçük metin dosyalarıdır. Bazı bilgiler ise çerez yerine tarayıcının yerel depolama alanında (localStorage) tutulur; bu kayıtlar sunucumuza gönderilmez, yalnız sizin tarayıcınızda kalır.</p>
 
       <h2>Şu an kullanılan çerezler</h2>
-      <p>Sitemizde şu an yalnız sitenin çalışması için gerekli (zorunlu) çerezler kullanılır. Reklam, pazarlama ya da analiz çerezi ve üçüncü taraf çerezi kullanılmamaktadır.</p>
+      {gaCookies.length
+        ? <p>Sitenin çalışması için gerekli (zorunlu) çerezler her zaman kullanılır. Google Analytics (analiz) ve Google Ads (pazarlama) çerezleri yalnız çerez penceresinde ilgili kategoriye onay verirseniz yazılır; onay vermezseniz bu hizmetlerin kodu hiç yüklenmez ve Google&apos;a istek gönderilmez.</p>
+        : <p>Sitemizde şu an yalnız sitenin çalışması için gerekli (zorunlu) çerezler kullanılır. Reklam, pazarlama ya da analiz çerezi ve üçüncü taraf çerezi kullanılmamaktadır.</p>}
       <div className="pk-table-scroll">
         <table className="pk-specs pk-cookie-table">
           <thead><tr><th scope="col">Ad</th><th scope="col">Tür</th><th scope="col">Amaç</th><th scope="col">Süre</th></tr></thead>
-          <tbody>{COOKIES.map(([name, kind, why, ttl]) => <tr key={name}><td><code>{name}</code></td><td>{kind}</td><td>{why}</td><td>{ttl}</td></tr>)}</tbody>
+          <tbody>{[...COOKIES, ...gaCookies].map(([name, kind, why, ttl]) => <tr key={name}><td><code>{name}</code></td><td>{kind}</td><td>{why}</td><td>{ttl}</td></tr>)}</tbody>
         </table>
       </div>
       <p className="pk-meta">Oturum çerezleri yalnız HTTPS üzerinden gönderilir ve sayfadaki betiklerce okunamaz (HttpOnly).</p>
@@ -46,13 +57,13 @@ export default function CookiePolicy() {
       <div className="pk-table-scroll">
         <table className="pk-specs pk-cookie-table">
           <thead><tr><th scope="col">Ad</th><th scope="col">Amaç</th></tr></thead>
-          <tbody>{STORAGE.map(([name, why]) => <tr key={name}><td><code>{name}</code></td><td>{why}</td></tr>)}</tbody>
+          <tbody>{[...STORAGE, ...(ga ? [['pk_ga_tx_<sipariş no>', 'Yalnız ölçüme onay verdiyseniz: siparişinizin ölçüm olayının (satın alma) bir kez gönderildiği bilgisi; aynı sipariş iki kez sayılmaz.']] : [])].map(([name, why]) => <tr key={name}><td><code>{name}</code></td><td>{why}</td></tr>)}</tbody>
         </table>
       </div>
       <p>Bu kayıtlar siz silene kadar tarayıcınızda kalır; tarayıcınızın site verilerini temizleyerek silebilirsiniz. Kişisel veri içermezler.</p>
 
-      <h2>Analiz çerezleri</h2>
-      <p>İleride sitenin nasıl kullanıldığını anlamak için ziyaret istatistikleri tutan analiz çerezleri kullanılabilir. Bu çerezler <strong>yalnız açık onayınızla</strong> etkinleştirilir; onay vermezseniz analiz kodu hiç yüklenmez. Analiz hizmeti devreye alındığında kullanılan hizmet ve çerezler bu sayfada ayrıca listelenir.</p>
+      <h2>Analiz ve pazarlama çerezleri</h2>
+      <p><strong>Analiz çerezleri</strong> sitenin nasıl kullanıldığını anlamak için ziyaret istatistikleri tutar (Google Analytics 4). <strong>Pazarlama çerezleri</strong> reklamlarımızın sonuçlarını ölçmek için kullanılır (Google Ads dönüşüm ölçümü: reklam tıklamasından sonra sipariş oluşup oluşmadığı). İki kategori de <strong>yalnız açık onayınızla</strong> ve birbirinden bağımsız etkinleştirilir: analiz onayı reklam ölçümü için kullanılmaz. Onay vermezseniz ilgili kod hiç yüklenmez. Bu hizmetler kullanıldığında veriler Google tarafından işlenir (Google LLC; ayrıntılar: Google gizlilik politikası).{ga ? '' : ' Bu hizmetler şu an devrede değildir; devreye alındığında kullanılan çerezler yukarıdaki tabloda listelenir.'}</p>
 
       <h2>Tercihlerinizi yönetme</h2>
       <p>Çerez tercihinizi dilediğiniz zaman değiştirebilir ya da verdiğiniz onayı geri alabilirsiniz: <CookieSettingsLink />. Tercihiniz 6 ay saklanır; bu sürenin sonunda yeniden sorulur. Zorunlu çerezler sitenin çalışması için gerekli olduğundan kapatılamaz; tarayıcı ayarlarınızdan tüm çerezleri engellerseniz giriş yapma gibi bazı özellikler çalışmayabilir.</p>

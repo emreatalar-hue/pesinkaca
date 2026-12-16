@@ -5,8 +5,9 @@ import {
 } from '@/lib/consent.js';
 
 // Çerez izni bandı ve küçük bir API.
-// - Tercih "pk_consent" çerezinde 6 ay saklanır (lib/consent.js). Analiz çerezleri varsayılan olarak kapalıdır.
-// - window.pkConsent: { get(), allows(kategori), set({ analytics }), open(), onChange(fn) → aboneliği bırakma işlevi }.
+// - Tercih "pk_consent" çerezinde 6 ay saklanır (lib/consent.js). Analiz ve pazarlama çerezleri varsayılan olarak kapalıdır.
+// - Google Analytics 4 / Google Ads (components/Analytics.js) yalnız bu onaylarla yüklenir: analiz → GA4, pazarlama → Google Ads.
+// - window.pkConsent: { get(), allows(kategori), set({ analytics, marketing }), open(), onChange(fn) → aboneliği bırakma işlevi }.
 //   İleride eklenecek analiz kodu YALNIZ izin verildiğinde yüklenmelidir, ör.:
 //     onConsent('analytics', () => { const s = document.createElement('script'); s.src = '...'; document.head.append(s); });
 //   İçerik Güvenlik Politikası 'strict-dynamic' kullandığından, nonce'lu Next.js paketlerinden eklenen betiğe izin verilir;
@@ -22,11 +23,12 @@ function subscribe(fn) {
   return () => window.removeEventListener(CONSENT_EVENT, fn);
 }
 
-export function saveConsent({ analytics }) {
-  document.cookie = consentCookieLine({ analytics: Boolean(analytics) }, { secure: window.location.protocol === 'https:' });
+export function saveConsent({ analytics, marketing }) {
+  const choice = { analytics: Boolean(analytics), marketing: Boolean(marketing) };
+  document.cookie = consentCookieLine(choice, { secure: window.location.protocol === 'https:' });
   cache = read();
   // Çerez yazılamadıysa (tarayıcı engeli) tercih bu sayfa açık kaldıkça bellekte geçerli olur.
-  if (!cache.decided) cache = { necessary: true, analytics: Boolean(analytics), decided: true, at: Date.now() };
+  if (!cache.decided) cache = { necessary: true, ...choice, decided: true, at: Date.now() };
   window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: cache }));
 }
 
@@ -67,12 +69,14 @@ function installApi() {
   });
 }
 
-export default function CookieConsent() {
+/** tracking: Google ölçümü kurulu mu (GA4_ID / GOOGLE_ADS_ID; app/layout.js). Metinler buna göre yazılır. */
+export default function CookieConsent({ tracking = false }) {
   const consent = useConsent();
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false); // kullanıcı alt bilgideki bağlantıyla yeniden açtı
   const [prefs, setPrefs] = useState(false); // "Tercihler" paneli
   const [analytics, setAnalytics] = useState(false);
+  const [marketing, setMarketing] = useState(false);
   const boxRef = useRef(null);
 
   useEffect(() => {
@@ -80,6 +84,7 @@ export default function CookieConsent() {
     setMounted(true);
     const reopen = () => {
       setAnalytics(allows(getSnapshot(), 'analytics'));
+      setMarketing(allows(getSnapshot(), 'marketing'));
       setPrefs(true);
       setOpen(true);
     };
@@ -110,7 +115,7 @@ export default function CookieConsent() {
     <section ref={boxRef} tabIndex={-1} className="pk-cc" role="region" aria-labelledby="pk-cc-title" onKeyDown={onKey}>
       <h2 id="pk-cc-title" className="pk-cc-title">Çerez tercihleri</h2>
       <p className="pk-cc-text">
-        Sitenin çalışması için zorunlu çerezler kullanılır. Analiz çerezleri yalnız onay verirseniz açılır.{' '}
+        Sitenin çalışması için zorunlu çerezler kullanılır. Analiz ve pazarlama çerezleri yalnız onay verirseniz açılır.{' '}
         <a href="/cerez-politikasi">Çerez politikası</a>
       </p>
       {prefs && (
@@ -122,19 +127,23 @@ export default function CookieConsent() {
           </label>
           <label className="pk-cc-opt">
             <input type="checkbox" checked={analytics} onChange={(e) => setAnalytics(e.target.checked)} />
-            <span><strong>Analiz çerezleri</strong> Ziyaret istatistikleri. Şu an kullanılmıyor; ileride yalnız onayınızla.</span>
+            <span><strong>Analiz çerezleri</strong> {tracking ? 'Ziyaret istatistikleri (Google Analytics). Yalnız onayınızla.' : 'Ziyaret istatistikleri. Şu an kullanılmıyor; ileride yalnız onayınızla.'}</span>
+          </label>
+          <label className="pk-cc-opt">
+            <input type="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} />
+            <span><strong>Pazarlama çerezleri</strong> {tracking ? 'Reklamlarımızın ölçümü (Google Ads dönüşüm ölçümü). Yalnız onayınızla.' : 'Reklam ölçümü. Şu an kullanılmıyor; ileride yalnız onayınızla.'}</span>
           </label>
         </fieldset>
       )}
       <div className="pk-cc-btns">
         {prefs ? (
-          <button type="button" className="pk-cc-btn" onClick={() => decide({ analytics })}>Seçimi kaydet</button>
+          <button type="button" className="pk-cc-btn" onClick={() => decide({ analytics, marketing })}>Seçimi kaydet</button>
         ) : (
           <button type="button" className="pk-cc-btn" onClick={() => setPrefs(true)}>Tercihler</button>
         )}
         {/* KVKK Çerez Rehberi: reddetmek kabul etmek kadar kolay olmalı; iki düğme aynı görünümdedir. */}
-        <button type="button" className="pk-cc-btn is-main" onClick={() => decide({ analytics: false })}>Reddet</button>
-        <button type="button" className="pk-cc-btn is-main" onClick={() => decide({ analytics: true })}>Kabul et</button>
+        <button type="button" className="pk-cc-btn is-main" onClick={() => decide({ analytics: false, marketing: false })}>Reddet</button>
+        <button type="button" className="pk-cc-btn is-main" onClick={() => decide({ analytics: true, marketing: true })}>Kabul et</button>
       </div>
     </section>
   );

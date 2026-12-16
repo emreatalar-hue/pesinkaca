@@ -5,6 +5,8 @@ import SafeImg from './SafeImg.js';
 import Carriers from './Carriers.js';
 import SafePay from './SafePay.js';
 import { showAdded } from './AddedDialog.js';
+import { trackItems } from './Analytics.js';
+import { gaItem } from '@/lib/analytics.js';
 import { priceNote, feeText, thresholdText, AUTO_SHIP_LABEL } from '@/lib/shipping.js';
 
 // Sepet tarayıcıda (localStorage) yalnızca ürün kodu ve adet olarak tutulur; fiyat ve stok her seferinde sunucudan alınır.
@@ -139,8 +141,11 @@ export function CartLink() {
   );
 }
 
-/** info verilirse (ad, fotoğraf, fiyat, öneriler) eklemeden sonra "Ürün sepetinizde" penceresi açılır (components/AddedDialog.js). */
-export function AddToCart({ sku, inStock, info = null }) {
+/**
+ * info verilirse (ad, fotoğraf, fiyat, öneriler) eklemeden sonra "Ürün sepetinizde" penceresi açılır (components/AddedDialog.js).
+ * ga verilirse ({ sku, name, price, brand, category }) onay varsa add_to_cart ölçüm olayı gönderilir (components/Analytics.js).
+ */
+export function AddToCart({ sku, inStock, info = null, ga = null }) {
   const { add } = useCart();
   const [qty, setQty] = useState(1);
   const [done, setDone] = useState(false);
@@ -160,6 +165,7 @@ export function AddToCart({ sku, inStock, info = null }) {
           add(sku, qty);
           setDone(true);
           if (info) showAdded({ ...info, qty });
+          if (ga) trackItems('add_to_cart', [gaItem({ ...ga, qty })]);
         }}
       >
         Sepete ekle
@@ -282,6 +288,13 @@ export function CheckoutForm({ me, open = true, logos = {}, seller }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [legalSig, legalReady]);
   const legalCurrent = legal && !legal.error && legal.sig === legalSig;
+  // Ölçüm: ödeme sayfası sepet tutarıyla açıldığında bir kez begin_checkout (onay yoksa gönderilmez).
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (checkoutTracked.current || !q?.ok || !q.lines?.length || q.lines.some((l) => !l.inStock)) return;
+    checkoutTracked.current = true;
+    trackItems('begin_checkout', q.lines.map((l) => gaItem({ sku: l.sku, name: l.name, price: l.price, qty: l.qty })), q.coupon ? { coupon: q.coupon } : {});
+  }, [q]);
   if (!open) return <p className="pk-error" role="alert">Sipariş alımı şu an geçici olarak kapalı. Lütfen daha sonra tekrar deneyin.</p>;
   if (!ready || !q) return <p className="pk-meta">Sepetiniz yükleniyor…</p>;
   if (!q.ok) return <p className="pk-error" role="alert">{q.error}</p>;

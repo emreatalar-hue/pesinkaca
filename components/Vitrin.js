@@ -164,8 +164,32 @@ export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, 
         {sf ? (
           // Sunucu süzgeci: arama Enter ile, sıralama seçilince gönderilir; fiyat aralıkları bağlantıdır (JS olmadan da çalışır).
           <form className="pk-tools" method="get" action={server.base} role="search">
-            <label className="pk-search"><span className="sr-only">Bu kategoride ara</span><input type="search" name="q" defaultValue={sf.q} maxLength={60} placeholder="Bu kategoride ürün adı ya da kodu ara" /></label>
+            <label className="pk-search"><span className="sr-only">{server.searchLabel || 'Bu kategoride ara'}</span><input type="search" name="q" defaultValue={sf.q} maxLength={server.qMax || 60} placeholder={server.searchPlaceholder || 'Bu kategoride ürün adı ya da kodu ara'} /></label>
             {sf.fiyat !== '0-0' && <input type="hidden" name="fiyat" value={sf.fiyat} />}
+            {sf.grup && <input type="hidden" name="grup" value={sf.grup} />}
+            {server.brands ? null : (sf.marka || []).map((m) => <input key={m} type="hidden" name="marka" value={m} />)}
+            {server.stockToggle !== false && (
+              // "Yalnız stokta olanlar": varsayılan kapalı (kategori tüm ürünlerini gösterir); seçilince adrese stok=1 yazılır.
+              <label className="pk-stocktoggle">
+                <input type="checkbox" name="stok" value="1" defaultChecked={Boolean(sf.stok)} onChange={(e) => e.currentTarget.form?.requestSubmit()} />
+                <span>Yalnız stokta olanlar</span>
+              </label>
+            )}
+            {server.brands?.length > 0 && (
+              <details className="pk-brands" open={sf.marka?.length > 0 || undefined}>
+                <summary>Marka{sf.marka?.length ? ` (${sf.marka.length} seçili)` : ''}</summary>
+                <fieldset className="pk-brand-list">
+                  <legend className="sr-only">Marka seçin (birden çok seçilebilir)</legend>
+                  {server.brands.map((b) => (
+                    <label key={b.key} className="pk-brand">
+                      <input type="checkbox" name="marka" value={b.key} defaultChecked={b.on} onChange={(e) => e.currentTarget.form?.requestSubmit()} />
+                      <span>{b.name}</span> <small>{b.n}</small>
+                    </label>
+                  ))}
+                </fieldset>
+                {sf.marka?.length > 0 && <a className="pk-brand-clear" href={pageHref(server.base, 1, { ...sf, marka: [] })}>Marka seçimini temizle</a>}
+              </details>
+            )}
             <div className="pk-bands" role="group" aria-label="Fiyat aralığı">
               {BANDS.map(([v, t]) => (
                 <a key={v} className={`pk-band ${sf.fiyat === v ? 'is-on' : ''}`} aria-current={sf.fiyat === v ? 'true' : undefined} href={pageHref(server.base, 1, { ...sf, fiyat: v })}>{t}</a>

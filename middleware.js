@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { clientIp, inAllowlist, parseList } from './lib/ip.js';
+import { analyticsConfig, googleCspSources } from './lib/analytics.js';
 
 // 1) Yönetici yolları: ADMIN_IP_ALLOWLIST tanımlıysa liste dışındaki adreslere 404 döner (panelin varlığı bile görünmez).
 //    Panelden girilen kurallar ayrıca sunucu tarafında denetlenir (lib/auth.js).
@@ -16,14 +17,17 @@ export function middleware(request) {
 
   const nonce = btoa(crypto.randomUUID());
   const dev = process.env.NODE_ENV !== 'production';
+  // GA4 / Google Ads tanımlıysa yalnız gerekli Google alanları eklenir (lib/analytics.js); tanımlı değilse politika aynen kalır.
+  const g = googleCspSources(analyticsConfig({ GA4_ID: process.env.GA4_ID, GOOGLE_ADS_ID: process.env.GOOGLE_ADS_ID }));
+  const add = (list) => (list.length ? ` ${list.join(' ')}` : '');
   const csp = [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''}`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${add(g.script)}${dev ? " 'unsafe-eval'" : ''}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: https:",
     "font-src 'self'",
-    "connect-src 'self'",
-    "frame-src 'none'",
+    `connect-src 'self'${add(g.connect)}`,
+    g.frame.length ? `frame-src${add(g.frame)}` : "frame-src 'none'",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",

@@ -5,8 +5,11 @@ import { CartLink } from '@/components/Cart.js';
 import { CompareTray } from '@/components/Compare.js';
 import CookieConsent, { CookieSettingsLink } from '@/components/CookieConsent.js';
 import AddedDialog from '@/components/AddedDialog.js';
+import Analytics from '@/components/Analytics.js';
+import { analyticsConfig } from '@/lib/analytics.js';
 import DeptMenu from '@/components/DeptMenu.js';
 import MobileMenu from '@/components/MobileMenu.js';
+import SearchBox from '@/components/SearchBox.js';
 import { toDepartments } from '@/lib/departments.js';
 import { shortStamp } from '@/lib/format.js';
 import { sellerInfo } from '@/lib/shop.js';
@@ -40,6 +43,8 @@ export default async function RootLayout({ children }) {
   const seller = sellerInfo();
   const tel = seller.phone.replace(/[^\d+]/g, '');
   const nonce = (await headers()).get('x-nonce') || undefined;
+  // GA4 / Google Ads: ortam değişkenleri boşsa hiçbir Google kodu eklenmez; doluysa yalnız çerez onayıyla yüklenir.
+  const ga = analyticsConfig();
   const base = process.env.APP_URL || 'https://pesinkaca.com';
   // Mağaza bilgisi (arama motorları için): şirket unvanı, adres, telefon ve e-posta.
   const orgLd = {
@@ -96,11 +101,7 @@ export default async function RootLayout({ children }) {
           <div className="pk-wrap pk-header-in">
             {depts.length > 0 && <MobileMenu depts={depts} />}
             <a className="pk-logo" href="/">peşin<span>kaça?</span></a>
-            <form className="pk-topsearch" action="/ara" method="get" role="search">
-              <label htmlFor="pk-q" className="sr-only">Sitede ara</label>
-              <input id="pk-q" name="q" type="search" placeholder="Ürün, marka ya da ürün kodu ara" maxLength={120} autoComplete="off" />
-              <button type="submit">Ara</button>
-            </form>
+            <SearchBox />
             <nav aria-label="Ana menü">
               <a href="/siparis-takip" className="pk-track-link">Sipariş takibi</a>
               <a href="/hesap" className="pk-acct">
@@ -156,7 +157,8 @@ export default async function RootLayout({ children }) {
         </footer>
         <CompareTray />
         <AddedDialog />
-        <CookieConsent />
+        <CookieConsent tracking={Boolean(ga)} />
+        {ga && <Analytics cfg={ga} nonce={nonce} />}
       </body>
     </html>
   );

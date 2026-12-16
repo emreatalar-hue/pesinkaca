@@ -11,6 +11,8 @@ import ReceiptUpload from '@/components/ReceiptUpload.js';
 import { receiptSummary } from '@/lib/receipts.js';
 import { fastLimit, overFastLimit, RECEIPT_MAX_PER_ORDER } from '@/lib/pay-rules.js';
 import Carriers from '@/components/Carriers.js';
+import { GaEvent } from '@/components/Analytics.js';
+import { gaItem, purchaseKey, isFreshOrder } from '@/lib/analytics.js';
 import { carrierLogos } from '@/lib/carrier-logos.js';
 import { orderSteps } from '@/lib/order-steps.js';
 import { carrierName, trackingUrl, handlingSentence, shippingSplit, lineShipLabel, AUTO_SHIP_LABEL } from '@/lib/shipping.js';
@@ -68,11 +70,17 @@ export default async function OrderPage({ params, searchParams }) {
   const receipts = await receiptSummary(o.id).catch(() => ({ count: 0, lastAt: null }));
   const fast = fastLimit();
   const overFast = overFastLimit(o.total, fast);
+  // Ölçüm (yalnız çerez onayıyla): yeni siparişin sayfası ilk açıldığında bir kez "purchase" (sipariş no + toplam, TRY).
+  // Havale siparişi oluşturmak henüz ödenmiş satış değildir; "ödeme alındı" ölçümü için README'deki nota bakın.
+  const gaPurchase = waiting && isFreshOrder(o.createdAt)
+    ? { items: o.items.map((i) => gaItem({ sku: i.sku, name: i.name, price: i.price, qty: i.qty })), params: { transaction_id: o.orderNo, value: Number(o.total), currency: 'TRY', shipping: Number(o.shipping || 0) } }
+    : null;
   const flash = typeof dekont === 'string' && RECEIPT_FLASH[dekont] ? { ok: dekont === 'ok', text: RECEIPT_FLASH[dekont] } : null;
   return (
     <div className="pk-wrap pk-mid">
       <h1>{waiting ? 'Siparişiniz alındı' : 'Sipariş durumu'}</h1>
       <OrderSteps status={o.status} />
+      {gaPurchase && <GaEvent name="purchase" items={gaPurchase.items} params={gaPurchase.params} once={purchaseKey(o.orderNo)} />}
       <p className="pk-meta">
         Sipariş no: <strong>{o.orderNo}</strong> · {when(o.createdAt)} · Durum: <strong>{o.statusLabel}</strong>
         {o.carrier && carrierName(o.carrier) ? ` · Kargo: ${carrierName(o.carrier)}` : ''}

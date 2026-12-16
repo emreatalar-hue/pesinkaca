@@ -8,6 +8,8 @@ import { telHref, waHref } from '@/lib/contact.js';
 import { Card } from '@/components/Vitrin.js';
 import { priceText } from '@/lib/format.js';
 import { AddToCart } from '@/components/Cart.js';
+import { GaEvent } from '@/components/Analytics.js';
+import { gaItem } from '@/lib/analytics.js';
 import Gallery from '@/components/Gallery.js';
 import groups from '@/lib/sync/groups.js';
 import { AlertForm, QuestionForm } from '@/components/ProductForms.js';
@@ -103,6 +105,8 @@ export default async function ProductPage({ params }) {
   const warranty = warrantyLine(p);
   // Stoktaki ürünlerde tahmini kargoya veriliş tarihi (iş günü; hafta sonu ve resmi tatiller atlanır). Teslim tarihi değildir.
   const shipBy = p.in_stock && priced ? shipBySentence() : null;
+  // Ölçüm (GA4/Google Ads, yalnız çerez onayıyla; components/Analytics.js): view_item ve add_to_cart için ürün bilgisi.
+  const ga = priced ? { sku: p.sku, name: p.name, price, brand: p.brand || '', category: labels[p.group_slug] || '' } : null;
   const jsonLd = productJsonLd(p, base, plain(p.short_html) || plain(p.description_html).slice(0, 500));
   return (
     <div className="pk-wrap pk-product">
@@ -129,7 +133,8 @@ export default async function ProductPage({ params }) {
                 ? `KDV dahil, kargo hariç. Sepete tek kargo: ${thresholdText()} altı otomotiv siparişlerine sepette bir kez ${autoFeeText()} kargo eklenir; otomotiv parçalarınızın toplamı ${thresholdText()} ve üzerindeyse kargo ücretsizdir.`
                 : `KDV dahil, kargo hariç: sepette bu ürün için ${feeText()} kargo ücreti eklenir.`)
               : 'Kargo ve KDV dahil, ödemede ek ücret çıkmaz.'}</p>
-            <AddToCart sku={p.sku} inStock={p.in_stock} info={addedInfo} />
+            <AddToCart sku={p.sku} inStock={p.in_stock} info={addedInfo} ga={ga} />
+            {ga && <GaEvent name="view_item" items={[gaItem(ga)]} />}
             {shipBy && <p className="pk-shipby">{shipBy.lead} <strong>{shipBy.date}</strong> {shipBy.tail}</p>}
             <SafePay seller={seller} compact />
             </> : <p className="pk-pb-sub"><strong>Stokta yok</strong> / fiyat bilgisi için bize ulaşın.</p>}
@@ -184,7 +189,7 @@ export default async function ProductPage({ params }) {
           )}
         </div>
       </div>
-      <StickyBuy sku={p.sku} inStock={p.in_stock && priced} price={priceText(price)} note={priceNote(price, { auto })} info={addedInfo} />
+      <StickyBuy sku={p.sku} inStock={p.in_stock && priced} price={priceText(price)} note={priceNote(price, { auto })} info={addedInfo} ga={ga} />
       <section className="pk-desc">
         <h2>Açıklama</h2>
         <div className="pk-prose" dangerouslySetInnerHTML={{ __html: p.description_html }} />

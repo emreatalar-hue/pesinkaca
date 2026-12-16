@@ -2,12 +2,14 @@
 import { useEffect, useState } from 'react';
 import { useCart } from '@/components/Cart.js';
 import { showAdded } from '@/components/AddedDialog.js';
+import { trackItems } from '@/components/Analytics.js';
+import { gaItem } from '@/lib/analytics.js';
 
 /**
  * Mobilde ürün sayfası: fiyat kutusu ekrandan çıkınca altta sabit "Sepete ekle" çubuğu görünür.
  * Masaüstünde CSS ile gizlidir.
  */
-export default function StickyBuy({ sku, inStock, price, note = '', info = null }) {
+export default function StickyBuy({ sku, inStock, price, note = '', info = null, ga = null }) {
   const { add } = useCart();
   const [show, setShow] = useState(false);
   const [done, setDone] = useState(false);
@@ -26,7 +28,7 @@ export default function StickyBuy({ sku, inStock, price, note = '', info = null 
       {done ? (
         <a className="pk-btn" href="/sepet">Sepete git</a>
       ) : (
-        <button type="button" className="pk-btn" onClick={() => { add(sku, 1); setDone(true); if (info) showAdded({ ...info, qty: 1 }); }}>Sepete ekle</button>
+        <button type="button" className="pk-btn" onClick={() => { add(sku, 1); setDone(true); if (info) showAdded({ ...info, qty: 1 }); if (ga) trackItems('add_to_cart', [gaItem({ ...ga, qty: 1 })]); }}>Sepete ekle</button>
       )}
     </div>
   );
