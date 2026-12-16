@@ -5,6 +5,7 @@ import { AdminIpRules } from '@/components/AccountForms.js';
 import { CloseOtherSessions, AdminPasswordForm } from '@/components/AdminSecurity.js';
 import { many } from '@/lib/db.js';
 import { parseList } from '@/lib/ip.js';
+import { adminMfaRequired } from '@/lib/auth.js';
 import { auditPage, adminSessions } from '@/lib/admin-data.js';
 
 export const metadata = { title: 'Güvenlik · Yönetim', ...ADMIN_META };
@@ -35,7 +36,7 @@ export default async function AdminSecurityPage({ searchParams }) {
     <div className="pk-wrap">
       <h1>Güvenlik</h1>
       <AdminNav active="guvenlik" admin={st.admin} />
-      <p>Yönetim panelinde iki adımlı doğrulama zorunludur ve kapatılamaz. Oturum 30 dakika hareketsizlikte, en geç 12 saatte kapanır.</p>
+      <p>{adminMfaRequired() ? 'Yönetim panelinde iki adımlı doğrulama açık.' : 'Yönetim paneline kullanıcı adı ve parolayla girilir; iki adımlı doğrulama kapalı (açmak için ortama ADMIN_IKI_ADIM=acik yazılır). Güçlü bir parola kullanın, IP kısıtlaması önerilir.'} Oturum 30 dakika hareketsizlikte, en geç 12 saatte kapanır.</p>
       <h2>IP kısıtlaması</h2>
       <AdminIpRules rules={rules} myIp={st.ip} envRules={parseList(process.env.ADMIN_IP_ALLOWLIST)} />
       <h2>Açık oturumlarınız</h2>
@@ -46,7 +47,7 @@ export default async function AdminSecurityPage({ searchParams }) {
       </ul>
       <CloseOtherSessions count={others.length} />
       <h2>Parola değiştir</h2>
-      <AdminPasswordForm />
+      <AdminPasswordForm needCode={adminMfaRequired()} />
       <h2>Güvenlik ve işlem kayıtları</h2>
       <table className="pk-specs">
         <tbody>

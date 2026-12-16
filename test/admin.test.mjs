@@ -82,3 +82,17 @@ test('e-posta: ortam durumu değer göstermez, gönderen alan adı', () => {
   assert.deepEqual(senderInfo({ MUSTERI_EPOSTA_GONDEREN: 'Destek@Pesinkaca.com', SMTP_USER: 'b@c.de' }), { address: 'Destek@Pesinkaca.com', domain: 'pesinkaca.com', name: 'Peşinkaça' });
   assert.equal(senderInfo({}).domain, null);
 });
+
+test('yönetici iki adımı varsayılan kapalı, ADMIN_IKI_ADIM=acik ile açılır', async () => {
+  const { adminMfaRequired } = await import('../lib/admin-rules.js');
+  assert.equal(adminMfaRequired({}), false);
+  assert.equal(adminMfaRequired({ ADMIN_IKI_ADIM: '' }), false);
+  assert.equal(adminMfaRequired({ ADMIN_IKI_ADIM: 'kapali' }), false);
+  assert.equal(adminMfaRequired({ ADMIN_IKI_ADIM: 'acik' }), true);
+  assert.equal(adminMfaRequired({ ADMIN_IKI_ADIM: 'Açık' }), true);
+});
+
+test('iki adım kapalıyken parola değişikliğinde kod istenmez', () => {
+  assert.deepEqual(validatePasswordChange({ current: 'a', next: 'b' }, { needCode: false }).value, { current: 'a', next: 'b', code: '' });
+  assert.ok(validatePasswordChange({ current: 'a', next: 'b' }).error);
+});

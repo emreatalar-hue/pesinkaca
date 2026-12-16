@@ -96,7 +96,7 @@ export function AdminIpRules({ rules, myIp, envRules }) {
   return (
     <div>
       {msg && <p className="pk-error" role="status">{msg}</p>}
-      <p>Şu an bağlandığınız adres: <code>{myIp || 'bilinmiyor'}</code>. Liste boşsa panele her adresten (parola ve iki adımlı doğrulamayla) girilebilir.</p>
+      <p>Şu an bağlandığınız adres: <code>{myIp || 'bilinmiyor'}</code>. Liste boşsa panele her adresten (parolayla) girilebilir.</p>
       {envRules.length > 0 && <p>Sunucu ayarından gelen kurallar (buradan silinemez): <code>{envRules.join(', ')}</code></p>}
       <ul>
         {rules.map((r) => (

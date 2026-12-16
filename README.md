@@ -26,7 +26,7 @@ Next.js (App Router) + Node.js + PostgreSQL. Bu depo 1. aşamadır: altyapı, g�
 3. Bilgisayarınızda `node scripts/gen-keys.mjs` çalıştırıp çıkan iki satırı ortam değişkenlerine ekleyin. `.env.example` dosyasındaki diğer zorunlu değerleri de girin.
 4. Alan adını bağlayın, HTTPS'i açın, kapsayıcı portu `3000`.
 5. İlk dağıtımdan sonra servis konsolunda yönetici oluşturun: `node scripts/create-admin.mjs <kullanıcı adı>`
-6. `https://pesinkaca.com/admin/giris` adresinden girin; ilk girişte iki adımlı doğrulama kurulumu zorunludur.
+6. `https://pesinkaca.com/admin/giris` adresinden girin; giriş kullanıcı adı ve parolayladır. İki adımlı doğrulama varsayılan olarak kapalıdır; açmak için ortama `ADMIN_IKI_ADIM=acik` yazın.
 
 **Kargo:** birim fiyatı `KARGO_ESIK` (varsayılan 1500 TL) altındaki her ürün için sepette `KARGO_UCRETI` (varsayılan 300 TL) eklenir; aynı ürünün adedi ücreti çoğaltmaz. Değerler derleme anında okunur (değiştirince yeniden dağıtın). Kargo firması logoları `public/kargo/` altına `dhl.svg`, `yurtici.svg`, `aras.svg` (ya da .png/.webp; .svg önceliklidir) olarak konur. Logolar elle çizilmez: firmaların resmi kurumsal kimlik / basın sayfalarından alınan dosyalar kullanılır (şeffaf zeminli, 28-40 px yükseklikte görünür). Dosya eklenip site yeniden dağıtılınca logolar ürün, sepet, ödeme ve sipariş sayfalarında kendiliğinden görünür (denetim `lib/carrier-logos.js`); dosya yoksa firma adı rozeti gösterilir. Klasördeki `.gitkeep` yalnızca klasörü depoda tutar, logo sayılmaz.
 

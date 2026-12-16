@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { handleAuth } from '@/lib/authflow.js';
-import { adminState } from '@/lib/auth.js';
+import { adminState, adminMfaRequired } from '@/lib/auth.js';
 import { query, one } from '@/lib/db.js';
 import { sameOrigin, readJson, audit } from '@/lib/security.js';
 import { parseRule, ipMatches } from '@/lib/ip.js';
@@ -144,15 +144,16 @@ export async function POST(request, { params }) {
 
   if (action === 'password-change') {
     if (!(await rateLimit(`admin-password:${st.admin.id}`, 5, 900))) return fail(429, 'Çok fazla deneme yapıldı. 15 dakika sonra tekrar deneyin.');
-    const v = validatePasswordChange(body);
+    const needCode = adminMfaRequired();
+    const v = validatePasswordChange(body, { needCode });
     if (v.error) return fail(400, v.error);
     const problem = passwordProblem(v.value.next, { min: 14 });
     if (problem) return fail(400, problem);
     const admin = await getAccount('admin', st.admin.id);
-    const ok = admin && (await verifyPassword(v.value.current, admin.password_hash)) && (await verifySecondFactor('admin', admin, v.value.code));
+    const ok = admin && (await verifyPassword(v.value.current, admin.password_hash)) && (!needCode || (await verifySecondFactor('admin', admin, v.value.code)));
     if (!ok) {
       audit('admin_password_change_failed', { kind: 'admin', id: st.admin.id, ip: st.ip });
-      return fail(401, 'Şu anki parola ya da kod hatalı.');
+      return fail(401, needCode ? 'Şu anki parola ya da kod hatalı.' : 'Şu anki parola hatalı.');
     }
     await query('UPDATE admins SET password_hash = $2 WHERE id = $1', [st.admin.id, await hashPassword(v.value.next)]);
     await closeOtherAdminSessions(st.admin.id, st.session.id);

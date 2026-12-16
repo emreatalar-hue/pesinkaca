@@ -27,8 +27,8 @@ export function CloseOtherSessions({ count }) {
   );
 }
 
-/** Yönetici parolası değişikliği: eski parola + iki adımlı doğrulama kodu. */
-export function AdminPasswordForm() {
+/** Yönetici parolası değişikliği: eski parola (+ iki adım açıksa doğrulama kodu). */
+export function AdminPasswordForm({ needCode = true }) {
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
   return (
@@ -38,7 +38,7 @@ export function AdminPasswordForm() {
       const f = new FormData(form);
       if (f.get('next') !== f.get('again')) return setMsg({ ok: false, text: 'Yeni parolalar aynı değil.' });
       setBusy(true);
-      const r = await post('/api/admin/password-change', { current: f.get('current'), next: f.get('next'), code: f.get('code') });
+      const r = await post('/api/admin/password-change', { current: f.get('current'), next: f.get('next'), code: f.get('code') || '' });
       setBusy(false);
       if (r.ok) form.reset();
       setMsg({ ok: r.ok, text: r.ok ? 'Parola değişti. Diğer cihazlardaki oturumlar kapatıldı.' : r.error || 'Değiştirilemedi.' });
@@ -46,7 +46,7 @@ export function AdminPasswordForm() {
       <label>Şu anki parola<input name="current" type="password" autoComplete="current-password" required /></label>
       <label>Yeni parola<input name="next" type="password" autoComplete="new-password" minLength={14} required /></label>
       <label>Yeni parola (tekrar)<input name="again" type="password" autoComplete="new-password" minLength={14} required /></label>
-      <label>Doğrulama uygulamasındaki kod<input name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={12} required /></label>
+      {needCode && <label>Doğrulama uygulamasındaki kod<input name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={12} required /></label>}
       <button disabled={busy}>Parolayı değiştir</button>
       {msg && <p className={msg.ok ? 'pk-note' : 'pk-error'} role="status">{msg.text}</p>}
     </form>
