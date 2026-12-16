@@ -15,7 +15,7 @@ export function safePayText(seller = SELLER) {
     account: title ? `Ödemeniz yalnız ${title} adına kayıtlı şirket hesaplarımıza yapılır.` : 'Ödemeniz yalnız şirketimiz adına kayıtlı hesaplarımıza yapılır.',
     iban: 'IBAN bilgilerimiz değişmez; telefon, WhatsApp ya da e-postayla size farklı bir IBAN iletmeyiz.',
     doubt: 'Bir şüpheniz olursa ödeme yapmadan önce bizi arayın:',
-    doubtShort: 'Şüphede bizi arayın:',
+    doubtShort: 'Şüpheniz olursa bizi arayın:',
     phone,
   };
 }

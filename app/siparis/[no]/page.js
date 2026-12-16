@@ -76,7 +76,7 @@ export default async function OrderPage({ params, searchParams }) {
             <CopyButton text={o.orderNo} label="Sipariş numarasını kopyala" done="Sipariş no kopyalandı" />
           </div>
           {banks.length ? <BankAccounts accounts={banks} /> : <p className="pk-error" role="alert">{BANK_UNAVAILABLE_TEXT}</p>}
-          <SafePay seller={sellerInfo()} />
+          {banks.length > 0 && <SafePay seller={sellerInfo()} />}
           <p className="pk-amount">Gönderilecek tutar: <strong>{priceText(o.total)}</strong> <CopyButton text={Number(o.total).toFixed(2).replace('.', ',')} label="Tutarı kopyala" done="Tutar kopyalandı" /></p>
           <ul className="pk-paynotes" aria-label="Havale süreleri">
             <li><strong>Aynı bankadan:</strong> anında hesabımıza geçer.</li>
