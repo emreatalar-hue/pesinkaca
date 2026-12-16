@@ -21,6 +21,7 @@ import { productTitle, productJsonLd, isPriced } from '@/lib/seo.js';
 import { warrantyLine } from '@/lib/warranty.js';
 import { shipBySentence } from '@/lib/ship-date.js';
 import SafePay from '@/components/SafePay.js';
+import { isThinOutOfStock } from '@/lib/thin-page.js';
 
 export const dynamic = 'force-dynamic';
 const labels = Object.fromEntries(groups.map((g) => [g.slug, g.name]));
@@ -41,6 +42,8 @@ export async function generateMetadata({ params }) {
     alternates: { canonical: `/urun/${p.slug}` },
     openGraph: { type: 'website', siteName: 'peşin kaça?', locale: 'tr_TR', url: `/urun/${p.slug}`, title: p.name, description, images: [image] },
     twitter: { card: 'summary_large_image', title: p.name, description, images: [image] },
+    // Stokta olmayan ve açıklaması boş / başlıkla aynı ürün: sayfa açık kalır ama dizine alınmaz (lib/thin-page.js).
+    ...(isThinOutOfStock(p) ? { robots: { index: false, follow: true } } : {}),
   };
 }
 

@@ -33,7 +33,7 @@ async function jpeg(w, h) {
   return sharp({ create: { width: w, height: h, channels: 3, background: { r: 200, g: 120, b: 40 } } }).jpeg().toBuffer();
 }
 
-test('varyant adresleri: yerel kimlik, izinli tedarikçi, diğerleri olduğu gibi', () => {
+test('varyant adresleri: yerel kimlik, dış adres (genel alan adı), diğerleri olduğu gibi', () => {
   assert.equal(variantKey(`/img/${LOCAL_ID}`), LOCAL_ID);
   assert.equal(variantSrc(`/img/${LOCAL_ID}`, 400), `/img/v/400/${LOCAL_ID}`);
   assert.equal(variantSrc(`/img/${LOCAL_ID}`, 333), null, 'izin listesi dışı genişlik');
@@ -45,7 +45,7 @@ test('varyant adresleri: yerel kimlik, izinli tedarikçi, diğerleri olduğu gib
   const tr = 'https://batiteknoloji.com/urun/görsel-şık.jpg';
   assert.deepEqual(parseVariantKey(variantKey(tr)), { kind: 'remote', url: tr });
   // Varyantı olmayanlar
-  for (const u of ['https://example.com/a.jpg', 'http://www.sualtiscooter.com/a.jpg', 'https://www.sualtiscooter.com:8443/a.jpg', 'https://u:p@sualtiscooter.com/a.jpg', 'https://127.0.0.1/a.jpg', 'https://[::1]/a.jpg', 'https://evilsualtiscooter.com/a.jpg', 'https://kadmec.com/wp-content/uploads/a.jpg', '/img/../etc/passwd', '/opengraph-image.png', '', null]) {
+  for (const u of ['http://www.sualtiscooter.com/a.jpg', 'https://localhost/a.jpg', 'https://intranet/a.jpg', 'https://nas.local/a.jpg', 'https://www.irhaltarim.com.tr/Images/Urun/1.webp', 'https://nutmec.com/wp-content/uploads/a.jpg', 'https://www.sualtiscooter.com:8443/a.jpg', 'https://u:p@sualtiscooter.com/a.jpg', 'https://127.0.0.1/a.jpg', 'https://[::1]/a.jpg', 'https://kadmec.com/wp-content/uploads/a.jpg', 'https://www.kadmec.com/wp-content/uploads/a.jpg', '/img/../etc/passwd', '/opengraph-image.png', '', null]) {
     assert.equal(variantKey(u), null, String(u));
   }
   assert.ok(isProxyableRemote('https://cdn.sualtiscooter.com/x.png'), 'alt alan adı');
@@ -73,8 +73,8 @@ test('srcset üretimi', () => {
   assert.equal(r.srcSet, `/img/v/240/${LOCAL_ID} 240w, /img/v/400/${LOCAL_ID} 400w, /img/v/800/${LOCAL_ID} 800w`);
   const one = responsive(`/img/${LOCAL_ID}`, [240]);
   assert.equal(one.src, `/img/v/240/${LOCAL_ID}`);
-  const ext = responsive('https://example.com/a.jpg', WIDTHS);
-  assert.deepEqual(ext, { src: 'https://example.com/a.jpg', srcSet: undefined });
+  const ext = responsive('http://example.com/a.jpg', WIDTHS);
+  assert.deepEqual(ext, { src: 'http://example.com/a.jpg', srcSet: undefined }, 'https olmayan adres olduğu gibi');
   assert.deepEqual(responsive(`/img/${LOCAL_ID}`, [333]), { src: `/img/${LOCAL_ID}`, srcSet: undefined });
 });
 
@@ -210,10 +210,13 @@ test('sharp yüklenemezse loadSharp hata fırlatmaz', async () => {
   assert.ok(s === false || typeof s === 'function');
 });
 
-test('yerel saklanan kaynak (platincdn/atalarmakina) için varyant adresi üretilmez', async () => {
+test('sahibin mağazaları (platincdn/atalarmakina) ve üçüncü taraf adresler küçültülür; Kadıoğlu/irhaltarim küçültülmez', async () => {
   const { variantKey } = await import('../lib/img-src.js');
-  assert.equal(variantKey('https://platincdn.com/4528/pictures/A.jpg'), null);
-  assert.equal(variantKey('https://magaza.atalarmakina.com/img/A.jpg'), null);
-  assert.equal(variantKey('https://arena.platinmarket.com/img/A.jpg'), null);
-  assert.ok(variantKey('https://www.solardepo.com/x/A.jpg'));
+  for (const u of ['https://platincdn.com/4528/pictures/A.jpg', 'https://magaza.atalarmakina.com/img/A.jpg', 'https://arena.platinmarket.com/img/A.jpg', 'https://www.solardepo.com/x/A.jpg',
+    'https://cdn.pcbayi.com/content/products/main/-', 'https://cdn.cimri.io/image/1000x1000/x.jpg', 'https://cdn11.bigcommerce.com/s-1/images/a.png', 'https://cdn.shopify.com/s/files/1/a.jpg']) {
+    assert.ok(variantKey(u), u);
+  }
+  for (const u of ['https://kadmec.com/wp-content/uploads/a.jpg', 'https://www.irhaltarim.com.tr/Images/Urun/a.webp', 'https://www.sucagarden.com.tr/wp-content/uploads/a.jpg']) {
+    assert.equal(variantKey(u), null, u);
+  }
 });

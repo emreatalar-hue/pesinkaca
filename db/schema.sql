@@ -456,3 +456,11 @@ CREATE TABLE IF NOT EXISTS password_resets (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS password_resets_user ON password_resets (user_id);
+-- Merchant feed tanımlayıcıları (lib/merchant-feed.js): gtin = kaynak listesindeki denetim basamağı doğru barkod (eşitleme yazar),
+-- mpn = üreticinin parça numarası (yalnız üretici kaynağında; dağıtıcı stok kodları yazılmaz).
+ALTER TABLE products ADD COLUMN IF NOT EXISTS gtin text;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS mpn text;
+-- Dış fotoğraf varyantlarında adresin ürün verisinde olup olmadığı denetimi (app/img/v: thumb = $1 OR images ? $1) tam tablo
+-- taramasına düşmesin. thumb için hash (uzun adreslerde btree sınırı yok).
+CREATE INDEX IF NOT EXISTS products_images_gin ON products USING gin (images);
+CREATE INDEX IF NOT EXISTS products_thumb_hash ON products USING hash (thumb);

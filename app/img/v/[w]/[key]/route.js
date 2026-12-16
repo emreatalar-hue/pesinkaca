@@ -1,8 +1,11 @@
 // Küçültülmüş WebP fotoğraf varyantları: /img/v/<genişlik>/<anahtar> (bkz. lib/img-src.js, lib/image-variants.js).
-// Açık vekil değildir: genişlik izin listesinden; anahtar ya kayıtlı yerel fotoğraf kimliği ya da izinli tedarikçi alan
-// adındaki ve ürün verisinde birebir bulunan bir adres. Dönüştürülemezse asıl fotoğraf sunulur / asıl adrese yönlendirilir.
+// Açık vekil değildir: genişlik izin listesinden; anahtar ya kayıtlı yerel fotoğraf kimliği ya da ürün verisinde birebir bulunan,
+// genel IP'ye çözülen bir alan adındaki adres (Kadıoğlu / irhaltarim alan adları hariç, bkz. lib/img-src.js). Dış fotoğraf ilk
+// istekte bir kez indirilip küçültülür ve IMAGE_DIR/variants altında saklanır (hotlink yok). Dönüştürülemezse asıl fotoğraf
+// sunulur / asıl adrese yönlendirilir.
 import path from 'node:path';
-import { getImage, downloadImage, isLocalSource } from '@/lib/image-cache.js';
+import { getImage, downloadImage } from '@/lib/image-cache.js';
+import { resolvesPublic } from '@/lib/public-host.js';
 import { one } from '@/lib/db.js';
 import { isProxyableRemote } from '@/lib/img-src.js';
 import { createVariantService } from '@/lib/image-variants.js';
@@ -17,9 +20,8 @@ function service() {
       getLocal: getImage,
       // Adres ürünlerin fotoğraf listesinde ya da kapak fotoğrafında birebir bulunmalı.
       isKnownRemote: async (url) => Boolean(await one('SELECT 1 AS ok FROM products WHERE thumb = $1 OR images ? $1 LIMIT 1', [url])),
-      // Yönlendirmeler de aynı izin listesinden geçer (lib/image-cache.js downloadImage).
-      fetchRemote: (url) => downloadImage(url, {}, { allow: (u) => isProxyableRemote(u) && !isLocalSource(u) }),
-      rejectRemote: isLocalSource,
+      // Her adım (yönlendirmeler dahil) aynı kuraldan geçer: biçim (isProxyableRemote) + alan adı yalnız genel IP'lere çözülür.
+      fetchRemote: (url) => downloadImage(url, {}, { allow: async (u) => isProxyableRemote(u) && (await resolvesPublic(new URL(u).hostname)) }),
       dir,
       memBytes: Math.max(0, Number(process.env.VARIANT_MEM_MB ?? 16)) * 1024 * 1024,
     });
