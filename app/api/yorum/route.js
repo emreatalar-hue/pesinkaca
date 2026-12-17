@@ -16,7 +16,7 @@ const SLOW = 'Çok fazla deneme yapıldı. Lütfen daha sonra tekrar deneyin.';
 
 /**
  * Doğrulanmış alıcı yorumu yazma / düzenleme. Erişim: sipariş sayfasındakiyle aynı (?k= erişim anahtarı ya da siparişin
- * sahibi olan üye oturumu). Origin denetimi, bal küpü, adres başına hız sınırı (saatte 10) ve sipariş başına sınır (saatte 20).
+ * sahibi olan üye oturumu). Origin denetimi, bal küpü, adres başına hız sınırı (saatte 10) ve sahiplik denetiminden sonra sipariş başına sınır (saatte 20).
  * Sipariş durumu ve ürünün siparişte olması veritabanında tek ifadede denetlenir (lib/reviews.js saveReview).
  */
 export async function POST(request) {
@@ -31,12 +31,14 @@ export async function POST(request) {
   if (typeof body.website === 'string' && body.website.trim() !== '') return NextResponse.json({ ok: true }, { headers: NO_STORE });
   const v = validateReview(body, ORDER_NO_RE);
   if (v.error) return fail(400, v.error);
-  if (!(await rateLimit(`review:${ip}`, 10, 3600)) || !(await rateLimit(`review-order:${v.value.orderNo}`, 20, 3600))) return fail(429, SLOW);
+  if (!(await rateLimit(`review:${ip}`, 10, 3600))) return fail(429, SLOW);
   try {
     const me = await currentCustomer();
     const order = await reviewOrder(v.value.orderNo, { key: v.value.key, userId: me?.id });
     // Sipariş yoksa ya da erişim yoksa aynı yanıt (siparişin varlığı ele verilmez).
     if (!order) return fail(404, 'Sipariş bulunamadı.');
+    // Sipariş başına sınır sahiplik denetiminden sonra: başkası sipariş numarasıyla sahibinin hakkını tüketemez.
+    if (!(await rateLimit(`review-order:${order.orderNo}`, 20, 3600))) return fail(429, SLOW);
     const r = await saveReview(order, v.value);
     if (r.error) return fail(r.status || 400, r.error);
     audit(r.edited ? 'review_edit' : 'review_create', { kind: me ? 'customer' : null, id: me?.id || null, ip, meta: { orderNo: order.orderNo, rating: v.value.rating } });

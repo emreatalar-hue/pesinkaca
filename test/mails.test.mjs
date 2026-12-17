@@ -200,7 +200,7 @@ test('hatırlatma ve durum e-postaları', () => {
   assert.match(k.html, /gonderi-sorgula\?code=123456789/);
   const k2 = buildCustomerMail('kargoda', { ...CTX, o: { ...O, status: 'kargoda' } });
   assert.match(k2.text, /takip numarası henüz eklenmedi/);
-  assert.equal(buildCustomerMail('teslim-edildi', CTX).subject, 'Siparişiniz teslim edildi – PK-261210-12345');
+  assert.equal(buildCustomerMail('teslim-edildi', CTX).subject, 'Teşekkür ederiz — siparişiniz teslim edildi (PK-261210-12345)');
   assert.equal(buildCustomerMail('iptal', CTX).subject, 'Siparişiniz iptal edildi – PK-261210-12345');
   assert.throws(() => buildCustomerMail('reklam', CTX));
   assert.equal(orderUrl('https://x.co', { order_no: 'PK-1', user_id: 'u' }, null), 'https://x.co/hesap');

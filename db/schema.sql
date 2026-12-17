@@ -509,13 +509,3 @@ CREATE INDEX IF NOT EXISTS product_reviews_status ON product_reviews (status, cr
 -- Ürün kartı ve sayfası için yayındaki yorumların özeti (yorum onay/ret/düzenlemesinde aynı işlemde yeniden hesaplanır).
 ALTER TABLE products ADD COLUMN IF NOT EXISTS review_count integer NOT NULL DEFAULT 0;
 ALTER TABLE products ADD COLUMN IF NOT EXISTS review_avg numeric(3,2);
--- "Ürünlerinizi değerlendirin" e-postası: sipariş başına tek satır (tek seferlik). E-posta ayarı yoksa 'atlandi' yazılır.
-CREATE TABLE IF NOT EXISTS review_mails (
-  order_id    uuid PRIMARY KEY REFERENCES orders (id) ON DELETE CASCADE,
-  status      text NOT NULL DEFAULT 'bekliyor' CHECK (status IN ('bekliyor', 'gonderildi', 'hata', 'atlandi')),
-  tries       integer NOT NULL DEFAULT 0,
-  retry_at    timestamptz,
-  last_error  text,
-  created_at  timestamptz NOT NULL DEFAULT now(),
-  sent_at     timestamptz
-);

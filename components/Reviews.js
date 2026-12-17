@@ -48,7 +48,7 @@ export function ReviewForm({ item, orderNo, orderKey, defaultName }) {
       {state.done && <p className="pk-ok" role="status">{state.done}</p>}
       {!open && canWrite && (
         <button type="button" className="pk-btn is-ghost pk-rv-open" aria-expanded="false" aria-controls={idp} onClick={() => setOpen(true)}>
-          {has || status ? 'Değerlendirmeni düzenle' : 'Değerlendir'}
+          {has || status ? 'Değerlendirmenizi düzenle' : 'Değerlendir'}
         </button>
       )}
       {!open && has && !item.editable && <p className="pk-meta">Değerlendirmeler yazıldıktan sonra 30 gün içinde düzenlenebilir.</p>}
