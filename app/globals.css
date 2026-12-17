@@ -844,3 +844,13 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
 .pk-addr-text .pk-addr-tag{align-self:flex-start;margin:2px 0}
 /* Dar telefonlarda başlıkta kategoriler + logo + hesap + favori + sepet sığmaz: favoriler orada mobil menüdedir (sayaçlı). */
 @media (max-width:440px){.pk-header-in nav a.pk-favlink{display:none}}
+/* 761–1000 px: başlık tek satırda kalsın (hesap ve favoriler simgeye döner, ad ekran okuyucuda kalır; arama kutusu daralabilir). */
+@media (min-width:761px) and (max-width:1000px){
+  .pk-header-in{gap:12px 20px}
+  .pk-header-in .pk-topsearch{flex-basis:200px}
+  .pk-header-in nav{flex-wrap:nowrap;align-items:center;gap:8px 14px}
+  .pk-header-in nav a.pk-acct,.pk-header-in nav a.pk-favlink{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0}
+  .pk-acct .pk-hdr-ico,.pk-favlink .pk-hdr-ico{display:block}
+  .pk-acct .pk-hdr-lbl,.pk-favlink .pk-hdr-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .pk-favlink .pk-badge{position:absolute;top:2px;right:-4px;min-width:19px;height:19px;font-size:11px;padding:0 5px}
+}

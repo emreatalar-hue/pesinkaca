@@ -7,6 +7,7 @@ import { warmImages } from '../lib/image-cache.js';
 import { applyRemovedProducts } from '../lib/removed.js';
 import { processOrderTasks } from '../lib/order-tasks.js';
 import { processEngageTasks } from '../lib/engage-tasks.js';
+import { processGuestOrderTasks } from '../lib/guest-orders.js';
 
 const once = process.argv.includes('--once');
 const TIMES = String(process.env.SYNC_TIMES || '06:00,12:00,21:00').split(',').map((s) => s.trim()).filter((s) => /^\d{2}:\d{2}$/.test(s));
@@ -125,4 +126,17 @@ if (once) {
   };
   setInterval(engageTick, 60_000);
   engageTick();
+  // Misafir siparişlerin e-posta özeti (eski siparişler, partiler hâlinde) ve bekleyen sipariş bağlama istekleri: dakikada bir.
+  let guestBusy = false;
+  const guestTick = async () => {
+    if (guestBusy) return;
+    guestBusy = true;
+    try {
+      await processGuestOrderTasks((m) => console.log(`[hesap ${stamp()}] ${m}`));
+    } finally {
+      guestBusy = false;
+    }
+  };
+  setInterval(guestTick, 60_000);
+  guestTick();
 }

@@ -586,7 +586,8 @@ CREATE TABLE IF NOT EXISTS customer_invoices (
 -- Kayıtta e-posta doğrulanmadığı için bağlama otomatik yapılmaz: hesabın e-postasına 30 dk geçerli, tek kullanımlık bağlantı
 -- gönderilir (yalnız SHA-256 özeti saklanır) ve bağlantı aynı hesapla giriş yapılmış tarayıcıda onaylanır.
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS email_bidx text;
-CREATE INDEX IF NOT EXISTS orders_guest_email ON orders (email_bidx) WHERE user_id IS NULL;
+-- orders_guest_email ve orders_bidx_missing indeksleri burada değil: scripts/migrate.mjs CONCURRENTLY ile ayrı oluşturur
+-- (bu dosya tek işlemde çalışır; sipariş tablosu yazmaya kilitlenmesin).
 CREATE TABLE IF NOT EXISTS order_link_tokens (
   token_hash text PRIMARY KEY,
   user_id    uuid NOT NULL REFERENCES users (id) ON DELETE CASCADE,
@@ -595,3 +596,9 @@ CREATE TABLE IF NOT EXISTS order_link_tokens (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS order_link_tokens_user ON order_link_tokens (user_id);
+-- Misafir sipariş bağlama istekleri: eski siparişlerin e-posta özeti doldurulması bitmeden gelen istekler burada bekler;
+-- işçi doldurmayı bitirince sipariş varsa bağlantıyı gönderir (lib/guest-orders.js processGuestOrderTasks). 24 saatte düşer.
+CREATE TABLE IF NOT EXISTS order_link_requests (
+  user_id      uuid PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
+  requested_at timestamptz NOT NULL DEFAULT now()
+);

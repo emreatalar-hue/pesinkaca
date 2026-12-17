@@ -130,6 +130,43 @@ test('misafir sipariş bağlama: e-posta ayarı yoksa kapalı; bağlantı hesab�
   const linkPage = await src('app/hesap/siparis-bagla/page.js');
   assert.match(linkPage, /<ConfirmOrderLink token=\{token\} count=\{await guestOrderCount\(me\.email\)/);
   assert.ok(linkPage.indexOf('guestOrderCount(me.email)') > linkPage.indexOf('me.id !== info.userId'), 'sayı yalnız doğru hesap + geçerli belirteçte');
+  // Eski siparişlerin doldurulması: kalıcı süreç işareti yok; eksik denetimi her seferinde; bitmeden eşleşme yoksa kuyruk.
+  assert.doesNotMatch(s, /backfilled/);
+  assert.match(s, /SELECT EXISTS \(SELECT 1 FROM orders WHERE email_bidx IS NULL AND user_id IS NULL\)/);
+  assert.match(s, /FOR UPDATE SKIP LOCKED/);
+  assert.match(s, /INSERT INTO order_link_requests/);
+  const queued = [];
+  const qdb = { query: async (text, params) => queued.push({ text, params }) };
+  const env2 = { SMTP_HOST: 'h', SMTP_USER: 'u', SMTP_PASS: 'p', MUSTERI_EPOSTA_GONDEREN: 'siparis@pesinkaca.com' };
+  const sent2 = [];
+  const keep = { ...process.env };
+  Object.assign(process.env, env2);
+  let q;
+  try {
+    q = await g.requestOrderLink({ id: A, email: 'a@b.com' }, { db: qdb, send: async (m) => sent2.push(m), count: async () => ({ count: 0, done: false }), env: env2 });
+  } finally {
+    for (const k of Object.keys(env2)) if (!(k in keep)) delete process.env[k];
+  }
+  assert.deepEqual(q, { queued: true }, 'doldurma bitmemişse istek kuyruğa alınır');
+  assert.equal(sent2.length, 0);
+  assert.match(queued[0].text, /order_link_requests/);
+  // Gönderim hatası: belirteç silinir, istek kuyruğa alınır (sessizce kaybolmaz).
+  const fdb = [];
+  Object.assign(process.env, env2);
+  try {
+    await assert.rejects(g.requestOrderLink({ id: A, email: 'a@b.com' }, { db: { query: async (t) => fdb.push(t) }, send: async () => { throw new Error('smtp'); }, count: async () => ({ count: 1, done: true }), env: env2 }));
+  } finally {
+    for (const k of Object.keys(env2)) if (!(k in keep)) delete process.env[k];
+  }
+  assert.ok(fdb.some((t) => /INSERT INTO order_link_requests/.test(t)) && fdb.filter((t) => /DELETE FROM order_link_tokens/.test(t)).length === 2);
+  const sync = await src('scripts/sync.mjs');
+  assert.match(sync, /processGuestOrderTasks/);
+  const mig = await src('scripts/migrate.mjs');
+  assert.match(mig, /CREATE INDEX CONCURRENTLY IF NOT EXISTS/);
+  assert.match(mig, /indisvalid/);
+  const schema = await src('db/schema.sql');
+  assert.doesNotMatch(schema, /CREATE INDEX IF NOT EXISTS orders_guest_email/);
+  assert.match(await src('lib/favorites.js'), /JOIN products p ON p\.id = x\.id AND NOT p\.pending/);
   const shop = await src('lib/shop.js');
   assert.match(shop, /email_bidx = \$4/);
 });
