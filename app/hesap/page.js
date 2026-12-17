@@ -6,26 +6,22 @@ import { STATUS } from '@/lib/shop-rules.js';
 import { priceText } from '@/lib/format.js';
 import { AddressBook, InvoiceForm, GuestOrderLink } from '@/components/AccountSaved.js';
 import { listAddresses, getInvoice, ADDRESS_MAX } from '@/lib/saved-info.js';
-import { guestOrderCount, linkFeatureReady } from '@/lib/guest-orders.js';
+import { linkFeatureReady } from '@/lib/guest-orders.js';
 
 export const metadata = { title: 'Hesabım', robots: { index: false } };
 
 export default async function AccountPage() {
   const me = await currentCustomer();
   if (!me) redirect('/giris');
-  // Misafir sipariş bağlama yalnız e-posta gönderimi ayarlıysa gösterilir (doğrulama bağlantısı e-postayla gider).
-  const [orders, addresses, invoice, guestCount] = await Promise.all([
-    customerOrders(me.id),
-    listAddresses(me.id).catch(() => []),
-    getInvoice(me.id).catch(() => null),
-    linkFeatureReady() ? guestOrderCount(me.email).catch(() => 0) : 0,
-  ]);
+  const [orders, addresses, invoice] = await Promise.all([customerOrders(me.id), listAddresses(me.id).catch(() => []), getInvoice(me.id).catch(() => null)]);
   return (
     <div className="pk-wrap pk-narrow">
       <h1>Hesabım</h1>
       <p>{me.name} · {me.email} · <LogoutButton /></p>
       <h2>Siparişlerim</h2>
-      <GuestOrderLink count={guestCount} />
+      {/* Misafir sipariş bağlama: yalnız e-posta gönderimi ayarlıysa; misafir sipariş olsun olmasın aynı metin (e-postası
+          doğrulanmamış hesaba sipariş varlığı/sayısı gösterilmez). */}
+      {linkFeatureReady() && <GuestOrderLink />}
       {orders.length ? (
         <table className="pk-specs">
           <tbody>

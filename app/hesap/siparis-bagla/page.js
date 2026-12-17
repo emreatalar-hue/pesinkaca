@@ -1,6 +1,6 @@
 import { currentCustomer } from '@/lib/auth.js';
 import { ConfirmOrderLink } from '@/components/AccountSaved.js';
-import { linkTokenInfo, linkFeatureReady, LINK_BAD_TEXT, LINK_WRONG_ACCOUNT_TEXT } from '@/lib/guest-orders.js';
+import { linkTokenInfo, linkFeatureReady, guestOrderCount, LINK_BAD_TEXT, LINK_WRONG_ACCOUNT_TEXT } from '@/lib/guest-orders.js';
 
 // Misafir siparişleri hesaba bağlama bağlantısı. Belirteç adres satırında olduğundan sayfa Referer göndermez ve dizinlenmez.
 // Sayfa açılması belirteci tüketmez; onay düğmesi, bağlantıyı isteyen hesapla giriş yapılmış tarayıcıda çalışır.
@@ -15,7 +15,8 @@ export default async function OrderLinkPage({ searchParams }) {
   if (!info.usable) body = <p className="pk-error" role="alert">{LINK_BAD_TEXT} <a href="/hesap">Hesabım</a></p>;
   else if (!me) body = <p>Siparişleri bağlamak için önce bağlantıyı istediğiniz hesapla <a href="/giris">giriş yapın</a>, sonra e-postadaki bağlantıyı yeniden açın.</p>;
   else if (me.id !== info.userId) body = <p className="pk-error" role="alert">{LINK_WRONG_ACCOUNT_TEXT}</p>;
-  else body = <ConfirmOrderLink token={token} />;
+  // Bağlantıyı açan kişi e-postanın sahibi olduğunu kanıtlamıştır: sayı burada gösterilebilir.
+  else body = <ConfirmOrderLink token={token} count={await guestOrderCount(me.email).catch(() => null)} />;
   return (
     <div className="pk-wrap pk-narrow">
       <h1>Siparişleri hesaba bağla</h1>

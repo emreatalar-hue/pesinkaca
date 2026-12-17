@@ -1,13 +1,13 @@
 // Üye hesabı uçları: favoriler, kayıtlı adresler, fatura bilgisi ve misafir siparişlerin hesaba bağlanması.
 // Durum değiştiren her istek Origin denetiminden (CSRF) ve hız sınırından geçer. Hesap işlemleri yalnız oturumdaki kullanıcının
 // kendi kayıtlarına uygulanır: istekten kullanıcı kimliği alınmaz, adres/ürün kimlikleri sorguda kullanıcı kimliğiyle birlikte aranır.
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { currentCustomer } from '@/lib/auth.js';
 import { clientIp } from '@/lib/ip.js';
 import { sameOrigin, readJson, rateLimit, audit } from '@/lib/security.js';
 import { listFavorites, addFavorites, removeFavorite, favoriteProducts } from '@/lib/favorites.js';
 import { listAddresses, saveAddress, deleteAddress, makeDefaultAddress, getInvoice, saveInvoice, deleteInvoice } from '@/lib/saved-info.js';
-import { requestOrderLink, confirmOrderLink, linkFeatureReady } from '@/lib/guest-orders.js';
+import { requestOrderLink, confirmOrderLink, linkFeatureReady, LINK_SENT_TEXT } from '@/lib/guest-orders.js';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -83,10 +83,11 @@ export async function POST(request, { params }) {
         if (!linkFeatureReady()) return fail(404, 'Bulunamadı.');
         // Hesap başına saatte 3 e-posta.
         if (!(await rateLimit(`order-link:${me.id}`, 3, 3600))) return fail(429, 'Çok fazla istek yapıldı. Lütfen bir saat sonra tekrar deneyin.');
-        const r = await requestOrderLink(me);
-        if (r.error) return fail(400, r.error);
-        audit('order_link_request', { kind: 'customer', id: me.id, ip, meta: { count: r.count } });
-        return okJson({ message: 'Bağlantıyı hesabınızın e-posta adresine gönderdik. 30 dakika geçerlidir; gelen kutunuzu ve istenmeyen klasörünü kontrol edin.' });
+        // Yanıt misafir sipariş olup olmadığını belli etmez: sayım, belirteç ve gönderim yanıttan sonra yapılır; sipariş yoksa
+        // e-posta gönderilmez (lib/password-reset.js düzeni).
+        after(() => requestOrderLink(me).catch((err) => console.error('[order link]', String(err.message).replace(/[^\s<>@]+@[^\s<>]+/g, '<adres>'))));
+        audit('order_link_request', { kind: 'customer', id: me.id, ip });
+        return okJson({ message: LINK_SENT_TEXT });
       }
       case 'siparis-bagla-onay': {
         if (!(await rateLimit(`order-link-do:${ip}`, 10, 3600))) return fail(429, SLOW);

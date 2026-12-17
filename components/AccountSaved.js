@@ -170,10 +170,12 @@ export function InvoiceForm({ initial = null }) {
   );
 }
 
-/** Misafir siparişler: hesabın e-postasına doğrulama bağlantısı gönderir. */
-export function GuestOrderLink({ count }) {
+/**
+ * Misafir siparişler: hesabın e-postasına doğrulama bağlantısı gönderir. Sipariş olsun olmasın aynı metin ve aynı yanıt
+ * (sayı ancak e-postadaki bağlantı açılınca, onay ekranında gösterilir).
+ */
+export function GuestOrderLink() {
   const [state, setState] = useState({ busy: false, error: '', message: '' });
-  if (!count) return null;
   async function send() {
     setState({ busy: true, error: '', message: '' });
     const r = await post('siparis-bagla-iste');
@@ -181,7 +183,7 @@ export function GuestOrderLink({ count }) {
   }
   return (
     <div className="pk-guestlink">
-      <p>Bu e-postayla verilmiş <strong>{count}</strong> misafir sipariş var. Hesabınıza bağlamak için e-postanıza gönderdiğimiz bağlantıya tıklayın.</p>
+      <p>Daha önce üye olmadan bu e-posta adresiyle sipariş verdiyseniz, siparişlerinizi hesabınıza bağlamak için e-postanıza bir bağlantı gönderebiliriz.</p>
       {state.message ? <p className="pk-meta" role="status">{state.message}</p> : (
         <button type="button" className="pk-btn pk-btn-ghost" disabled={state.busy} onClick={send}>{state.busy ? 'Gönderiliyor…' : 'Bağlantıyı gönder'}</button>
       )}
@@ -191,7 +193,7 @@ export function GuestOrderLink({ count }) {
 }
 
 /** /hesap/siparis-bagla: bağlantı açılınca onay düğmesi (belirteç sayfa açılırken tüketilmez). */
-export function ConfirmOrderLink({ token }) {
+export function ConfirmOrderLink({ token, count = null }) {
   const [state, setState] = useState({ busy: false, error: '', linked: null });
   async function confirm() {
     setState({ busy: true, error: '', linked: null });
@@ -208,7 +210,7 @@ export function ConfirmOrderLink({ token }) {
   }
   return (
     <div>
-      <p>Bu e-posta adresiyle üye olmadan verilmiş siparişler hesabınıza bağlanacak ve Hesabım sayfasında listelenecek.</p>
+      <p>{count > 0 ? <>Bu e-posta adresiyle üye olmadan verilmiş <strong>{count}</strong> sipariş</> : 'Bu e-posta adresiyle üye olmadan verilmiş siparişler'} hesabınıza bağlanacak ve Hesabım sayfasında listelenecek.</p>
       <button type="button" className="pk-btn" disabled={state.busy} onClick={confirm}>{state.busy ? 'Bağlanıyor…' : 'Siparişlerimi hesabıma bağla'}</button>
       {state.error && <p className="pk-error" role="alert">{state.error}</p>}
     </div>

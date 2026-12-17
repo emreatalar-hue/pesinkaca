@@ -74,6 +74,11 @@ test('hesap uçları: Origin denetimi, hız sınırı, oturum; kullanıcı kimli
   assert.match(r, /rateLimit\(`order-link:\$\{me\.id\}`, 3, 3600\)/);
   assert.doesNotMatch(r, /body\.(userId|user_id)/);
   assert.match(r, /if \(!me\) return fail\(401/);
+  // Misafir sipariş bağlama isteği: sipariş olsun olmasın aynı yanıt; iş yanıttan sonra (after) yapılır.
+  const linkCase = r.slice(r.indexOf("case 'siparis-bagla-iste'"), r.indexOf("case 'siparis-bagla-onay'"));
+  assert.match(linkCase, /after\(\(\) => requestOrderLink\(me\)/);
+  assert.match(linkCase, /return okJson\(\{ message: LINK_SENT_TEXT \}\)/);
+  assert.doesNotMatch(linkCase, /fail\(400|count/);
   const order = await src('app/api/shop/[action]/route.js');
   assert.match(order, /me && body\.saveAddress === true/);
 });
@@ -115,6 +120,16 @@ test('misafir sipariş bağlama: e-posta ayarı yoksa kapalı; bağlantı hesab�
   // Kayıt ve giriş akışında otomatik bağlama yoktur.
   const auth = await src('lib/authflow.js');
   assert.doesNotMatch(auth, /guest-orders|UPDATE orders/);
+  // /hesap sipariş sayısını göstermez (e-postası doğrulanmamış hesaba bilgi sızmaz); sayı yalnız bağlantı sayfasında.
+  const page = await src('app/hesap/page.js');
+  assert.doesNotMatch(page, /guestOrderCount/);
+  assert.match(page, /linkFeatureReady\(\) && <GuestOrderLink \/>/);
+  const ui = await src('components/AccountSaved.js');
+  assert.match(ui, /Daha önce üye olmadan bu e-posta adresiyle sipariş verdiyseniz, siparişlerinizi hesabınıza bağlamak için e-postanıza bir bağlantı gönderebiliriz\./);
+  assert.match(ui, /export function GuestOrderLink\(\) \{/);
+  const linkPage = await src('app/hesap/siparis-bagla/page.js');
+  assert.match(linkPage, /<ConfirmOrderLink token=\{token\} count=\{await guestOrderCount\(me\.email\)/);
+  assert.ok(linkPage.indexOf('guestOrderCount(me.email)') > linkPage.indexOf('me.id !== info.userId'), 'sayı yalnız doğru hesap + geçerli belirteçte');
   const shop = await src('lib/shop.js');
   assert.match(shop, /email_bidx = \$4/);
 });
