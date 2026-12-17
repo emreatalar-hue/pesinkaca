@@ -249,3 +249,21 @@ test('varyant: ürün verisinde olmayan adres kısa süre önbellekte (veritaban
   assert.deepEqual(await s.get('240', k), { status: 404 });
   assert.equal(q, 1);
 });
+
+test('feed: Tunçmatik marka adı doğru dönüşür', async () => {
+  const { feedTitleCase } = await import('../lib/feed-title.js');
+  assert.equal(feedTitleCase('TUNÇMATIK LITE II 1000VA'), 'Tunçmatik Lite II 1000VA');
+});
+
+test('feed: düz XML yanıtı yarıda iptal edilince hata fırlatmaz', async () => {
+  const { feedXmlResponse } = await import('../lib/feed-gzip.js');
+  const { gzipSync } = await import('node:zlib');
+  const xml = '<?xml version="1.0"?><rss>' + '<item>x</item>'.repeat(200000) + '</rss>';
+  const res = feedXmlResponse({ gz: gzipSync(xml), at: new Date(), count: 1 });
+  const reader = res.body.getReader();
+  await reader.read();
+  await reader.cancel();
+  // Tam okuma da çalışmalı
+  const full = await feedXmlResponse({ gz: gzipSync(xml), at: new Date(), count: 1 }).text();
+  assert.equal(full, xml);
+});
