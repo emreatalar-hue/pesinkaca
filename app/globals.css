@@ -808,3 +808,39 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
 .pk-remind-check input{margin-top:3px;flex:none}
 .pk-remind-check small{display:block;color:var(--pk-mute);font-size:12.5px;line-height:1.45;margin-top:2px}
 .pk-remind .pk-meta{margin:4px 0}
+/* Favoriler (components/Favorites.js, app/favoriler) */
+.pk-card{position:relative}
+.pk-fav-tg{position:absolute;top:8px;right:8px;z-index:2;width:40px;height:40px;border:1.5px solid var(--pk-line);border-radius:50%;background:rgba(255,255,255,.94);color:var(--pk-ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.pk-fav-tg:hover{border-color:var(--pk-ink)}
+.pk-fav-tg.is-on{color:#C8102E;border-color:#C8102E}
+.pk-fav-tg:focus-visible,.pk-fav-inline:focus-visible{outline:3px solid #1A6DFF;outline-offset:2px}
+.pk-fav-msg-card{position:absolute;top:52px;right:8px;z-index:2;max-width:calc(100% - 16px);padding:4px 8px;border-radius:6px;background:var(--pk-ink);color:#fff;font-size:12px}
+.pk-fav-line{margin:0}
+.pk-fav-inline{display:inline-flex;align-items:center;gap:6px;font-weight:600;min-height:32px}
+.pk-fav-inline.is-on .pk-fav-ico{color:#C8102E}
+.pk-fav-msg{color:#8A2B0F}
+.pk-favlink{display:inline-flex;align-items:center;gap:6px}
+@media (max-width:760px){.pk-favlink .pk-badge{position:absolute;top:2px;right:0;min-width:19px;height:19px;font-size:11px;padding:0 5px}}
+.pk-mnav-extra a small{margin-left:auto;color:var(--pk-mute);font-size:13px}
+.pk-fav-page{padding-top:24px;padding-bottom:48px}
+.pk-fav-grid .pk-addcart{flex-wrap:wrap}
+.pk-fav-grid .pk-alertbox,.pk-fav-grid .pk-b2b{font-size:13px}
+/* Kayıtlı adres ve fatura bilgisi (components/AccountSaved.js, ödeme sayfası) */
+.pk-addr-list{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px}
+.pk-addr{border:1px solid var(--pk-line);border-radius:12px;padding:12px 14px;background:#fff}
+.pk-addr.is-default{border-color:var(--pk-ink)}
+.pk-addr-text{display:flex;flex-direction:column;gap:2px;font-size:14px}
+.pk-addr-tag{display:inline-block;margin-left:8px;padding:1px 6px;border-radius:6px;background:var(--pk-accent);font-size:12px;font-weight:700}
+.pk-addr-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:8px}
+.pk-guestlink{border:1px solid var(--pk-line);border-left:4px solid var(--pk-accent);border-radius:10px;padding:12px 14px;margin:0 0 16px;background:#fff}
+.pk-guestlink p{margin:0 0 8px}
+.pk-savedaddr{border:0;padding:0;margin:0 0 12px}
+.pk-savedaddr legend{font-weight:700;margin-bottom:6px}
+.pk-savedaddr ul{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:8px}
+.pk-savedaddr-btn{width:100%;text-align:left;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1.5px solid var(--pk-line);border-radius:10px;background:#fff;color:var(--pk-ink);font:inherit;font-size:14px;cursor:pointer;min-height:44px}
+.pk-savedaddr-btn span{color:var(--pk-mute);font-size:13px}
+.pk-savedaddr-btn.is-on{border-color:var(--pk-ink);box-shadow:inset 0 0 0 1px var(--pk-ink)}
+.pk-savedaddr-btn:focus-visible{outline:3px solid #1A6DFF;outline-offset:2px}
+.pk-addr-text .pk-addr-tag{align-self:flex-start;margin:2px 0}
+/* Dar telefonlarda başlıkta kategoriler + logo + hesap + favori + sepet sığmaz: favoriler orada mobil menüdedir (sayaçlı). */
+@media (max-width:440px){.pk-header-in nav a.pk-favlink{display:none}}

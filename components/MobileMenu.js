@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { FavCount } from './Favorites.js';
 
 /**
  * Mobil kategori menüsü (≤ 760 px; masaüstünde CSS ile gizlidir, orada DeptMenu kullanılır).
@@ -152,6 +153,7 @@ export default function MobileMenu({ depts }) {
           })}
           <ul className="pk-mnav-extra" aria-label="Hesap ve sipariş">
             <li><a href="/siparis-takip">Sipariş takibi</a></li>
+            <li><a href="/favoriler"><span>Favoriler</span><FavCount /></a></li>
             <li><a href="/hesap">Hesabım</a></li>
           </ul>
         </div>

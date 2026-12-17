@@ -241,9 +241,10 @@ export function CartView({ updated = false, logos = {} }) {
   );
 }
 
-const CITIES = ['Adana','Adıyaman','Afyonkarahisar','Ağrı','Aksaray','Amasya','Ankara','Antalya','Ardahan','Artvin','Aydın','Balıkesir','Bartın','Batman','Bayburt','Bilecik','Bingöl','Bitlis','Bolu','Burdur','Bursa','Çanakkale','Çankırı','Çorum','Denizli','Diyarbakır','Düzce','Edirne','Elazığ','Erzincan','Erzurum','Eskişehir','Gaziantep','Giresun','Gümüşhane','Hakkari','Hatay','Iğdır','Isparta','İstanbul','İzmir','Kahramanmaraş','Karabük','Karaman','Kars','Kastamonu','Kayseri','Kilis','Kırıkkale','Kırklareli','Kırşehir','Kocaeli','Konya','Kütahya','Malatya','Manisa','Mardin','Mersin','Muğla','Muş','Nevşehir','Niğde','Ordu','Osmaniye','Rize','Sakarya','Samsun','Şanlıurfa','Siirt','Sinop','Şırnak','Sivas','Tekirdağ','Tokat','Trabzon','Tunceli','Uşak','Van','Yalova','Yozgat','Zonguldak'];
+export const CITIES = ['Adana','Adıyaman','Afyonkarahisar','Ağrı','Aksaray','Amasya','Ankara','Antalya','Ardahan','Artvin','Aydın','Balıkesir','Bartın','Batman','Bayburt','Bilecik','Bingöl','Bitlis','Bolu','Burdur','Bursa','Çanakkale','Çankırı','Çorum','Denizli','Diyarbakır','Düzce','Edirne','Elazığ','Erzincan','Erzurum','Eskişehir','Gaziantep','Giresun','Gümüşhane','Hakkari','Hatay','Iğdır','Isparta','İstanbul','İzmir','Kahramanmaraş','Karabük','Karaman','Kars','Kastamonu','Kayseri','Kilis','Kırıkkale','Kırklareli','Kırşehir','Kocaeli','Konya','Kütahya','Malatya','Manisa','Mardin','Mersin','Muğla','Muş','Nevşehir','Niğde','Ordu','Osmaniye','Rize','Sakarya','Samsun','Şanlıurfa','Siirt','Sinop','Şırnak','Sivas','Tekirdağ','Tokat','Trabzon','Tunceli','Uşak','Van','Yalova','Yozgat','Zonguldak'];
 
-export function CheckoutForm({ me, open = true, logos = {}, seller, remind = false }) {
+// saved (yalnız üye): { addresses: [{ id, isDefault, name, phone, city, district, address }], invoice: { invoice, company, taxOffice, taxNo } | null }
+export function CheckoutForm({ me, open = true, logos = {}, seller, saved = null, remind = false }) {
   const { items, ready } = useCart();
   const [coupon, setCoupon] = useState(''); // sunucuya gönderilen kod; indirimi sunucu hesaplar
   const [code, setCode] = useState('');
@@ -261,6 +262,39 @@ export function CheckoutForm({ me, open = true, logos = {}, seller, remind = fal
   consentRef.current = consent;
   const lastHash = useRef(null);
   const [openDoc, setOpenDoc] = useState({ pre: false, contract: false });
+  // Üye: kayıtlı adres / fatura bilgisiyle tek tıkla doldurma ve "Bu adresi kaydet" (varsayılan işaretsiz).
+  const formRef = useRef(null);
+  const pendingFill = useRef(null);
+  const autoFilled = useRef(false);
+  const [fillTick, setFillTick] = useState(0);
+  const [pickedAddr, setPickedAddr] = useState('');
+  const [saveAddr, setSaveAddr] = useState(false);
+  const [saveInv, setSaveInv] = useState(false);
+  const addresses = (me && saved?.addresses) || [];
+  const savedInvoice = (me && saved?.invoice) || null;
+  const fillFrom = useCallback((values, inv) => {
+    pendingFill.current = { ...(pendingFill.current || {}), ...values };
+    if (inv) setInvoice(inv);
+    setFillTick((n) => n + 1);
+  }, []);
+  const pickAddress = useCallback((a) => {
+    setPickedAddr(a.id);
+    fillFrom({ name: a.name, phone: a.phone, city: a.city, district: a.district, address: a.address });
+  }, [fillFrom]);
+  const pickInvoice = useCallback((v) => fillFrom(v.invoice === 'kurumsal' ? { company: v.company, taxOffice: v.taxOffice, taxNo: v.taxNo } : {}, v.invoice), [fillFrom]);
+  // Alanlar denetimsizdir (defaultValue): değerler forma doğrudan yazılır; kurumsal alanlar türü seçildikten sonra çizildiği
+  // için yazma işi bir sonraki çizimden sonra yapılır. Ardından sözleşme önizlemesi için form durumu güncellenir.
+  useEffect(() => {
+    const el = formRef.current;
+    const values = pendingFill.current;
+    if (!el || !values) return;
+    pendingFill.current = null;
+    for (const [k, v] of Object.entries(values)) {
+      const f = el.elements.namedItem(k);
+      if (f && 'value' in f) f.value = v ?? '';
+    }
+    setForm(Object.fromEntries(new FormData(el)));
+  }, [fillTick, invoice]);
   const legalCustomer = { name: form.name || '', phone: form.phone || '', email: form.email || '', city: form.city || '', district: form.district || '', address: form.address || '', invoice, company: form.company || '', taxOffice: form.taxOffice || '', taxNo: form.taxNo || '' };
   const legalSig = JSON.stringify({ items, coupon: q?.coupon || '', c: legalCustomer, t: legalTick });
   const legalReady = Boolean(ready && q?.ok && q.lines?.length && (q.forCoupon ?? '') === coupon);
@@ -291,6 +325,16 @@ export function CheckoutForm({ me, open = true, logos = {}, seller, remind = fal
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [legalSig, legalReady]);
   const legalCurrent = legal && !legal.error && legal.sig === legalSig;
+  // Form ilk kez çizildiğinde varsayılan kayıtlı adres ve kayıtlı fatura bilgisi doldurulur.
+  const formShown = Boolean(open && ready && q?.ok && q.lines?.length && !q.lines.some((l) => !l.inStock));
+  useEffect(() => {
+    if (!formShown || autoFilled.current || !formRef.current) return;
+    autoFilled.current = true;
+    const def = addresses.find((a) => a.isDefault) || addresses[0];
+    if (def) pickAddress(def);
+    if (savedInvoice) pickInvoice(savedInvoice);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formShown]);
   // Ölçüm: ödeme sayfası sepet tutarıyla açıldığında bir kez begin_checkout (onay yoksa gönderilmez).
   const checkoutTracked = useRef(false);
   useEffect(() => {
@@ -314,7 +358,8 @@ export function CheckoutForm({ me, open = true, logos = {}, seller, remind = fal
       setError('Sözleşme metni güncelleniyor; lütfen birkaç saniye sonra tekrar deneyin.');
       return;
     }
-    const r = await post('/api/shop/order', { items, expectedTotal: q.total, coupon: q.coupon || undefined, legalHash: legal.hash, customer: { ...f, invoice, consent: consent === true } });
+    const extra = me ? { saveAddress: saveAddr === true, saveInvoice: saveInv === true && invoice === 'kurumsal' } : {};
+    const r = await post('/api/shop/order', { items, expectedTotal: q.total, coupon: q.coupon || undefined, legalHash: legal.hash, customer: { ...f, invoice, consent: consent === true }, ...extra });
     if (r.ok) {
       clearCart();
       window.location.href = r.url;
@@ -349,12 +394,29 @@ export function CheckoutForm({ me, open = true, logos = {}, seller, remind = fal
     <div className="pk-checkout">
       <form
         id="pk-checkout-form"
+        ref={formRef}
         className="pk-form"
         onSubmit={submit}
         onInput={(e) => setForm(Object.fromEntries(new FormData(e.currentTarget)))}
         onChange={(e) => setForm(Object.fromEntries(new FormData(e.currentTarget)))}
       >
         <h2>Teslimat bilgileri</h2>
+        {addresses.length > 0 && (
+          <fieldset className="pk-savedaddr">
+            <legend>Kayıtlı adreslerim</legend>
+            <ul>
+              {addresses.map((a) => (
+                <li key={a.id}>
+                  <button type="button" className={`pk-savedaddr-btn ${pickedAddr === a.id ? 'is-on' : ''}`} aria-pressed={pickedAddr === a.id} onClick={() => pickAddress(a)}>
+                    <strong>{a.name}</strong>{a.isDefault && <small> · Varsayılan</small>}
+                    <span>{a.district} / {a.city} · {a.address.length > 60 ? `${a.address.slice(0, 60)}…` : a.address}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="pk-meta">Seçtiğiniz adres aşağıdaki alanlara yazılır; değiştirebilirsiniz. <a href="/hesap#adreslerim">Adreslerimi düzenle</a></p>
+          </fieldset>
+        )}
         <label>Ad soyad<input name="name" autoComplete="name" required minLength={3} maxLength={120} defaultValue={me?.name || ''} /></label>
         <label>Cep telefonu<input name="phone" type="tel" autoComplete="tel" inputMode="tel" required placeholder="05XX XXX XX XX" /></label>
         <label>E-posta<input name="email" type="email" autoComplete="email" required defaultValue={me?.email || ''} /></label>
@@ -367,9 +429,13 @@ export function CheckoutForm({ me, open = true, logos = {}, seller, remind = fal
         </label>
         <label>İlçe<input name="district" autoComplete="address-level2" required maxLength={60} /></label>
         <label>Açık adres<textarea name="address" autoComplete="street-address" required minLength={10} maxLength={400} rows={3} placeholder="Mahalle, cadde/sokak, bina ve daire numarası" /></label>
+        {me && (
+          <label className="pk-check"><input type="checkbox" checked={saveAddr} onChange={(e) => setSaveAddr(e.target.checked)} /> Bu adresi hesabıma kaydet</label>
+        )}
         <label>Sipariş notu (isteğe bağlı)<textarea name="note" maxLength={500} rows={2} /></label>
 
         <h2>Fatura</h2>
+        {savedInvoice && <p className="pk-meta"><button type="button" className="pk-link" onClick={() => pickInvoice(savedInvoice)}>Kayıtlı fatura bilgimi kullan</button> ({savedInvoice.invoice === 'kurumsal' ? savedInvoice.company : 'Bireysel'})</p>}
         <div className="pk-radios" role="radiogroup" aria-label="Fatura türü">
           <label className="pk-check"><input type="radio" name="invoiceType" checked={invoice === 'bireysel'} onChange={() => setInvoice('bireysel')} /> Bireysel (teslimat adresine)</label>
           <label className="pk-check"><input type="radio" name="invoiceType" checked={invoice === 'kurumsal'} onChange={() => setInvoice('kurumsal')} /> Kurumsal</label>
@@ -379,6 +445,7 @@ export function CheckoutForm({ me, open = true, logos = {}, seller, remind = fal
             <label>Firma unvanı<input name="company" required maxLength={160} /></label>
             <label>Vergi dairesi<input name="taxOffice" required maxLength={80} /></label>
             <label>Vergi numarası<input name="taxNo" inputMode="numeric" required pattern="[0-9]{10,11}" /></label>
+            {me && <label className="pk-check"><input type="checkbox" checked={saveInv} onChange={(e) => setSaveInv(e.target.checked)} /> Bu fatura bilgisini hesabıma kaydet</label>}
           </>
         )}
 

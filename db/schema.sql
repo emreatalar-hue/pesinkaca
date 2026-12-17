@@ -556,3 +556,42 @@ CREATE TABLE IF NOT EXISTS cart_reminder_sent (
   sent_at    timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS cart_shares_created ON cart_shares (created_at);
+-- Favoriler (2026-12, lib/favorites.js): üyenin favori ürünleri. Misafirde liste tarayıcıda tutulur (localStorage);
+-- giriş yapınca yereldekiler buraya birleştirilir. Kullanıcı başına en çok 100 ürün (uygulama sınırı).
+CREATE TABLE IF NOT EXISTS favorites (
+  user_id    uuid NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  product_id uuid NOT NULL REFERENCES products (id) ON DELETE CASCADE,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, product_id)
+);
+-- Kayıtlı teslimat adresleri ve fatura bilgisi (2026-12, lib/saved-info.js). Tüm alanlar tek şifreli JSON'dadır
+-- (DATA_KEYS; bağlam kullanıcı kimliğine bağlı: başka kullanıcının satırına kopyalanırsa çözülmez). Kullanıcı başına en çok 5 adres.
+CREATE TABLE IF NOT EXISTS customer_addresses (
+  id         bigserial PRIMARY KEY,
+  user_id    uuid NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  data_enc   text NOT NULL,
+  is_default boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS customer_addresses_user ON customer_addresses (user_id, id);
+CREATE UNIQUE INDEX IF NOT EXISTS customer_addresses_one_default ON customer_addresses (user_id) WHERE is_default;
+CREATE TABLE IF NOT EXISTS customer_invoices (
+  user_id    uuid PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
+  data_enc   text NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+-- Misafir siparişlerin hesaba bağlanması (2026-12, lib/guest-orders.js). orders.email_bidx: siparişteki e-postanın anahtarlı
+-- özeti (INDEX_KEY, bağlam 'orders.email'); yeni siparişte yazılır, eskiler ilk kullanımda parça parça doldurulur.
+-- Kayıtta e-posta doğrulanmadığı için bağlama otomatik yapılmaz: hesabın e-postasına 30 dk geçerli, tek kullanımlık bağlantı
+-- gönderilir (yalnız SHA-256 özeti saklanır) ve bağlantı aynı hesapla giriş yapılmış tarayıcıda onaylanır.
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS email_bidx text;
+CREATE INDEX IF NOT EXISTS orders_guest_email ON orders (email_bidx) WHERE user_id IS NULL;
+CREATE TABLE IF NOT EXISTS order_link_tokens (
+  token_hash text PRIMARY KEY,
+  user_id    uuid NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  expires_at timestamptz NOT NULL,
+  used_at    timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS order_link_tokens_user ON order_link_tokens (user_id);

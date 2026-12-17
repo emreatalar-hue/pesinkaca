@@ -2,6 +2,8 @@ import './globals.css';
 import { lastSyncTime, menuGroups } from '@/lib/catalog.js';
 import { currentCustomer } from '@/lib/auth.js';
 import { CartLink } from '@/components/Cart.js';
+import { FavLink } from '@/components/Favorites.js';
+import { favoriteCount } from '@/lib/favorites.js';
 import { CompareTray } from '@/components/Compare.js';
 import CookieConsent, { CookieSettingsLink } from '@/components/CookieConsent.js';
 import AddedDialog from '@/components/AddedDialog.js';
@@ -39,6 +41,7 @@ export default async function RootLayout({ children }) {
     menuGroups().catch(() => []),
     currentCustomer().catch(() => null),
   ]);
+  const favCount = customer ? await favoriteCount(customer.id).catch(() => 0) : 0;
   const depts = toDepartments(menu);
   const seller = sellerInfo();
   const tel = seller.phone.replace(/[^\d+]/g, '');
@@ -108,6 +111,7 @@ export default async function RootLayout({ children }) {
                 <svg className="pk-hdr-ico" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.5-8 5.5V21h16v-1.5c0-3-3.6-5.5-8-5.5Z" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" /></svg>
                 <span className="pk-hdr-lbl">{firstName ? `Merhaba, ${firstName}` : 'Giriş yap'}</span>
               </a>
+              <FavLink member={Boolean(customer)} initial={favCount} />
               <CartLink />
             </nav>
           </div>

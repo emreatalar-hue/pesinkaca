@@ -7,6 +7,7 @@ import { currentCustomer } from '@/lib/auth.js';
 import { clientIp } from '@/lib/ip.js';
 import { sameOrigin, readJson, rateLimit, audit } from '@/lib/security.js';
 import { clearReminderForOrder } from '@/lib/cart-remind.js';
+import { saveAddress, saveInvoice } from '@/lib/saved-info.js';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -63,6 +64,10 @@ export async function POST(request, { params }) {
     // Sipariş oluştu: bu e-postanın bekleyen sepet hatırlatması silinir (hata siparişi etkilemez; işçi ayrıca denetler).
     await clearReminderForOrder(v.value.email).catch((err) => console.error('[order remind]', err.message));
     audit('order_create', { kind: me ? 'customer' : null, id: me?.id || null, ip, meta: { orderNo: r.orderNo, total: r.total, shipping: r.shipping || undefined, coupon: r.coupon || undefined } });
+    // Üye "Bu adresi kaydet" / "Bu fatura bilgisini kaydet" dediyse (varsayılan kapalı): sipariş oluştuktan sonra hesaba yazılır.
+    // Hata ya da 5 adres sınırı siparişi etkilemez.
+    if (me && body.saveAddress === true) await saveAddress(me.id, v.value).catch((err) => console.error('[order save address]', err.message));
+    if (me && body.saveInvoice === true && v.value.invoice === 'kurumsal') await saveInvoice(me.id, v.value).catch((err) => console.error('[order save invoice]', err.message));
     return okJson({ orderNo: r.orderNo, url: `/siparis/${r.orderNo}?k=${encodeURIComponent(r.key)}` });
   } catch (err) {
     console.error('[order]', err.message);

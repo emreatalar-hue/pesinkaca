@@ -14,6 +14,7 @@ import Gallery from '@/components/Gallery.js';
 import groups from '@/lib/sync/groups.js';
 import { AlertForm, QuestionForm } from '@/components/ProductForms.js';
 import { CompareToggle } from '@/components/Compare.js';
+import { FavToggle } from '@/components/Favorites.js';
 import { publicQuestions } from '@/lib/engage.js';
 import { productMetaDescription } from '@/lib/meta.js';
 import { isShippingExtra, isAutoShippingExtra, isAutoPart, feeText, autoFeeText, thresholdText, priceNote, handlingText } from '@/lib/shipping.js';
@@ -186,6 +187,7 @@ export default async function ProductPage({ params }) {
           </div>
           <div className="pk-pb-more">
             <AlertForm slug={p.slug} inStock={p.in_stock && priced} />
+            <FavToggle id={p.id} name={p.name} inline />
             <CompareToggle slug={p.slug} name={p.name} inline />
             <p className="pk-meta pk-b2b"><a className="pk-b2b-link" href={`/teklif?urun=${encodeURIComponent(p.slug)}`}>Kurumsal / toplu alım için teklif isteyin</a></p>
           </div>

@@ -4,6 +4,7 @@ import { priceText } from '@/lib/format.js';
 import SafeImg from './SafeImg.js';
 import { unpackRows, BANDS, pageHref, DEFAULT_FILTERS } from '@/lib/rows.js';
 import { CompareToggle } from './Compare.js';
+import { FavToggle } from './Favorites.js';
 import { priceNote } from '@/lib/shipping.js';
 import { ratingText, ratingLabel } from '@/lib/review-rules.js';
 
@@ -12,10 +13,12 @@ export const CARD_SIZES = '(max-width: 600px) calc(50vw - 21px), 320px';
 const CARD_WIDTHS = [240, 400, 800];
 
 /** priority: 'high' (sayfanın en büyük görseli olabilecek ilk kart: hemen ve öncelikli), 'eager' (ilk satırlar), yoksa tembel. */
-export function Card({ p, label, priority }) {
+// children: kartın altına eklenecek ek düğmeler (ör. favoriler sayfasında "Sepete ekle" ve fiyat bildirimi).
+export function Card({ p, label, priority, children = null }) {
   const url = `/urun/${p.slug}`;
   return (
     <li className="pk-card">
+      <FavToggle id={p.id} name={p.name} />
       <a className="pk-img" href={url} tabIndex={-1} aria-hidden="true">
         <SafeImg src={p.thumb} alt="" width="300" height="225" widths={CARD_WIDTHS} sizes={CARD_SIZES} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority === 'high' ? 'high' : undefined} decoding="async" />
         <span className={`pk-stock ${p.inStock ? 'is-in' : 'is-out'}`}>{p.inStock ? 'Stokta' : 'Stokta yok'}</span>
@@ -28,7 +31,7 @@ export function Card({ p, label, priority }) {
           <p className="pk-card-rating"><span aria-hidden="true"><span className="pk-card-star">★</span> {ratingText(p.ra)} <span className="pk-card-rc">({p.rc})</span></span><span className="pk-sr">{`${ratingLabel(p.ra)} puan, ${p.rc} değerlendirme`}</span></p>
         )}
         <div className="pk-price"><span>{priceText(p.price)}</span> <small>{p.label ? `${p.label} · ` : ''}{priceNote(p.price, { auto: p.auto === true })}</small></div>
-        <a className="pk-btn" href={url}>Ürünü incele</a>
+        {children || <a className="pk-btn" href={url}>Ürünü incele</a>}
       </div>
     </li>
   );
