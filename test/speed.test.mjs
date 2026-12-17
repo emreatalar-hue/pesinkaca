@@ -7,7 +7,7 @@ import { gunzipSync } from 'node:zlib';
 
 const { feedTitleCase, isAllCaps } = await import('../lib/feed-title.js');
 const F = await import('../lib/merchant-feed.js');
-const { gzipChunks, acceptsGzip, feedResponse } = await import('../lib/feed-gzip.js');
+const { gzipChunks, feedXmlResponse, feedGzResponse } = await import('../lib/feed-gzip.js');
 const { isThinOutOfStock, hasThinDescription } = await import('../lib/thin-page.js');
 const { isPublicAddress, resolvesPublic } = await import('../lib/public-host.js');
 const { variantKey, responsive } = await import('../lib/img-src.js');
@@ -27,6 +27,18 @@ test('feed başlığı: tamamen büyük harfli başlıklara Türkçe başlık d�
   assert.equal(feedTitleCase('2 TB SSD HDD LED UPS IP MP GB TB AC DC'), '2 TB SSD HDD LED UPS IP MP GB TB AC DC');
   // Küçük harf içeren başlıklara dokunulmaz
   for (const t of ['Kadmec KSP1 Paslanmaz Sehpa', 'INTEL CORE i7-13700K 3.40GHz', 'Suca SC 8605 Akülü Budama Makası']) assert.equal(feedTitleCase(t), t);
+  // Kontrol turu örnekleri
+  assert.equal(feedTitleCase('KADIOĞLU FINDIK KIRMA MAKİNESİ'), 'Kadıoğlu Fındık Kırma Makinesi');
+  assert.equal(feedTitleCase('ÇIFT ISITICI'), 'Çift Isıtıcı');
+  assert.equal(feedTitleCase('ASUS TUF GAMING K3 GEN II SIYAH SWITCH RGB OPTIK MEKANIK GAMING KLAVYE'), 'ASUS TUF Gaming K3 Gen II Siyah Switch RGB Optik Mekanik Gaming Klavye');
+  assert.equal(feedTitleCase('PRINTHEAD CONVERT KIT 203 DPI,ZT200 SERIES'), 'Printhead Convert Kit 203 DPI,ZT200 Series');
+  assert.equal(feedTitleCase('HILOOK DVR-104G-K1(S) 4 KANAL HDCVI KAYIT CIHAZI III IV'), 'Hilook DVR-104G-K1(S) 4 Kanal HDCVI Kayıt Cihazı III IV');
+  assert.equal(feedTitleCase('CUBE VPFF01 VESA YUKSEKLIK AYARLANABILIR PIVOT MONITOR AYAGI'), 'Cube VPFF01 Vesa Yukseklik Ayarlanabilir Pivot Monitor Ayagı');
+  assert.equal(feedTitleCase('RUIJIE-REYEE RG-AP820-L 2 PORT POE ACCESS POİNT'), 'RUIJIE-Reyee RG-AP820-L 2 Port POE Access Point', 'emin olunamayan kelime olduğu gibi');
+  assert.equal(feedTitleCase('FRISBY FNC-5180ST TAŞINABİLİR KATLANIR ALÜMİNYUM NOTEBOOK STANDI'), 'Frisby FNC-5180ST Taşınabilir Katlanır Alüminyum Notebook Standı');
+  assert.equal(feedTitleCase('INTEL CORE ULTRA 7 INVERTER'), 'Intel Core Ultra 7 Inverter');
+  assert.equal(feedTitleCase('MS 365 BIREYSEL 1 KULLANICI/1 YIL (ELEKTRONIK ORTAMDA GONDERILIR)'), 'MS 365 Bireysel 1 Kullanıcı/1 Yıl (Elektronik Ortamda Gonderilir)');
+  assert.equal(feedTitleCase('WD MY CLOUD EX4100 8TB'), 'WD My Cloud EX4100 8TB');
   assert.equal(isAllCaps('ABC 123'), true);
   assert.equal(isAllCaps('AB 12'), false, 'çok az harf');
   assert.equal(isAllCaps('Abc DEF'), false);
@@ -52,10 +64,12 @@ test('feed: başlık yalnız feedde düzenlenir, GTIN/MPN ve identifier_exists',
   assert.equal(it.mpn, 'CKAPRO1');
   assert.match(F.itemXml(it), /<g:mpn>CKAPRO1<\/g:mpn>/);
   assert.doesNotMatch(F.itemXml(it), /identifier_exists/);
-  // Marka yoksa mpn tek başına identifier_exists'i kaldırmaz
+  // Marka yoksa mpn yazılmaz, identifier_exists = no (ikisi birlikte yazılmaz)
   it = F.feedItem(prod({ mpn: 'ABC-123', brand: '' }), BASE, CFG);
-  assert.equal(it.mpn, 'ABC-123');
   assert.match(F.itemXml(it), /identifier_exists/);
+  assert.doesNotMatch(F.itemXml(it), /<g:mpn>/);
+  // Stok koduyla aynı "barkod" yazılmaz (batiteknoloji gtin alanı çoğunlukla stok kodudur)
+  assert.equal(F.feedItem(prod({ sku: '8691216130005', gtin: '8691216130005' }), BASE, CFG).gtin, null);
   // Feed fotoğrafı tam boy asıl adres kalır (küçültülmüş sürüm verilmez)
   it = F.feedItem(prod({ images: ['https://platincdn.com/4528/pictures/A.png'] }), BASE, CFG);
   assert.equal(it.image, 'https://platincdn.com/4528/pictures/A.png');
@@ -64,7 +78,7 @@ test('feed: başlık yalnız feedde düzenlenir, GTIN/MPN ve identifier_exists',
   assert.match(xml, /<\/rss>\n$/);
 });
 
-test('feed gzip: sıkıştırılmış tampon doğru açılır, istemciye göre yanıt', async () => {
+test('feed gzip: bellekte gzip tampon; /feed/google.xml düz XML, .gz dosyası application/gzip', async () => {
   async function* parts() {
     yield '<?xml version="1.0" encoding="UTF-8"?>\n<rss>';
     for (let i = 0; i < 2000; i++) yield `<item><g:title>Ürün ${i} Işık Şarj</g:title></item>\n`;
@@ -75,20 +89,16 @@ test('feed gzip: sıkıştırılmış tampon doğru açılır, istemciye göre y
   assert.equal(Buffer.byteLength(raw), rawLength);
   assert.match(raw, /Ürün 1999 Işık Şarj/);
   assert.ok(gz.length < rawLength / 5, 'belirgin sıkıştırma');
-  assert.equal(acceptsGzip('gzip, deflate, br'), true);
-  assert.equal(acceptsGzip('br;q=1, gzip;q=0'), false);
-  assert.equal(acceptsGzip('*'), true);
-  assert.equal(acceptsGzip(''), false);
-  assert.equal(acceptsGzip(null), false);
-  const r1 = feedResponse({ gz, rawLength }, 'gzip', { 'Content-Type': 'application/xml; charset=utf-8' });
-  assert.equal(r1.headers.get('content-encoding'), 'gzip');
-  assert.equal(r1.headers.get('vary'), 'Accept-Encoding');
-  assert.equal(r1.headers.get('content-length'), String(gz.length));
-  assert.equal(gunzipSync(Buffer.from(await r1.arrayBuffer())).toString('utf8'), raw);
-  const r2 = feedResponse({ gz, rawLength }, 'identity', {});
+  const feed = { gz, rawLength, count: 2000, at: new Date() };
+  const r1 = feedXmlResponse(feed);
+  assert.equal(r1.headers.get('content-encoding'), null, 'Next.js bu başlığı sildiği için verilmez');
+  assert.equal(r1.headers.get('content-type'), 'application/xml; charset=utf-8');
+  assert.equal(r1.headers.get('x-feed-items'), '2000');
+  assert.equal(await r1.text(), raw);
+  const r2 = feedGzResponse(feed);
+  assert.equal(r2.headers.get('content-type'), 'application/gzip');
   assert.equal(r2.headers.get('content-encoding'), null);
-  assert.equal(r2.headers.get('vary'), 'Accept-Encoding');
-  assert.equal(await r2.text(), raw);
+  assert.equal(gunzipSync(Buffer.from(await r2.arrayBuffer())).toString('utf8'), raw);
 });
 
 test('zayıf stoksuz sayfa: yalnız stokta olmayan ve açıklaması boş / başlıkla aynı ürün noindex', () => {
@@ -105,7 +115,8 @@ test('SSRF önlemi: genel olmayan IP adresleri reddedilir', async () => {
   for (const ip of ['127.0.0.1', '10.1.2.3', '172.16.0.1', '192.168.1.1', '169.254.169.254', '100.64.0.1', '0.0.0.0', '::1', 'fe80::1', 'fd00::1', '::ffff:10.0.0.1', '224.0.0.1']) {
     assert.equal(isPublicAddress(ip), false, ip);
   }
-  for (const ip of ['104.18.1.1', '8.8.8.8', '2606:4700::1111']) assert.equal(isPublicAddress(ip), true, ip);
+  for (const ip of ['2002:c000:204::1', '2001:0:4136:e378::1', '100::1', '::', '2001:db8::1']) assert.equal(isPublicAddress(ip), false, ip);
+  for (const ip of ['104.18.1.1', '8.8.8.8', '2606:4700::1111', '2001:4860:4860::8888']) assert.equal(isPublicAddress(ip), true, ip);
   assert.equal(await resolvesPublic('ornek-genel.test', { lookupImpl: async () => [{ address: '93.184.216.34', family: 4 }] }), true);
   assert.equal(await resolvesPublic('ornek-ic.test', { lookupImpl: async () => [{ address: '93.184.216.34', family: 4 }, { address: '10.0.0.5', family: 4 }] }), false);
   assert.equal(await resolvesPublic('ornek-yok.test', { lookupImpl: async () => { throw new Error('ENOTFOUND'); } }), false);
@@ -181,4 +192,60 @@ test('statik görseller bir hafta önbellekte; güvenlik başlıkları yerinde',
   assert.equal(kbk.headers[0].value, 'public, max-age=604800');
   const logo = list.find((h) => h.source.includes('logo'));
   assert.equal(logo.headers[0].value, 'public, max-age=604800');
+});
+
+test('fotoğraf indirme: Content-Length vermeyen büyük yanıt akışta kesilir (bellek sınırlı)', async () => {
+  const http = await import('node:http');
+  const { downloadImage, readLimited } = await import('../lib/image-cache.js');
+  let sent = 0;
+  let closed = false;
+  const server = http.createServer((req, res) => {
+    res.writeHead(200, { 'content-type': 'image/png' }); // Content-Length yok (chunked)
+    const chunk = Buffer.alloc(256 * 1024, 7);
+    const push = () => {
+      while (sent < 300 * 1024 * 1024) {
+        sent += chunk.length;
+        if (!res.write(chunk)) return res.once('drain', push);
+      }
+      res.end();
+    };
+    res.on('close', () => (closed = true));
+    push();
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const url = `http://127.0.0.1:${server.address().port}/big.png`;
+  const before = process.memoryUsage().rss;
+  try {
+    await assert.rejects(downloadImage(url, {}, { allow: () => true }), /çok büyük/);
+    const after = process.memoryUsage().rss;
+    assert.ok(sent < 64 * 1024 * 1024, `sunucu ${Math.round(sent / 1048576)} MB gönderebildi; okuma erken kesilmeli`);
+    assert.ok(after - before < 100 * 1024 * 1024, 'bellek artışı sınırlı');
+    await new Promise((r) => setTimeout(r, 100));
+    assert.ok(closed, 'bağlantı kapatıldı');
+    // Küçük yanıt olduğu gibi okunur
+    const small = await readLimited(new Response(Buffer.from('abc')), 10);
+    assert.equal(small.toString(), 'abc');
+    await assert.rejects(readLimited(new Response(Buffer.alloc(20)), 10), /çok büyük/);
+  } finally {
+    server.closeAllConnections?.();
+    await new Promise((r) => server.close(r));
+  }
+});
+
+test('varyant: yalnız jpeg/png/webp/gif/avif girdi dönüştürülür (SVG işlenmez)', { skip: sharp ? false : 'sharp bulunamadı' }, async () => {
+  const { toWebp } = await import('../lib/image-variants.js');
+  const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="red"/></svg>');
+  await assert.rejects(toWebp(sharp, svg, 240), /desteklenmeyen biçim/);
+  const png = await sharp({ create: { width: 300, height: 200, channels: 3, background: { r: 1, g: 2, b: 3 } } }).png().toBuffer();
+  const out = await toWebp(sharp, png, 240);
+  assert.equal((await sharp(out).metadata()).format, 'webp');
+});
+
+test('varyant: ürün verisinde olmayan adres kısa süre önbellekte (veritabanı her istekte sorgulanmaz)', async () => {
+  let q = 0;
+  const s = createVariantService({ getLocal: async () => null, isKnownRemote: async () => (q++, false), fetchRemote: async () => null, sharp: async () => false, log: () => {} });
+  const k = variantKey('https://cdn.cimri.io/a.jpg');
+  assert.deepEqual(await s.get('400', k), { status: 404 });
+  assert.deepEqual(await s.get('240', k), { status: 404 });
+  assert.equal(q, 1);
 });

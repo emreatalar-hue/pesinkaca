@@ -19,7 +19,9 @@ function service() {
     g.__pkVariants = createVariantService({
       getLocal: getImage,
       // Adres ürünlerin fotoğraf listesinde ya da kapak fotoğrafında birebir bulunmalı.
-      isKnownRemote: async (url) => Boolean(await one('SELECT 1 AS ok FROM products WHERE thumb = $1 OR images ? $1 LIMIT 1', [url])),
+      // İki ayrı EXISTS: thumb hash indeksini, images GIN indeksini kullanır (OR tek sorguda tam taramaya düşebilir).
+      isKnownRemote: async (url) =>
+        Boolean((await one('SELECT EXISTS (SELECT 1 FROM products WHERE thumb = $1) OR EXISTS (SELECT 1 FROM products WHERE images ? $1) AS ok', [url]))?.ok),
       // Her adım (yönlendirmeler dahil) aynı kuraldan geçer: biçim (isProxyableRemote) + alan adı yalnız genel IP'lere çözülür.
       fetchRemote: (url) => downloadImage(url, {}, { allow: async (u) => isProxyableRemote(u) && (await resolvesPublic(new URL(u).hostname)) }),
       dir,
