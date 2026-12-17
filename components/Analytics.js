@@ -1,7 +1,7 @@
 'use client';
 import { useEffect } from 'react';
 import { useConsent } from './CookieConsent.js';
-import { CONSENT_DEFAULT, activeTags, consentState, itemsValue } from '@/lib/analytics.js';
+import { CONSENT_DEFAULT, activeTags, consentState, itemsValue, pageFields, isUntrackedPath, cookiesToClear, ADS_STORAGE_KEYS } from '@/lib/analytics.js';
 
 // Google Analytics 4 + Google Ads (gtag.js), çerez onayına bağlı. Yalnız GA4_ID / GOOGLE_ADS_ID tanımlıysa app/layout.js bu
 // bileşeni ekler; tanımlı değilse sayfada hiçbir Google kodu bulunmaz.
@@ -9,10 +9,30 @@ import { CONSENT_DEFAULT, activeTags, consentState, itemsValue } from '@/lib/ana
 //   ardından onaylanan kategoriler "granted" yapılır ve betik yüklenir).
 // - Analiz onayı → yalnız GA4; pazarlama onayı → yalnız Google Ads. Onay geri alınırsa "denied" gönderilir ve olay gönderilmez.
 // - Betik nonce ile eklenir (CSP: middleware.js, 'strict-dynamic').
+// - Google'a giden adres temizlenir (lib/analytics.js cleanPageUrl): sorgu değişkenlerinden yalnız izin listesi kalır (sipariş
+//   anahtarı k, parola belirteci t gitmez), sipariş yolu /siparis/[no] olur; url_passthrough kapalıdır. Hesap, giriş ve parola
+//   sayfalarında (isUntrackedPath) gtag hiç yüklenmez ve olay gönderilmez.
+// - Onay geri alınınca Google çerezleri (_ga*, _gcl_* …) ve _gcl_ls kaydı silinir.
 // Olaylar track() ile gönderilir; onay henüz verilmemişse sayfa açık kaldıkça en çok 20 olay bekletilir, onay gelince gönderilir,
 // reddedilirse atılır.
 
-const st = { cfg: undefined, consent: null, loaded: false, tags: [], configured: new Set(), queue: [] };
+const st = { cfg: undefined, consent: null, loaded: false, tags: [], configured: new Set(), queue: [], page: null };
+
+// Onayı olmayan (ya da geri alınan) kategorinin Google çerezleri bu alan adında ve üst alan adlarında silinir.
+function clearGoogleStorage(consent) {
+  try {
+    const parts = window.location.hostname.split('.');
+    const domains = [''];
+    for (let i = 0; i < parts.length - 1; i++) domains.push(`; domain=.${parts.slice(i).join('.')}`);
+    const names = document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter(Boolean);
+    for (const name of cookiesToClear(names, consent)) {
+      for (const d of domains) document.cookie = `${name}=; Max-Age=0; path=/${d}`;
+    }
+    if (!consent?.marketing) for (const k of ADS_STORAGE_KEYS) window.localStorage.removeItem(k);
+  } catch {
+    /* çerez/depolama erişimi kapalı */
+  }
+}
 
 function gtag() {
   // gtag.js "arguments" nesnesini bekler (dizi değil).
@@ -38,7 +58,7 @@ const sentOnce = new Set();
 
 function send({ name, params, once }) {
   if (once && (sentOnce.has(once) || storageHas(once))) return;
-  gtag('event', name, { ...params, send_to: st.tags });
+  gtag('event', name, { ...params, ...st.page, send_to: st.tags });
   // Google Ads satın alma dönüşümü: yalnız pazarlama onayıyla ve dönüşüm etiketi tanımlıysa.
   if (name === 'purchase' && st.cfg?.label && st.tags.includes(st.cfg.ads)) {
     gtag('event', 'conversion', { send_to: `${st.cfg.ads}/${st.cfg.label}`, value: params.value, currency: params.currency, transaction_id: params.transaction_id });
@@ -84,9 +104,12 @@ export function GaEvent({ name, items = null, params = {}, once = '' }) {
 export default function Analytics({ cfg, nonce = '' }) {
   const consent = useConsent();
   useEffect(() => {
-    st.cfg = cfg || null;
+    // Hesap/giriş/parola sayfalarında ölçüm yok: ayar yokmuş gibi davranılır (olaylar atılır, betik yüklenmez).
+    const off = isUntrackedPath(window.location.pathname);
+    st.cfg = cfg && !off ? cfg : null;
     st.consent = consent;
-    if (!cfg) {
+    st.page = pageFields(window.location, document.referrer);
+    if (!cfg || off) {
       st.queue = [];
       return;
     }
@@ -97,6 +120,7 @@ export default function Analytics({ cfg, nonce = '' }) {
       st.queue = [];
       st.tags = [];
       if (st.loaded) gtag('consent', 'update', consentState(consent));
+      clearGoogleStorage(consent);
       return;
     }
     if (!st.loaded) {
@@ -104,6 +128,10 @@ export default function Analytics({ cfg, nonce = '' }) {
       window.gtag = gtag;
       gtag('consent', 'default', CONSENT_DEFAULT);
       gtag('consent', 'update', consentState(consent));
+      // Temiz adres tüm etiketlere (GA4 dl/dr, Google Ads url/ref) geçerli; reklam tıklama kimliği adreslere eklenmez.
+      gtag('set', 'url_passthrough', false);
+      gtag('set', 'ads_data_redaction', true);
+      gtag('set', st.page);
       gtag('js', new Date());
       const s = document.createElement('script');
       s.async = true;
@@ -116,10 +144,11 @@ export default function Analytics({ cfg, nonce = '' }) {
     }
     for (const t of tags) {
       if (st.configured.has(t)) continue;
-      gtag('config', t);
+      gtag('config', t, { ...st.page });
       st.configured.add(t);
     }
     st.tags = tags;
+    clearGoogleStorage(consent); // kısmi geri alma: ör. analiz kapatıldı, pazarlama açık
     const q = st.queue;
     st.queue = [];
     q.forEach(send);

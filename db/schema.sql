@@ -466,8 +466,10 @@ CREATE INDEX IF NOT EXISTS products_images_gin ON products USING gin (images);
 CREATE INDEX IF NOT EXISTS products_thumb_hash ON products USING hash (thumb);
 -- Site araması (lib/search.js): Türkçe harf ve büyük/küçük harf katlama. lib/search.js FOLD_FROM/FOLD_TO ile aynı eşleme
 -- (önce Türkçe harfler sadeleşir, sonra küçük harfe çevrilir; 'I' açıkça 'i' olur, tr_TR yerel ayarında da aynı sonuç).
-CREATE OR REPLACE FUNCTION pk_fold(text) RETURNS text LANGUAGE sql IMMUTABLE PARALLEL SAFE
-  AS $$ SELECT lower(translate($1, 'ıİIişŞğĞüÜöÖçÇâÂîÎûÛ', 'iiiissgguuooccaaiiuu')) $$;
+-- plpgsql (satır içine açılmaz): COST planlayıcıya katlamanın pahalı olduğunu söyler, böylece trigram indeksi tam taramaya
+-- tercih edilir (SQL işlevi açılınca translate maliyeti 1 sayılıyor ve indeks kullanılmıyordu).
+CREATE OR REPLACE FUNCTION pk_fold(text) RETURNS text LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL SAFE COST 100
+  AS $$ BEGIN RETURN lower(translate($1, 'ıİIişŞğĞüÜöÖçÇâÂîÎûÛ', 'iiiissgguuooccaaiiuu')); END $$;
 -- Trigram indeksi (pg_trgm): "%kelime%" aramaları indeksle yapılır. Uzantı kurulamazsa (yetki yoksa) şema yine uygulanır;
 -- arama indekssiz (tam tarama) çalışmaya devam eder, yalnız benzer yazım (yazım hatası) önerisi kapalı kalır.
 DO $$

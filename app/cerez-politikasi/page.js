@@ -57,7 +57,7 @@ export default function CookiePolicy() {
       <div className="pk-table-scroll">
         <table className="pk-specs pk-cookie-table">
           <thead><tr><th scope="col">Ad</th><th scope="col">Amaç</th></tr></thead>
-          <tbody>{[...STORAGE, ...(ga ? [['pk_ga_tx_<sipariş no>', 'Yalnız ölçüme onay verdiyseniz: siparişinizin ölçüm olayının (satın alma) bir kez gönderildiği bilgisi; aynı sipariş iki kez sayılmaz.']] : [])].map(([name, why]) => <tr key={name}><td><code>{name}</code></td><td>{why}</td></tr>)}</tbody>
+          <tbody>{[...STORAGE, ...(ga ? [['pk_ga_tx_<sipariş no>', 'Yalnız ölçüme onay verdiyseniz: siparişinizin ölçüm olayının (satın alma) bir kez gönderildiği bilgisi; aynı sipariş iki kez sayılmaz.']] : []), ...(ga?.ads ? [['_gcl_ls', 'Yalnız pazarlama çerezlerine onay verdiyseniz: Google Ads reklam tıklaması bilgisi (dönüşüm ölçümü için). Onayı geri alınca silinir.']] : [])].map(([name, why]) => <tr key={name}><td><code>{name}</code></td><td>{why}</td></tr>)}</tbody>
         </table>
       </div>
       <p>Bu kayıtlar siz silene kadar tarayıcınızda kalır; tarayıcınızın site verilerini temizleyerek silebilirsiniz. Kişisel veri içermezler.</p>

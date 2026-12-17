@@ -9,7 +9,7 @@ import { pageHref } from '@/lib/rows.js';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const ONERI_LIMIT = 120;
+const ONERI_LIMIT = 60;
 const allow = memLimiter({ limit: ONERI_LIMIT, windowMs: 60_000 });
 const CACHE = { 'cache-control': 'public, max-age=60, stale-while-revalidate=60' };
 const NO_STORE = { 'cache-control': 'no-store' };

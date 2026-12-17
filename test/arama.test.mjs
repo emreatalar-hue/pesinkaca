@@ -219,3 +219,32 @@ test('ölçüm: olay noktaları ve sepete ekleme akışı korunur', () => {
   assert.match(read('.env.example'), /^GA4_ID=$/m);
   assert.match(read('.env.example'), /^GOOGLE_ADS_ID=$/m);
 });
+
+test('ölçüm: Google\'a giden adres temizlenir (sipariş anahtarı, parola belirteci gitmez)', async () => {
+  const a = await import('../lib/analytics.js');
+  const O = 'https://pesinkaca.com';
+  assert.equal(a.cleanPageUrl(`${O}/siparis/PK-2026-ABC123?k=GIZLIANAHTAR&dekont=ok`, O), `${O}/siparis/[no]`);
+  assert.equal(a.cleanPageUrl(`${O}/siparis/PK-2026-ABC123/sozlesme?k=GIZLI`, O), `${O}/siparis/[no]/sozlesme`);
+  assert.equal(a.cleanPageUrl(`${O}/sifre-yenile?t=BELIRTEC`, O), `${O}/`);
+  assert.equal(a.cleanPageUrl(`${O}/ara?q=pompa&sayfa=2&k=x&t=y&gclid=abc&utm_source=z&email=a@b.c`, O), `${O}/ara?q=pompa&sayfa=2`);
+  assert.equal(a.cleanPageUrl(`${O}/kategori/bahce?marka=goldmoto&marka=honda&stok=1&fiyat=0-10000&sirala=asc`, O), `${O}/kategori/bahce?marka=goldmoto&marka=honda&stok=1&fiyat=0-10000&sirala=asc`);
+  assert.equal(a.cleanPageUrl('https://www.google.com/search?q=gizli', O), 'https://www.google.com/', 'dış adresten yalnız köken');
+  assert.equal(a.cleanPageUrl('javascript:alert(1)', O), '');
+  for (const p of ['/sifre-yenile', '/sifremi-unuttum', '/hesap', '/hesap/siparisler', '/giris', '/kayit', '/admin/urunler']) assert.ok(a.isUntrackedPath(p), p);
+  for (const p of ['/', '/urun/x', '/siparis/PK-1', '/ara', '/odeme']) assert.ok(!a.isUntrackedPath(p), p);
+  const f = a.pageFields({ origin: O, href: `${O}/siparis/PK-1?k=SECRET` }, `${O}/odeme?k=SECRET`);
+  assert.deepEqual(f, { page_location: `${O}/siparis/[no]`, page_referrer: `${O}/odeme`, page_path: '/siparis/[no]' });
+  // Onay geri alınınca silinecek çerezler
+  const names = ['_ga', '_ga_ABC123', '_gid', '_gcl_au', '_gcl_aw', 'pk_consent', '__Host-pk_s'];
+  assert.deepEqual(a.cookiesToClear(names, { analytics: false, marketing: false }), ['_ga', '_ga_ABC123', '_gid', '_gcl_au', '_gcl_aw']);
+  assert.deepEqual(a.cookiesToClear(names, { analytics: true, marketing: false }), ['_gcl_au', '_gcl_aw']);
+  assert.deepEqual(a.cookiesToClear(names, { analytics: false, marketing: true }), ['_ga', '_ga_ABC123', '_gid']);
+  const an = read('components/Analytics.js');
+  assert.match(an, /gtag\('set', 'url_passthrough', false\);/);
+  assert.match(an, /gtag\('set', st\.page\);/);
+  assert.match(an, /gtag\('config', t, \{ \.\.\.st\.page \}\);/);
+  assert.match(an, /\.\.\.params, \.\.\.st\.page, send_to/);
+  assert.match(an, /isUntrackedPath\(window\.location\.pathname\)/);
+  for (const f2 of ['app/siparis/[no]/page.js', 'app/sifre-yenile/page.js']) assert.match(read(f2), /referrer: 'no-referrer'/, f2);
+  assert.match(read('next.config.mjs'), /Referrer-Policy', value: 'strict-origin-when-cross-origin'/);
+});
