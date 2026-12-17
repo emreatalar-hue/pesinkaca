@@ -8,6 +8,8 @@ import { showAdded } from './AddedDialog.js';
 import { trackItems } from './Analytics.js';
 import { gaItem } from '@/lib/analytics.js';
 import { priceNote, feeText, thresholdText, AUTO_SHIP_LABEL } from '@/lib/shipping.js';
+import ShareCart from './ShareCart.js';
+import CartRemind from './CartRemind.js';
 
 // Sepet tarayıcıda (localStorage) yalnızca ürün kodu ve adet olarak tutulur; fiyat ve stok her seferinde sunucudan alınır.
 const KEY = 'pk_cart_v1';
@@ -229,6 +231,7 @@ export function CartView({ updated = false, logos = {} }) {
       <p className="pk-meta">Ödeme yalnızca havale / EFT ile alınır. Gösterilen fiyatlar havale fiyatıdır; {thresholdText()} ve üzeri ürünlerde kargo ücretsizdir.</p>
       <Carriers logos={logos} />
       {blocked ? <p className="pk-error">Stokta olmayan ürünleri sepetten çıkarın.</p> : <a className="pk-btn" href="/odeme">Siparişi tamamla</a>}
+      <ShareCart items={items} />
       <ol className="pk-steps" aria-label="Havale ile sipariş nasıl tamamlanır">
         <li><strong>Siparişi oluşturun.</strong> Sipariş numaranız ve şirket banka hesaplarımız gösterilir.</li>
         <li><strong>Havale / EFT yapın.</strong> Açıklamaya sipariş numaranızı yazın.</li>
@@ -240,7 +243,7 @@ export function CartView({ updated = false, logos = {} }) {
 
 const CITIES = ['Adana','Adıyaman','Afyonkarahisar','Ağrı','Aksaray','Amasya','Ankara','Antalya','Ardahan','Artvin','Aydın','Balıkesir','Bartın','Batman','Bayburt','Bilecik','Bingöl','Bitlis','Bolu','Burdur','Bursa','Çanakkale','Çankırı','Çorum','Denizli','Diyarbakır','Düzce','Edirne','Elazığ','Erzincan','Erzurum','Eskişehir','Gaziantep','Giresun','Gümüşhane','Hakkari','Hatay','Iğdır','Isparta','İstanbul','İzmir','Kahramanmaraş','Karabük','Karaman','Kars','Kastamonu','Kayseri','Kilis','Kırıkkale','Kırklareli','Kırşehir','Kocaeli','Konya','Kütahya','Malatya','Manisa','Mardin','Mersin','Muğla','Muş','Nevşehir','Niğde','Ordu','Osmaniye','Rize','Sakarya','Samsun','Şanlıurfa','Siirt','Sinop','Şırnak','Sivas','Tekirdağ','Tokat','Trabzon','Tunceli','Uşak','Van','Yalova','Yozgat','Zonguldak'];
 
-export function CheckoutForm({ me, open = true, logos = {}, seller }) {
+export function CheckoutForm({ me, open = true, logos = {}, seller, remind = false }) {
   const { items, ready } = useCart();
   const [coupon, setCoupon] = useState(''); // sunucuya gönderilen kod; indirimi sunucu hesaplar
   const [code, setCode] = useState('');
@@ -355,6 +358,7 @@ export function CheckoutForm({ me, open = true, logos = {}, seller }) {
         <label>Ad soyad<input name="name" autoComplete="name" required minLength={3} maxLength={120} defaultValue={me?.name || ''} /></label>
         <label>Cep telefonu<input name="phone" type="tel" autoComplete="tel" inputMode="tel" required placeholder="05XX XXX XX XX" /></label>
         <label>E-posta<input name="email" type="email" autoComplete="email" required defaultValue={me?.email || ''} /></label>
+        <CartRemind enabled={remind} email={form.email} items={items} />
         <label>İl
           <select name="city" required defaultValue="">
             <option value="" disabled>Seçin</option>

@@ -509,3 +509,39 @@ CREATE INDEX IF NOT EXISTS product_reviews_status ON product_reviews (status, cr
 -- Ürün kartı ve sayfası için yayındaki yorumların özeti (yorum onay/ret/düzenlemesinde aynı işlemde yeniden hesaplanır).
 ALTER TABLE products ADD COLUMN IF NOT EXISTS review_count integer NOT NULL DEFAULT 0;
 ALTER TABLE products ADD COLUMN IF NOT EXISTS review_avg numeric(3,2);
+-- Sepet paylaşımı (2026-12, lib/cart-share.js): yalnız ürün kodu + adet (kişisel veri yok), 30 gün geçerli.
+-- Kod rastgele 12 karakterdir (72 bit); aynı içerik için geçerliliği uzun süren kod yeniden kullanılır (items_hash).
+CREATE TABLE IF NOT EXISTS cart_shares (
+  code       text PRIMARY KEY,
+  items      jsonb NOT NULL,
+  items_hash text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  expires_at timestamptz NOT NULL
+);
+CREATE INDEX IF NOT EXISTS cart_shares_hash ON cart_shares (items_hash);
+CREATE INDEX IF NOT EXISTS cart_shares_expires ON cart_shares (expires_at);
+-- Terk edilen sepet hatırlatması (2026-12, lib/cart-remind.js): yalnız ödeme sayfasındaki işaretsiz kutuyla verilen açık rızayla.
+-- E-posta başına tek satır (email_bidx UNIQUE): gönderildikten sonra 7 gün yeni hatırlatma kurulmaz. E-posta şifreli
+-- (cart_reminders.email) ve kör indeksli; gönderilince e-posta ve sepet silinir (yalnız özet, tarihler ve rıza kaydı kalır).
+-- Rıza kaydı: consent_at (zaman), consent_version (metin sürümü), consent_hash (metnin SHA-256 özeti).
+-- token_hash: tarayıcının ürettiği rastgele belirtecin özeti (kutu kaldırılınca ya da e-posta değişince eski kaydı bulmak için).
+-- Sipariş oluşunca bekleyen satır silinir; tüm satırlar en geç 7 gün sonra (gönderilenler gönderimden 7 gün sonra) silinir.
+CREATE TABLE IF NOT EXISTS cart_reminders (
+  id              bigserial PRIMARY KEY,
+  email_bidx      text NOT NULL UNIQUE,
+  email_enc       text,
+  token_hash      text,
+  items           jsonb NOT NULL DEFAULT '[]'::jsonb,
+  consent_at      timestamptz NOT NULL,
+  consent_version text NOT NULL,
+  consent_hash    text NOT NULL,
+  remind_at       timestamptz NOT NULL,
+  status          text NOT NULL DEFAULT 'bekliyor' CHECK (status IN ('bekliyor', 'gonderildi', 'atlandi', 'hata')),
+  sent_at         timestamptz,
+  tries           int NOT NULL DEFAULT 0,
+  retry_at        timestamptz,
+  last_error      text,
+  created_at      timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS cart_reminders_token ON cart_reminders (token_hash);
+CREATE INDEX IF NOT EXISTS cart_reminders_due ON cart_reminders (remind_at) WHERE status = 'bekliyor';

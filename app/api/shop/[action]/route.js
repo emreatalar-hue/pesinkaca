@@ -6,6 +6,7 @@ import { validateCustomer, ordersOpen } from '@/lib/shop-rules.js';
 import { currentCustomer } from '@/lib/auth.js';
 import { clientIp } from '@/lib/ip.js';
 import { sameOrigin, readJson, rateLimit, audit } from '@/lib/security.js';
+import { clearReminderForOrder } from '@/lib/cart-remind.js';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -59,6 +60,8 @@ export async function POST(request, { params }) {
     const coupon = typeof body.coupon === 'string' && body.coupon.trim() ? body.coupon.slice(0, 60) : undefined;
     const r = await createOrder({ items: body.items, customer: v.value, userId: me?.id, expectedTotal: Number(body.expectedTotal), coupon, legalHash: typeof body.legalHash === 'string' ? body.legalHash.slice(0, 128) : '' });
     if (r.error) return fail(409, r.error, { refresh: Boolean(r.refresh), coupon: Boolean(r.coupon), legal: Boolean(r.legal) });
+    // Sipariş oluştu: bu e-postanın bekleyen sepet hatırlatması silinir (hata siparişi etkilemez; işçi ayrıca denetler).
+    await clearReminderForOrder(v.value.email).catch((err) => console.error('[order remind]', err.message));
     audit('order_create', { kind: me ? 'customer' : null, id: me?.id || null, ip, meta: { orderNo: r.orderNo, total: r.total, shipping: r.shipping || undefined, coupon: r.coupon || undefined } });
     return okJson({ orderNo: r.orderNo, url: `/siparis/${r.orderNo}?k=${encodeURIComponent(r.key)}` });
   } catch (err) {

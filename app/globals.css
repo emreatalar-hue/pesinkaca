@@ -791,3 +791,20 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
 .pk-rv-rate label.is-on{color:#B7791F}
 .pk-rv-rate input{position:absolute;opacity:0;width:1px;height:1px}
 .pk-rv-rate label:focus-within{outline:2px solid var(--pk-ink);outline-offset:2px;border-radius:8px}
+/* Sepeti paylaş (components/ShareCart.js), paylaşılan sepet (app/sepet/p) ve sepet hatırlatması kutusu (components/CartRemind.js) */
+.pk-share{margin:16px 0}
+.pk-share-btn{width:100%;border:1.5px solid var(--pk-ink);cursor:pointer;font:inherit;font-weight:600}
+.pk-share-box{border:1px solid var(--pk-line);border-radius:10px;padding:12px;display:grid;gap:8px}
+.pk-share-box label{font-size:14px;font-weight:600}
+.pk-share-box input{min-height:44px;border:1px solid var(--pk-line);border-radius:8px;padding:0 10px;font:inherit;font-size:14px;width:100%}
+.pk-share-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pk-share-link{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--pk-ink);border-radius:10px;color:var(--pk-ink);text-decoration:none;font-size:14px;font-weight:600}
+.pk-share-box .pk-meta{margin:0}
+.pk-shared-actions{display:grid;gap:10px;margin:16px 0}
+.pk-shared-actions .pk-btn{width:100%;font:inherit;font-weight:700;cursor:pointer}
+.pk-shared-actions .pk-btn.is-ghost{border:1.5px solid var(--pk-ink)}
+.pk-remind{margin:-4px 0 8px}
+.pk-remind-check{align-items:flex-start}
+.pk-remind-check input{margin-top:3px;flex:none}
+.pk-remind-check small{display:block;color:var(--pk-mute);font-size:12.5px;line-height:1.45;margin-top:2px}
+.pk-remind .pk-meta{margin:4px 0}

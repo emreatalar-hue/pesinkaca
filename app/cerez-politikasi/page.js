@@ -21,6 +21,7 @@ const STORAGE = [
   ['pk_cart_v1', 'Sepetinizdeki ürünlerin kodları ve adetleri. Fiyat ve stok her seferinde sunucudan alınır.'],
   ['pk_compare_v1', 'Karşılaştırma listenize eklediğiniz ürünlerin adresleri.'],
   ['pk_chips_open', 'Ana sayfadaki kategori düğmelerinin açık ya da kapalı görünme tercihi.'],
+  ['pk_remind_v1', 'Yalnız ödeme sayfasında sepet hatırlatması kutusunu işaretlediyseniz: rastgele bir belirteç ve kaydın tarihi (hatırlatma kaydınızı güncellemek ya da kutuyu kaldırınca silmek için). E-posta adresiniz burada tutulmaz.'],
 ];
 
 // Google ölçüm çerezleri (yalnız GA4_ID / GOOGLE_ADS_ID tanımlıysa ve yalnız onayla yazılır; components/Analytics.js).
@@ -60,13 +61,16 @@ export default function CookiePolicy() {
           <tbody>{[...STORAGE, ...(ga ? [['pk_ga_tx_<sipariş no>', 'Yalnız ölçüme onay verdiyseniz: siparişinizin ölçüm olayının (satın alma) bir kez gönderildiği bilgisi; aynı sipariş iki kez sayılmaz.']] : []), ...(ga?.ads ? [['_gcl_ls', 'Yalnız pazarlama çerezlerine onay verdiyseniz: Google Ads reklam tıklaması bilgisi (dönüşüm ölçümü için). Onayı geri alınca silinir.']] : [])].map(([name, why]) => <tr key={name}><td><code>{name}</code></td><td>{why}</td></tr>)}</tbody>
         </table>
       </div>
-      <p>Bu kayıtlar siz silene kadar tarayıcınızda kalır; tarayıcınızın site verilerini temizleyerek silebilirsiniz. Kişisel veri içermezler.</p>
+      <p>Bu kayıtlar siz silene kadar tarayıcınızda kalır; tarayıcınızın site verilerini temizleyerek silebilirsiniz. Adınız, e-postanız gibi kişisel verileriniz bu kayıtlarda tutulmaz.</p>
 
       <h2>Analiz ve pazarlama çerezleri</h2>
       <p><strong>Analiz çerezleri</strong> sitenin nasıl kullanıldığını anlamak için ziyaret istatistikleri tutar (Google Analytics 4). <strong>Pazarlama çerezleri</strong> reklamlarımızın sonuçlarını ölçmek için kullanılır (Google Ads dönüşüm ölçümü: reklam tıklamasından sonra sipariş oluşup oluşmadığı). İki kategori de <strong>yalnız açık onayınızla</strong> ve birbirinden bağımsız etkinleştirilir: analiz onayı reklam ölçümü için kullanılmaz. Onay vermezseniz ilgili kod hiç yüklenmez. Bu hizmetler kullanıldığında veriler Google tarafından işlenir (Google LLC; ayrıntılar: Google gizlilik politikası).{ga ? '' : ' Bu hizmetler şu an devrede değildir; devreye alındığında kullanılan çerezler yukarıdaki tabloda listelenir.'}</p>
 
       <h2>Tercihlerinizi yönetme</h2>
       <p>Çerez tercihinizi dilediğiniz zaman değiştirebilir ya da verdiğiniz onayı geri alabilirsiniz: <CookieSettingsLink />. Tercihiniz 6 ay saklanır; bu sürenin sonunda yeniden sorulur. Zorunlu çerezler sitenin çalışması için gerekli olduğundan kapatılamaz; tarayıcı ayarlarınızdan tüm çerezleri engellerseniz giriş yapma gibi bazı özellikler çalışmayabilir.</p>
+
+      <h2 id="sepet-hatirlatma">Sepet hatırlatması (izin)</h2>
+      <p>Ödeme sayfasındaki “Siparişi tamamlamazsam sepetimi bana e-postayla hatırlatın (bir kez)” kutusu varsayılan olarak işaretsizdir ve çerez değildir; işaretlerseniz e-posta adresiniz ve sepetiniz tek bir hatırlatma için en çok 7 gün saklanır. İzninizi kutuyu kaldırarak ya da aynı tarayıcıda “Hatırlatmayı iptal et” bağlantısıyla dilediğiniz an geri alabilirsiniz; kayıt hemen silinir. Hatırlatma e-postasını yanıtlayarak{s.email ? <> ya da <a href={`mailto:${s.email}`}>{s.email}</a> adresine yazarak</> : ''} da ret bildirebilirsiniz. Ayrıntılar: <a href="/kvkk#sepet-hatirlatma">KVKK aydınlatma metni</a>.</p>
 
       <h2>Dış bağlantılar ve ürün görselleri</h2>
       <p>WhatsApp, Google Haritalar gibi dış hizmetlere verilen bağlantılara tıkladığınızda ilgili hizmetin kendi çerez ve gizlilik politikası geçerlidir. Bazı ürün görselleri tedarikçilerin sunucularından yüklenebilir; bu sunucular görseli iletirken IP adresi gibi teknik bilgileri kendi kayıtlarında tutabilir.</p>
