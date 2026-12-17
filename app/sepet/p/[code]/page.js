@@ -3,6 +3,7 @@ import { validShareCode } from '@/lib/cart-share-rules.js';
 import { priceText } from '@/lib/format.js';
 import SafeImg from '@/components/SafeImg.js';
 import SharedCart from '@/components/SharedCart.js';
+import { notFound } from 'next/navigation';
 
 export const metadata = { title: 'Paylaşılan sepet', robots: { index: false, follow: false }, referrer: 'no-referrer' };
 export const dynamic = 'force-dynamic';
@@ -10,15 +11,8 @@ export const dynamic = 'force-dynamic';
 export default async function SharedCartPage({ params }) {
   const { code } = await params;
   const share = validShareCode(code) ? await loadShare(code) : null;
-  if (!share) {
-    return (
-      <div className="pk-wrap pk-mid">
-        <h1>Paylaşılan sepet</h1>
-        <p className="pk-error">Bu sepet bağlantısı geçersiz ya da süresi dolmuş (bağlantılar 30 gün geçerlidir).</p>
-        <a className="pk-btn" href="/">Ürünlere göz atın</a>
-      </div>
-    );
-  }
+  // Geçersiz ya da süresi dolmuş kod: 404 (sitenin "sayfa bulunamadı" sayfası).
+  if (!share) notFound();
   const { lines, missing, subtotal } = await pricedShare(share.items);
   const addable = lines.filter((l) => l.inStock).map((l) => ({ sku: l.sku, qty: l.qty }));
   const out = lines.filter((l) => !l.inStock).length;

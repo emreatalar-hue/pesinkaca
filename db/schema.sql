@@ -521,16 +521,17 @@ CREATE TABLE IF NOT EXISTS cart_shares (
 CREATE INDEX IF NOT EXISTS cart_shares_hash ON cart_shares (items_hash);
 CREATE INDEX IF NOT EXISTS cart_shares_expires ON cart_shares (expires_at);
 -- Terk edilen sepet hatırlatması (2026-12, lib/cart-remind.js): yalnız ödeme sayfasındaki işaretsiz kutuyla verilen açık rızayla.
--- E-posta başına tek satır (email_bidx UNIQUE): gönderildikten sonra 7 gün yeni hatırlatma kurulmaz. E-posta şifreli
--- (cart_reminders.email) ve kör indeksli; gönderilince e-posta ve sepet silinir (yalnız özet, tarihler ve rıza kaydı kalır).
+-- Her rıza kendi satırıdır: satırın anahtarı tarayıcının ürettiği rastgele belirtecin özetidir (token_hash UNIQUE); bir tarayıcı
+-- yalnız kendi belirteciyle kendi satırını günceller / siler (aynı e-postayı yazan başka biri o satıra dokunamaz).
+-- E-posta şifreli (cart_reminders.email) ve kör indeksli (email_bidx); aynı e-posta için en çok 5 bekleyen satır.
 -- Rıza kaydı: consent_at (zaman), consent_version (metin sürümü), consent_hash (metnin SHA-256 özeti).
--- token_hash: tarayıcının ürettiği rastgele belirtecin özeti (kutu kaldırılınca ya da e-posta değişince eski kaydı bulmak için).
--- Sipariş oluşunca bekleyen satır silinir; tüm satırlar en geç 7 gün sonra (gönderilenler gönderimden 7 gün sonra) silinir.
+-- Gönderilince e-posta ve sepet silinir; satır (kör indeks, belirteç özeti, rıza kaydı, tarihler) gönderimden 7 gün sonra silinir.
+-- Sipariş oluşunca o e-postanın bekleyen satırları silinir. Tüm satırlar en geç 7 gün sonra silinir.
 CREATE TABLE IF NOT EXISTS cart_reminders (
   id              bigserial PRIMARY KEY,
-  email_bidx      text NOT NULL UNIQUE,
+  token_hash      text NOT NULL UNIQUE,
+  email_bidx      text NOT NULL,
   email_enc       text,
-  token_hash      text,
   items           jsonb NOT NULL DEFAULT '[]'::jsonb,
   consent_at      timestamptz NOT NULL,
   consent_version text NOT NULL,
@@ -543,5 +544,15 @@ CREATE TABLE IF NOT EXISTS cart_reminders (
   last_error      text,
   created_at      timestamptz NOT NULL DEFAULT now()
 );
-CREATE INDEX IF NOT EXISTS cart_reminders_token ON cart_reminders (token_hash);
+-- İlk taslakta e-posta başına tek satır (email_bidx UNIQUE) vardı: kaldırılır, belirteç tekil olur.
+ALTER TABLE cart_reminders DROP CONSTRAINT IF EXISTS cart_reminders_email_bidx_key;
+DROP INDEX IF EXISTS cart_reminders_token;
+CREATE UNIQUE INDEX IF NOT EXISTS cart_reminders_token_u ON cart_reminders (token_hash);
+CREATE INDEX IF NOT EXISTS cart_reminders_email ON cart_reminders (email_bidx);
 CREATE INDEX IF NOT EXISTS cart_reminders_due ON cart_reminders (remind_at) WHERE status = 'bekliyor';
+-- Aynı e-postaya 7 günde en çok bir hatırlatma: gönderim öncesi bu tabloda e-posta (kör indeks) başına yer ayrılır.
+CREATE TABLE IF NOT EXISTS cart_reminder_sent (
+  email_bidx text PRIMARY KEY,
+  sent_at    timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS cart_shares_created ON cart_shares (created_at);

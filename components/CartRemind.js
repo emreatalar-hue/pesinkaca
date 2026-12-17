@@ -76,7 +76,7 @@ export default function CartRemind({ enabled, email, items }) {
         writeState({ t: token, on: true, at: Date.now() });
         setStatus('saved');
       } else setStatus(r.error || 'Hatırlatma kaydedilemedi.');
-    }, 1200);
+    }, 2500); // yazım sırasında ara (geçerli görünen ama yarım) adreslerin kaydedilmemesi için
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, on, valid, sig]);
@@ -87,8 +87,9 @@ export default function CartRemind({ enabled, email, items }) {
     setStatus('');
     setPrior(false);
     if (s?.t) {
-      writeState(null);
-      await send({ op: 'cancel', token: s.t });
+      writeState(null); // yerel durum her durumda temizlenir
+      const r = await send({ op: 'cancel', token: s.t });
+      if (!r.ok && !r.removed && r.error && !onRef.current) setStatus(r.error);
     }
   }
   if (!enabled) return null;
@@ -113,6 +114,7 @@ export default function CartRemind({ enabled, email, items }) {
       {on && status === 'saving' && <p className="pk-meta" role="status">Kaydediliyor…</p>}
       {on && status === 'saved' && <p className="pk-meta" role="status">Tamam: siparişi {REMIND_HOURS} saat içinde tamamlamazsanız sepetinizi bir kez e-postayla hatırlatacağız.</p>}
       {on && status && status !== 'saving' && status !== 'saved' && <p className="pk-error" role="alert">{status}</p>}
+      {!on && status && status !== 'saving' && status !== 'saved' && <p className="pk-meta" role="status">{status}</p>}
       {!on && prior && (
         <p className="pk-meta">
           Bu tarayıcıdan daha önce sepet hatırlatması istediniz. <button type="button" className="pk-link" onClick={cancel}>Hatırlatmayı iptal et</button>

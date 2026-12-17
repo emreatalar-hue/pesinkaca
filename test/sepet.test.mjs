@@ -87,6 +87,13 @@ test('kaynak: kutu varsayılan işaretsiz, işaretsizken istek yok; paylaşım s
   const page = await src('app/sepet/p/[code]/page.js');
   assert.ok(/robots: \{ index: false, follow: false \}/.test(page));
   assert.ok(!page.includes('dangerouslySetInnerHTML'));
+  assert.ok(page.includes('if (!share) notFound();'), 'geçersiz kod 404');
+  assert.ok(c.includes('}, 2500);'), 'yazım sırasında ara adres hemen kaydedilmez');
+  const rroute = await src('app/api/shop/remind/route.js');
+  assert.ok(/if \(await cancelReminder\(body\.token\)\) return okJson\(\{ removed: true \}\);/.test(rroute) && rroute.includes('removed: false'), 'iptal sonucu bildirilir');
+  const sh = await src('lib/cart-share.js');
+  assert.ok(sh.includes('SHARE_DAILY_MAX') && sh.includes('SHARE_TOTAL_MAX'), 'paylaşımda genel üst sınır');
+  assert.ok(R.SHARE_DAILY_MAX > 0 && R.SHARE_TOTAL_MAX >= R.SHARE_DAILY_MAX);
   for (const f of ['lib/cart-share.js', 'lib/cart-remind.js']) {
     const s = await src(f);
     const sqlTemplates = (s.match(/`[^`]*`/g) || []).filter((m) => /\b(SELECT|INSERT|UPDATE|DELETE)\b/.test(m));
@@ -100,6 +107,8 @@ test('kaynak: kutu varsayılan işaretsiz, işaretsizken istek yok; paylaşım s
   const schema = await src('db/schema.sql');
   assert.ok(schema.includes('CREATE TABLE IF NOT EXISTS cart_shares'));
   assert.ok(schema.includes('CREATE TABLE IF NOT EXISTS cart_reminders'));
+  assert.ok(schema.includes('token_hash      text NOT NULL UNIQUE') && schema.includes('DROP CONSTRAINT IF EXISTS cart_reminders_email_bidx_key'), 'belirteç başına satır');
+  assert.ok(schema.includes('CREATE TABLE IF NOT EXISTS cart_reminder_sent'));
   const kvkk = await src('app/kvkk/page.js');
   assert.ok(kvkk.includes('id="sepet-hatirlatma"') && kvkk.includes('KVKK m. 5/1') && kvkk.includes('en çok 7 gün'));
   const cerez = await src('app/cerez-politikasi/page.js');
@@ -107,7 +116,7 @@ test('kaynak: kutu varsayılan işaretsiz, işaretsizken istek yok; paylaşım s
 });
 
 const url = process.env.TEST_DATABASE_URL;
-test('veritabanı: paylaşım, rızalı kayıt, sipariş sonrası silme, tek hatırlatma, 7 gün sınırı', { skip: !url && 'TEST_DATABASE_URL yok' }, async () => {
+test('veritabanı: paylaşım, belirteç başına rıza satırı (başkası değiştiremez/iptal edemez), iki cihaz, üst sınır, tekilleştirme, 7 gün', { skip: !url && 'TEST_DATABASE_URL yok' }, async () => {
   process.env.DATABASE_URL = url;
   Object.assign(process.env, { SEPET_HATIRLATMA: 'acik', SMTP_HOST: '127.0.0.1', SMTP_USER: 'u', SMTP_PASS: 'p', MUSTERI_EPOSTA_GONDEREN: 'siparis@example.com', SATICI_UNVAN: 'Deneme A.Ş.', SATICI_MERSIS: '0000000000000001' });
   const { query, one, pool } = await import('../lib/db.js');
@@ -130,30 +139,72 @@ test('veritabanı: paylaşım, rızalı kayıt, sipariş sonrası silme, tek hat
     assert.equal(p.lines.find((l) => l.sku === 'TSEP2').inStock, false);
     assert.equal(await share.loadShare('zzzzzzzzzzzz'), null);
 
+    const T = (c) => c.repeat(30);
+    const rowOf = (tok) => one("SELECT * FROM cart_reminders WHERE token_hash = encode(sha256($1::bytea), 'hex')", [tok]);
     const email = `deneme-${Date.now()}@example.com`;
-    const tok = 'T'.repeat(30);
-    assert.ok((await rem.saveReminder({ token: tok, email, items: [{ sku: 'TSEP1', qty: 1 }] })).ok);
-    const row = await one("SELECT * FROM cart_reminders WHERE token_hash = encode(sha256($1::bytea), 'hex')", [tok]);
+    const it1 = [{ sku: 'TSEP1', qty: 1 }];
+    assert.deepEqual(await rem.saveReminder({ token: T('V'), email, items: it1 }), { ok: true, saved: true });
+    const row = await rowOf(T('V'));
     assert.ok(row && row.email_enc && !row.email_enc.includes('@'), 'e-posta şifreli');
     assert.equal(row.consent_version, R.REMIND_CONSENT_VERSION);
     assert.ok(row.consent_at && row.consent_hash.length === 64);
+
+    // RET senaryosu: aynı e-postayı yazan üçüncü kişi (başka belirteç) kurbanın satırını değiştiremez ve iptal edemez.
+    assert.ok((await rem.saveReminder({ token: T('A'), email, items: [{ sku: 'TSEP1', qty: 9 }] })).ok);
+    const v2 = await rowOf(T('V'));
+    assert.equal(v2.id, row.id);
+    assert.deepEqual(v2.items, [{ sku: 'TSEP1', qty: 1 }], 'kurbanın sepeti değişmedi');
+    assert.equal(v2.email_enc, row.email_enc, 'kurbanın kaydı değişmedi');
+    assert.equal(await rem.cancelReminder(T('A')), true, 'saldırgan yalnız kendi satırını siler');
+    assert.ok(await rowOf(T('V')), 'kurbanın kaydı duruyor');
+    assert.equal(await rem.cancelReminder(T('A')), false, 'olmayan satır: false');
+    assert.equal(await rem.cancelReminder(T('V')), true, 'kurbanın iptali kendi satırını siler');
+    assert.equal(await rowOf(T('V')), null);
+
+    // İki cihaz: her iptal kendi kaydını siler.
+    await rem.saveReminder({ token: T('D'), email, items: it1 });
+    await rem.saveReminder({ token: T('E'), email, items: it1 });
+    assert.equal(await rem.cancelReminder(T('D')), true);
+    assert.equal(await rowOf(T('D')), null);
+    assert.ok(await rowOf(T('E')), 'ikinci cihazın kaydı ayrı');
+    assert.equal(await rem.cancelReminder(T('E')), true);
+    assert.equal(await rowOf(T('E')), null);
+
+    // E-postayı değiştiren tarayıcı kendi satırını günceller (yeni satır açılmaz).
+    await rem.saveReminder({ token: T('F'), email: `eski-${email}`, items: it1 });
+    const f1 = await rowOf(T('F'));
+    await rem.saveReminder({ token: T('F'), email, items: it1 });
+    const f2 = await rowOf(T('F'));
+    assert.equal(f2.id, f1.id);
+    assert.notEqual(f2.email_bidx, f1.email_bidx);
+
+    // E-posta başına en çok 5 bekleyen satır.
+    for (const c of 'GHIJK') await rem.saveReminder({ token: T(c), email, items: it1 });
+    const n = async () => (await one("SELECT count(*)::int AS n FROM cart_reminders WHERE email_bidx = $1 AND status = 'bekliyor'", [rem.bidx(email)])).n;
+    assert.equal(await n(), rem.MAX_PENDING_PER_EMAIL);
+    assert.equal((await rem.saveReminder({ token: T('F'), email, items: [{ sku: 'TSEP1', qty: 2 }] })).saved, true, 'mevcut satırını güncelleyebilir');
+
+    // Sipariş: o e-postanın bütün bekleyen satırları silinir.
     await rem.clearReminderForOrder(email.toUpperCase());
-    assert.equal((await one('SELECT count(*)::int AS n FROM cart_reminders WHERE id = $1', [row.id])).n, 0, 'sipariş sonrası silinir');
-    assert.ok((await rem.saveReminder({ token: tok, email, items: [{ sku: 'TSEP1', qty: 1 }] })).ok);
-    assert.ok(await rem.cancelReminder(tok), 'rıza geri alınınca silinir');
-    // Gönderilmiş kayıt 7 gün içinde yeniden kurulamaz.
-    await rem.saveReminder({ token: tok, email, items: [{ sku: 'TSEP1', qty: 1 }] });
-    await query("UPDATE cart_reminders SET status = 'gonderildi', sent_at = now(), email_enc = NULL WHERE token_hash = encode(sha256($1::bytea), 'hex')", [tok]);
-    await rem.saveReminder({ token: 'U'.repeat(30), email, items: [{ sku: 'TSEP1', qty: 3 }] });
-    const after = await one("SELECT status, email_enc FROM cart_reminders WHERE token_hash = encode(sha256($1::bytea), 'hex')", [tok]);
-    assert.equal(after.status, 'gonderildi');
-    assert.equal(after.email_enc, null);
-    // 7 gün sonra silinir.
-    await query("UPDATE cart_reminders SET consent_at = now() - interval '8 days', sent_at = now() - interval '8 days' WHERE token_hash = encode(sha256($1::bytea), 'hex')", [tok]);
+    assert.equal(await n(), 0, 'sipariş sonrası silinir');
+
+    // Tekilleştirme: e-posta başına 7 günde tek gönderim hakkı (atomik); hak varken yeni rıza satırı açılmaz.
+    const eb = rem.bidx(email);
+    assert.equal(await rem.reserveEmail(eb), true);
+    assert.equal(await rem.reserveEmail(eb), false, 'ikinci gönderim yok');
+    assert.equal((await rem.saveReminder({ token: T('L'), email, items: it1 })).saved, false, '7 gün içinde yeni kayıt açılmaz');
+    await query("UPDATE cart_reminder_sent SET sent_at = now() - interval '8 days' WHERE email_bidx = $1", [eb]);
+    assert.equal(await rem.reserveEmail(eb), true, '7 gün sonra yeniden');
+    // 7 gün sonra temizlik.
+    await rem.saveReminder({ token: T('M'), email: `x-${email}`, items: it1 });
+    await query("UPDATE cart_reminders SET consent_at = now() - interval '8 days' WHERE token_hash = encode(sha256($1::bytea), 'hex')", [T('M')]);
+    await query("UPDATE cart_reminder_sent SET sent_at = now() - interval '8 days' WHERE email_bidx = $1", [eb]);
     await rem.cleanupReminders();
-    assert.equal((await one("SELECT count(*)::int AS n FROM cart_reminders WHERE token_hash = encode(sha256($1::bytea), 'hex')", [tok])).n, 0);
+    assert.equal(await rowOf(T('M')), null);
+    assert.equal((await one('SELECT count(*)::int AS n FROM cart_reminder_sent WHERE email_bidx = $1', [eb])).n, 0);
   } finally {
     await query("DELETE FROM cart_shares WHERE items::text LIKE '%TSEP%'");
+    await query("DELETE FROM cart_reminders WHERE items::text LIKE '%TSEP%' OR consent_at < now() - interval '7 days'");
     await query('DELETE FROM products WHERE sku = ANY($1)', [skus]);
     await pool().end();
   }

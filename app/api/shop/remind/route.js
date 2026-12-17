@@ -13,7 +13,8 @@ const okJson = (data = {}) => NextResponse.json({ ok: true, ...data }, { headers
 
 // Sepet hatırlatması. Tarayıcı bu adrese YALNIZ müşteri kutuyu işaretleyince istek gönderir (components/CartRemind.js).
 //  { op: 'save', token, email, items, consent: true, version }  → rızalı kayıt (e-posta şifreli + kör indeks)
-//  { op: 'cancel', token }                                       → rıza geri alındı, bekleyen kayıt silinir
+//  { op: 'cancel', token }                                       → rıza geri alındı: bu belirtecin bekleyen satırı silinir
+//                                                                  (silindiyse ok:true; silinecek satır yoksa 404 ok:false)
 export async function POST(request) {
   if (!sameOrigin(request)) return fail(403, 'Geçersiz istek kaynağı.');
   const ip = clientIp(request.headers);
@@ -27,8 +28,9 @@ export async function POST(request) {
   if (body.op === 'cancel') {
     if (!(await rateLimit(`remind-cancel:${ip}`, 60, 3600))) return fail(429, 'Çok fazla istek. Lütfen biraz sonra tekrar deneyin.');
     try {
-      await cancelReminder(body.token);
-      return okJson();
+      // Yalnız bu belirtecin satırı silinir. Silinecek bekleyen satır yoksa (gönderilmiş, sipariş verilmiş ya da hiç yok) bildirilir.
+      if (await cancelReminder(body.token)) return okJson({ removed: true });
+      return NextResponse.json({ ok: false, removed: false, error: 'Bu tarayıcıya ait bekleyen bir hatırlatma kaydı bulunamadı (gönderilmiş ya da silinmiş olabilir).' }, { status: 404, headers: { 'cache-control': 'no-store' } });
     } catch (err) {
       console.error('[remind]', err.message);
       return fail(500, 'İsteğiniz şu an işlenemedi. Lütfen biraz sonra tekrar deneyin.');

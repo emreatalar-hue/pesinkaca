@@ -22,7 +22,7 @@ export async function POST(request) {
   if (!(await rateLimit(`share:${ip}`, 30, 600))) return fail(429, 'Çok fazla istek. Lütfen biraz sonra tekrar deneyin.');
   try {
     const r = await createShare(body.items);
-    if (r.error) return fail(400, r.error);
+    if (r.error) return fail(r.busy ? 503 : 400, r.error);
     return NextResponse.json({ ok: true, path: sharePath(r.code) }, { headers: { 'cache-control': 'no-store' } });
   } catch (err) {
     console.error('[share]', err.message);
