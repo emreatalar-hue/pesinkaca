@@ -764,3 +764,30 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
 .pk-brand input{width:18px;height:18px;flex:none;accent-color:var(--pk-ink)}
 .pk-brand small{color:var(--pk-mute)}
 .pk-brand-clear{display:inline-block;margin-top:6px;font-size:13px}
+/* Doğrulanmış alıcı yorumları (components/Stars.js, components/Reviews.js) */
+.pk-stars{position:relative;display:inline-block;font-size:18px;line-height:1;letter-spacing:1px;vertical-align:-2px;white-space:nowrap}
+.pk-stars.is-sm{font-size:15px}
+.pk-stars-bg{color:#C9CDC3}
+.pk-stars-fg{position:absolute;left:0;top:0;overflow:hidden;color:#B7791F}
+.pk-rv-sum{margin:4px 0 8px;font-size:14px;color:var(--pk-mute)}
+.pk-rv-sum a{text-decoration:none;color:inherit}.pk-rv-sum a:hover strong{text-decoration:underline}
+.pk-rv-sum strong{color:var(--pk-ink)}
+.pk-rv-list{list-style:none;padding:0;margin:16px 0;display:flex;flex-direction:column;gap:14px}
+.pk-rv{border-top:1px solid var(--pk-line);padding-top:14px}
+.pk-rv-top{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.pk-rv-meta{font-size:13px;color:var(--pk-mute);margin:4px 0}
+.pk-rv-badge{display:inline-block;background:#E6F2EA;color:#0B6B3A;border-radius:6px;padding:0 6px;font-weight:600}
+.pk-rv-body{white-space:pre-line;overflow-wrap:anywhere;margin:6px 0}
+.pk-rv-reply{background:#F4F5F1;border-left:3px solid var(--pk-ink);border-radius:6px;padding:8px 12px;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}
+.pk-card-rating{margin:0;font-size:13px;color:var(--pk-mute)}
+.pk-card-star{color:#B7791F}
+.pk-rv-order{background:#fff;border:1px solid var(--pk-line);border-radius:14px;padding:8px 20px 16px;margin:24px 0}
+.pk-rv-item{border-top:1px solid var(--pk-line);padding:12px 0}
+.pk-rv-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.pk-rv-open{display:inline-flex;padding:0 16px}
+.pk-rv-rate{border:0;padding:0;margin:0;display:flex;gap:4px;flex-wrap:wrap}
+.pk-rv-rate legend{font-weight:600;margin-bottom:4px;width:100%}
+.pk-rv-rate label{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;font-size:30px;color:#C9CDC3;cursor:pointer}
+.pk-rv-rate label.is-on{color:#B7791F}
+.pk-rv-rate input{position:absolute;opacity:0;width:1px;height:1px}
+.pk-rv-rate label:focus-within{outline:2px solid var(--pk-ink);outline-offset:2px;border-radius:8px}

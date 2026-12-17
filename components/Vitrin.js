@@ -5,6 +5,7 @@ import SafeImg from './SafeImg.js';
 import { unpackRows, BANDS, pageHref, DEFAULT_FILTERS } from '@/lib/rows.js';
 import { CompareToggle } from './Compare.js';
 import { priceNote } from '@/lib/shipping.js';
+import { ratingText, ratingLabel } from '@/lib/review-rules.js';
 
 // Kart fotoğrafı: ızgarada mobilde 2 sütun, masaüstünde ~230-330 px; varyantlar 240/400/800 (yüksek yoğunluklu ekranlar).
 export const CARD_SIZES = '(max-width: 600px) calc(50vw - 21px), 320px';
@@ -23,6 +24,9 @@ export function Card({ p, label, priority }) {
         <CompareToggle slug={p.slug} name={p.name} />
         <div className="pk-sku">{label} · Kod: {p.sku}</div>
         <h3 className="pk-title"><a href={url}>{p.name}</a></h3>
+        {p.rc > 0 && ratingText(p.ra) && (
+          <p className="pk-card-rating"><span aria-hidden="true"><span className="pk-card-star">★</span> {ratingText(p.ra)} <span className="pk-card-rc">({p.rc})</span></span><span className="pk-sr">{`${ratingLabel(p.ra)} puan, ${p.rc} değerlendirme`}</span></p>
+        )}
         <div className="pk-price"><span>{priceText(p.price)}</span> <small>{p.label ? `${p.label} · ` : ''}{priceNote(p.price, { auto: p.auto === true })}</small></div>
         <a className="pk-btn" href={url}>Ürünü incele</a>
       </div>

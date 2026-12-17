@@ -483,3 +483,39 @@ BEGIN
     EXECUTE $i$CREATE INDEX IF NOT EXISTS products_search_trgm ON products USING gin (pk_fold(name || ' ' || coalesce(brand, '') || ' ' || sku) gin_trgm_ops)$i$;
   END IF;
 END $$;
+
+-- Doğrulanmış alıcı yorumları (2026-12, lib/reviews.js). Yalnız "teslim edildi" durumundaki siparişin sahibi, o siparişteki
+-- ürün için yazabilir; sipariş + ürün başına tek yorum. Yönetici onayından sonra yayınlanır; düzenlenince yeniden onaya düşer.
+-- Yorumda e-posta tutulmaz; görünen ad (varsayılan ad + soyadın baş harfi) yayınlanır.
+CREATE TABLE IF NOT EXISTS product_reviews (
+  id            bigserial PRIMARY KEY,
+  product_id    uuid NOT NULL REFERENCES products (id) ON DELETE CASCADE,
+  order_id      uuid NOT NULL REFERENCES orders (id) ON DELETE CASCADE,
+  rating        smallint NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  title         text NOT NULL DEFAULT '',
+  body          text NOT NULL,
+  display_name  text NOT NULL,
+  status        text NOT NULL DEFAULT 'bekliyor' CHECK (status IN ('bekliyor', 'yayinda', 'reddedildi')),
+  reply         text,                           -- isteğe bağlı satıcı yanıtı
+  replied_at    timestamptz,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  edited_at     timestamptz,                    -- müşteri son düzenleme (30 gün içinde)
+  published_at  timestamptz,
+  decided_at    timestamptz,
+  UNIQUE (order_id, product_id)
+);
+CREATE INDEX IF NOT EXISTS product_reviews_public ON product_reviews (product_id, published_at DESC) WHERE status = 'yayinda';
+CREATE INDEX IF NOT EXISTS product_reviews_status ON product_reviews (status, created_at);
+-- Ürün kartı ve sayfası için yayındaki yorumların özeti (yorum onay/ret/düzenlemesinde aynı işlemde yeniden hesaplanır).
+ALTER TABLE products ADD COLUMN IF NOT EXISTS review_count integer NOT NULL DEFAULT 0;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS review_avg numeric(3,2);
+-- "Ürünlerinizi değerlendirin" e-postası: sipariş başına tek satır (tek seferlik). E-posta ayarı yoksa 'atlandi' yazılır.
+CREATE TABLE IF NOT EXISTS review_mails (
+  order_id    uuid PRIMARY KEY REFERENCES orders (id) ON DELETE CASCADE,
+  status      text NOT NULL DEFAULT 'bekliyor' CHECK (status IN ('bekliyor', 'gonderildi', 'hata', 'atlandi')),
+  tries       integer NOT NULL DEFAULT 0,
+  retry_at    timestamptz,
+  last_error  text,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  sent_at     timestamptz
+);

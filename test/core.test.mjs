@@ -454,7 +454,7 @@ test('alt kategoriler', async () => {
 
 test('vitrin satırlarını sıkıştırma ve iletişim bağlantıları', async () => {
   const { packRows, unpackRows } = await import('../lib/rows.js');
-  const r = [{ id: 'a', sku: 'S1', name: 'Ürün', price: 10.5, inStock: true, group: 'tarim', slug: 'urun', thumb: null, label: 'havale fiyatı', auto: false }, { id: 'b', sku: 'KBK-1', name: 'KBK Keçe', price: 400, inStock: true, group: 'yedek-parca', slug: 'kbk-kece', thumb: null, label: 'havale fiyatı', auto: true }];
+  const r = [{ id: 'a', sku: 'S1', name: 'Ürün', price: 10.5, inStock: true, group: 'tarim', slug: 'urun', thumb: null, label: 'havale fiyatı', auto: false, rc: 3, ra: 4.67 }, { id: 'b', sku: 'KBK-1', name: 'KBK Keçe', price: 400, inStock: true, group: 'yedek-parca', slug: 'kbk-kece', thumb: null, label: 'havale fiyatı', auto: true, rc: 0, ra: null }];
   assert.deepEqual(unpackRows(JSON.parse(JSON.stringify(packRows(r)))), r);
   assert.deepEqual(unpackRows(null), []);
   const { waHref, telHref } = await import('../lib/contact.js');

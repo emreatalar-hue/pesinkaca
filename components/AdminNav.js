@@ -5,7 +5,7 @@ export const ADMIN_SECTIONS = [
   ['siparisler', '/admin/siparisler', 'Siparişler'],
   ['urunler', '/admin/urunler', 'Ürünler'],
   ['musteriler', '/admin/musteriler', 'Müşteriler'],
-  ['etkilesim', '/admin/etkilesim', 'Soru, teklif, kupon'],
+  ['etkilesim', '/admin/etkilesim', 'Soru, yorum, teklif, kupon'],
   ['esitleme', '/admin/esitleme', 'Eşitleme'],
   ['eposta', '/admin/eposta', 'E-posta'],
   ['guvenlik', '/admin/guvenlik', 'Güvenlik'],

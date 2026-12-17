@@ -24,6 +24,10 @@ import { warrantyLine } from '@/lib/warranty.js';
 import { shipBySentence } from '@/lib/ship-date.js';
 import SafePay from '@/components/SafePay.js';
 import { isThinOutOfStock } from '@/lib/thin-page.js';
+import { publicReviews } from '@/lib/reviews.js';
+import { reviewJsonLd, ratingText, REVIEW_PAGE } from '@/lib/review-rules.js';
+import Stars from '@/components/Stars.js';
+import { ReviewList } from '@/components/Reviews.js';
 
 export const dynamic = 'force-dynamic';
 const labels = Object.fromEntries(groups.map((g) => [g.slug, g.name]));
@@ -72,6 +76,10 @@ export default async function ProductPage({ params }) {
   const related = await relatedProducts(p);
   // Soru-cevap tablosu okunamazsa (ör. şema henüz uygulanmadıysa) ürün sayfası yine açılır.
   const questions = await publicQuestions(p.id).catch(() => []);
+  // Doğrulanmış alıcı yorumları (yalnız onaylı). Özet products.review_count / review_avg; okunamazsa bölüm boş görünür.
+  const reviewCount = Number(p.review_count) || 0;
+  const reviews = reviewCount > 0 ? await publicReviews(p.id, 0, REVIEW_PAGE).catch(() => []) : [];
+  const reviewStats = { count: reviews.length ? reviewCount : 0, avg: p.review_avg };
   const subName = p.subgroup && p.subgroup !== 'diger' ? subgroupName(p.group_slug, p.subgroup) : null;
   const nonce = (await headers()).get('x-nonce') || undefined;
   const seller = sellerInfo();
@@ -107,7 +115,7 @@ export default async function ProductPage({ params }) {
   const shipBy = p.in_stock && priced ? shipBySentence() : null;
   // Ölçüm (GA4/Google Ads, yalnız çerez onayıyla; components/Analytics.js): view_item ve add_to_cart için ürün bilgisi.
   const ga = priced ? { sku: p.sku, name: p.name, price, brand: p.brand || '', category: labels[p.group_slug] || '' } : null;
-  const jsonLd = productJsonLd(p, base, plain(p.short_html) || plain(p.description_html).slice(0, 500));
+  const jsonLd = productJsonLd(p, base, plain(p.short_html) || plain(p.description_html).slice(0, 500), reviewJsonLd(reviewStats, reviews));
   return (
     <div className="pk-wrap pk-product">
       {/* JSON içindeki "<" kaçırılır; ürün metni betik etiketini kapatamaz. */}
@@ -121,6 +129,11 @@ export default async function ProductPage({ params }) {
         <div className="pk-summary">
           <div className="pk-sku">{labels[p.group_slug]} · Kod: {p.sku}</div>
           <h1>{p.name}</h1>
+          {reviewStats.count > 0 && (
+            <p className="pk-rv-sum">
+              <a href="#yorumlar"><Stars value={p.review_avg} /> <strong>{ratingText(p.review_avg)}</strong> <span>({reviewStats.count} değerlendirme)</span></a>
+            </p>
+          )}
           <div className="pk-pricebox" id="pk-pricebox">
             <div className="pk-pb-head">
               <span className="pk-pb-label">{p.price_label || 'peşin fiyat'}</span>
@@ -193,6 +206,21 @@ export default async function ProductPage({ params }) {
       <section className="pk-desc">
         <h2>Açıklama</h2>
         <div className="pk-prose" dangerouslySetInnerHTML={{ __html: p.description_html }} />
+      </section>
+      <section className="pk-desc pk-reviews" id="yorumlar">
+        <h2>Alıcı yorumları</h2>
+        {reviewStats.count > 0 ? (
+          <>
+            <p className="pk-rv-sum"><Stars value={p.review_avg} /> <strong>{ratingText(p.review_avg)}</strong> <span>· {reviewStats.count} değerlendirme · yalnız bu ürünü satın alıp teslim alan müşterilerimiz yazabilir</span></p>
+            <ReviewList
+              slug={p.slug}
+              total={reviewStats.count}
+              initial={reviews.map((r) => ({ id: Number(r.id), rating: r.rating, title: r.title, body: r.body, name: r.display_name, reply: r.reply, date: new Date(r.shown_at).toISOString(), edited: Boolean(r.edited_at) }))}
+            />
+          </>
+        ) : (
+          <p className="pk-meta">Bu ürün için henüz yayınlanmış değerlendirme yok. Değerlendirmeleri yalnız ürünü bizden satın alıp teslim alan müşterilerimiz, sipariş sayfalarından yazabilir.</p>
+        )}
       </section>
       <section className="pk-desc pk-qa" id="sorular">
         <h2>Soru ve cevaplar</h2>

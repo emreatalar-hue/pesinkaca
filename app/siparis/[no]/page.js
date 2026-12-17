@@ -15,6 +15,9 @@ import { GaEvent } from '@/components/Analytics.js';
 import { gaItem, purchaseKey, isFreshOrder } from '@/lib/analytics.js';
 import { carrierLogos } from '@/lib/carrier-logos.js';
 import { orderSteps } from '@/lib/order-steps.js';
+import { ReviewForm } from '@/components/Reviews.js';
+import { reviewableItems } from '@/lib/reviews.js';
+import { defaultDisplayName } from '@/lib/review-rules.js';
 import { carrierName, trackingUrl, handlingSentence, shippingSplit, lineShipLabel, AUTO_SHIP_LABEL } from '@/lib/shipping.js';
 
 export const metadata = { title: 'Siparişiniz', robots: { index: false, follow: false }, referrer: 'no-referrer' };
@@ -75,6 +78,8 @@ export default async function OrderPage({ params, searchParams }) {
   const gaPurchase = waiting && isFreshOrder(o.createdAt)
     ? { items: o.items.map((i) => gaItem({ sku: i.sku, name: i.name, price: i.price, qty: i.qty })), params: { transaction_id: o.orderNo, value: Number(o.total), currency: 'TRY', shipping: Number(o.shipping || 0) } }
     : null;
+  // Doğrulanmış alıcı yorumu: yalnız teslim edilmiş siparişte, siparişteki her ürün için (yazma API'si aynı denetimi yapar).
+  const reviewItems = o.status === 'teslim-edildi' ? await reviewableItems(o.id).catch(() => []) : [];
   const flash = typeof dekont === 'string' && RECEIPT_FLASH[dekont] ? { ok: dekont === 'ok', text: RECEIPT_FLASH[dekont] } : null;
   return (
     <div className="pk-wrap pk-mid">
@@ -164,6 +169,16 @@ export default async function OrderPage({ params, searchParams }) {
       {/* Eski siparişlerde (shipping 0) kargo fiyatlara dahildi; yeni siparişlerde 0 ise tüm ürünler kargo ücretsizdir. */}
       <div className="pk-total"><span>{o.shipping > 0 ? 'Toplam (KDV ve kargo dahil)' : 'Toplam (kargo ve KDV dahil)'}</span><strong>{priceText(o.total)}</strong></div>
       <Carriers logos={carrierLogos()} />
+
+      {reviewItems.length > 0 && (
+        <section id="degerlendir" className="pk-rv-order" aria-labelledby="pk-rv-title">
+          <h2 id="pk-rv-title">Ürünleri değerlendirin</h2>
+          <p className="pk-meta">Değerlendirmeniz diğer alıcılara yol gösterir. Yorumlar onaylandıktan sonra ürün sayfasında “Doğrulanmış alıcı” etiketiyle yayınlanır.</p>
+          {reviewItems.map((it) => (
+            <ReviewForm key={it.product_id} item={JSON.parse(JSON.stringify(it))} orderNo={o.orderNo} orderKey={typeof k === 'string' ? k : ''} defaultName={defaultDisplayName(c.name)} />
+          ))}
+        </section>
+      )}
 
       <h2>Teslimat</h2>
       <p>{c.name} · {c.phone}<br />{c.address}<br />{c.district} / {c.city}</p>

@@ -13,7 +13,7 @@
     "create-admin": "node scripts/create-admin.mjs",
     "admin-password": "node scripts/admin-password.mjs",
     "gen-keys": "node scripts/gen-keys.mjs",
-    "test": "node --test test/core.test.mjs test/mails.test.mjs test/seo.test.mjs test/pages.test.mjs test/pay.test.mjs test/media.test.mjs test/feed.test.mjs test/categories.test.mjs test/removed.test.mjs test/irhal.test.mjs test/photo-restyle.test.mjs test/kbk.test.mjs test/shipping.test.mjs test/admin.test.mjs test/triggers.test.mjs test/hukuk.test.mjs test/urun.test.mjs test/guvenlik.test.mjs test/speed.test.mjs test/arama.test.mjs test/ga-leak.test.mjs"
+    "test": "node --test test/core.test.mjs test/mails.test.mjs test/seo.test.mjs test/pages.test.mjs test/pay.test.mjs test/media.test.mjs test/feed.test.mjs test/categories.test.mjs test/removed.test.mjs test/irhal.test.mjs test/photo-restyle.test.mjs test/kbk.test.mjs test/shipping.test.mjs test/admin.test.mjs test/triggers.test.mjs test/hukuk.test.mjs test/urun.test.mjs test/guvenlik.test.mjs test/speed.test.mjs test/arama.test.mjs test/ga-leak.test.mjs test/yorum.test.mjs"
   },
   "dependencies": {
     "fast-xml-parser": "^5.12.1",
