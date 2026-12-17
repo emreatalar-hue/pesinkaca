@@ -175,8 +175,10 @@ test('veritabanı: paylaşım, belirteç başına rıza satırı (başkası değ
     const f1 = await rowOf(T('F'));
     await rem.saveReminder({ token: T('F'), email, items: it1 });
     const f2 = await rowOf(T('F'));
-    assert.equal(f2.id, f1.id);
+    // Eski adresli satır silinip yeni adresle tek satır kalır (aynı belirteç).
+    assert.ok(f1 && f2);
     assert.notEqual(f2.email_bidx, f1.email_bidx);
+    assert.equal((await one("SELECT count(*)::int AS n FROM cart_reminders WHERE token_hash = encode(sha256($1::bytea), 'hex')", [T('F')])).n, 1);
 
     // E-posta başına en çok 5 bekleyen satır.
     for (const c of 'GHIJK') await rem.saveReminder({ token: T(c), email, items: it1 });
@@ -195,6 +197,17 @@ test('veritabanı: paylaşım, belirteç başına rıza satırı (başkası değ
     assert.equal((await rem.saveReminder({ token: T('L'), email, items: it1 })).saved, false, '7 gün içinde yeni kayıt açılmaz');
     await query("UPDATE cart_reminder_sent SET sent_at = now() - interval '8 days' WHERE email_bidx = $1", [eb]);
     assert.equal(await rem.reserveEmail(eb), true, '7 gün sonra yeniden');
+    // E-posta düzeltmesi: düzeltilen adres bekleme süresindeyse belirtecin eski (bırakılmış) adresli satırı KALMAZ.
+    await rem.saveReminder({ token: T('N'), email: `yanlis-${email}`, items: it1 });
+    assert.ok(await rowOf(T('N')), 'ara adresle satır açıldı');
+    assert.equal((await rem.saveReminder({ token: T('N'), email, items: it1 })).saved, false, 'bekleme süresindeki adrese kayıt açılmaz');
+    assert.equal(await rowOf(T('N')), null, 'eski adresli satır silindi; rıza verilmemiş adrese hatırlatma gitmez');
+    // Paralel kayıt: e-posta başına 5 bekleyen sınırı yarışta da aşılmaz.
+    await query("UPDATE cart_reminder_sent SET sent_at = now() - interval '8 days' WHERE email_bidx = $1", [eb]);
+    await rem.clearReminderForOrder(email);
+    await Promise.all('PQRSTUVWXYZ'.split('').map((c) => rem.saveReminder({ token: T(c), email, items: it1 })));
+    assert.ok((await n()) <= 5, 'paralel kayıtta da en çok 5 bekleyen');
+    await rem.clearReminderForOrder(email);
     // 7 gün sonra temizlik.
     await rem.saveReminder({ token: T('M'), email: `x-${email}`, items: it1 });
     await query("UPDATE cart_reminders SET consent_at = now() - interval '8 days' WHERE token_hash = encode(sha256($1::bytea), 'hex')", [T('M')]);
