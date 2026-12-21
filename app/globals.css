@@ -230,6 +230,10 @@ a.pk-chip{display:inline-flex;align-items:center;text-decoration:none}
 .pk-dept-panel a{display:flex;justify-content:space-between;gap:16px;padding:10px 12px;border-radius:8px;text-decoration:none;color:var(--pk-ink);white-space:nowrap}
 .pk-dept-panel a:hover{background:#F1F2EC}
 .pk-dept-panel small{color:var(--pk-mute);font-weight:500}
+/* Çok kategorili başlık: panel menü satırının genişliğinde, sütunlara bölünür, ekrana sığmazsa kendi içinde kayar. */
+.pk-dept.is-wide{position:static}
+.pk-dept-panel.is-wide{left:12px;right:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));max-height:min(70vh,560px);overflow-y:auto;overscroll-behavior:contain}
+.pk-dept-panel.is-wide a{white-space:normal}
 @media (max-width:800px){.pk-catnav-in{gap:0}.pk-dept{position:static}.pk-dept-panel{left:16px;right:16px;min-width:0}.pk-dept-panel a{white-space:normal}}
 /* Güven bilgileri, iletişim ve mobil sabit satın alma çubuğu */
 .pk-trust{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;font-size:14px}

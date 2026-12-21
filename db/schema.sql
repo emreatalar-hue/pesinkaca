@@ -602,3 +602,35 @@ CREATE TABLE IF NOT EXISTS order_link_requests (
   user_id      uuid PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
   requested_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- marintek.store tam katalog taraması (lib/sync/marintek-store.js; Pzt/Çar/Cum 15:00 İstanbul). Her tarama bir satır; status:
+-- 'running' | 'done' (geçerli) | 'invalid' (eşik aşıldı / yarıda kaldı: ürünlere uygulanmaz). applied_at: eşitlemeye işlendiği an.
+CREATE TABLE IF NOT EXISTS marintek_scans (
+  id          bigserial PRIMARY KEY,
+  started_at  timestamptz NOT NULL DEFAULT now(),
+  finished_at timestamptz,
+  status      text NOT NULL DEFAULT 'running',
+  total       integer NOT NULL DEFAULT 0,
+  ok          integer NOT NULL DEFAULT 0,
+  gone        integer NOT NULL DEFAULT 0,
+  failed      integer NOT NULL DEFAULT 0,
+  variants    integer NOT NULL DEFAULT 0,
+  note        text NOT NULL DEFAULT '',
+  applied_at  timestamptz
+);
+-- Ürün sayfası başına son GEÇERLİ taramadaki durum (ayrıştırılmış, sade JSON; fotoğraflar adres olarak). status: 'ok' (data bu
+-- taramadan), 'failed' (okunamadı; data son başarılı okumadan), 'gone' (kaldırılmış); scan_id: son geçerli taramanın kimliği
+-- (daha eski scan_id: o taramada listede yoktu). Sürmekte olan taramanın sonuçları new_* sütunlarında bekler; tarama geçerli bitince
+-- birlikte aktarılır, geçersiz biterse silinir (geçersiz tarama son geçerli durumu bozmaz).
+CREATE TABLE IF NOT EXISTS marintek_pages (
+  slug       text PRIMARY KEY,
+  scan_id    bigint NOT NULL,
+  status     text NOT NULL,
+  data       jsonb,
+  fetched_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE marintek_pages ADD COLUMN IF NOT EXISTS new_scan bigint;
+ALTER TABLE marintek_pages ADD COLUMN IF NOT EXISTS new_status text;
+ALTER TABLE marintek_pages ADD COLUMN IF NOT EXISTS new_data jsonb;
+CREATE INDEX IF NOT EXISTS marintek_pages_scan ON marintek_pages (scan_id);
+CREATE INDEX IF NOT EXISTS marintek_pages_new ON marintek_pages (new_scan) WHERE new_scan IS NOT NULL;

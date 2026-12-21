@@ -27,17 +27,19 @@ export default function DeptMenu({ depts }) {
       <a href="/" className="pk-dept-btn">Tüm ürünler</a>
       {depts.map((d) => {
         const isOpen = open === d.key;
+        // Çok kategorili başlık (ör. Tekne ve Yat Malzemeleri): panel menü genişliğinde, çok sütunlu ve kaydırılabilir.
+        const wide = d.items.length > 12;
         return (
           <div
             key={d.key}
-            className={`pk-dept ${isOpen ? 'is-open' : ''}`}
+            className={`pk-dept ${isOpen ? 'is-open' : ''} ${wide ? 'is-wide' : ''}`}
             onMouseEnter={() => hoverable.current && setOpen(d.key)}
             onMouseLeave={() => hoverable.current && setOpen((k) => (k === d.key ? null : k))}
           >
             <button type="button" className="pk-dept-btn" aria-expanded={isOpen} aria-controls={`pk-dept-${d.key}`} onClick={(e) => setOpen(hoverable.current && e.detail > 0 ? d.key : isOpen ? null : d.key)}>
               {d.name} <span aria-hidden="true">▾</span>
             </button>
-            <div id={`pk-dept-${d.key}`} className="pk-dept-panel" hidden={!isOpen}>
+            <div id={`pk-dept-${d.key}`} className={`pk-dept-panel ${wide ? 'is-wide' : ''}`} hidden={!isOpen}>
               {d.items.map((c) => (
                 <a key={c.slug} href={`/kategori/${c.slug}`}>
                   {c.name} {c.n ? <small>{c.n}</small> : null}

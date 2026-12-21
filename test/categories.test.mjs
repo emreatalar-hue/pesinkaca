@@ -134,8 +134,11 @@ test('makine alt kategorileri: aksesuar ve parçalar makine kategorisine girmez'
   expectSub('kurutma', [['Dalle SS-06 6 Paslanmaz Çelik Tepsili Meyve Sebze Kurutucu', 'ev-tipi']]);
 });
 
-test('her alt kategorinin adı, açıklama metni var ve slug tekil', () => {
+test('her alt kategorinin adı, açıklama metni var ve slug tekil', async () => {
   const known = new Set(groups.map((g) => g.slug));
+  // "Tekne ve Yat Malzemeleri" (marintek) alt kategorilerinin metni isteğe bağlıdır (uydurma teknik bilgi yazılmaz; Emre'nin kararı,
+  // 2026-12-21); yazılmışsa en az 40 karakter.
+  const { isMarineGroup } = await import('../lib/sync/marintek-cats.js');
   for (const [group, list] of Object.entries(SUBGROUPS)) {
     assert.ok(known.has(group), `bilinmeyen grup ${group}`);
     const seen = new Set();
@@ -144,7 +147,8 @@ test('her alt kategorinin adı, açıklama metni var ve slug tekil', () => {
       assert.ok(!seen.has(s.slug), `tekrarlanan slug ${group}/${s.slug}`);
       seen.add(s.slug);
       assert.equal(subgroupName(group, s.slug), s.name);
-      assert.ok(subTexts[group]?.[s.slug]?.length > 80, `açıklama metni yok: ${group}/${s.slug}`);
+      if (isMarineGroup(group)) assert.ok(!subTexts[group]?.[s.slug] || subTexts[group][s.slug].length >= 40, `kısa metin: ${group}/${s.slug}`);
+      else assert.ok(subTexts[group]?.[s.slug]?.length > 80, `açıklama metni yok: ${group}/${s.slug}`);
     }
   }
 });

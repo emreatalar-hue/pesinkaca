@@ -1,5 +1,7 @@
-// Eşitleme işçisi. "--once": tek sefer çalışır. Aksi halde SYNC_TIMES saatlerinde (İstanbul saati, varsayılan 06:00, 12:00, 21:00)
-// tüm listeler kontrol edilir; yeni ürünler kurallara göre eklenir, fiyat ve stok güncellenir.
+// Eşitleme işçisi. "--once": tek sefer çalışır ("--marintek" ile önce marintek.store tam taraması). Aksi halde SYNC_TIMES saatlerinde
+// (İstanbul saati, varsayılan 06:00, 12:00, 21:00) tüm listeler kontrol edilir; yeni ürünler kurallara göre eklenir, fiyat ve stok
+// güncellenir. marintek.store tam taraması Pzt/Çar/Cum 15:00'te (MARINTEK_SCHEDULE; kaçırılan dilim açılışta bir kez) ayrı çalışır,
+// bitince eşitleme sonucu ürünlere uygular (lib/sync/marintek-store.js, lib/sync/marintek-schedule.js).
 import { pool, query } from '../lib/db.js';
 import { syncAll } from '../lib/sync/run.js';
 import { applyManualDescriptions, applyManualImages, rewriteBatch } from '../lib/rewrite.js';
@@ -8,6 +10,7 @@ import { applyRemovedProducts } from '../lib/removed.js';
 import { processOrderTasks } from '../lib/order-tasks.js';
 import { processEngageTasks } from '../lib/engage-tasks.js';
 import { processGuestOrderTasks } from '../lib/guest-orders.js';
+import { runMarintekScan, scanDue, cleanupStaleScans } from '../lib/sync/marintek-store.js';
 
 const once = process.argv.includes('--once');
 const TIMES = String(process.env.SYNC_TIMES || '06:00,12:00,21:00').split(',').map((s) => s.trim()).filter((s) => /^\d{2}:\d{2}$/.test(s));
@@ -47,6 +50,15 @@ async function run() {
   }
 }
 
+// marintek.store tam taraması (~90 dk, sırayla ve aralıklı); eşitlemeden bağımsız kendi kilidiyle çalışır, bitince eşitleme çağrılır.
+const mtLog = (m) => console.log(`[marintek ${stamp()}] ${m}`);
+async function marintekScan() {
+  const r = await runMarintekScan({ log: mtLog });
+  if (r.skipped) mtLog(r.skipped);
+  return r;
+}
+
+if (once && process.argv.includes('--marintek') && process.env.MARINTEK !== '0') await marintekScan();
 await run();
 if (once) {
   await pool().end();
@@ -73,6 +85,32 @@ if (once) {
       guarded();
     }
   }, 30_000);
+  // marintek.store taraması: dakikada bir takvime bakılır (Pzt/Çar/Cum 15:00 İstanbul; kaçırılan dilim açılışta bir kez). Tarama
+  // bitince sonucu ürünlere uygulamak için eşitleme çalışır (başka eşitleme sürüyorsa bitmesi beklenir).
+  let mtBusy = false;
+  const mtTick = async () => {
+    if (mtBusy || process.env.MARINTEK === '0') return;
+    mtBusy = true;
+    try {
+      const d = await scanDue();
+      if (!d.due) return;
+      mtLog(`tarama başlıyor (${d.reason}; dilim ${d.slot.toISOString()}).`);
+      const r = await marintekScan();
+      if (r.status === 'done') {
+        while (running) await new Promise((ok) => setTimeout(ok, 30_000));
+        await guarded();
+      }
+    } catch (err) {
+      console.error(`[marintek ${stamp()}] ${err.message}`);
+    } finally {
+      mtBusy = false;
+    }
+  };
+  if (process.env.MARINTEK !== '0') {
+    await cleanupStaleScans().then((n) => n && mtLog(`yarıda kalmış ${n} tarama geçersiz sayıldı.`)).catch((err) => console.error(`[marintek ${stamp()}] ${err.message}`));
+    mtTick();
+  }
+  setInterval(mtTick, 60_000);
   // Yönetici panelinden istenen elle eşitleme: dakikada bir bekleyen istek var mı bakılır.
   setInterval(async () => {
     if (running) return;

@@ -180,6 +180,7 @@ test('Otomotiv Yedek Parça kategorisi: grup, menü başlığı, metinler, yönl
   assert.doesNotMatch(read('components/CategoryView.js'), /'otomotiv'/);
   // Eşitleme: KBK kaynağı her zaman bu gruba; alt kategori eklenirken yazılır.
   const run = read('lib/sync/run.js');
-  assert.match(run, /r\.source === 'kbk' \? KBK_GROUP : groupFromTitle/);
-  assert.match(run, /holdNew\(it\), subgroupFor\(it\.group, it\.name\)\]/);
+  assert.match(run, /r\.source === 'kbk' \? KBK_GROUP : /);
+  assert.match(run, /holdNew\(it\), subOf\(it\)\]/);
+  assert.match(run, /const subOf = \(it\) => it\.subgroup \|\| subgroupFor\(it\.group, it\.name\);/);
 });
