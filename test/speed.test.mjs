@@ -267,3 +267,25 @@ test('feed: düz XML yanıtı yarıda iptal edilince hata fırlatmaz', async () 
   const full = await feedXmlResponse({ gz: gzipSync(xml), at: new Date(), count: 1 }).text();
   assert.equal(full, xml);
 });
+
+test('feed HEAD: açık işleyici var, GET başlıklarıyla 200 döner, gövde üretmez (Next.js Aralık 2026 güvenlik yaması)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { gzipSync } = await import('node:zlib');
+  const { feedXmlResponse, feedXmlHeadResponse, feedErrorHead } = await import('../lib/feed-gzip.js');
+  const src = readFileSync(new URL('../app/feed/google.xml/route.js', import.meta.url), 'utf8');
+  assert.match(src, /export async function HEAD\(/, 'google.xml rotasında HEAD işleyicisi');
+  assert.match(src, /feedXmlHeadResponse\(feed\)/);
+  const at = new Date('2026-12-21T10:00:00Z');
+  const feed = { gz: gzipSync('<rss></rss>'), at, count: 7 };
+  const head = feedXmlHeadResponse(feed);
+  const get = feedXmlResponse(feed);
+  assert.equal(head.status, 200);
+  assert.equal(head.body, null, 'HEAD gövde üretmez');
+  for (const h of ['content-type', 'cache-control', 'last-modified', 'x-feed-items', 'x-robots-tag']) {
+    assert.equal(head.headers.get(h), get.headers.get(h), h);
+  }
+  assert.equal(await get.text(), '<rss></rss>', 'GET değişmedi');
+  const err = feedErrorHead();
+  assert.equal(err.status, 503);
+  assert.equal(err.body, null);
+});

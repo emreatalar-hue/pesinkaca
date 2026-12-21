@@ -7,7 +7,7 @@
 // (Merchant Center bozuk okurdu); aktarım sıkıştırmasını istemci isterse Next.js kendisi yapar. Sıkıştırılmış dosya ayrıca
 // /feed/google.xml.gz adresinde (application/gzip) durur.
 import { cachedFeed } from '@/lib/feed-store.js';
-import { feedXmlResponse, feedError } from '@/lib/feed-gzip.js';
+import { feedXmlResponse, feedError, feedXmlHeadResponse, feedErrorHead } from '@/lib/feed-gzip.js';
 
 export const dynamic = 'force-dynamic'; // derleme anında veritabanı yok; önbellek süreç içinde tutulur
 
@@ -20,4 +20,16 @@ export async function GET() {
     return feedError();
   }
   return feedXmlResponse(feed);
+}
+
+// Açık HEAD işleyicisi: GET'in başlıklarıyla 200, gövde üretilmez (Next.js Aralık 2026 güvenlik yaması; HEAD akış yolunu kullanmaz).
+export async function HEAD() {
+  let feed;
+  try {
+    feed = await cachedFeed();
+  } catch (err) {
+    console.error('[feed/google HEAD]', err.message);
+    return feedErrorHead();
+  }
+  return feedXmlHeadResponse(feed);
 }
