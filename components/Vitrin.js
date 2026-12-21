@@ -1,11 +1,12 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { priceText } from '@/lib/format.js';
+import { priceNote, priceText } from '@/lib/ui-money.js';
 import SafeImg from './SafeImg.js';
+import useFitPlaceholder from './useFitPlaceholder.js';
+import { SEARCH_PLACEHOLDERS, CATEGORY_PLACEHOLDERS, LIST_PLACEHOLDERS } from '@/lib/fit-text.js';
 import { unpackRows, BANDS, pageHref, DEFAULT_FILTERS } from '@/lib/rows.js';
 import { CompareToggle } from './Compare.js';
 import { FavToggle } from './Favorites.js';
-import { priceNote } from '@/lib/shipping.js';
 import { ratingText, ratingLabel } from '@/lib/review-rules.js';
 
 // Kart fotoğrafı: ızgarada mobilde 2 sütun, masaüstünde ~230-330 px; varyantlar 240/400/800 (yüksek yoğunluklu ekranlar).
@@ -147,6 +148,9 @@ export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, 
     return () => io.disconnect();
   }, [step]);
 
+  // Arama kutusunun yer tutucusu kutuya sığacak biçimde (dar ekranda kısa metin).
+  const searchRef = useRef(null);
+  const ph = useFitPlaceholder(searchRef, sf ? (server.searchPlaceholder ? SEARCH_PLACEHOLDERS : CATEGORY_PLACEHOLDERS) : LIST_PLACEHOLDERS);
   return (
     <section className="pk-vitrin">
       <div className={`pk-bar ${barHidden ? 'is-hidden' : ''}`} ref={bar} onFocus={() => setBarHidden(false)}>
@@ -171,7 +175,7 @@ export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, 
         {sf ? (
           // Sunucu süzgeci: arama Enter ile, sıralama seçilince gönderilir; fiyat aralıkları bağlantıdır (JS olmadan da çalışır).
           <form className="pk-tools" method="get" action={server.base} role="search">
-            <label className="pk-search"><span className="sr-only">{server.searchLabel || 'Bu kategoride ara'}</span><input type="search" name="q" defaultValue={sf.q} maxLength={server.qMax || 60} placeholder={server.searchPlaceholder || 'Bu kategoride ürün ya da kod ara'} /></label>
+            <label className="pk-search"><span className="sr-only">{server.searchLabel || 'Bu kategoride ara'}</span><input ref={searchRef} type="search" name="q" defaultValue={sf.q} maxLength={server.qMax || 60} placeholder={ph} /></label>
             {sf.fiyat !== '0-0' && <input type="hidden" name="fiyat" value={sf.fiyat} />}
             {sf.grup && <input type="hidden" name="grup" value={sf.grup} />}
             {server.brands ? null : (sf.marka || []).map((m) => <input key={m} type="hidden" name="marka" value={m} />)}
@@ -216,7 +220,7 @@ export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, 
           </form>
         ) : (
           <div className="pk-tools">
-            <label className="pk-search"><span className="sr-only">Ürün ara</span><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ürün adı ya da ürün kodu ara" /></label>
+            <label className="pk-search"><span className="sr-only">Ürün ara</span><input ref={searchRef} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={ph} /></label>
             <div className="pk-bands" role="group" aria-label="Fiyat aralığı">
               {BANDS.map(([v, t]) => (
                 <button key={v} type="button" className={`pk-band ${band === v ? 'is-on' : ''}`} aria-pressed={band === v} onClick={() => setBand(v)}>{t}</button>

@@ -1,8 +1,8 @@
 import Vitrin from '@/components/Vitrin.js';
+import { feeText, thresholdText } from '@/lib/ui-money.js';
 import Rails from '@/components/Rails.js';
 import { homeProducts, homeRails, groupLabels, menuGroups } from '@/lib/catalog.js';
 import { FIRST_ROWS } from '@/lib/rows.js';
-import { thresholdText, feeText } from '@/lib/shipping.js';
 import { headers } from 'next/headers';
 import { toDepartments } from '@/lib/departments.js';
 import { SITE_NAME, HOME_TITLE, HOME_DESCRIPTION, websiteJsonLd } from '@/lib/brand.js';

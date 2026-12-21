@@ -1,13 +1,13 @@
 'use client';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { priceText } from '@/lib/format.js';
+import { feeText, nbspTL, priceNote, priceText, thresholdText } from '@/lib/ui-money.js';
 import SafeImg from './SafeImg.js';
 import Carriers from './Carriers.js';
 import SafePay from './SafePay.js';
 import { showAdded } from './AddedDialog.js';
 import { trackItems } from './Analytics.js';
 import { gaItem } from '@/lib/analytics.js';
-import { priceNote, feeText, thresholdText, AUTO_SHIP_LABEL } from '@/lib/shipping.js';
+import { AUTO_SHIP_LABEL } from '@/lib/shipping.js';
 import ShareCart from './ShareCart.js';
 import CartRemind from './CartRemind.js';
 
@@ -128,7 +128,7 @@ function Totals({ q }) {
           ? <>{thresholdText()} ve üzeri ürünlerde kargo ücretsizdir.</>
           : otherFree && shipLines.length > 0 ? <>Diğer ürünlerde kargo ücretsizdir.</> : null}
       </p>
-      <div className="pk-total"><span>Toplam (KDV ve kargo dahil)</span><strong>{priceText(q.total)}</strong></div>
+      <div className="pk-total"><span>Toplam (KDV ve kargo&nbsp;dahil)</span><strong>{priceText(q.total)}</strong></div>
     </>
   );
 }
@@ -465,11 +465,11 @@ export function CheckoutForm({ me, open = true, logos = {}, seller, saved = null
           <div className={`pk-legal-docs ${legalCurrent ? '' : 'is-stale'}`} aria-busy={!legalCurrent}>
             <details id="pk-doc-pre" className="pk-legal-panel" open={openDoc.pre} onToggle={(e) => { const v = e.currentTarget.open; setOpenDoc((d) => (d.pre === v ? d : { ...d, pre: v })); }}>
               <summary>Ön bilgilendirme formu (siparişinize özel)</summary>
-              <div className="pk-legal" dangerouslySetInnerHTML={{ __html: legal.preInfo }} />
+              <div className="pk-legal" dangerouslySetInnerHTML={{ __html: nbspTL(legal.preInfo) }} />
             </details>
             <details id="pk-doc-contract" className="pk-legal-panel" open={openDoc.contract} onToggle={(e) => { const v = e.currentTarget.open; setOpenDoc((d) => (d.contract === v ? d : { ...d, contract: v })); }}>
               <summary>Mesafeli satış sözleşmesi (siparişinize özel)</summary>
-              <div className="pk-legal" dangerouslySetInnerHTML={{ __html: legal.contract }} />
+              <div className="pk-legal" dangerouslySetInnerHTML={{ __html: nbspTL(legal.contract) }} />
             </details>
           </div>
         )}

@@ -1,9 +1,9 @@
 import Vitrin from '@/components/Vitrin.js';
+import { autoRuleSentence, feeText, nbspTL, thresholdText } from '@/lib/ui-money.js';
 import { groupLabels } from '@/lib/catalog.js';
 import groups from '@/lib/sync/groups.js';
 import subTexts from '@/data/subgroup-texts.json';
 import { pageHref, pageWindow } from '@/lib/rows.js';
-import { thresholdText, feeText, autoRuleSentence } from '@/lib/shipping.js';
 import { AUTO_GROUP } from '@/lib/sync/title-groups.js';
 
 const allLabels = Object.fromEntries(groups.map((g) => [g.slug, g.name]));
@@ -50,7 +50,7 @@ export default function CategoryView({ data }) {
         )}
         {/* Kategori yazısı yalnızca yönetici ya da eşitleme tarafından yazılır ve kayıt sırasında temizlenir. */}
         {/* Yazı yalnız 1. sayfada: diğer sayfalar aynı metni tekrar etmez. */}
-        {!sub && page === 1 && category.description_html && <MoreText id="pk-catdesc-more"><div className="pk-prose pk-readmore-text" dangerouslySetInnerHTML={{ __html: category.description_html }} /></MoreText>}
+        {!sub && page === 1 && category.description_html && <MoreText id="pk-catdesc-more"><div className="pk-prose pk-readmore-text" dangerouslySetInnerHTML={{ __html: nbspTL(category.description_html) }} /></MoreText>}
         {sub && page === 1 && (
           <MoreText id="pk-catdesc-more">
           <div className="pk-prose pk-readmore-text">

@@ -1,10 +1,11 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { priceNote } from '@/lib/ui-money.js';
 import { Card } from './Vitrin.js';
 import { AddToCart } from './Cart.js';
 import { AlertForm } from './ProductForms.js';
 import { useFavorites } from './Favorites.js';
-import { priceNote } from '@/lib/shipping.js';
+
 
 async function loadProducts(ids) {
   try {

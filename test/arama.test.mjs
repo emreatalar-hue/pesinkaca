@@ -248,3 +248,20 @@ test('ölçüm: Google\'a giden adres temizlenir (sipariş anahtarı, parola bel
   for (const f2 of ['app/siparis/[no]/page.js', 'app/sifre-yenile/page.js']) assert.match(read(f2), /referrer: 'no-referrer'/, f2);
   assert.match(read('next.config.mjs'), /Referrer-Policy', value: 'strict-origin-when-cross-origin'/);
 });
+
+test('başlık araması: yer tutucu kutuya sığan en uzun metin (kesilmez)', async () => {
+  const { pickFit, SEARCH_PLACEHOLDERS } = await import('../lib/fit-text.js');
+  const m = (t) => t.length * 8;
+  assert.equal(pickFit(400, m), 'Ürün, marka ya da kod ara');
+  assert.equal(pickFit(180, m), 'Ürün ya da kod ara');
+  assert.equal(pickFit(100, m), 'Ürün ara');
+  assert.equal(pickFit(10, m), 'Ürün ara', 'hiçbiri sığmazsa en kısa');
+  assert.equal(SEARCH_PLACEHOLDERS.length, 3);
+  const sb = (await import('node:fs')).readFileSync(new URL('../components/SearchBox.js', import.meta.url), 'utf8');
+  assert.match(sb, /placeholder=\{ph\}/);
+  assert.match(sb, /useFitPlaceholder\(input, SEARCH_PLACEHOLDERS\)/);
+  const rd = (f) => (async () => (await import('node:fs')).readFileSync(new URL(f, import.meta.url), 'utf8'))();
+  assert.match(await rd('../components/useFitPlaceholder.js'), /new ResizeObserver\(fit\)/);
+  const vt = await rd('../components/Vitrin.js');
+  assert.equal((vt.match(/placeholder=\{ph\}/g) || []).length, 2, 'kategori ve liste araması da sığdırılır');
+});

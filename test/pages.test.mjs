@@ -109,3 +109,31 @@ test('mobil menü: bölümler, kısa tarih ve CSP uyumlu işaretleme', async () 
   const banner = z(/\.pk-cc\{position:fixed;[^}]*z-index:(\d+)/);
   assert.ok(headerOpen > banner && banner > header, `katman sırası çekmece (${headerOpen}) > çerez bandı (${banner}) > yapışkan arama (${header})`);
 });
+
+test('görünüm: dar ekran taşma ve satır kırma kuralları (ödeme, kart, süzgeç, karşılaştırma, küçük yazı)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
+  assert.match(css, /@media \(max-width:800px\)\{\.pk-checkout\{grid-template-columns:minmax\(0,1fr\)\}/, 'ödeme ızgarası içerikle genişlemez');
+  assert.match(css, /\.pk-checkout>\*\{min-width:0\}/);
+  assert.match(css, /\.pk-coupon-row input\{flex:1 1 0;min-width:0;width:0;/);
+  assert.match(css, /\.pk-receipt-form\{display:grid;grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(css, /\.pk-total strong\{white-space:nowrap;/);
+  assert.match(css, /\.pk-img\{position:relative;display:block;aspect-ratio:4\/3;min-height:0;overflow:hidden;/);
+  assert.match(css, /\.pk-img img\{position:absolute;inset:0;/);
+  assert.match(css, /@media \(max-width:430px\)\{\.pk-cmp-tg\{width:32px;/, 'dar ekranda karşılaştır düğmesi yalnız simge');
+  assert.match(css, /\.pk-bar>\.pk-tools:first-child\{border-top:0;padding-top:0\}/);
+  assert.match(css, /@media \(min-width:1024px\)\{\.pk-cmp\{table-layout:fixed\}\}/);
+  assert.match(css, /\.pk-cmp td\{position:relative\}/);
+  assert.match(css, /small\{font-size:max\(12px,\.83em\)\}/);
+  assert.doesNotMatch(css, /font-size:(?:1[01]|[0-9])(?:\.\d+)?px/, 'en küçük yazı 12 px');
+  assert.match(css, /body\{text-wrap:pretty\}/);
+});
+
+test('görünüm: sayfalardaki tutarlarda sayı ile TL bölünmez', async () => {
+  const U = await import('../lib/ui-money.js');
+  assert.equal(U.priceText(1597.16), '1.597,16\u00a0TL');
+  assert.equal(U.feeText(), '300\u00a0TL');
+  assert.match(U.priceNote(990), /\+300\u00a0TL kargo/);
+  const S = await import('../lib/shipping.js');
+  assert.equal(S.feeText(), '300 TL', 'e-posta/belge metinleri değişmez');
+});

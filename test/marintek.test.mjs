@@ -338,7 +338,22 @@ test('marintek katalog: ad, açıklama ve kaynak ürünü (gerçek kod, kategori
   assert.equal(M.fixDots('M.WHEEL KOD 101027, M2.13, marintek.store'), 'M.WHEEL KOD 101027, M2.13, marintek.store', 'kısaltma, sayı ve adres bozulmaz');
   assert.equal(C.joinNames(['Makara', 'Stoper ve Kilit', 'Vinç Kolu']), 'Makara, Stoper ve Kilit, Vinç Kolu');
   assert.equal(C.joinNames(['İngilizce', 'Türkçe']), 'İngilizce ve Türkçe');
-  for (const g of C.MARINE.groups) assert.doesNotMatch(C.marineGroupText(g)[0], / ve [^,]* ve /, g.slug);
+  assert.equal(C.joinNames(['A', 'Sigorta, Panel, Switch ve Aksesuarları', 'B']), 'A; Sigorta, Panel, Switch ve Aksesuarları; B', 'virgüllü ad varsa noktalı virgül');
+  assert.equal(C.fixName('Tank, Esnek'), 'Esnek Tank');
+  assert.equal(C.fixName('Su Tankları, Plastik'), 'Plastik Su Tankları');
+  assert.equal(C.fixName('Tanklar, Portatif'), 'Portatif Tanklar');
+  for (const g of C.MARINE.groups) {
+    const t = C.marineGroupText(g)[0];
+    assert.doesNotMatch(t, / ve [^,;]* ve /, `"ve … ve": ${g.slug}`);
+    assert.doesNotMatch(t, /, (Esnek|Plastik|Portatif)[;,]/, `ters ad: ${g.slug}`);
+    assert.doesNotMatch(t, /\s[,;]|[,;]\S|  /, `noktalama/boşluk: ${g.slug}`);
+    if (g.subs.some((x) => x.name.includes(','))) assert.ok(t.includes('; '), `virgüllü adlar noktalı virgülle: ${g.slug}`);
+    else assert.ok(!t.includes(';'), g.slug);
+    for (const x of [g, ...g.subs]) {
+      assert.doesNotMatch(x.name, /^[^,]+, \p{L}+$/u, `"Ad, Sıfat" kalmasın: ${x.name}`);
+      assert.doesNotMatch(x.name, / Ve |\s{2}|^\s|\s$|Bakim|Mlz\.|Vhf/, `yazım: ${x.name}`);
+    }
+  }
   const t = page2('minn-kota-riptide-terrova');
   assert.doesNotMatch(M.variantDesc(t, t.variants[0]), /http|linke|<a /, 'bağlantı ve bağlantı cümlesi alınmaz');
   const m = page2('m2-13');

@@ -1,7 +1,8 @@
 import { menuGroups } from '@/lib/catalog.js';
+import { autoRuleSentence, feeText, thresholdText } from '@/lib/ui-money.js';
 import { DEPARTMENTS, toDepartments } from '@/lib/departments.js';
 import { sellerInfo } from '@/lib/shop.js';
-import { CARRIERS, feeText, thresholdText, autoRuleSentence } from '@/lib/shipping.js';
+import { CARRIERS } from '@/lib/shipping.js';
 import { SHIP_WITHIN, WITHDRAWAL_DAYS } from '@/lib/policy.js';
 
 export const metadata = {

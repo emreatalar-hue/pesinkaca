@@ -1,6 +1,6 @@
 import { loadShare, pricedShare } from '@/lib/cart-share.js';
+import { priceText } from '@/lib/ui-money.js';
 import { validShareCode } from '@/lib/cart-share-rules.js';
-import { priceText } from '@/lib/format.js';
 import SafeImg from '@/components/SafeImg.js';
 import SharedCart from '@/components/SharedCart.js';
 import { notFound } from 'next/navigation';

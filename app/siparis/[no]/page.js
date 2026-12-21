@@ -1,9 +1,9 @@
 import { notFound } from 'next/navigation';
+import { lineShipLabel, priceText } from '@/lib/ui-money.js';
 import { orderForViewer, sellerInfo } from '@/lib/shop.js';
 import { waHref } from '@/lib/contact.js';
 import { ORDER_NO_RE, bankStatus, BANK_UNAVAILABLE_TEXT, PAY_DAYS } from '@/lib/shop-rules.js';
 import { currentCustomer } from '@/lib/auth.js';
-import { priceText } from '@/lib/format.js';
 import { CopyButton } from '@/components/CopyButton.js';
 import BankAccounts from '@/components/BankAccounts.js';
 import SafePay from '@/components/SafePay.js';
@@ -18,7 +18,7 @@ import { orderSteps } from '@/lib/order-steps.js';
 import { ReviewForm } from '@/components/Reviews.js';
 import { reviewableItems } from '@/lib/reviews.js';
 import { defaultDisplayName } from '@/lib/review-rules.js';
-import { carrierName, trackingUrl, handlingSentence, shippingSplit, lineShipLabel, AUTO_SHIP_LABEL } from '@/lib/shipping.js';
+import { carrierName, trackingUrl, handlingSentence, shippingSplit, AUTO_SHIP_LABEL } from '@/lib/shipping.js';
 
 export const metadata = { title: 'Siparişiniz', robots: { index: false, follow: false }, referrer: 'no-referrer' };
 export const dynamic = 'force-dynamic';
@@ -46,7 +46,7 @@ function OrderSteps({ status }) {
   const { cancelled, steps } = orderSteps(status);
   if (cancelled) return <p className="pk-steps-cancel" role="status"><strong>İptal edildi</strong></p>;
   return (
-    <ol className="pk-steps" aria-label="Sipariş adımları">
+    <ol className="pk-track-steps" aria-label="Sipariş adımları">
       {steps.map((st) => (
         <li key={st.label} className={`is-${st.state}`} aria-current={st.state === 'current' ? 'step' : undefined}>
           <span className="pk-step-dot" aria-hidden="true">{st.state === 'done' ? '✓' : ''}</span>
@@ -167,7 +167,7 @@ export default async function OrderPage({ params, searchParams }) {
           </>
         : <div className="pk-subtotal pk-shipline"><span>Kargo</span><span>{priceText(o.shipping)}</span></div>)}
       {/* Eski siparişlerde (shipping 0) kargo fiyatlara dahildi; yeni siparişlerde 0 ise tüm ürünler kargo ücretsizdir. */}
-      <div className="pk-total"><span>{o.shipping > 0 ? 'Toplam (KDV ve kargo dahil)' : 'Toplam (kargo ve KDV dahil)'}</span><strong>{priceText(o.total)}</strong></div>
+      <div className="pk-total"><span>{o.shipping > 0 ? 'Toplam (KDV ve kargo\u00a0dahil)' : 'Toplam (kargo ve KDV\u00a0dahil)'}</span><strong>{priceText(o.total)}</strong></div>
       <Carriers logos={carrierLogos()} />
 
       {reviewItems.length > 0 && (

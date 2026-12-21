@@ -1,4 +1,5 @@
 import './globals.css';
+import { autoFeeText, feeText, thresholdText } from '@/lib/ui-money.js';
 import { lastSyncTime, menuGroups } from '@/lib/catalog.js';
 import { currentCustomer } from '@/lib/auth.js';
 import { CartLink } from '@/components/Cart.js';
@@ -17,7 +18,6 @@ import { shortStamp } from '@/lib/format.js';
 import { sellerInfo } from '@/lib/shop.js';
 import { headers } from 'next/headers';
 import { waHref } from '@/lib/contact.js';
-import { thresholdText, feeText, autoFeeText } from '@/lib/shipping.js';
 import { SITE_NAME, SITE_ALT_NAMES, HOME_TITLE, HOME_DESCRIPTION } from '@/lib/brand.js';
 
 export const metadata = {

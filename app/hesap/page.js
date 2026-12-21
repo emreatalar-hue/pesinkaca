@@ -1,9 +1,9 @@
 import { redirect } from 'next/navigation';
+import { priceText } from '@/lib/ui-money.js';
 import { currentCustomer } from '@/lib/auth.js';
 import { LogoutButton, TwoFactorSettings } from '@/components/AccountForms.js';
 import { customerOrders } from '@/lib/shop.js';
 import { STATUS } from '@/lib/shop-rules.js';
-import { priceText } from '@/lib/format.js';
 import { AddressBook, InvoiceForm, GuestOrderLink } from '@/components/AccountSaved.js';
 import { listAddresses, getInvoice, ADDRESS_MAX } from '@/lib/saved-info.js';
 import { linkFeatureReady } from '@/lib/guest-orders.js';

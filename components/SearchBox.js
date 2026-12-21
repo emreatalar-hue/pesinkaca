@@ -1,7 +1,9 @@
 'use client';
 import { useEffect, useId, useRef, useState } from 'react';
-import { priceText } from '@/lib/format.js';
+import { priceText } from '@/lib/ui-money.js';
 import SafeImg from './SafeImg.js';
+import { SEARCH_PLACEHOLDERS } from '@/lib/fit-text.js';
+import useFitPlaceholder from './useFitPlaceholder.js';
 
 // Başlıktaki arama kutusu: yazarken öneri listesi (en çok 6 ürün + 3 kategori; /api/oneri). ARIA combobox + listbox düzeni:
 // ↑/↓ öneriler arasında gezer, Enter seçili öneriyi açar (seçili yoksa formu gönderir), Esc listeyi kapatır.
@@ -18,6 +20,9 @@ export default function SearchBox() {
   const [active, setActive] = useState(-1);
   const ctrl = useRef(null);
   const box = useRef(null);
+  const input = useRef(null);
+  // Yer tutucu kutuya sığacak biçimde seçilir (dar başlıkta, ör. 720–830 px ya da sepet/favori sayacı varken, kısa metin).
+  const ph = useFitPlaceholder(input, SEARCH_PLACEHOLDERS);
 
   // Sorgu değişince 200 ms beklenir; önceki istek iptal edilir. Yanıt eski bir sorguya aitse kullanılmaz.
   useEffect(() => {
@@ -107,10 +112,11 @@ export default function SearchBox() {
     <form className="pk-topsearch" action="/ara" method="get" role="search" ref={box} onBlur={onBlur}>
       <label htmlFor="pk-q" className="sr-only">Sitede ara</label>
       <input
+        ref={input}
         id="pk-q"
         name="q"
         type="search"
-        placeholder="Ürün, marka ya da kod ara"
+        placeholder={ph}
         maxLength={120}
         autoComplete="off"
         role="combobox"

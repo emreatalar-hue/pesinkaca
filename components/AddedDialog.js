@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { priceText } from '@/lib/ui-money.js';
 import SafeImg from './SafeImg.js';
-import { priceText } from '@/lib/format.js';
+
 
 // Sepete ekleme penceresi: ürün sepete eklenince "Ürün sepetinizde" penceresi açılır (Sepete git / Alışverişe devam et),
 // altında aynı kategoriden birkaç ürün önerilir. Sayfada bir kez (app/layout.js) bulunur; ekleme düğmeleri showAdded() çağırır.
