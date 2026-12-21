@@ -101,7 +101,7 @@ export default async function SearchPage({ searchParams }) {
           rows={res.rows}
           total={total}
           stockCount={res.stockCount}
-          server={{ base, filters, searchLabel: 'Aramayı değiştir', searchPlaceholder: 'Ürün, marka ya da ürün kodu ara', qMax: 120 }}
+          server={{ base, filters, searchLabel: 'Aramayı değiştir', searchPlaceholder: 'Ürün, marka ya da kod ara', qMax: 120 }}
           labels={{ ...groupLabels, ...allLabels }} showGroups={false} mixedLabel="En ilgili" />
       )}
       {res && res.pages > 1 && (

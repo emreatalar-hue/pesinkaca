@@ -17,6 +17,9 @@ test('garanti satırı: Kadıoğlu/Kadmec/Nutmec ve KBK üretici, diğerleri res
   assert.equal(isMakerWarranty(null), false);
   assert.deepEqual(warrantyLine({ source: 'kbk' }), { strong: 'Üretici', rest: 'garantili ürünler.' });
   assert.deepEqual(warrantyLine({ source: 'bati', brand: 'HP' }), { strong: 'Resmi dağıtıcı', rest: 'garantili ürünler.' });
+  assert.deepEqual(warrantyLine({ source: 'marintek', brand: 'Hella Marine' }), { strong: 'Türkiye distribütörü', rest: 'garantili ürünler.' });
+  assert.deepEqual(warrantyLine({ source: 'marintek', brand: 'X-Cape' }), { strong: 'Türkiye distribütörü', rest: 'garantili ürünler.' }, 'X-Cape (marintek) dahil');
+  assert.deepEqual(warrantyLine({ source: 'su', brand: 'X-Cape' }), { strong: 'Resmi dağıtıcı', rest: 'garantili ürünler.' });
   const page = read('app/urun/[slug]/page.js');
   assert.match(page, /<strong>\{warranty\.strong\}<\/strong> \{warranty\.rest\}/);
   assert.doesNotMatch(page, /<strong>Resmi dağıtıcı<\/strong>/, 'metin tek yerden (lib/warranty.js)');

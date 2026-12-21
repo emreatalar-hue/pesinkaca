@@ -331,6 +331,14 @@ test('marintek katalog: ad, açıklama ve kaynak ürünü (gerçek kod, kategori
   const k = page2('krom-paslanmaz-cilasi');
   assert.equal(M.variantName(k, k.variants[0]), 'Star Brite Krom, paslanmaz cilası', 'marka başta, başlık birebir');
   assert.equal(M.baseName({ title: 'Minnkota E0-24 elektrikli dıştan takma motor', brand: 'Minn Kota' }), 'Minnkota E0-24 elektrikli dıştan takma motor', 'marka zaten başlıkta');
+  assert.equal(M.baseName({ title: 'Hella UPL150 çalışma lambası', brand: 'Hella Marine' }), 'Hella UPL150 çalışma lambası', 'marka tekrarı yok');
+  assert.equal(M.baseName({ title: 'PIS SU TANKI SEVIYE GÖSTERGESI', brand: 'Osculati' }), 'Osculati Pis Su Tankı Seviye Göstergesi', 'BÜYÜK harfli başlık: Türkçe başlık düzeni');
+  assert.equal(M.baseName({ title: 'HORTUM KELEPÇESİ AISI316 12MM', brand: 'Osculati' }), 'Osculati Hortum Kelepçesi AISI316 12MM', 'model kodları korunur');
+  assert.equal(M.baseName({ title: 'Pis su tankı seviye göstergesi.24V', brand: 'Osculati' }), 'Osculati Pis su tankı seviye göstergesi. 24V');
+  assert.equal(M.fixDots('M.WHEEL KOD 101027, M2.13, marintek.store'), 'M.WHEEL KOD 101027, M2.13, marintek.store', 'kısaltma, sayı ve adres bozulmaz');
+  assert.equal(C.joinNames(['Makara', 'Stoper ve Kilit', 'Vinç Kolu']), 'Makara, Stoper ve Kilit, Vinç Kolu');
+  assert.equal(C.joinNames(['İngilizce', 'Türkçe']), 'İngilizce ve Türkçe');
+  for (const g of C.MARINE.groups) assert.doesNotMatch(C.marineGroupText(g)[0], / ve [^,]* ve /, g.slug);
   const t = page2('minn-kota-riptide-terrova');
   assert.doesNotMatch(M.variantDesc(t, t.variants[0]), /http|linke|<a /, 'bağlantı ve bağlantı cümlesi alınmaz');
   const m = page2('m2-13');
@@ -338,7 +346,7 @@ test('marintek katalog: ad, açıklama ve kaynak ürünü (gerçek kod, kategori
   assert.match(d, /^<p>Vetus Diesel M2\.13 deniz motoru<\/p><ul><li>Motor hacmi: 635 cm³<\/li><li>Bor x strok: 76 mm x 70 mm<\/li>/, 'açıklama birebir; "Ad: değer" satırları liste');
   const it = M.toMarintekItem(k, k.variants[0], 1220.58, { local: (u) => `/img/${u.slice(-20)}`, place: C.placeMarintek(k.crumbs.map((c) => c.mt)) });
   assert.deepEqual([it.sku, it.source, it.group, it.subgroup, it.brand, it.price, it.listPrice, it.inStock], ['6543208', 'marintek', 'tekne-boya-bakim', 'temizlik-bakim-kimyasallari', 'Star Brite', 1220.58, null, true]);
-  assert.deepEqual(it.subcategories, ['Temizlik/Bakim Kimyasalları'].map(C.fixName));
+  assert.deepEqual(it.subcategories, ['Boya/Bakım', 'Temizlik/Bakım Kimyasalları'], 'marintek kategori yolu (ad düzeltmeli)');
   assert.ok(it.images.length && it.images.every((x) => x.startsWith('/img/')), 'hotlink yok');
   assert.equal(it.url, `${B}/tr/urun/krom-paslanmaz-cilasi/6543208/`);
   const v = page2('vetus-yag-filtreleri');
@@ -496,6 +504,11 @@ test('marintek katalog: takvim — Pzt/Çar/Cum 15:00 İstanbul, kaçırılan di
   const three = [1, 2, 3].map((h) => ({ started_at: `2026-12-21T1${h + 1}:00:00Z`, status: 'invalid' }));
   assert.equal(S.marintekDue(at('2026-12-21T20:00:00Z'), three, sched).due, false, 'dilim başına en çok 3 deneme');
   assert.equal(S.marintekDue(at('2026-12-23T12:01:00Z'), three, sched).due, true, 'sonraki dilimde yeniden');
+  // İlk dağıtım / uzun kapalılık: telafi taraması sonraki dilime 4 saatten az kala başlamaz (üst üste gelmesin).
+  assert.match(S.marintekDue(at('2026-12-21T08:30:00Z'), [], sched).reason, /sonraki dilim 4 saatten yakın/, 'pazartesi 11:30: 15:00 beklenir');
+  assert.equal(S.marintekDue(at('2026-12-21T08:30:00Z'), [], sched).due, false);
+  assert.equal(S.marintekDue(at('2026-12-21T07:59:00Z'), [], sched).reason, 'kaçırılan dilim', 'pazartesi 10:59: telafi çalışır');
+  assert.equal(S.marintekDue(at('2026-12-22T09:00:00Z'), [], sched).reason, 'kaçırılan dilim', 'salı: sonraki dilim çarşamba');
 });
 
 test('marintek katalog: ana sayfa payı — bölüm ürünleri havuzun en çok %10 u, ilk sıralarda da en çok %10', async () => {
@@ -509,9 +522,11 @@ test('marintek katalog: ana sayfa payı — bölüm ürünleri havuzun en çok %
   assert.equal(capShare(list, (p) => p.m, 0, 100).filter((p) => p.m).length, 0);
   assert.deepEqual(limitCapped([{ m: 1 }, { m: 0 }, { m: 1 }, { m: 1 }], (p) => p.m, 2).length, 3);
   const cat = readFileSync(new URL('../lib/catalog.js', import.meta.url), 'utf8');
-  assert.match(cat, /AND NOT \(group_slug = ANY\(\$4\) AND subgroup = 'yedek-parca'\)/, 'bölümün yedek parçaları ana sayfaya girmez');
+  const { MARINE_PARTS_SQL } = await import('../lib/catalog.js');
+  assert.equal(MARINE_PARTS_SQL('$4'), "NOT ((group_slug = ANY($4) AND subgroup = 'yedek-parca') OR (source = 'marintek' AND (lower(name) LIKE '%yedek par%' OR lower(subcategories::text) LIKE '%yedek par%')))");
+  assert.match(cat, /AND \$\{MARINE_PARTS_SQL\('\$4'\)\}/, 'ana sayfa havuzu');
+  assert.match(cat, /AND \$\{MARINE_PARTS_SQL\('\$3'\)\}/, 'yeni eklenenler');
   assert.match(cat, /WHERE NOT marine OR rn <= 2/, 'yeni eklenenlerde bölümden en çok 2');
-  assert.equal((cat.match(/NOT \(group_slug = ANY\(\$[34]\) AND subgroup = 'yedek-parca'\)/g) || []).length, 2, 'ana sayfa ve yeni eklenenler');
 });
 
 test('marintek katalog: fotoğraflar gösterildikçe iner (toplu indirme / haftalık kontrol yok), yeniden yazma düşük öncelikli, bekletme yok', () => {

@@ -171,7 +171,7 @@ export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, 
         {sf ? (
           // Sunucu süzgeci: arama Enter ile, sıralama seçilince gönderilir; fiyat aralıkları bağlantıdır (JS olmadan da çalışır).
           <form className="pk-tools" method="get" action={server.base} role="search">
-            <label className="pk-search"><span className="sr-only">{server.searchLabel || 'Bu kategoride ara'}</span><input type="search" name="q" defaultValue={sf.q} maxLength={server.qMax || 60} placeholder={server.searchPlaceholder || 'Bu kategoride ürün adı ya da kodu ara'} /></label>
+            <label className="pk-search"><span className="sr-only">{server.searchLabel || 'Bu kategoride ara'}</span><input type="search" name="q" defaultValue={sf.q} maxLength={server.qMax || 60} placeholder={server.searchPlaceholder || 'Bu kategoride ürün ya da kod ara'} /></label>
             {sf.fiyat !== '0-0' && <input type="hidden" name="fiyat" value={sf.fiyat} />}
             {sf.grup && <input type="hidden" name="grup" value={sf.grup} />}
             {server.brands ? null : (sf.marka || []).map((m) => <input key={m} type="hidden" name="marka" value={m} />)}

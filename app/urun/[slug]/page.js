@@ -110,7 +110,8 @@ export default async function ProductPage({ params }) {
   const shipExtra = auto ? isAutoShippingExtra(price) : isShippingExtra(price);
   // Fiyatı 0 / geçersiz ürün satılmaz: JSON-LD'de fiyat yazılmaz, sayfada fiyat yerine iletişim notu gösterilir.
   const priced = isPriced(p.price);
-  // Garanti satırı: Kadıoğlu/Kadmec/Nutmec ve KBK ürünlerinde "Üretici", diğerlerinde "Resmi dağıtıcı" (lib/warranty.js).
+  // Garanti satırı: Kadıoğlu/Kadmec/Nutmec ve KBK ürünlerinde "Üretici", marintek ürünlerinde "Türkiye distribütörü", diğerlerinde
+  // "Resmi dağıtıcı" (lib/warranty.js).
   const warranty = warrantyLine(p);
   // Stoktaki ürünlerde tahmini kargoya veriliş tarihi (iş günü; hafta sonu ve resmi tatiller atlanır). Teslim tarihi değildir.
   const shipBy = p.in_stock && priced ? shipBySentence() : null;

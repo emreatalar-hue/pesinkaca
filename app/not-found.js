@@ -16,7 +16,7 @@ export default async function NotFound() {
       <p>Bağlantı eskimiş ya da ürün adresi değişmiş olabilir. Ürün adı, marka ya da ürün koduyla arayabilirsiniz.</p>
       <form action="/ara" method="get" role="search" className="pk-topsearch">
         <label htmlFor="pk-q404" className="sr-only">Sitede ara</label>
-        <input id="pk-q404" name="q" type="search" placeholder="Ürün, marka ya da ürün kodu ara" maxLength={120} autoComplete="off" />
+        <input id="pk-q404" name="q" type="search" placeholder="Ürün, marka ya da kod ara" maxLength={120} autoComplete="off" />
         <button type="submit">Ara</button>
       </form>
       {cats.length > 0 && (

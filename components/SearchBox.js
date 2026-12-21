@@ -110,7 +110,7 @@ export default function SearchBox() {
         id="pk-q"
         name="q"
         type="search"
-        placeholder="Ürün, marka ya da ürün kodu ara"
+        placeholder="Ürün, marka ya da kod ara"
         maxLength={120}
         autoComplete="off"
         role="combobox"

@@ -644,6 +644,7 @@ test('ürün karşılaştırma: liste, istek ve tablo satırları', async () => 
   assert.equal(rows[1].differs, true);
   assert.equal(differs(['1']), false, 'tek ürün varken fark vurgulanmaz');
   assert.deepEqual(attrRows([{ attrs: null }, {}]), []);
+  assert.deepEqual(attrRows([{ attrs: { Marka: ['Vetus'], Güç: '3 kW' } }]).map((r) => r.key), ['Güç'], 'Marka satırı iki kez çıkmaz');
 });
 
 test('dalle: havale fiyatı ve eşleme', async () => {
