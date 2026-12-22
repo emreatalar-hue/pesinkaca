@@ -310,11 +310,12 @@ test('marintek katalog: site kategorileri — gruplar, alt gruplar, bölüm; ba�
   assert.match(marine.find((g) => g.slug === 'tekne-kitap').text[0], /^Kitap kategorisinde İngilizce ve Türkçe alt kategorilerindeki ürünler listelenir\./);
   const dept = DEPARTMENTS.find((d) => d.key === 'tekne');
   assert.equal(dept.name, 'Tekne ve Yat Malzemeleri');
-  assert.deepEqual(dept.groups, C.MARINE_GROUPS);
-  assert.equal(DEPARTMENTS.filter((d) => d.groups.includes('sisme-bot')).length, 1);
-  assert.equal(DEPARTMENTS.find((d) => d.key === 'deniz').groups.includes('deniz-motoru'), true);
+  assert.deepEqual(dept.groups, ['su-alti-scooter', 'deniz-motoru', 'sisme-bot', 'su-alti-kamera', ...C.MARINE_GROUPS]);
+  for (const g of ['su-alti-scooter', 'deniz-motoru', 'sisme-bot', 'su-alti-kamera']) assert.equal(DEPARTMENTS.filter((d) => d.groups.includes(g)).length, 1, g);
+  assert.equal(DEPARTMENTS.some((d) => d.key === 'deniz' || d.name === 'Deniz Araçları'), false, 'Deniz Araçları başlığı kaldırıldı');
   const menu = toDepartments([{ slug: 'tekne-elektrik', name: 'Elektrik', n: 900 }, { slug: 'sisme-bot', name: 'Şişme Bot', n: 50 }]);
-  assert.deepEqual(menu.map((d) => d.key), ['deniz', 'tekne']);
+  assert.deepEqual(menu.map((d) => d.key), ['tekne']);
+  assert.deepEqual(menu[0].items.map((c) => c.slug), ['sisme-bot', 'tekne-elektrik']);
   assert.equal(SUBGROUPS['tekne-elektrik'].length, 16);
   assert.equal(subgroupName('tekne-elektrik', 'ic-aydinlatma'), 'İç Aydınlatma');
   assert.equal(subgroupFor('tekne-elektrik', 'Hella Marine İç Aydınlatma Ledli Lamba'), 'diger', 'başlıkla alt grup seçilmez (marintek yerinden yazılır)');
