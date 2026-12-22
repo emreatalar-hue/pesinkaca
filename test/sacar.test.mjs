@@ -193,12 +193,17 @@ test('saçar: marka yazımı ve ürün adı', () => {
   assert.equal(S.brandName('XICOY'), 'Xicoy');
   assert.equal(S.brandName('Stinger Engines'), 'Stinger Engines');
   assert.equal(S.brandName('PALMERA'), 'Palmera');
+  assert.equal(S.brandName('HEEWING'), 'Heewing', 'Türkçe harfsiz markada I → i (ı değil)');
+  assert.equal(S.brandName('İTALYAN'), 'İtalyan');
   assert.equal(S.brandName(''), null);
   assert.equal(S.displayName({ title: 'Benzinli Motor 6.5 Hp Krank Mili Frezeli GM200F20', brand: 'GOLDMOTO', code: 'GM200F20' }), 'GoldMoto Benzinli Motor 6.5 Hp Krank Mili Frezeli GM200F20');
   assert.equal(S.displayName({ title: "GodMoto Honda WB20 Benzinli Su Pompası 2''", brand: 'GOLDMOTO', code: 'WB20' }), "GoldMoto Honda WB20 Benzinli Su Pompası 2''", 'yazım hatası düzelir');
   assert.equal(S.displayName({ title: 'BENZİNLİ MOTOR 20cc 2.8hp', brand: 'Stinger Engines', code: 'STN-20RE' }), 'Stinger Engines Benzinli Motor 20cc 2.8hp STN-20RE');
   assert.equal(S.displayName({ title: 'DLE170M Havacılık Motoru', brand: 'DLE', code: 'DLE170M' }), 'DLE170M Havacılık Motoru', 'marka başlıkta (model kodunun başında) varsa eklenmez');
   assert.equal(S.displayName({ title: "GM POWER WP50 Benzinli Su Pompası 2''", brand: 'GMPOWER', code: 'WP50' }), "GM Power WP50 Benzinli Su Pompası 2''");
+  assert.equal(S.displayName({ title: 'BENZİNLİ MOTOR 63cc 6.5gp', brand: 'Stinger Engines', code: 'STN-63SE' }), 'Stinger Engines Benzinli Motor 63cc 6.5hp STN-63SE', '"gp" yazım hatası → hp');
+  assert.equal(S.displayName({ title: 'HEEWING FPV SERİSİ T2 CRUZA VTOL PNP 45 FULL SET', brand: 'HEEWING', code: 'HW-T2-V-PNP-45FULL' }), 'Heewing FPV Serisi T2 Cruza VTOL PNP 45 Full Set HW-T2-V-PNP-45FULL', 'kısaltmalar büyük kalır');
+  assert.equal(S.displayName({ title: 'BENZİNLİ JENERATÖR 3,5 KVA AVR ARF UAV İHA OHV', brand: 'GOLDMOTO', code: 'X1' }), 'GoldMoto Benzinli Jeneratör 3,5 kVA AVR ARF UAV İHA OHV X1');
 });
 
 test('saçar: yedek parça ayıklama (yalnız ana ürünler eklenir)', () => {
@@ -212,8 +217,37 @@ test('saçar: yedek parça ayıklama (yalnız ana ürünler eklenir)', () => {
   const mainToo = ["GoldMoto GM5.5BJ AVR'li Benzinli Jeneratör 5.5 kVA Monofaze", 'GoldMoto GM2V80E 18 HP Tek Silindir Su Soğutmalı Marşlı Dizel Motor', 'Benzinli Motor 15Hp Elektrik Starter ile Marşlı', 'GoldMoto Benzinli Jeneratör 7 kVA 25 Lt Depo', 'Benzinli Motor 9Hp İpli Krank Mili Kamalı GM270', 'Briggs & Stratton Vanguard™ 6.5 Gross HP Benzinli Motor Krank Mili Konik 13H3320114B8AV7001'];
   for (const t of mainToo) assert.equal(S.isSparePart({ title: t, code: 'X1' }), false, t);
   for (const f of ['product-gm200f20.html']) assert.equal(S.isSparePart(S.parseProduct(fx(f), `${B}/urun/x`)), false, 'GM200F20 ana ürün');
-  const parts = ['Supap Takımı GM200', 'Volan GM200', 'Krank Mili GM440', 'Biyel Kolu GM170F', 'Karter GM186', 'Jikle Teli GM200', 'Yakıt Musluğu', 'Kömür Fırça Seti', 'Marş Motoru GM440E', 'Marş Dişlisi GM186', 'Gaz Teli GM200', 'Conta Takımı GM200', 'AVR Regülatör 5 kVA', 'Starter GM200', 'Yakıt Depo GM200'];
+  // Gerçek Saçar liste sayfalarından (2026-12-22): motor kategorisindeki Lombardini parçaları (ED…-S) ve DLE/Stinger parçaları.
+  const real = [
+    ['ED0016401230-S', 'KOL YATAK 0,25 RY103 RY110 - 15LD400 15LD440'],
+    ['ED0016112120-S', 'ANA YATAK 1,00MM'],
+    ['ED0016112110-S', 'ANA YATAK 0,50'],
+  ];
+  const MOTOR = ['goldmoto-benzinli-dizel-motor-modelleri-fiyatlari'];
+  for (const [code, t] of real) {
+    assert.equal(S.isSparePart({ title: t, code: 'X1', cats: MOTOR }), true, `${t} (makine kategorisinde, makine adı yok)`);
+    assert.equal(S.isSparePart({ title: t, code: 'X1' }), true, `${t} (yatak)`);
+    assert.equal(S.isSparePart({ title: 'Herhangi bir ad', code }), true, `${code} (ED…-S Lombardini parça kodu)`);
+  }
+  assert.equal(S.isSparePart({ title: 'Alternatör Trifaze Çift Yataklı 12 kVA STC12KW', cats: ['cift-yatakli-kayis-kasnakli-alternatorler-1500-devir'] }), false, 'Çift Yataklı alternatör ana ürün');
+  assert.equal(S.isSparePart({ title: 'Alternatör Monofaze Çift Yataklı 3kW 3.75kVA ST3KW' }), false);
+  assert.equal(S.isSparePart({ title: 'Hawkeye Little pilot 4 FPV monitor', cats: ['model-ucaklar'] }), false, 'makine kategorisi dışında kural yok');
+  assert.equal(S.isSparePart({ title: 'Benzinli Motor 6.5 Hp', cats: [...MOTOR, 'spot-urunler'] }), false);
+  assert.equal(S.isSparePart({ title: 'DLE 130 Twin Silindir Model Uçak Motoru' }), false, 'model uçak motoru ana ürün');
+  assert.equal(S.isSparePart({ title: 'Dizel Jeneratör 3 kVA Teker Kitli' }), false);
+  const parts = ['Pervane 22x10', 'İp Çekme Komple 168F', 'Pompa Fanı WP20', 'Pompa Gövdesi WP30', 'Çark WP50', 'Gaz Kolu', 'Kumanda Paneli Jeneratör', 'Servo Kolu Seti', 'Pervane Göbeği', 'Yakıt Tankı 25 Lt', 'Kamalı Mil 25mm 168F', 'Ayak Takımı', 'Voltmetre', 'Priz 220V Jeneratör', 'Yakıt Pompası Dizel 186F', 'Enjektör 186F', 'Kafa Silindir 178F', 'Supap Takımı GM200', 'Volan GM200', 'Krank Mili GM440', 'Biyel Kolu GM170F', 'Karter GM186', 'Jikle Teli GM200', 'Yakıt Musluğu', 'Kömür Fırça Seti', 'Marş Motoru GM440E', 'Marş Dişlisi GM186', 'Gaz Teli GM200', 'Conta Takımı GM200', 'AVR Regülatör 5 kVA', 'Starter GM200', 'Yakıt Depo GM200'];
   for (const t of parts) assert.equal(S.isSparePart({ title: t }), true, t);
+});
+
+test('saçar: gerçek anlık görüntü — ana kategorilerdeki 223 ürünün tamamı beklenen sınıfta (yalnız parçalar düşer, makine düşmez)', () => {
+  const { items } = JSON.parse(fx('all-items.json'));
+  assert.equal(items.length, 223);
+  const wrong = items.filter((i) => S.isSparePart({ title: i.title, code: i.code, cats: i.cats }) !== i.spare).map((i) => `${i.code} ${i.title}`);
+  assert.deepEqual(wrong, []);
+  const spare = new Set(items.filter((i) => i.spare).map((i) => i.code));
+  for (const c of ['ED0016401230-S', 'ED0016112120-S', 'ED0016112110-S', 'STN-10SE-002', 'SM-01121', 'KLJ6500-001', 'N7ATK010']) assert.ok(spare.has(c), c);
+  for (const c of ['GM200F20', 'WP50', 'GM12DJ', 'STC12KW', 'ST3KW', 'DLE170M', 'HW-T2-V-PNP-45FULL', 'STN-63SE', 'PA080S', '13H3320114B8AV7001', '4LD640LY3']) assert.ok(!spare.has(c), c);
+  assert.equal(spare.size, 77);
 });
 
 // --- Oturum, giriş ve tarama --------------------------------------------------------------------------------------------------
@@ -466,6 +500,26 @@ test('saçar: kategori yerleşimi tablosu — güç ürünleri, yeni Model Uçak
   assert.equal(subgroupFor('model-ucaklar', 'Servo Motor 48kg - 93gr - Alüminyum Kollu MU-Y-PW-48AH'), 'servo-elektronik');
   assert.equal(subgroupFor('model-ucaklar', 'RadioMaster Pocket Elrs Radio controller HW-002'), 'servo-elektronik');
   assert.equal(subgroupFor('model-ucaklar', "Ekstra NG Plus 67'' 1.7M Beyaz Gri Kırmızı - PNP"), 'ucak');
+  // Gerçek Saçar başlıkları (test/fixtures ve 2026-12-22 liste sayfaları): FPV serisi PNP/VTOL uçaklar uçaklarda; servo, FPV ekranı,
+  // kumanda, LiPo elektronikte; motorlar motorda.
+  const model = {
+    'HEEWING FPV SERİSİ T1 RANGER PNP': 'ucak',
+    'HEEWING FPV SERİSİ T1 RANGER VTOL PNP': 'ucak',
+    'HEEWING FPV SERİSİ T2 CRUZA VTOL PNP 45 - DENGELEYİCİ DAHİL': 'ucak',
+    'HEEWING FPV SERİSİ T2 CRUZA VTOL PNP 45 FULL SET': 'ucak',
+    'HEEWING KANAT SERİSİ F01 - PNP': 'ucak',
+    "EKSTRA NG 91'' 2.3M GRİ SARI": 'ucak',
+    'SERVO MOTOR 48kg - 93gr - ALÜMİNYUM KOLLU': 'servo-elektronik',
+    'Hawkeye Little pilot 4 FPV monitor': 'servo-elektronik',
+    'RadioMaster Pocket Elrs Radio controller': 'servo-elektronik',
+    'LİPO PİL - BATARYA - 7800mah 23.1V 25C Li Hv 6S1P': 'servo-elektronik',
+    'BENZİNLİ MOTOR 185cc 18.5hp MARŞLI VE ALTERNATÖRLÜ': 'motor',
+    'DLE170M Havacılık Motoru': 'motor',
+  };
+  for (const [t, want] of Object.entries(model)) {
+    assert.equal(subgroupFor('model-ucaklar', t), want, t);
+    assert.equal(subgroupFor('model-ucaklar', S.displayName({ title: t, brand: 'HEEWING', code: 'X1' })), want, `ad düzeninden sonra: ${t}`);
+  }
   assert.equal(subgroupFor('guc-urunleri', 'GoldMoto GM12DJ Dizel Jeneratör 10kVA Monofaze Marşlı'), 'dizel-jenerator');
   assert.equal(subgroupFor('guc-urunleri', "GM Power WP50 Benzinli Su Pompası 2''"), 'su-motoru');
   const { groupFromTitle } = await import('../lib/sync/title-groups.js');
@@ -506,7 +560,7 @@ test('saçar: fotoğraflar gösterildikçe iner ve 30 sn kapısından geçer; to
 
 test('saçar: kapak fotoğrafı inmemiş Saçar ürünü feed\'e, ana sayfaya ve vitrinlere girmez (ürün sayfası açık)', async () => {
   const { PHOTO_READY_SQL } = await import('../lib/photo-ready.js');
-  assert.equal(PHOTO_READY_SQL('p.'), "(p.source <> 'sacar' OR EXISTS (SELECT 1 FROM image_cache ic WHERE ic.fetched_at IS NOT NULL AND p.thumb = '/img/' || ic.id))");
+  assert.equal(PHOTO_READY_SQL('p.'), "(p.source <> 'sacar' OR (p.thumb LIKE '/img/%' AND EXISTS (SELECT 1 FROM image_cache ic WHERE ic.id = substr(p.thumb, 6) AND ic.fetched_at IS NOT NULL)))", 'birincil anahtarla arar');
   const { FEED_WHERE } = await import('../lib/merchant-feed.js');
   assert.ok(FEED_WHERE.includes(PHOTO_READY_SQL()));
   const cat = readFileSync(new URL('../lib/catalog.js', import.meta.url), 'utf8');
@@ -515,6 +569,10 @@ test('saçar: kapak fotoğrafı inmemiş Saçar ürünü feed\'e, ana sayfaya ve
   assert.match(cat, /export const productBySlug = \(slug\) => one\('SELECT \* FROM products WHERE slug = \$1 AND NOT pending'/, 'ürün sayfası koşulsuz');
   const sync = readFileSync(new URL('../scripts/sync.mjs', import.meta.url), 'utf8');
   assert.match(sync, /await sacarThumbs\(\{ log: scLog \}\);/);
+  // Kapı: getImage kapıyı aldıktan sonra slot() kuyruğunda beklemez; downloadImage yönlendirmenin her adımını kapıdan geçirir.
+  const ic = readFileSync(new URL('../lib/image-cache.js', import.meta.url), 'utf8');
+  assert.match(ic, /enqueueGated\(row\);\n      return null;\n    \}\n    inflight\.set\(\n      id,\n      fetchOne\(row\)/);
+  assert.match(ic, /if \(hop > 0 && current\.startsWith\(GATED_PREFIX\)\) await dbGate\(new URL\(current\)\.hostname, GATE_MS\)\(\);/);
 });
 
 test('saçar: bellek kapısı istekleri en az 30 sn aralıklar; oturum yönlendirmeyi de kapıdan geçirir, başka alan adına gitmez', async () => {
