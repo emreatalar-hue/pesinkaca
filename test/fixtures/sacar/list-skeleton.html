@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!-- www.sacarmakina.com.tr kategori sayfasının iskeleti (2026-12-22, girişsiz sayfadan kısaltıldı; belirteçler silindi). -->
+<html lang="tr">
+<head>
+<meta charset="utf-8"/>
+<title>{{TITLE}}</title>
+<link rel='canonical' href='https://www.sacarmakina.com.tr/kategori/{{SLUG}}' />
+{{NEXT}}
+<script type="text/javascript">var anticsrf = '',isMember = {{MEMBER}},mainCurrency = 'TL',siteCurrency = 'TL',criticalStockAmount = 3,language = 'tr';</script>
+</head>
+<body>
+<header>
+{{USER}}
+</header>
+    <div class="user-menu-content openbox-content">
+        <form action="/uye-girisi" method="POST" data-selector="login-panel">
+            <div class="user-menu-content-top">
+                <div class="user-menu-title">Hoş Geldiniz</div>
+                <div class="user-menu-subtitle">Hızlı ve güvenli alışverişe giriş yapın!</div>
+            </div>
+        </form>
+    </div>
+<main id="main">
+            <div class="col-6 col-lg">
+                <div class="record-count text-right mt-3 mb-3">
+                    Toplam {{TOTAL}} ürün
+                </div>
+            </div>
+<div class="showcase-container" id="showcase-container"
+                    data-infinite-scroll-status="1"
+        data-more-action-url="/category/{{SLUG}}/showcase-show-more?tp=2"
+        data-previous-page-status="0"
+        data-is-page-finish="{{FINISH}}"
+        data-showcase-item-per-row="4"
+    >
+    <div class="row">
+{{CARDS}}
+    </div>
+</div>
+</main>
+</body>
+</html>

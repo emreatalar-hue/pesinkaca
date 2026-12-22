@@ -634,3 +634,42 @@ ALTER TABLE marintek_pages ADD COLUMN IF NOT EXISTS new_status text;
 ALTER TABLE marintek_pages ADD COLUMN IF NOT EXISTS new_data jsonb;
 CREATE INDEX IF NOT EXISTS marintek_pages_scan ON marintek_pages (scan_id);
 CREATE INDEX IF NOT EXISTS marintek_pages_new ON marintek_pages (new_scan) WHERE new_scan IS NOT NULL;
+
+-- www.sacarmakina.com.tr (Saçar Makina) taraması (lib/sync/sacar-store.js; Pzt/Çar/Cum 15:00 İstanbul). Fiyat/stok yalnız giriş yapılmış
+-- liste sayfalarından okunur. Tarama tamamı okunup doğrulanmadan hiçbir satır yazılmaz (tek işlemde aktarılır); geçersiz tarama
+-- (giriş yok, eksik sayfa ...) son geçerli durumu bozmaz. status: 'running' | 'done' | 'invalid'. applied_at: eşitlemeye işlendiği an.
+CREATE TABLE IF NOT EXISTS sacar_scans (
+  id          bigserial PRIMARY KEY,
+  started_at  timestamptz NOT NULL DEFAULT now(),
+  finished_at timestamptz,
+  status      text NOT NULL DEFAULT 'running',
+  total       integer NOT NULL DEFAULT 0,
+  priced      integer NOT NULL DEFAULT 0,
+  in_stock    integer NOT NULL DEFAULT 0,
+  pages       integer NOT NULL DEFAULT 0,
+  note        text NOT NULL DEFAULT '',
+  applied_at  timestamptz
+);
+-- Saçar ürünü başına son geçerli taramadaki liste kaydı (kod, başlık, net fiyat, stok, kategoriler). scan_id: son göründüğü geçerli
+-- tarama (son taramadan eskiyse ürün artık ana kategorilerde listelenmiyor → satıştan kalkar).
+CREATE TABLE IF NOT EXISTS sacar_items (
+  code     text PRIMARY KEY,
+  scan_id  bigint NOT NULL,
+  data     jsonb NOT NULL,
+  seen_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS sacar_items_scan ON sacar_items (scan_id);
+-- Yeni ürünlerin ürün sayfaları (her biri bir kez okunur; kalınan yerden sürdürülür). status: 'ok' | 'gone' | 'failed'.
+CREATE TABLE IF NOT EXISTS sacar_details (
+  code      text PRIMARY KEY,
+  url       text NOT NULL,
+  status    text NOT NULL,
+  data      jsonb,
+  fail      integer NOT NULL DEFAULT 0,
+  tried_at  timestamptz NOT NULL DEFAULT now()
+);
+-- Süreçler arası istek aralığı kapısı (Saçar robots.txt Crawl-delay 30: tarayıcı ve gösterildikçe inen fotoğraflar aynı kapıdan geçer).
+CREATE TABLE IF NOT EXISTS source_gates (
+  host     text PRIMARY KEY,
+  last_at  timestamptz NOT NULL DEFAULT 'epoch'
+);

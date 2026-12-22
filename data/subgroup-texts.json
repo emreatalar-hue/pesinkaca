@@ -228,5 +228,11 @@
     "diger": "Aksesuar ve Diğer kategorisinde olup yukarıdaki alt gruplara girmeyen ürünler bu bölümde bir arada sunulur. Aradığınız ürünü kolayca bulmak için arama kutusunu veya filtreleri kullanabilirsiniz. Makinenizle uyumu ve teknik ölçüleri ürün detay sayfasından kontrol etmenizi öneririz.",
     "ilaclama": "Ot ilaçlama aparatları, herbisit uygulama setleri, ilaçlama hortumları ve nozul takımları bu bölümde bulunur. İlaç tasarrufu ve doğru dozaj için damla önleyicili modelleri ve hortum uzunluğunu ihtiyacınıza göre seçin.",
     "cim": "Çim biçme makineleri ve robotik çim biçiciler için yedek bıçak setleri ve tamamlayıcı aksesuarlar bu bölümde yer alır. Bıçak alırken makinenizin model adını ve bıçak ölçüsünü kontrol edin."
+  },
+  "model-ucaklar": {
+    "servo-elektronik": "Bu alt kategoride model uçaklarda kumanda yüzeylerini hareket ettiren servo motorlar, uzaktan kumandalar, alıcılar ve görüntü aktarım (FPV) ekranları listelenir. Seçim yaparken servonun tork değerini ve kumandanın kullandığı haberleşme sistemini modelinizle karşılaştırın.",
+    "motor": "Bu alt kategoride model uçak ve insansız hava aracı (İHA) projelerinde kullanılan benzinli model uçak motorları listelenir. Motor hacmi (cc), gücü ve tek ya da çift silindirli yapısı, modelinizin ağırlığına ve pervane ölçüsüne göre seçimde belirleyicidir.",
+    "ucak": "Bu alt kategoride model uçak gövdeleri listelenir. Kanat açıklığı, kullanılacak motor ve servo sınıfı ile hazır uçuşa yakın (PNP) ya da kurulacak (ARF) teslim şekli, model seçerken karşılaştırılacak başlıca özelliklerdir.",
+    "diger": "Model Uçaklar kategorisinde olup yukarıdaki alt kategorilerin dışında kalan ürünler burada listelenir. İstediğiniz ürüne daha çabuk ulaşmak için arama kutusunu ya da ürün koduyla aramayı kullanmanızı öneririz."
   }
 }

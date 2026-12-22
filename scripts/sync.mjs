@@ -1,4 +1,5 @@
-// Eşitleme işçisi. "--once": tek sefer çalışır ("--marintek" ile önce marintek.store tam taraması). Aksi halde SYNC_TIMES saatlerinde
+// Eşitleme işçisi. "--once": tek sefer çalışır ("--marintek" ile önce marintek.store tam taraması, "--sacar" ile önce Saçar Makina
+// taraması; "--no-details" ürün sayfalarını atlar). Aksi halde SYNC_TIMES saatlerinde
 // (İstanbul saati, varsayılan 06:00, 12:00, 21:00) tüm listeler kontrol edilir; yeni ürünler kurallara göre eklenir, fiyat ve stok
 // güncellenir. marintek.store tam taraması Pzt/Çar/Cum 15:00'te (MARINTEK_SCHEDULE; kaçırılan dilim açılışta bir kez) ayrı çalışır,
 // bitince eşitleme sonucu ürünlere uygular (lib/sync/marintek-store.js, lib/sync/marintek-schedule.js).
@@ -11,6 +12,8 @@ import { processOrderTasks } from '../lib/order-tasks.js';
 import { processEngageTasks } from '../lib/engage-tasks.js';
 import { processGuestOrderTasks } from '../lib/guest-orders.js';
 import { runMarintekScan, scanDue, cleanupStaleScans } from '../lib/sync/marintek-store.js';
+import { runSacarScan, scanDue as sacarScanDue, cleanupStaleScans as sacarCleanup, resumeDetails as sacarResume } from '../lib/sync/sacar-store.js';
+import { sacarCredentials } from '../lib/sync/sacar.js';
 
 const once = process.argv.includes('--once');
 const TIMES = String(process.env.SYNC_TIMES || '06:00,12:00,21:00').split(',').map((s) => s.trim()).filter((s) => /^\d{2}:\d{2}$/.test(s));
@@ -58,7 +61,16 @@ async function marintekScan() {
   return r;
 }
 
+// Saçar Makina taraması (giriş + ~30 liste sayfası, 30 sn arayla ≈ 15 dk; ardından yeni ürünlerin sayfaları). Kendi kilidiyle çalışır;
+// marintek taramasını beklemez. SACAR_EPOSTA / SACAR_SIFRE yoksa kapalıdır.
+const scLog = (m) => console.log(`[saçar ${stamp()}] ${m}`);
+const sacarOn = () => process.env.SACAR !== '0' && Boolean(sacarCredentials());
+
 if (once && process.argv.includes('--marintek') && process.env.MARINTEK !== '0') await marintekScan();
+if (once && process.argv.includes('--sacar') && sacarOn()) {
+  const r = await runSacarScan({ log: scLog, details: !process.argv.includes('--no-details') });
+  if (r.skipped) scLog(r.skipped);
+}
 await run();
 if (once) {
   await pool().end();
@@ -111,6 +123,48 @@ if (once) {
     mtTick();
   }
   setInterval(mtTick, 60_000);
+  // Saçar Makina: dakikada bir takvime bakılır (Pzt/Çar/Cum 15:00; kaçırılan dilim bir kez). Liste aktarılınca eşitleme hemen çalışır
+  // (fiyat/stok), yeni ürün sayfaları okunduktan sonra bir kez daha (yeni ürünler). Dilim dışında yarım kalmış ürün sayfası turu en sık
+  // saatte bir sürdürülür.
+  let scBusy = false;
+  let scResumeAt = 0;
+  const syncSoon = async () => {
+    while (running) await new Promise((ok) => setTimeout(ok, 30_000));
+    await guarded();
+  };
+  const scTick = async () => {
+    if (scBusy || !sacarOn()) return;
+    scBusy = true;
+    try {
+      const d = await sacarScanDue();
+      if (d.due) {
+        scLog(`tarama başlıyor (${d.reason}; dilim ${d.slot.toISOString()}).`);
+        let listed = null;
+        const r = await runSacarScan({ log: scLog, onListed: () => {
+            listed = syncSoon().catch((err) => console.error(`[saçar ${stamp()}] ${err.message}`));
+          },
+        });
+        if (r.skipped) scLog(r.skipped);
+        if (listed) await listed;
+        if (r.details?.ok) await syncSoon();
+        scResumeAt = Date.now() + 3600_000;
+      } else if (Date.now() >= scResumeAt) {
+        scResumeAt = Date.now() + 3600_000;
+        const r = await sacarResume({ log: scLog });
+        if (r.ok) await syncSoon();
+      }
+    } catch (err) {
+      console.error(`[saçar ${stamp()}] ${err.message}`);
+    } finally {
+      scBusy = false;
+    }
+  };
+  if (sacarOn()) {
+    await sacarCleanup().then((n) => n && scLog(`yarıda kalmış ${n} tarama geçersiz sayıldı.`)).catch((err) => console.error(`[saçar ${stamp()}] ${err.message}`));
+    scResumeAt = Date.now() + 10 * 60_000; // açılışta önce takvim; yarım kalan ürün sayfaları 10 dk sonra
+    scTick();
+  }
+  setInterval(scTick, 60_000);
   // Yönetici panelinden istenen elle eşitleme: dakikada bir bekleyen istek var mı bakılır.
   setInterval(async () => {
     if (running) return;
