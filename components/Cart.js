@@ -61,7 +61,20 @@ export function useCart() {
     const have = cur.find((x) => x.sku === sku)?.qty || 0;
     setQty(sku, have + qty);
   }, [setQty]);
-  return { items, ready, add, setQty, count: items.reduce((s, x) => s + x.qty, 0) };
+  // Kodu değişen ürün (sunucu "renamed" döner): sepetteki eski kod yeni koda taşınır, adet korunur (aynı ürün iki satır olmaz).
+  const rename = useCallback((pairs) => {
+    let cur = read();
+    let changed = false;
+    for (const { from, to } of pairs || []) {
+      const old = cur.find((x) => x.sku === from);
+      if (!old || !to || from === to) continue;
+      const have = cur.find((x) => x.sku === to)?.qty || 0;
+      cur = cur.filter((x) => x.sku !== from && x.sku !== to).concat({ sku: to, qty: Math.min(MAX_QTY, have + old.qty) });
+      changed = true;
+    }
+    if (changed) write(cur);
+  }, []);
+  return { items, ready, add, setQty, rename, count: items.reduce((s, x) => s + x.qty, 0) };
 }
 
 async function post(url, data) {
@@ -213,12 +226,13 @@ function Lines({ q, setQty, editable }) {
 }
 
 export function CartView({ updated = false, logos = {} }) {
-  const { items, ready, setQty } = useCart();
+  const { items, ready, setQty, rename } = useCart();
   const q = useQuote(items, ready);
-  // Artık bulunmayan ürünleri sepetten sessizce çıkar.
+  // Artık bulunmayan ürünleri sepetten sessizce çıkar; kodu değişen ürünleri yeni koduna taşı.
   useEffect(() => {
     if (q?.missing?.length) q.missing.forEach((sku) => setQty(sku, 0));
-  }, [q, setQty]);
+    if (q?.renamed?.length) rename(q.renamed);
+  }, [q, setQty, rename]);
   if (!ready || !q) return <p className="pk-meta">Sepetiniz yükleniyor…</p>;
   if (!q.ok) return <p className="pk-error" role="alert">{q.error}</p>;
   if (!q.lines.length) return <div className="pk-empty"><p>Sepetiniz boş.</p><a className="pk-btn" href="/">Ürünlere göz atın</a><p className="pk-meta">Aradığınızı bulamadıysanız sayfanın üstündeki arama kutusuna ürün adını ya da kodunu yazın.</p></div>;

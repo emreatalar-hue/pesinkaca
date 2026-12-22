@@ -38,7 +38,7 @@ export async function POST(request, { params }) {
         ? await priceWithCoupon(q.total, body.coupon.slice(0, 60))
         : { ...(await priceWithCoupon(q.total)), couponError: 'Çok fazla kupon denemesi yapıldı. Lütfen biraz sonra tekrar deneyin.' };
     // Kargo indirimden etkilenmez: toplam = ara toplam − indirim + kargo (sipariş oluştururken de aynı hesap yapılır).
-    return okJson({ lines: q.lines.map(({ productId, ...l }) => l), subtotal: p.subtotal, discount: p.discount, shipping: q.shipping, shippingAuto: q.shippingAuto, total: grandTotal(p.subtotal, p.discount, q.shipping), coupon: p.coupon, couponError: p.couponError, missing: q.missing });
+    return okJson({ lines: q.lines.map(({ productId, ...l }) => l), subtotal: p.subtotal, discount: p.discount, shipping: q.shipping, shippingAuto: q.shippingAuto, total: grandTotal(p.subtotal, p.discount, q.shipping), coupon: p.coupon, couponError: p.couponError, missing: q.missing, renamed: q.renamed || [] });
   }
 
   // Ödeme adımı: siparişe özel doldurulmuş ön bilgilendirme formu ve mesafeli satış sözleşmesi (önizleme).

@@ -184,7 +184,7 @@ test('Merchant feed ve JSON-LD: otomotiv parçasının tek başına kargo ücret
 
 test('kaynak kontrolleri: sunucu hesabı, sepet, ürün sayfası, kartlar aynı kuralı kullanır', () => {
   const shop = read('lib/shop.js');
-  assert.match(shop, /SELECT id, sku, slug, name, price, in_stock, thumb, source FROM products/, 'quote kaynağı okur');
+  assert.match(shop, /cols: 'p\.slug, p\.name, p\.price, p\.in_stock, p\.thumb, p\.source'/, 'quote kaynağı okur (eski kodlar lib/sku-alias.js ile çözülür)');
   assert.match(shop, /auto: isAutoPart\(p\)/);
   assert.match(shop, /shippingAuto: ship\.auto/);
   assert.match(read('app/api/shop/[action]/route.js'), /shippingAuto: q\.shippingAuto/);

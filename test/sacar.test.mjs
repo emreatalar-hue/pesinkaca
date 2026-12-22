@@ -20,7 +20,12 @@ const CARDS = Object.fromEntries(
     .slice(1)
     .map((c) => [c.slice(0, c.indexOf(' -->')), c.slice(c.indexOf('-->') + 3)])
 );
-const NET = { GM200F20: '5.370,44 TL', WP50: '5.370,44 TL', GM12DJ: '61.250,00 TL', WB20: '18.000,00 TL', GM3DEYAP: '40.000,00 TL', DLE170M: '70.000,00 TL', 'STN-10SE-002': '0,00 TL', 'STN-20RE': '9.876,54 TL', 'SM-01121': '10,00 TL', PA080S: '5.000,00 TL' };
+// WB30XT (SACAR_REPLACE): WB20 kartından türetilir (gerçek Saçar sayfasında "Honda WB30 Benzinli Su Pompası 3''", kod WB30XT); stokta.
+CARDS.WB30XT = CARDS.WB20.replace(/honda-wb20-gx160-benzinli-su-pompasi-2parmak/g, 'honda-wb30-benzinli-su-pompasi-3-parmak')
+  .replace(/GodMoto Honda WB20 Benzinli Su Pompası 2''/g, "Honda WB30 Benzinli Su Pompası 3''")
+  .replace(/<div>WB20(\s*)<\/div>/, '<div>WB30XT$1</div>')
+  .replace(/<a href="javascript:void\(0\);" class="no-stock-button">STOK SORUNUZ<\/a>/, '<a href="javascript:void(0);" class="add-to-cart-button" data-selector="add-to-cart" data-context="showcase" data-product-id="999">SEPETE EKLE</a>');
+const NET = { WB30XT: '25.000,00 TL', GM200F20: '5.370,44 TL', WP50: '5.370,44 TL', GM12DJ: '61.250,00 TL', WB20: '18.000,00 TL', GM3DEYAP: '40.000,00 TL', DLE170M: '70.000,00 TL', 'STN-10SE-002': '0,00 TL', 'STN-20RE': '9.876,54 TL', 'SM-01121': '10,00 TL', PA080S: '5.000,00 TL' };
 const card = (code, net = NET[code]) => CARDS[code].replace(/(class="showcase-price-new">\s*)[^<]*/, `$1${net}`);
 const page = ({ slug = 'x', total, codes = [], member = false, finish = true, next = false, nets = {} }) =>
   fx('list-skeleton.html')
@@ -462,6 +467,26 @@ test('saçar: eşleme — öncelik yalnız elle ya da aynı stok kodu + aynı ma
   assert.equal(S.codeKey('ATALAR-GM22BJG'), 'GM22BJG');
 });
 
+test('saçar: SACAR_REPLACE — yalnız dört ürün; yeni Saçar ürünü olası eşleşmeye takılmadan eklenir, eski ürün eşlemeye girmez', async () => {
+  const A = await import('../lib/sync/sacar-apply.js');
+  assert.deepEqual(A.SACAR_REPLACE, { C132XSB: 'NSMC132XSB', S64480c94dd080: 'GM10TBJ', ATALARGM17BG: 'GM17BJG', 'HondaWB30-atalar': 'WB30XT' });
+  const site = [
+    { id: 'a', sku: 'ATALARGM17BG', name: 'GoldMoto GM17BJG Marşlı 16,7kVA Monofaze Benzinli Jeneratör', brand: 'Goldmoto', source: 'at', price: 1 },
+    { id: 'b', sku: 'C132XSB', name: 'Nsm C132XSB Alternatör Monofaze 6.5 Kw Çift Yataklı 1500DE M132XSB', brand: 'Goldmoto', source: 'at', price: 1 },
+    { id: 'c', sku: 'WP50G', name: 'GMPOWER WP50 Benzinli Su Motoru', brand: 'Gmpower', source: 'at', price: 1 },
+  ];
+  const items = [
+    { code: 'GM17BJG', title: 'GoldMoto GM17BJG Benzinli Jeneratör 16.7kVA Monofaze Marşlı DJI T30 T40 T50 hızlı şarj için', net: 100000, inStock: true },
+    { code: 'NSMC132XSB', title: 'Nsm C132XSB Alternatör Monofaze 6.5 Kw Çift Yataklı 1500DE M132XSB', net: 50000, inStock: true, cats: ['cift-yatakli-kayis-kasnakli-alternatorler-1500-devir'] },
+    { code: 'WP50', title: "GM POWER WP50 Benzinli Su Pompası 2''", net: 5000, inStock: true },
+  ];
+  const r = A.classify({ items, ours: [], site });
+  assert.deepEqual(r.candidates.map((c) => c.code).sort(), ['GM17BJG', 'NSMC132XSB'], 'dört üründen ikisi eklenir; WP50 (onay bekleyen olası eşleşme) eklenmez');
+  assert.ok(r.match.blocked.has('WP50'));
+  const run = readFileSync(new URL('../lib/sync/run.js', import.meta.url), 'utf8');
+  assert.match(run, /SELECT old_key, code_key FROM sku_aliases'/, 'Atalar tüm takma adları atlar');
+});
+
 test('saçar: yedek parçalar eşlemeye girmez (asıl motorun eşleşmesini bozmaz), eklenmez', async () => {
   const { classify } = await import('../lib/sync/sacar-apply.js');
   const items = [
@@ -613,7 +638,7 @@ test('saçar: fotoğraflar gösterildikçe iner ve 30 sn kapısından geçer; to
 
 test('saçar: kapak fotoğrafı inmemiş Saçar ürünü feed\'e, ana sayfaya ve vitrinlere girmez (ürün sayfası açık)', async () => {
   const { PHOTO_READY_SQL } = await import('../lib/photo-ready.js');
-  assert.equal(PHOTO_READY_SQL('p.'), "(p.source <> 'sacar' OR (p.thumb LIKE '/img/%' AND EXISTS (SELECT 1 FROM image_cache ic WHERE ic.id = substr(p.thumb, 6) AND ic.fetched_at IS NOT NULL)))", 'birincil anahtarla arar');
+  assert.equal(PHOTO_READY_SQL('p.'), "(p.source <> 'sacar' OR p.thumb IS NULL OR p.thumb NOT LIKE '/img/%' OR EXISTS (SELECT 1 FROM image_cache ic WHERE ic.id = substr(p.thumb, 6) AND (ic.fetched_at IS NOT NULL OR ic.url NOT LIKE 'https://www.sacarmakina.com.tr/%')))", "birincil anahtarla arar; yalnız Saçar'dan inecek kapak fotoğrafı bekletir");
   const { FEED_WHERE } = await import('../lib/merchant-feed.js');
   assert.ok(FEED_WHERE.includes(PHOTO_READY_SQL()));
   const cat = readFileSync(new URL('../lib/catalog.js', import.meta.url), 'utf8');
@@ -670,7 +695,9 @@ test('saçar: tarama + eşitleme (gerçek PostgreSQL)', { skip: !dbUrl && 'TEST_
   const saved = Object.fromEntries([...Object.keys(env), 'SACAR'].map((k) => [k, process.env[k]]));
   Object.assign(process.env, env);
   delete process.env.SACAR;
-  let site = fakeSacar({ nets: { ...NET } });
+  // Gerçek PostgreSQL denemesinde su motoru kategorisinde WB30XT de var (SACAR_REPLACE: HondaWB30-atalar yerine).
+  const DB_SITE = { ...SITE, 'benzinli-dizel-su-motoru-pompasi-modelleri-fiyatlari': [['WP50', 'WB20', 'GM3DEYAP', 'WB30XT']] };
+  let site = fakeSacar({ nets: { ...NET }, site: DB_SITE });
   const realFetch = globalThis.fetch;
   const fetched = [];
   globalThis.fetch = async (url, opts) => {
@@ -694,18 +721,24 @@ test('saçar: tarama + eşitleme (gerçek PostgreSQL)', { skip: !dbUrl && 'TEST_
   const { migrate } = await import('../scripts/migrate.mjs');
   const row = async (sku) => (await many('SELECT price::float AS price, in_stock, source, name, brand, group_slug, subgroup, pending, images, slug, description_html FROM products WHERE sku = $1', [sku]))[0];
   const scan = (opts = {}) => runSacarScan({ gate: async () => {}, sleep: async () => {}, ...opts });
-  const TEST = "source = 'sacar' OR sku IN ('GM200F20', 'WB20-atalar', 'BATIGM12DJ', 'ATALARDLE170M')";
+  const TEST = "source IN ('sacar', 'replaced') OR sku IN ('GM200F20', 'WB20-atalar', 'WB20', 'BATIGM12DJ', 'ATALARDLE170M', 'COLL-AT', 'HondaWB30-atalar', 'WB30XT')";
   const ins = (sku, source, name, price, group = 'guc-urunleri') =>
-    query(`INSERT INTO products (sku, slug, source, name, brand, group_slug, price, in_stock, description_html) VALUES ($1, $2, $3, $4, 'Goldmoto', $5, $6, true, '<p>atalar</p>')`, [sku, `t-${sku.toLowerCase()}`, source, name, group, price]);
+    query(`INSERT INTO products (sku, slug, source, name, brand, group_slug, price, in_stock, description_html, images, thumb) VALUES ($1, $2, $3, $4, 'Goldmoto', $5, $6, true, '<p>atalar</p>', '["https://magaza.atalarmakina.com/a.jpg"]', 'https://magaza.atalarmakina.com/a.jpg') RETURNING id`, [sku, `t-${sku.toLowerCase()}`, source, name, group, price]);
   try {
     await migrate();
     await seedCategories();
     await query(`DELETE FROM products WHERE ${TEST}`);
     for (const t of ['sacar_items', 'sacar_details', 'sacar_scans', 'source_gates']) await query(`DELETE FROM ${t}`);
     await query(`DELETE FROM image_cache WHERE url LIKE '${B}/%'`);
+    await query("DELETE FROM slug_redirects WHERE old_slug LIKE 't-%'");
     await query("DELETE FROM sync_runs WHERE stats ? 'sacarMatched'");
     await ins('GM200F20', 'at', 'GoldMoto 6.5 Hp Krank Mili Frezeli Benzinli Motor GM200F20', 7000);
-    await ins('WB20-atalar', 'at', 'Goldmoto Honda WB20 2inç Benzinli Su Motoru', 20000);
+    const wbId = (await ins('WB20-atalar', 'at', 'Goldmoto Honda WB20 2inç Benzinli Su Motoru', 20000)).rows[0].id;
+    // SACAR_REPLACE: eski Atalar ürünü (kaldırılıp Saçar'dan yeniden eklenecek), favorisi olan bir üye.
+    const oldWb30 = (await ins('HondaWB30-atalar', 'at', 'GoldMoto Honda WB30 Benzinli Su Pompası 3 Parmak', 30000)).rows[0].id;
+    await query("DELETE FROM users WHERE email_bidx = 'sacar-test'");
+    const uid = (await one("INSERT INTO users (email_enc, email_bidx, password_hash) VALUES ('x', 'sacar-test', 'x') RETURNING id")).id;
+    await query('INSERT INTO favorites (user_id, product_id) VALUES ($1, $2)', [uid, oldWb30]);
     await ins('BATIGM12DJ', 'bati', 'GoldMoto GM12DJ 10kVA Monofaze Marşlı Dizel Jeneratör', 70000);
     // 1. tur: henüz tarama yok → dokunulmaz.
     const l0 = [];
@@ -714,6 +747,7 @@ test('saçar: tarama + eşitleme (gerçek PostgreSQL)', { skip: !dbUrl && 'TEST_
     assert.ok(l0.some((l) => /^at: 2 ürün işlendi/.test(l)), l0.join('\n'));
     // Henüz Saçar yok: Atalar fiyatı (9.000 × 1,20 × 0,97 havale) ve stoğu yazılır.
     assert.deepEqual(await row('GM200F20').then((r) => [r.price, r.in_stock]), [10476, false]);
+    const wbImagesBefore = (await row('WB20-atalar')).images;
     // Giriş başarısız tarama: geçersiz, hiçbir şey yazılmaz.
     process.env.SACAR_SIFRE = 'yanlis';
     const bad = await scan();
@@ -727,9 +761,10 @@ test('saçar: tarama + eşitleme (gerçek PostgreSQL)', { skip: !dbUrl && 'TEST_
     const s1 = await scan({ onListed: async () => listed++ });
     assert.equal(s1.status, 'done', JSON.stringify(s1));
     assert.equal(listed, 1);
-    assert.equal((await one('SELECT count(*)::int AS n FROM sacar_items WHERE scan_id = $1', [s1.id])).n, 10);
+    assert.equal((await one('SELECT count(*)::int AS n FROM sacar_items WHERE scan_id = $1', [s1.id])).n, 11);
+    assert.equal((await row('HondaWB30-atalar')).source, 'at', 'yeni Saçar ürünü eklenmeden eski ürün kaldırılmaz');
     const detailCodes = (await many('SELECT code FROM sacar_details ORDER BY code')).map((r) => r.code);
-    assert.deepEqual(detailCodes, ['DLE170M', 'GM12DJ', 'GM200F20', 'GM3DEYAP', 'PA080S', 'STN-20RE', 'WB20', 'WP50'], 'yalnız eklenecek ürünlerin ve kodu eşleşen (marka doğrulanacak) ürünlerin sayfası okunur; yedek parçalar okunmaz');
+    assert.deepEqual(detailCodes, ['DLE170M', 'GM12DJ', 'GM200F20', 'GM3DEYAP', 'PA080S', 'STN-20RE', 'WB20', 'WB30XT', 'WP50'], 'yalnız eklenecek ürünlerin ve kodu eşleşen (marka doğrulanacak) ürünlerin sayfası okunur; yedek parçalar okunmaz');
     // 2. tur: uygulanır.
     const l1 = [];
     const st = await syncAll((m) => l1.push(m));
@@ -737,9 +772,48 @@ test('saçar: tarama + eşitleme (gerçek PostgreSQL)', { skip: !dbUrl && 'TEST_
     assert.ok(line, l1.join('\n'));
     if (process.env.SACAR_TEST_LOG) console.log(l1.join('\n'));
     assert.ok(l1.some((l) => /^at: 2 ürün işlendi/.test(l)), 'Atalar listesi bu turda da okundu');
-    assert.deepEqual(await row('GM200F20').then((r) => [r.price, r.in_stock, r.source, r.slug, r.description_html]), [6551.94, true, 'at', 't-gm200f20', '<p>atalar</p>'], 'Atalar ürünü: fiyat/stok Saçar (× 1,22; Atalar stok 0 dese de stokta), sayfa/adres/açıklama korunur');
-    assert.equal((await row('WB20-atalar')).in_stock, false, 'Saçar stok yok → Atalar ürünü stok dışı (Atalar stok 7 dese de)');
-    assert.equal((await row('WB20-atalar')).price, 21960);
+    // Kesin eşleşen Atalar ürünleri Saçar'a geçti: kod Saçar kodu, kaynak 'sacar'; kimlik, adres, açıklama, fotoğraf aynı; fiyat/stok Saçar.
+    assert.deepEqual(await row('GM200F20').then((r) => [r.price, r.in_stock, r.source, r.slug, r.description_html]), [6551.94, true, 'sacar', 't-gm200f20', '<p>atalar</p>'], 'Atalar stok 0 dese de stokta (Saçar)');
+    assert.equal(await row('WB20-atalar'), undefined, 'eski kod kalmadı');
+    // SACAR_REPLACE: Saçar ürünü sıfırdan eklendi, eski ürün kaldırıldı (gizli; silinmedi: sipariş geçmişi bozulmaz), adresi yönlenir.
+    const nw = await one("SELECT id, slug, source, price::float AS price, in_stock, pending, name FROM products WHERE sku = 'WB30XT'");
+    assert.deepEqual([nw.source, nw.price, nw.in_stock, nw.pending], ['sacar', 30500, true, false]);
+    assert.notEqual(nw.id, oldWb30, 'yeni ürün');
+    const old = await one('SELECT source, pending, in_stock, slug FROM products WHERE id = $1', [oldWb30]);
+    assert.deepEqual([old.source, old.pending, old.in_stock], ['replaced', true, false]);
+    const CAT = await import('../lib/catalog.js');
+    assert.equal(await CAT.productBySlug(old.slug), null, 'eski ürün sayfası listelenmez');
+    assert.equal(await CAT.slugRedirect(old.slug), nw.slug, 'eski adres yeni ürüne yönlenir');
+    assert.deepEqual((await many('SELECT product_id FROM favorites WHERE user_id = $1', [uid])).map((r) => r.product_id), [nw.id], 'favori yeni ürüne taşındı');
+    assert.deepEqual(st.sacar.replaced.map((x) => [x.from, x.to]), [['HondaWB30-atalar', 'WB30XT']]);
+    const qr = await (await import('../lib/shop.js')).quote([{ sku: 'HondaWB30-atalar', qty: 1 }]);
+    assert.deepEqual([qr.lines[0]?.productId, qr.renamed], [nw.id, [{ from: 'HondaWB30-atalar', to: 'WB30XT' }]], 'eski kodlu sepet yeni ürüne çözülür');
+    const { FEED_WHERE } = await import('../lib/merchant-feed.js');
+    assert.equal((await many(`SELECT 1 FROM products WHERE id = $1 AND ${FEED_WHERE}`, [oldWb30])).length, 0, 'feed dışı');
+    const wb = await one('SELECT id, sku, source, slug, mpn, feed_id, price::float AS price, in_stock, images, description_html FROM products WHERE sku = $1', ['WB20']);
+    assert.deepEqual([wb.id, wb.source, wb.slug, wb.mpn, wb.feed_id, wb.price, wb.in_stock, wb.description_html], [wbId, 'sacar', 't-wb20-atalar', 'WB20', 'WB20-atalar', 21960, false, '<p>atalar</p>'], 'aynı ürün (kimlik/adres), kod WB20, mpn Saçar kodu, feed kimliği eski kod; Saçar stok yok → stok dışı');
+    assert.deepEqual(wb.images, wbImagesBefore, "fotoğraflar (Saçar'a geçmeden önceki hâliyle) korunur");
+    assert.deepEqual((await many("SELECT old_key, new_sku, code_key FROM sku_aliases WHERE source = 'sacar' ORDER BY old_key")).map((r) => [r.old_key, r.new_sku, r.code_key]), [['GM200F20', 'GM200F20', 'GM200F20'], ['WB20-ATALAR', 'WB20', 'WB20']]);
+    assert.deepEqual(st.sacar.adopted.map((x) => [x.from, x.to, x.by]).sort(), [['GM200F20', 'GM200F20', 'kod'], ['WB20-atalar', 'WB20', 'kod']]);
+    // Feed: g:id eski kod (Merchant geçmişi), g:mpn Saçar kodu.
+    const MF = await import('../lib/merchant-feed.js');
+    const feedRow = await one(`SELECT ${MF.FEED_COLS} FROM products WHERE sku = 'WB20'`);
+    const fi = MF.feedItem({ ...feedRow, in_stock: true, images: ['https://magaza.atalarmakina.com/a.jpg'], thumb: 'https://magaza.atalarmakina.com/a.jpg' }, 'https://pesinkaca.com');
+    assert.equal(fi.id, 'WB20-atalar');
+    assert.equal(fi.mpn, 'WB20');
+    // Eski kodla tutulan sepet aynı ürüne yönlenir; satır yeni kodla döner, renamed tarayıcıyı günceller.
+    const { quote } = await import('../lib/shop.js');
+    const q = await quote([{ sku: 'WB20-atalar', qty: 2 }]);
+    assert.deepEqual([q.lines.length, q.lines[0]?.sku, q.lines[0]?.productId, q.missing, q.renamed], [1, 'WB20', wbId, [], [{ from: 'WB20-atalar', to: 'WB20' }]]);
+    const { SKU_IS } = await import('../lib/sku-alias.js');
+    assert.equal((await one(`SELECT id FROM products WHERE ${SKU_IS('$1')}`, ['wb20-ATALAR'])).id, wbId, 'data/descriptions.json, images.json, removed.json eski kodla bulur');
+    // Kod çakışması: Saçar kodu başka bir üründe varsa değiştirilmez.
+    const { adoptMatches } = await import('../lib/sync/sacar-apply.js');
+    const collId = (await ins('COLL-AT', 'at', 'GoldMoto Çakışma Ürünü', 1000)).rows[0].id;
+    const coll = await adoptMatches({ match: { matches: new Map([['BATIGM12DJ', { row: { id: collId, sku: 'COLL-AT', source: 'at', name: 'x' }, by: 'kod' }]]) }, items: [] });
+    assert.deepEqual([coll.done.length, coll.collisions[0]?.other], [0, 'BATIGM12DJ']);
+    assert.equal((await row('COLL-AT')).source, 'at', 'çakışmada ürün değişmez');
+    await query("DELETE FROM products WHERE sku = 'COLL-AT'");
     assert.deepEqual(await row('BATIGM12DJ').then((r) => [r.price, r.source]), [70000, 'bati'], 'batiteknoloji ürününe dokunulmaz');
     assert.equal(await row('GM12DJ'), undefined, 'başka kaynakta olan ürün eklenmez');
     assert.equal(await row('STN-10SE-002'), undefined, 'yedek parça eklenmez');
@@ -752,14 +826,13 @@ test('saçar: tarama + eşitleme (gerçek PostgreSQL)', { skip: !dbUrl && 'TEST_
     assert.deepEqual(await row('PA080S').then((r) => [r.group_slug, r.price, r.brand]), ['ilaclama', 6100, 'Palmera']);
     assert.deepEqual(await row('WP50').then((r) => [r.group_slug, r.subgroup, r.price, r.brand, r.name]), ['guc-urunleri', 'su-motoru', 6551.94, 'GM Power', "GM Power WP50 Benzinli Su Pompası 2''"]);
     assert.deepEqual(await row('GM3DEYAP').then((r) => [r.in_stock, r.price]), [false, 48800], 'stokta olmayan ürün stok dışı eklenir');
-    assert.equal(st.sacar.matchCount, 3);
+    assert.equal(st.sacar.matchCount, 1, 'Saçar\'a geçen iki ürün artık kendi ürünümüz; yalnız batiteknoloji eşleşmesi kaldı');
     assert.deepEqual(st.sacar.spare.map((x) => x.code).sort(), ['SM-01121', 'STN-10SE-002'], 'eklenmeyen yedek parçalar (kod + başlık) özette');
     assert.equal(st.sacar.spare.find((x) => x.code === 'SM-01121').title, 'GoldMoto Soket - 4 Pinli - 14 x 17mm SM-01121');
     assert.ok(l1.some((l) => /yedek parça olduğu için eklenmeyen 2 \(.*SM-01121 GoldMoto Soket/.test(l)), 'günlükte de listelenir');
-    assert.deepEqual(st.sacarMatched, { GM200F20: 'GM200F20', 'WB20-ATALAR': 'WB20' });
+    assert.deepEqual(st.sacarMatched, {});
     // Kapak fotoğrafı inene kadar Saçar ürünleri feed'e / ana sayfaya girmez (ürün sayfası açık).
-    const { FEED_WHERE } = await import('../lib/merchant-feed.js');
-    const inFeed = async () => (await many(`SELECT sku FROM products WHERE source = 'sacar' AND ${FEED_WHERE} ORDER BY sku`)).map((r) => r.sku);
+    const inFeed = async () => (await many(`SELECT sku FROM products WHERE source = 'sacar' AND ${MF.FEED_WHERE} ORDER BY sku`)).map((r) => r.sku);
     assert.deepEqual(await inFeed(), []);
     const { productBySlug } = await import('../lib/catalog.js');
     assert.ok(await productBySlug(dle.slug), 'ürün sayfası açık');
@@ -772,16 +845,23 @@ test('saçar: tarama + eşitleme (gerçek PostgreSQL)', { skip: !dbUrl && 'TEST_
     const { prefetchThumbs } = await import('../lib/sync/sacar-store.js');
     let gates = 0;
     const pt = await prefetchThumbs({ gate: async () => gates++ });
-    assert.deepEqual([pt.ok, pt.failed, gates], [5, 0, 5], 'beş yeni ürün, beş kapak fotoğrafı, her biri kapıdan');
-    assert.equal(fetched.filter((u) => u.includes('/myassets/')).length, 5, 'yalnız kapak fotoğrafları indi');
-    assert.deepEqual(await inFeed(), ['DLE170M', 'GM3DEYAP', 'PA080S', 'STN-20RE', 'WP50']);
+    assert.deepEqual([pt.ok, pt.failed, gates], [6, 0, 6], 'altı yeni ürün, altı kapak fotoğrafı, her biri kapıdan');
+    assert.equal(fetched.filter((u) => u.includes('/myassets/')).length, 6, 'yalnız kapak fotoğrafları indi');
+    assert.deepEqual(await inFeed(), ['DLE170M', 'GM3DEYAP', 'PA080S', 'STN-20RE', 'WB30XT', 'WP50'], "Atalar'dan geçen ürünlerin (Saçar dışı) fotoğrafı yok: feed'e zaten girmez (fotoğrafsız)");
     assert.equal((await prefetchThumbs({ gate: async () => gates++ })).ok, 0, 'inmiş fotoğraf yeniden indirilmez');
     // Atalar listesine sonradan Saçar'da olan bir ürün (başka yazımla) gelirse yeni kayıt açılmaz.
-    atFeed = atFeed.replace('</urunler>', `${urun('ATALARDLE170M', 'DLE170M Havacılık Motoru', '50.000,00', 3)}</urunler>`);
+    atFeed = atFeed.replace('</urunler>', `${urun('ATALARDLE170M', 'DLE170M Havacılık Motoru', '50.000,00', 3)}${urun('HondaWB30-atalar', 'GoldMoto Honda WB30 Benzinli Su Pompası 3 Parmak', '20.000,00', 5)}</urunler>`);
     const ld = [];
     await syncAll((m) => ld.push(m));
     assert.equal(await row('ATALARDLE170M'), undefined);
-    assert.ok(ld.some((l) => /Saçar'da zaten bulunan 1 ürün yeniden eklenmedi/.test(l)), ld.join('\n'));
+    assert.deepEqual(await one('SELECT source, pending, in_stock FROM products WHERE id = $1', [oldWb30]).then((r) => [r.source, r.pending, r.in_stock]), ['replaced', true, false], 'Atalar kaldırılan ürünü yeniden açmaz / yazmaz');
+    const { applyRemovedProducts } = await import('../lib/removed.js');
+    await query('UPDATE products SET pending = false WHERE id = $1', [oldWb30]);
+    await applyRemovedProducts();
+    assert.equal((await one('SELECT pending FROM products WHERE id = $1', [oldWb30])).pending, true, 'her turun sonunda yeniden gizlenir');
+    assert.ok(ld.some((l) => /Saçar'da zaten bulunan 4 ürün yeniden eklenmedi/.test(l)), 'eski Atalar kodları (2) ve Saçar koduyla aynı yeni kod (1) eklenmez: ' + ld.join('\n'));
+    assert.equal(await row('WB20-atalar'), undefined, 'Atalar eski kodla yeniden eklemedi');
+    assert.equal((await one('SELECT price::float AS p FROM products WHERE sku = $1', ['WB20'])).p, 21960, 'Atalar eski koda yazamaz');
     // 3. tarama: fiyatlar değişir, DLE170M listeden kalkar, yeni ürün sayfası yok; 0 fiyat stok dışı.
     site = fakeSacar({ nets: { ...NET, GM200F20: '5.500,00 TL', 'STN-20RE': '0,00 TL' }, site: { ...SITE, 'model-ucaklar': [['STN-10SE-002', 'STN-20RE']] } });
     const s2 = await scan();
@@ -789,7 +869,11 @@ test('saçar: tarama + eşitleme (gerçek PostgreSQL)', { skip: !dbUrl && 'TEST_
     assert.equal(s2.details.want, 0);
     const l2 = [];
     await syncAll((m) => l2.push(m));
-    assert.ok(l2.some((l) => /^at: 3 ürün işlendi/.test(l)));
+    assert.ok(l2.some((l) => /^at: 4 ürün işlendi/.test(l)));
+    // Her turda güvenli: takma adlar ve yönlendirme çoğalmaz, ürün yeniden geçirilmez.
+    assert.equal((await one('SELECT count(*)::int AS n FROM sku_aliases')).n, 3);
+    assert.equal((await one("SELECT count(*)::int AS n FROM slug_redirects WHERE old_slug LIKE 't-%'")).n, 1);
+    assert.ok(!l2.some((l) => /Saçar'a geçen|yerine Saçar ürünü eklenip kaldırılan/.test(l)), l2.join('\n'));
     assert.equal((await row('GM200F20')).price, 6710, '5.500 × 1,22; Atalar yazamadı');
     assert.equal((await row('DLE170M')).in_stock, false, 'listeden kalkan ürün stok dışı (silinmez)');
     assert.deepEqual(await row('STN-20RE').then((r) => [r.price, r.in_stock]), [12049.38, false], '0,00 TL → fiyat yazılmaz, stok dışı');
@@ -830,7 +914,7 @@ test('saçar: tarama + eşitleme (gerçek PostgreSQL)', { skip: !dbUrl && 'TEST_
     // Kuyruk: kapı boşalınca indirir (bu kez yönlendirmesiz yanıt; bekleyen kapıyla).
     IC.setImageFetch(async () => new Response(Buffer.from('89504e470d0a1a0a', 'hex'), { status: 200, headers: { 'content-type': 'image/png' } }));
     await query("UPDATE source_gates SET last_at = 'epoch'");
-    for (let i = 0; i < 50 && IC.gatedQueueIds().length + (await one('SELECT count(*)::int AS n FROM image_cache WHERE id = $1 AND fetched_at IS NULL', [id])).n > 0; i++) await new Promise((r) => setTimeout(r, 100));
+    for (let i = 0; i < 100 && IC.gatedQueueIds().length + (await one('SELECT count(*)::int AS n FROM image_cache WHERE id = $1 AND fetched_at IS NULL', [id])).n > 0; i++) await new Promise((r) => setTimeout(r, 100));
     assert.ok((await one('SELECT fetched_at FROM image_cache WHERE id = $1', [id])).fetched_at, 'kuyruk indirdi');
     IC.setImageFetch(null);
   } finally {
@@ -838,6 +922,8 @@ test('saçar: tarama + eşitleme (gerçek PostgreSQL)', { skip: !dbUrl && 'TEST_
     await query(`DELETE FROM products WHERE ${TEST}`).catch(() => {});
     for (const t of ['sacar_items', 'sacar_details', 'sacar_scans']) await query(`DELETE FROM ${t}`).catch(() => {});
     await query(`DELETE FROM image_cache WHERE url LIKE '${B}/%'`).catch(() => {});
+    await query("DELETE FROM slug_redirects WHERE old_slug LIKE 't-%'").catch(() => {});
+    await query("DELETE FROM users WHERE email_bidx = 'sacar-test'").catch(() => {});
     for (const [k, v] of Object.entries(saved)) {
       if (v === undefined) delete process.env[k];
       else process.env[k] = v;

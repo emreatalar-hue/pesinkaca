@@ -1,8 +1,8 @@
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { autoFeeText, feeText, priceNote, priceText, thresholdText } from '@/lib/ui-money.js';
 import { WITHDRAWAL_DAYS } from '@/lib/policy.js';
 import { headers } from 'next/headers';
-import { productBySlug, relatedProducts, subgroupName } from '@/lib/catalog.js';
+import { productBySlug, relatedProducts, subgroupName, slugRedirect } from '@/lib/catalog.js';
 import { sellerInfo } from '@/lib/shop.js';
 import StickyBuy from '@/components/StickyBuy.js';
 import { telHref, waHref } from '@/lib/contact.js';
@@ -73,6 +73,11 @@ function Icon({ d }) {
 export default async function ProductPage({ params }) {
   const { slug } = await params;
   const p = await load(slug);
+  if (!p) {
+    // Kaldırılıp yerine yeni ürün eklenen ürünün eski adresi yeni ürüne kalıcı yönlenir (slug_redirects; Saçar SACAR_REPLACE).
+    const to = await slugRedirect(String(slug || '')).catch(() => null);
+    if (to) permanentRedirect(`/urun/${to}`);
+  }
   if (!p) notFound();
   const related = await relatedProducts(p);
   // Soru-cevap tablosu okunamazsa (ör. şema henüz uygulanmadıysa) ürün sayfası yine açılır.

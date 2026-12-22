@@ -673,3 +673,26 @@ CREATE TABLE IF NOT EXISTS source_gates (
   host     text PRIMARY KEY,
   last_at  timestamptz NOT NULL DEFAULT 'epoch'
 );
+-- Ürün kodu takma adları (lib/sku-alias.js): kodu değişen ürünün eski kodu (BÜYÜK) → ürün. Saçar'la kesin eşleşen Atalar ürünlerinin kodu
+-- Saçar stok koduna çevrilince eski Atalar kodu burada kalır: Atalar listesi o ürünü bir daha eklemez/yazmaz; sepet, paylaşılan sepet ve
+-- data/*.json dosyalarındaki eski kod aynı ürüne yönlenir. code_key: önek/soneksiz kod (lib/sync/sacar.js codeKey).
+CREATE TABLE IF NOT EXISTS sku_aliases (
+  old_key    text PRIMARY KEY,
+  old_sku    text NOT NULL,
+  product_id uuid NOT NULL REFERENCES products (id) ON DELETE CASCADE,
+  new_sku    text NOT NULL,
+  code_key   text NOT NULL DEFAULT '',
+  source     text NOT NULL DEFAULT 'sacar',
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS sku_aliases_product ON sku_aliases (product_id);
+-- Google Merchant feed kimliği (g:id): boşsa ürün kodu. Kodu değişen ürünlerde eski kod kalır (Merchant Center geçmişi sıfırlanmasın).
+ALTER TABLE products ADD COLUMN IF NOT EXISTS feed_id text;
+-- Ürün adresi yönlendirmeleri (app/urun/[slug]/page.js): kaldırılıp yerine yeni ürün eklenen ürünün eski adresi kalıcı olarak yeni ürüne
+-- yönlenir (Saçar SACAR_REPLACE; lib/sync/sacar-apply.js).
+CREATE TABLE IF NOT EXISTS slug_redirects (
+  old_slug   text PRIMARY KEY,
+  new_slug   text NOT NULL,
+  reason     text NOT NULL DEFAULT '',
+  created_at timestamptz NOT NULL DEFAULT now()
+);
