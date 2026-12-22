@@ -12,7 +12,7 @@ import { processOrderTasks } from '../lib/order-tasks.js';
 import { processEngageTasks } from '../lib/engage-tasks.js';
 import { processGuestOrderTasks } from '../lib/guest-orders.js';
 import { runMarintekScan, scanDue, cleanupStaleScans } from '../lib/sync/marintek-store.js';
-import { runSacarScan, scanDue as sacarScanDue, cleanupStaleScans as sacarCleanup, resumeDetails as sacarResume } from '../lib/sync/sacar-store.js';
+import { runSacarScan, scanDue as sacarScanDue, cleanupStaleScans as sacarCleanup, resumeDetails as sacarResume, prefetchThumbs as sacarThumbs } from '../lib/sync/sacar-store.js';
 import { sacarCredentials } from '../lib/sync/sacar.js';
 
 const once = process.argv.includes('--once');
@@ -147,11 +147,14 @@ if (once) {
         if (r.skipped) scLog(r.skipped);
         if (listed) await listed;
         if (r.details?.ok) await syncSoon();
+        await sacarThumbs({ log: scLog });
         scResumeAt = Date.now() + 3600_000;
       } else if (Date.now() >= scResumeAt) {
         scResumeAt = Date.now() + 3600_000;
         const r = await sacarResume({ log: scLog });
         if (r.ok) await syncSoon();
+        // Yeni ürünlerin kapak fotoğrafları (30 sn kapısıyla, saatte en çok 20 dk; takvimdeki taramayı geciktirmesin).
+        await sacarThumbs({ log: scLog, maxMinutes: 20 });
       }
     } catch (err) {
       console.error(`[saçar ${stamp()}] ${err.message}`);

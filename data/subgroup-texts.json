@@ -230,9 +230,9 @@
     "cim": "Çim biçme makineleri ve robotik çim biçiciler için yedek bıçak setleri ve tamamlayıcı aksesuarlar bu bölümde yer alır. Bıçak alırken makinenizin model adını ve bıçak ölçüsünü kontrol edin."
   },
   "model-ucaklar": {
-    "servo-elektronik": "Bu alt kategoride model uçaklarda kumanda yüzeylerini hareket ettiren servo motorlar, uzaktan kumandalar, alıcılar ve görüntü aktarım (FPV) ekranları listelenir. Seçim yaparken servonun tork değerini ve kumandanın kullandığı haberleşme sistemini modelinizle karşılaştırın.",
-    "motor": "Bu alt kategoride model uçak ve insansız hava aracı (İHA) projelerinde kullanılan benzinli model uçak motorları listelenir. Motor hacmi (cc), gücü ve tek ya da çift silindirli yapısı, modelinizin ağırlığına ve pervane ölçüsüne göre seçimde belirleyicidir.",
-    "ucak": "Bu alt kategoride model uçak gövdeleri listelenir. Kanat açıklığı, kullanılacak motor ve servo sınıfı ile hazır uçuşa yakın (PNP) ya da kurulacak (ARF) teslim şekli, model seçerken karşılaştırılacak başlıca özelliklerdir.",
+    "servo-elektronik": "Bu alt kategoride model uçaklarda kumanda yüzeylerini hareket ettiren servo motorlar, uzaktan kumandalar ve görüntü aktarım (FPV) ekranları listelenir. Seçim yaparken servonun tork değerini ve kumandanın kullandığı haberleşme sistemini modelinizle karşılaştırın.",
+    "motor": "Bu alt kategoride model uçak ve insansız hava aracı (İHA) projelerinde kullanılan benzinli ve türbin (jet) model uçak motorları listelenir. Seçim yaparken motorun gücünü ve ağırlığını, modelinizin ağırlığı ve kullanacağınız pervane ya da yakıt sistemiyle birlikte değerlendirin.",
+    "ucak": "Bu alt kategoride model uçak gövdeleri listelenir. Kanat açıklığı, uygun motor ve servo sınıfı ile teslim şekli, yani elektronik aksamı takılı gelen (PNP) ya da motor, servo ve alıcısı ayrıca takılan (ARF) modeller arasındaki fark, seçimde karşılaştırılacak başlıca özelliklerdir.",
     "diger": "Model Uçaklar kategorisinde olup yukarıdaki alt kategorilerin dışında kalan ürünler burada listelenir. İstediğiniz ürüne daha çabuk ulaşmak için arama kutusunu ya da ürün koduyla aramayı kullanmanızı öneririz."
   }
 }
