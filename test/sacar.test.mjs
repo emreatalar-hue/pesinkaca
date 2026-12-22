@@ -638,7 +638,7 @@ test('saçar: fotoğraflar gösterildikçe iner ve 30 sn kapısından geçer; to
 
 test('saçar: kapak fotoğrafı inmemiş Saçar ürünü feed\'e, ana sayfaya ve vitrinlere girmez (ürün sayfası açık)', async () => {
   const { PHOTO_READY_SQL } = await import('../lib/photo-ready.js');
-  assert.equal(PHOTO_READY_SQL('p.'), "(p.source <> 'sacar' OR p.thumb IS NULL OR p.thumb NOT LIKE '/img/%' OR EXISTS (SELECT 1 FROM image_cache ic WHERE ic.id = substr(p.thumb, 6) AND (ic.fetched_at IS NOT NULL OR ic.url NOT LIKE 'https://www.sacarmakina.com.tr/%')))", "birincil anahtarla arar; yalnız Saçar'dan inecek kapak fotoğrafı bekletir");
+  assert.equal(PHOTO_READY_SQL('p.'), "(p.source <> 'sacar' OR p.thumb IS NULL OR p.thumb NOT LIKE '/img/%' OR EXISTS (SELECT 1 FROM sku_aliases sa WHERE sa.product_id = p.id AND sa.source = 'sacar') OR EXISTS (SELECT 1 FROM image_cache ic WHERE ic.id = substr(p.thumb, 6) AND (ic.fetched_at IS NOT NULL OR ic.url NOT LIKE 'https://www.sacarmakina.com.tr/%')))", "birincil anahtarla arar; yalnız Saçar'dan inecek kapak fotoğrafı bekletir; Atalar'dan geçen ürün etkilenmez");
   const { FEED_WHERE } = await import('../lib/merchant-feed.js');
   assert.ok(FEED_WHERE.includes(PHOTO_READY_SQL()));
   const cat = readFileSync(new URL('../lib/catalog.js', import.meta.url), 'utf8');
@@ -739,6 +739,7 @@ test('saçar: tarama + eşitleme (gerçek PostgreSQL)', { skip: !dbUrl && 'TEST_
     await query("DELETE FROM users WHERE email_bidx = 'sacar-test'");
     const uid = (await one("INSERT INTO users (email_enc, email_bidx, password_hash) VALUES ('x', 'sacar-test', 'x') RETURNING id")).id;
     await query('INSERT INTO favorites (user_id, product_id) VALUES ($1, $2)', [uid, oldWb30]);
+    await query("INSERT INTO product_questions (product_id, display_name, question, status) VALUES ($1, 'x', 'Soru?', 'yayinda')", [oldWb30]).catch((e) => assert.fail(`soru eklenemedi: ${e.message}`));
     await ins('BATIGM12DJ', 'bati', 'GoldMoto GM12DJ 10kVA Monofaze Marşlı Dizel Jeneratör', 70000);
     // 1. tur: henüz tarama yok → dokunulmaz.
     const l0 = [];
@@ -785,11 +786,48 @@ test('saçar: tarama + eşitleme (gerçek PostgreSQL)', { skip: !dbUrl && 'TEST_
     assert.equal(await CAT.productBySlug(old.slug), null, 'eski ürün sayfası listelenmez');
     assert.equal(await CAT.slugRedirect(old.slug), nw.slug, 'eski adres yeni ürüne yönlenir');
     assert.deepEqual((await many('SELECT product_id FROM favorites WHERE user_id = $1', [uid])).map((r) => r.product_id), [nw.id], 'favori yeni ürüne taşındı');
+    assert.deepEqual((await many('SELECT product_id FROM product_questions WHERE question = $1', ['Soru?'])).map((r) => r.product_id), [nw.id], 'soru yeni ürüne taşındı');
     assert.deepEqual(st.sacar.replaced.map((x) => [x.from, x.to]), [['HondaWB30-atalar', 'WB30XT']]);
     const qr = await (await import('../lib/shop.js')).quote([{ sku: 'HondaWB30-atalar', qty: 1 }]);
     assert.deepEqual([qr.lines[0]?.productId, qr.renamed], [nw.id, [{ from: 'HondaWB30-atalar', to: 'WB30XT' }]], 'eski kodlu sepet yeni ürüne çözülür');
     const { FEED_WHERE } = await import('../lib/merchant-feed.js');
     assert.equal((await many(`SELECT 1 FROM products WHERE id = $1 AND ${FEED_WHERE}`, [oldWb30])).length, 0, 'feed dışı');
+    // Sepette eski + yeni kod aynı ürüne çözülür: tek satır (adet 3), kargo bir kez; sipariş de tek satırla açılır.
+    const SHOP = await import('../lib/shop.js');
+    await query('UPDATE products SET price = 1000 WHERE id = $1', [nw.id]); // kargo kuralı görünsün (1.500 TL altı satır başı 300 TL)
+    const both = [{ sku: 'HondaWB30-atalar', qty: 2 }, { sku: 'WB30XT', qty: 1 }];
+    const q3 = await SHOP.quote(both);
+    assert.deepEqual([q3.lines.length, q3.lines[0].sku, q3.lines[0].qty, q3.shipping, q3.total, q3.renamed], [1, 'WB30XT', 3, 300, 3000, [{ from: 'HondaWB30-atalar', to: 'WB30XT' }]]);
+    const qcap = await SHOP.quote([{ sku: 'HondaWB30-atalar', qty: 8 }, { sku: 'WB30XT', qty: 8 }]);
+    assert.equal(qcap.lines[0].qty, 10, 'en çok 10 adet');
+    const savedKeys = [process.env.DATA_KEYS, process.env.INDEX_KEY];
+    process.env.DATA_KEYS = `t1:${Buffer.alloc(32, 7).toString('base64')}`;
+    process.env.INDEX_KEY = Buffer.alloc(32, 9).toString('base64');
+    try {
+      const customer = { name: 'Deneme Alıcı', email: 'deneme@example.com', phone: '05550000000', address: 'Adres 1', city: 'İzmir', district: 'Bornova' };
+      const docs = SHOP.orderLegalDocs({ customer, lines: q3.lines, subtotal: q3.total, discount: 0, coupon: null, shipping: q3.shipping, total: q3.total + q3.shipping });
+      const ord = await SHOP.createOrder({ items: both, customer, expectedTotal: q3.total + q3.shipping, legalHash: docs.hash });
+      assert.ok(ord.id, JSON.stringify(ord));
+      const oi = await many('SELECT product_id, sku, quantity FROM order_items WHERE order_id = $1', [ord.id]);
+      assert.deepEqual(oi.map((r) => [r.product_id, r.sku, r.quantity]), [[nw.id, 'WB30XT', 3]], 'tek sipariş satırı');
+      assert.equal(Number((await one('SELECT shipping FROM orders WHERE id = $1', [ord.id])).shipping), 300, 'kargo bir kez');
+      await query('DELETE FROM orders WHERE id = $1', [ord.id]);
+    } finally {
+      [process.env.DATA_KEYS, process.env.INDEX_KEY] = savedKeys;
+      for (const [k, v] of [['DATA_KEYS', savedKeys[0]], ['INDEX_KEY', savedKeys[1]]]) if (v === undefined) delete process.env[k];
+    }
+    await query('UPDATE products SET price = 30500 WHERE id = $1', [nw.id]);
+    // Misafir favorisi (eski kimlik) ve karşılaştırma (eski adres) yeni ürüne çözülür; yorum/soru/bildirim taşınır.
+    const FAV = await import('../lib/favorites.js');
+    assert.deepEqual((await FAV.favoriteProducts([oldWb30])).map((r) => r.id), [nw.id]);
+    assert.deepEqual((await CAT.compareProducts([old.slug])).map((r) => r.slug), [nw.slug]);
+    // Site aramasında eski Atalar kodu Saçar koduna geçmiş ürünü bulur.
+    const SR = await import('../lib/search.js');
+    assert.ok((await SR.searchProducts('WB20-atalar')).some((r) => r.id === wbId), 'eski kodla arama');
+    // Yönetici listesi ve sayılarında kaldırılan eski ürün yok.
+    const AD = await import('../lib/admin-data.js');
+    assert.ok(!(await AD.productSources()).some((r) => r.source === 'replaced'));
+    assert.ok(!(await AD.adminProducts({ q: 'WB30' })).rows.some((r) => r.id === oldWb30));
     const wb = await one('SELECT id, sku, source, slug, mpn, feed_id, price::float AS price, in_stock, images, description_html FROM products WHERE sku = $1', ['WB20']);
     assert.deepEqual([wb.id, wb.source, wb.slug, wb.mpn, wb.feed_id, wb.price, wb.in_stock, wb.description_html], [wbId, 'sacar', 't-wb20-atalar', 'WB20', 'WB20-atalar', 21960, false, '<p>atalar</p>'], 'aynı ürün (kimlik/adres), kod WB20, mpn Saçar kodu, feed kimliği eski kod; Saçar stok yok → stok dışı');
     assert.deepEqual(wb.images, wbImagesBefore, "fotoğraflar (Saçar'a geçmeden önceki hâliyle) korunur");

@@ -24,7 +24,7 @@ export default async function AdminPage({ searchParams }) {
       count(*) FILTER (WHERE NOT admin_hidden AND coalesce(hold_pending, pending))::int AS pending,
       count(*) FILTER (WHERE NOT admin_hidden AND coalesce(hold_pending, pending) AND rewrite_fail >= 3)::int AS stuck,
       count(*) FILTER (WHERE admin_hidden)::int AS hidden,
-      count(*) FILTER (WHERE admin_price IS NOT NULL OR admin_stock IS NOT NULL)::int AS manual FROM products`, [Number(process.env.HOME_MAX_PRICE || 200000), [...PART_GROUPS]]);
+      count(*) FILTER (WHERE admin_price IS NOT NULL OR admin_stock IS NOT NULL)::int AS manual FROM products WHERE source <> 'replaced'`, [Number(process.env.HOME_MAX_PRICE || 200000), [...PART_GROUPS]]);
   const sync = await one('SELECT started_at, finished_at, ok FROM sync_runs ORDER BY id DESC LIMIT 1');
   const engage = await one(`SELECT (SELECT count(*)::int FROM product_questions WHERE status = 'bekliyor') AS questions,
       (SELECT count(*)::int FROM quote_requests WHERE status = 'yeni') AS quotes,

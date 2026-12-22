@@ -259,10 +259,14 @@ export const CITIES = ['Adana','Adıyaman','Afyonkarahisar','Ağrı','Aksaray','
 
 // saved (yalnız üye): { addresses: [{ id, isDefault, name, phone, city, district, address }], invoice: { invoice, company, taxOffice, taxNo } | null }
 export function CheckoutForm({ me, open = true, logos = {}, seller, saved = null, remind = false }) {
-  const { items, ready } = useCart();
+  const { items, ready, rename } = useCart();
   const [coupon, setCoupon] = useState(''); // sunucuya gönderilen kod; indirimi sunucu hesaplar
   const [code, setCode] = useState('');
   const q = useQuote(items, ready, coupon);
+  // Kodu değişen ürün: tarayıcıdaki sepet ödeme sayfasında da yeni koda taşınır (satırları sunucu zaten tek satırda birleştirir).
+  useEffect(() => {
+    if (q?.renamed?.length) rename(q.renamed);
+  }, [q, rename]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [invoice, setInvoice] = useState('bireysel');

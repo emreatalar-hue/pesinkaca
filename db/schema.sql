@@ -696,3 +696,5 @@ CREATE TABLE IF NOT EXISTS slug_redirects (
   reason     text NOT NULL DEFAULT '',
   created_at timestamptz NOT NULL DEFAULT now()
 );
+-- Yerine yeni ürün eklenen eski ürünün kimliği (tarayıcıda kimlikle tutulan misafir favorileri yeni ürüne çözülür; lib/sku-alias.js).
+ALTER TABLE sku_aliases ADD COLUMN IF NOT EXISTS old_product_id uuid;
