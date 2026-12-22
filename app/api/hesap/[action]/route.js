@@ -5,7 +5,7 @@ import { NextResponse, after } from 'next/server';
 import { currentCustomer } from '@/lib/auth.js';
 import { clientIp } from '@/lib/ip.js';
 import { sameOrigin, readJson, rateLimit, audit } from '@/lib/security.js';
-import { listFavorites, addFavorites, removeFavorite, favoriteProducts } from '@/lib/favorites.js';
+import { listFavorites, addFavorites, removeFavorite, favoriteProductsResolved } from '@/lib/favorites.js';
 import { listAddresses, saveAddress, deleteAddress, makeDefaultAddress, getInvoice, saveInvoice, deleteInvoice } from '@/lib/saved-info.js';
 import { requestOrderLink, confirmOrderLink, linkFeatureReady, LINK_SENT_TEXT } from '@/lib/guest-orders.js';
 
@@ -45,7 +45,8 @@ export async function POST(request, { params }) {
     // Favoriler sayfası ürün bilgisi (misafir ve üye): herkese açık ürün bilgisi; adres başına dakikada 60.
     if (action === 'favori-urunler') {
       if (!(await rateLimit(`fav-products:${ip}`, 60, 60))) return fail(429, SLOW);
-      return okJson({ products: await favoriteProducts(body.ids) });
+      const fav = await favoriteProductsResolved(body.ids);
+      return okJson({ products: fav.products, renamed: fav.renamed });
     }
 
     const me = await currentCustomer();

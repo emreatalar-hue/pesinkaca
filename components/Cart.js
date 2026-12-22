@@ -10,6 +10,7 @@ import { gaItem } from '@/lib/analytics.js';
 import { AUTO_SHIP_LABEL } from '@/lib/shipping.js';
 import ShareCart from './ShareCart.js';
 import CartRemind from './CartRemind.js';
+import { renameCart } from '@/lib/rename-rules.js';
 
 // Sepet tarayıcıda (localStorage) yalnızca ürün kodu ve adet olarak tutulur; fiyat ve stok her seferinde sunucudan alınır.
 const KEY = 'pk_cart_v1';
@@ -63,16 +64,9 @@ export function useCart() {
   }, [setQty]);
   // Kodu değişen ürün (sunucu "renamed" döner): sepetteki eski kod yeni koda taşınır, adet korunur (aynı ürün iki satır olmaz).
   const rename = useCallback((pairs) => {
-    let cur = read();
-    let changed = false;
-    for (const { from, to } of pairs || []) {
-      const old = cur.find((x) => x.sku === from);
-      if (!old || !to || from === to) continue;
-      const have = cur.find((x) => x.sku === to)?.qty || 0;
-      cur = cur.filter((x) => x.sku !== from && x.sku !== to).concat({ sku: to, qty: Math.min(MAX_QTY, have + old.qty) });
-      changed = true;
-    }
-    if (changed) write(cur);
+    // Yerinde: satır sırası korunur, aynı ürüne düşen satırlar ilk satırda toplanır (lib/rename-rules.js).
+    const r = renameCart(read(), pairs, MAX_QTY);
+    if (r.changed) write(r.items);
   }, []);
   return { items, ready, add, setQty, rename, count: items.reduce((s, x) => s + x.qty, 0) };
 }

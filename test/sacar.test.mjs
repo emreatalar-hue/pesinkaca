@@ -485,6 +485,27 @@ test('saçar: SACAR_REPLACE — yalnız dört ürün; yeni Saçar ürünü olas�
   assert.ok(r.match.blocked.has('WP50'));
   const run = readFileSync(new URL('../lib/sync/run.js', import.meta.url), 'utf8');
   assert.match(run, /SELECT old_key, code_key FROM sku_aliases'/, 'Atalar tüm takma adları atlar');
+  const ap = readFileSync(new URL('../lib/sync/sacar-apply.js', import.meta.url), 'utf8');
+  assert.match(ap, /UYARI saçar: SACAR_REPLACE ürünü başka bir ürünle olası eşleşmeye takıldı/, 'engellenen SACAR_REPLACE açıkça günlüğe yazılır');
+});
+
+test('saçar: tarayıcı listeleri yerinde güncellenir — karşılaştırma, favoriler, sepet (sıra korunur, tekrar atılır)', async () => {
+  const R = await import('../lib/rename-rules.js');
+  assert.deepEqual(R.renameList(['a', 'eski', 'b'], [{ from: 'eski', to: 'yeni' }]), { list: ['a', 'yeni', 'b'], changed: true });
+  assert.deepEqual(R.renameList(['yeni', 'a', 'eski'], [{ from: 'eski', to: 'yeni' }]), { list: ['yeni', 'a'], changed: true }, 'yeni zaten varsa tekrar atılır');
+  assert.deepEqual(R.renameList(['a', 'b'], []), { list: ['a', 'b'], changed: false });
+  assert.deepEqual(R.renameList(['a'], [{ from: 'x', to: 'x' }, null]), { list: ['a'], changed: false });
+  assert.deepEqual(R.renameCart([{ sku: 'X', qty: 1 }, { sku: 'ESKI', qty: 2 }, { sku: 'Y', qty: 1 }], [{ from: 'ESKI', to: 'YENI' }]), { items: [{ sku: 'X', qty: 1 }, { sku: 'YENI', qty: 2 }, { sku: 'Y', qty: 1 }], changed: true }, 'satır sırası korunur');
+  assert.deepEqual(R.renameCart([{ sku: 'ESKI', qty: 7 }, { sku: 'A', qty: 1 }, { sku: 'YENI', qty: 6 }], [{ from: 'ESKI', to: 'YENI' }], 10), { items: [{ sku: 'YENI', qty: 10 }, { sku: 'A', qty: 1 }], changed: true }, 'aynı ürün ilk yerinde toplanır, en çok 10');
+  const cmp = readFileSync(new URL('../components/Compare.js', import.meta.url), 'utf8');
+  assert.match(cmp, /const rn = renameList\(list, r\.renamed\);\n        if \(rn\.changed\) write\(rn\.list\);/, 'karşılaştırma eksikleri hesaplamadan önce listeyi günceller');
+  const fav = readFileSync(new URL('../components/Favorites.js', import.meta.url), 'utf8');
+  assert.match(fav, /export function renameFavorites\(pairs\)/);
+  assert.match(fav, /api\('favori-urunler', \{ ids: state\.ids \}\)\.then\(\(r\) => r\?\.ok && r\.renamed\?\.length && renameFavorites\(r\.renamed\)\)/, 'oturumda bir kez misafir favorileri çözülür (kalp yeni üründe dolu)');
+  const fv = readFileSync(new URL('../components/FavoritesView.js', import.meta.url), 'utf8');
+  assert.match(fv, /if \(r\.ok && r\.renamed\?\.length\) renameFavorites\(r\.renamed\);/);
+  const cart = readFileSync(new URL('../components/Cart.js', import.meta.url), 'utf8');
+  assert.match(cart, /const r = renameCart\(read\(\), pairs, MAX_QTY\);/);
 });
 
 test('saçar: yedek parçalar eşlemeye girmez (asıl motorun eşleşmesini bozmaz), eklenmez', async () => {
@@ -811,6 +832,17 @@ test('saçar: tarama + eşitleme (gerçek PostgreSQL)', { skip: !dbUrl && 'TEST_
       const oi = await many('SELECT product_id, sku, quantity FROM order_items WHERE order_id = $1', [ord.id]);
       assert.deepEqual(oi.map((r) => [r.product_id, r.sku, r.quantity]), [[nw.id, 'WB30XT', 3]], 'tek sipariş satırı');
       assert.equal(Number((await one('SELECT shipping FROM orders WHERE id = $1', [ord.id])).shipping), 300, 'kargo bir kez');
+      // Yorum: eski ürünü içeren teslim edilmiş sipariş yeni ürünü değerlendirir (yorum oraya taşındı); gizli eski ürüne yorum yazılmaz.
+      await query("INSERT INTO order_items (order_id, product_id, sku, name, unit_price, quantity) VALUES ($1, $2, 'HondaWB30-atalar', 'Eski ad', 1000, 1)", [ord.id, oldWb30]);
+      await query("UPDATE orders SET status = 'teslim-edildi' WHERE id = $1", [ord.id]);
+      const RV = await import('../lib/reviews.js');
+      assert.deepEqual((await RV.reviewableItems(ord.id)).map((r) => r.product_id), [nw.id], 'eski ürün satırı yeni ürüne sayılır, tek satır');
+      const order = { id: ord.id, status: 'teslim-edildi', defaultName: 'D. A.' };
+      const v = { rating: 5, title: 'İyi', body: 'Pompa sorunsuz çalışıyor, teşekkürler.', name: '' };
+      assert.equal((await RV.saveReview(order, { ...v, productId: oldWb30 })).status, 403, 'gizli eski ürüne yorum yazılmaz');
+      assert.equal((await RV.saveReview(order, { ...v, productId: nw.id })).ok, true, 'yeni ürüne yazılır');
+      assert.equal((await RV.reviewableItems(ord.id))[0].review_id > 0, true, 'sipariş sayfasında yorum görünür');
+      await query('DELETE FROM product_reviews WHERE order_id = $1', [ord.id]);
       await query('DELETE FROM orders WHERE id = $1', [ord.id]);
     } finally {
       [process.env.DATA_KEYS, process.env.INDEX_KEY] = savedKeys;
@@ -820,7 +852,13 @@ test('saçar: tarama + eşitleme (gerçek PostgreSQL)', { skip: !dbUrl && 'TEST_
     // Misafir favorisi (eski kimlik) ve karşılaştırma (eski adres) yeni ürüne çözülür; yorum/soru/bildirim taşınır.
     const FAV = await import('../lib/favorites.js');
     assert.deepEqual((await FAV.favoriteProducts([oldWb30])).map((r) => r.id), [nw.id]);
+    const fr = await FAV.favoriteProductsResolved([oldWb30, wbId]);
+    assert.deepEqual([fr.products.map((r) => r.id), fr.renamed], [[nw.id, wbId], [{ from: oldWb30, to: nw.id }]], 'misafir favorisi için değişen kimlik döner');
     assert.deepEqual((await CAT.compareProducts([old.slug])).map((r) => r.slug), [nw.slug]);
+    // Karşılaştırma ucu: eski adres eksik sayılmaz, renamed döner.
+    const cr = await CAT.comparePayload([old.slug, 't-wb20-atalar']);
+    assert.deepEqual([cr.products.map((p) => p.slug), cr.missing, cr.renamed], [[nw.slug, 't-wb20-atalar'], [], [{ from: old.slug, to: nw.slug }]]);
+    assert.match(readFileSync(new URL('../app/api/shop/compare/route.js', import.meta.url), 'utf8'), /\.\.\.\(await comparePayload\(slugs\)\)/);
     // Site aramasında eski Atalar kodu Saçar koduna geçmiş ürünü bulur.
     const SR = await import('../lib/search.js');
     assert.ok((await SR.searchProducts('WB20-atalar')).some((r) => r.id === wbId), 'eski kodla arama');

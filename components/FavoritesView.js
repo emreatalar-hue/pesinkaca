@@ -4,7 +4,7 @@ import { priceNote } from '@/lib/ui-money.js';
 import { Card } from './Vitrin.js';
 import { AddToCart } from './Cart.js';
 import { AlertForm } from './ProductForms.js';
-import { useFavorites } from './Favorites.js';
+import { useFavorites, renameFavorites } from './Favorites.js';
 
 
 async function loadProducts(ids) {
@@ -30,7 +30,12 @@ export default function FavoritesView({ member }) {
       return undefined;
     }
     let live = true;
-    loadProducts(ids).then((r) => live && setData(r.ok ? { products: r.products || [], forIds: ids } : { error: r.error || 'Favoriler yüklenemedi.' }));
+    loadProducts(ids).then((r) => {
+      if (!live) return;
+      // Eski kimlikli favori (yerine yeni ürün eklenmiş): misafir listesi yerinde güncellenir; yeni kimlik kümesiyle yeniden yüklenir.
+      if (r.ok && r.renamed?.length) renameFavorites(r.renamed);
+      setData(r.ok ? { products: r.products || [], forIds: [...ids, ...(r.renamed || []).map((x) => x.to)] } : { error: r.error || 'Favoriler yüklenemedi.' });
+    });
     return () => {
       live = false;
     };

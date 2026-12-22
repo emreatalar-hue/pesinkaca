@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { FAV_MAX, cleanFavIds, toggleFav } from '@/lib/favorite-rules.js';
+import { renameList } from '@/lib/rename-rules.js';
 
 // Favoriler. Misafirde liste tarayıcıda (localStorage, en çok FAV_MAX ürün kimliği); üyede hesapta (/api/hesap/favori*).
 // Giriş yapılmışsa tarayıcıdaki liste ilk açılışta hesaba birleştirilir ve tarayıcıdan silinir.
@@ -42,12 +43,34 @@ async function api(action, data) {
   }
 }
 
+/**
+ * Yerine yeni ürün eklenmiş ürünlerin eski kimlikleri (sunucunun "renamed" çiftleri): misafir listesinde yerinde yeni kimlikle değişir
+ * (sıra korunur, tekrar atılır). Üyede liste hesapta zaten taşınmıştır.
+ */
+export function renameFavorites(pairs) {
+  if (state.member) return;
+  const r = renameList(state.ids, pairs);
+  if (!r.changed) return;
+  const ids = cleanFavIds(r.list);
+  writeLocal(ids);
+  set({ ids });
+}
+
 /** Başlıktaki bağlantı bir kez çağırır: member = sunucunun gördüğü oturum durumu. */
 function start(member) {
   if (started) return;
   started = true;
   if (!member) {
     set({ ids: readLocal(), member: false, ready: true });
+    // Oturumda bir kez: eski kimlikli favoriler (yerine yeni ürün eklenmiş) yeni ürüne çevrilir; kalp yeni ürün sayfasında dolu görünür.
+    try {
+      if (state.ids.length && !window.sessionStorage.getItem('pk_fav_rn')) {
+        window.sessionStorage.setItem('pk_fav_rn', '1');
+        api('favori-urunler', { ids: state.ids }).then((r) => r?.ok && r.renamed?.length && renameFavorites(r.renamed));
+      }
+    } catch {
+      /* gizli sekme vb. */
+    }
     window.addEventListener('storage', (e) => {
       if (!state.member && (!e.key || e.key === KEY)) set({ ids: readLocal() });
     });

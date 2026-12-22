@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 
 
 import { COMPARE_MAX, attrRows, cleanSlugs, differs, toggleSlug } from '@/lib/compare-rules.js';
+import { renameList } from '@/lib/rename-rules.js';
 import { AddToCart } from './Cart.js';
 import SafeImg from './SafeImg.js';
 
@@ -141,11 +142,15 @@ export function CompareView() {
         const r = await res.json();
         if (!live) return;
         if (!res.ok || !r.ok) throw new Error(r.error || 'Ürünler yüklenemedi.');
-        const next = Object.fromEntries(list.map((s) => [s, null]));
+        // Adresi değişen ürün (yerine yeni ürün eklenmiş): listedeki eski adres yerinde yenisiyle değişir (sıra korunur, tekrar atılır).
+        const rn = renameList(list, r.renamed);
+        if (rn.changed) write(rn.list);
+        const now = rn.list;
+        const next = Object.fromEntries(now.map((s) => [s, null]));
         r.products.forEach((p) => (next[p.slug] = p));
         setData((d) => ({ ...d, ...next }));
         // Artık satışta olmayan ürünler listeden sessizce çıkarılır.
-        const gone = list.filter((s) => !next[s]);
+        const gone = now.filter((s) => !next[s]);
         if (gone.length) remove(gone);
       } catch {
         if (live) setError('Ürün bilgileri şu an yüklenemedi. Sayfayı yenileyip tekrar deneyin.');
