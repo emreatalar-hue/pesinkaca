@@ -195,13 +195,18 @@ test('saçar: marka yazımı ve ürün adı', () => {
   assert.equal(S.brandName('PALMERA'), 'Palmera');
   assert.equal(S.brandName('HEEWING'), 'Heewing', 'Türkçe harfsiz markada I → i (ı değil)');
   assert.equal(S.brandName('İTALYAN'), 'İtalyan');
+  for (const [b, want] of [['ÇAĞDAŞ', 'Çağdaş'], ['İNCİ', 'İnci'], ['IŞIK', 'Işık'], ['ŞAHİN', 'Şahin'], ['KIRAÇ', 'Kıraç'], ['ILGAZ', 'Ilgaz'], ['HATZ', 'Hatz'], ['KALE', 'Kale'], ['BRİGGS & STRATTON', 'Briggs & Stratton'], ['RADIOMASTER', 'RadioMaster'], ['NGH', 'NGH'], ['XICOY', 'Xicoy'], ['STINGER ENGINES', 'Stinger Engines'], ['ANTOR', 'Antor']]) assert.equal(S.brandName(b), want, b);
   assert.equal(S.brandName(''), null);
   assert.equal(S.displayName({ title: 'Benzinli Motor 6.5 Hp Krank Mili Frezeli GM200F20', brand: 'GOLDMOTO', code: 'GM200F20' }), 'GoldMoto Benzinli Motor 6.5 Hp Krank Mili Frezeli GM200F20');
   assert.equal(S.displayName({ title: "GodMoto Honda WB20 Benzinli Su Pompası 2''", brand: 'GOLDMOTO', code: 'WB20' }), "GoldMoto Honda WB20 Benzinli Su Pompası 2''", 'yazım hatası düzelir');
-  assert.equal(S.displayName({ title: 'BENZİNLİ MOTOR 20cc 2.8hp', brand: 'Stinger Engines', code: 'STN-20RE' }), 'Stinger Engines Benzinli Motor 20cc 2.8hp STN-20RE');
+  assert.equal(S.displayName({ title: 'BENZİNLİ MOTOR 20cc 2.8hp', brand: 'Stinger Engines', code: 'STN-20RE' }), 'Stinger Engines Benzinli Motor 20cc 2.8Hp STN-20RE', 'birim yazımı sitedeki gibi "Hp"');
   assert.equal(S.displayName({ title: 'DLE170M Havacılık Motoru', brand: 'DLE', code: 'DLE170M' }), 'DLE170M Havacılık Motoru', 'marka başlıkta (model kodunun başında) varsa eklenmez');
   assert.equal(S.displayName({ title: "GM POWER WP50 Benzinli Su Pompası 2''", brand: 'GMPOWER', code: 'WP50' }), "GM Power WP50 Benzinli Su Pompası 2''");
-  assert.equal(S.displayName({ title: 'BENZİNLİ MOTOR 63cc 6.5gp', brand: 'Stinger Engines', code: 'STN-63SE' }), 'Stinger Engines Benzinli Motor 63cc 6.5hp STN-63SE', '"gp" yazım hatası → hp');
+  assert.equal(S.displayName({ title: 'BENZİNLİ MOTOR 63cc 6.5gp', brand: 'Stinger Engines', code: 'STN-63SE' }), 'Stinger Engines Benzinli Motor 63cc 6.5Hp STN-63SE', '"gp" yazım hatası → Hp');
+  assert.equal(S.displayName({ title: '1D81Z HATZ DIESEL MOTOR MARŞLI 15 HP', brand: 'HATZ', code: '1D81Z' }), '1D81Z Hatz Diesel Motor Marşlı 15 Hp', '"DIESEL" baş harfi büyük; "HP" → "Hp"');
+  assert.equal(S.displayName({ title: 'LİPO PİL - BATARYA - 7800mah 23.1V 25C Li Hv 6S1P', brand: 'HEEWING', code: 'HW-001' }), 'Heewing Lipo Pil - Batarya - 7800mAh 23.1V 25C Li Hv 6S1P HW-001', 'mah → mAh');
+  assert.equal(S.displayName({ title: 'Briggs & Stratton Vanguard™ 6.5 Gross HP Benzinli Motor', brand: 'BRIGGS & STRATTON', code: 'B1' }), 'Briggs & Stratton Vanguard™ 6.5 Gross Hp Benzinli Motor B1');
+  assert.equal(S.displayName({ title: 'GoldMoto GM440GE Benzinli Motor GoKart 15 Hp Marşlı', brand: 'GOLDMOTO', code: 'GM440GE' }), 'GoldMoto GM440GE Benzinli Motor GoKart 15 Hp Marşlı', 'zaten doğru ad değişmez');
   assert.equal(S.displayName({ title: 'HEEWING FPV SERİSİ T2 CRUZA VTOL PNP 45 FULL SET', brand: 'HEEWING', code: 'HW-T2-V-PNP-45FULL' }), 'Heewing FPV Serisi T2 Cruza VTOL PNP 45 Full Set HW-T2-V-PNP-45FULL', 'kısaltmalar büyük kalır');
   assert.equal(S.displayName({ title: 'BENZİNLİ JENERATÖR 3,5 KVA AVR ARF UAV İHA OHV', brand: 'GOLDMOTO', code: 'X1' }), 'GoldMoto Benzinli Jeneratör 3,5 kVA AVR ARF UAV İHA OHV X1');
 });
@@ -235,6 +240,27 @@ test('saçar: yedek parça ayıklama (yalnız ana ürünler eklenir)', () => {
   assert.equal(S.isSparePart({ title: 'Benzinli Motor 6.5 Hp', cats: [...MOTOR, 'spot-urunler'] }), false);
   assert.equal(S.isSparePart({ title: 'DLE 130 Twin Silindir Model Uçak Motoru' }), false, 'model uçak motoru ana ürün');
   assert.equal(S.isSparePart({ title: 'Dizel Jeneratör 3 kVA Teker Kitli' }), false);
+  // Makine başlığında özellik olarak geçen fan, kafa, priz, çark, pervane, yakıt tankı, kumanda paneli, gövde: ana ürün.
+  const J = ['jenerator-modelleri-benzinli-dizel-monofaze-trifaze-canta-portatif'];
+  const P = ['benzinli-dizel-su-motoru-pompasi-modelleri-fiyatlari'];
+  const MO = ['goldmoto-benzinli-dizel-motor-modelleri-fiyatlari'];
+  const MU = ['model-ucaklar'];
+  const featureMain = [
+    ['GoldMoto GM3500 Benzinli Jeneratör 3.5 kVA Yakıt Tankı 25 Lt', J], ['Benzinli Jeneratör 7 kVA Büyük Yakıt Tankı', J], ["Dizel Su Pompası 3'' Pik Döküm Çark", P],
+    ["Su Pompası 1'' Paslanmaz Çark", P], ['BENZİNLİ MOTOR 20cc 2.8hp PERVANE DAHİL', MU], ['Benzinli Jeneratör 3,5 kVA 230V Priz Çıkışlı', J],
+    ['Dizel Motor 10 Hp Hava Soğutmalı Fan', MO], ['Dizel Motor 7 Hp Çift Kafa', MO], ['Dizel Jeneratör 10 kVA Kumanda Paneli Dijital', J],
+    ['Benzinli Jeneratör 2 kVA Alüminyum Gövdesi', J], ['Benzinli Jeneratör 7 kVA Teker Kiti Dahil', J], ['Model Uçak Gövde Kiti', MU], ["Motopomp Dizel 4'' Yakıt Tanklı", P],
+    ['Lombardini 15LD440 Dizel Motor', MO], ['Zirai İlaçlama Pompası Benzinli 3 Pistonlu', ['spot-urunler']], ['Dalgıç Pompa 1.5 Hp Paslanmaz Gövdeli', ['spot-urunler']],
+  ];
+  for (const [t, cats] of featureMain) assert.equal(S.isSparePart({ title: t, code: 'X1', cats }), false, t);
+  const featureSpare = [
+    ['Jeneratör Yakıt Tankı 25 Lt', J], ['Model Uçak Pervanesi 22x10', MU], ['Motor Silindir Kafa GM200', MO], ['Jeneratör Priz 16A', J],
+    ['Benzinli Motor 6.5 Hp Silindir Kapağı', ['spot-urunler']], ['Motor Takozu GM200', ['spot-urunler']], ['Servo Uzatma Kablosu 30cm', MU],
+    ["Su Pompası Çarkı 2''", P], ['GoldMoto Jeneratör Rotor Stator 5 kVA', J], ['Motor Krank Mili 25mm', ['spot-urunler']], ['DLE 60 Krank Mili', MU],
+    ['DLE 60 Silindir Kafa', MU], ['Alternatör AVR Regülatör', ['cift-yatakli-kayis-kasnakli-alternatorler-1500-devir']], ['Kayış 1500 devir', ['cift-yatakli-kayis-kasnakli-alternatorler-1500-devir']],
+    ['Yakıt Deposu Kapağı', ['spot-urunler']], ['Volan Manyetik GM200', ['spot-urunler']],
+  ];
+  for (const [t, cats] of featureSpare) assert.equal(S.isSparePart({ title: t, code: 'X1', cats }), true, t);
   const parts = ['Pervane 22x10', 'İp Çekme Komple 168F', 'Pompa Fanı WP20', 'Pompa Gövdesi WP30', 'Çark WP50', 'Gaz Kolu', 'Kumanda Paneli Jeneratör', 'Servo Kolu Seti', 'Pervane Göbeği', 'Yakıt Tankı 25 Lt', 'Kamalı Mil 25mm 168F', 'Ayak Takımı', 'Voltmetre', 'Priz 220V Jeneratör', 'Yakıt Pompası Dizel 186F', 'Enjektör 186F', 'Kafa Silindir 178F', 'Supap Takımı GM200', 'Volan GM200', 'Krank Mili GM440', 'Biyel Kolu GM170F', 'Karter GM186', 'Jikle Teli GM200', 'Yakıt Musluğu', 'Kömür Fırça Seti', 'Marş Motoru GM440E', 'Marş Dişlisi GM186', 'Gaz Teli GM200', 'Conta Takımı GM200', 'AVR Regülatör 5 kVA', 'Starter GM200', 'Yakıt Depo GM200'];
   for (const t of parts) assert.equal(S.isSparePart({ title: t }), true, t);
 });
@@ -248,6 +274,32 @@ test('saçar: gerçek anlık görüntü — ana kategorilerdeki 223 ürünün ta
   for (const c of ['ED0016401230-S', 'ED0016112120-S', 'ED0016112110-S', 'STN-10SE-002', 'SM-01121', 'KLJ6500-001', 'N7ATK010']) assert.ok(spare.has(c), c);
   for (const c of ['GM200F20', 'WP50', 'GM12DJ', 'STC12KW', 'ST3KW', 'DLE170M', 'HW-T2-V-PNP-45FULL', 'STN-63SE', 'PA080S', '13H3320114B8AV7001', '4LD640LY3']) assert.ok(!spare.has(c), c);
   assert.equal(spare.size, 77);
+  assert.ok(items.every((i) => i.cats.every((c) => S.MAIN_CATEGORIES.some((m) => m.slug === c))), 'kategoriler sayfa ekisiz (model-ucaklar_tp_2 değil)');
+});
+
+test('saçar: gerçek anlık görüntü — ana ürünlerin yeri (grup + alt kategori)', async () => {
+  const { subgroupFor } = await import('../lib/sync/subgroups.js');
+  const { items } = JSON.parse(fx('all-items.json'));
+  const place = (code) => {
+    const i = items.find((x) => x.code === code);
+    const n = S.displayName({ title: i.title, code: i.code, brand: '' });
+    const g = C.placeSacar(i.cats, n).group;
+    return `${g}/${subgroupFor(g, n)}`;
+  };
+  for (const c of ['HW-T1-PNP-P-GY', 'HW-T1-V-PNP-GY', 'HW-T2-V-PNP-45', 'HW-T2-V-PNP-45FULL', 'HW-F01-PNP', 'MU-EXTNG-91D-SW']) assert.equal(place(c), 'model-ucaklar/ucak', c);
+  for (const c of ['HW-001', 'MU-Y-PW-48AH', 'HW-003', 'HW-002']) assert.equal(place(c), 'model-ucaklar/servo-elektronik', c);
+  for (const c of ['STN-20RE', 'STN-63SE', 'STN-185GE', 'HX180', 'NGH-GTT170', 'DLE170M']) assert.equal(place(c), 'model-ucaklar/motor', c);
+  assert.equal(place('GM12DJ'), 'guc-urunleri/dizel-jenerator');
+  assert.equal(place('WP50'), 'guc-urunleri/su-motoru');
+  assert.equal(place('STC12KW'), 'guc-urunleri/alternator');
+  assert.equal(place('GM200F20'), 'guc-urunleri/benzinli-motor');
+  assert.equal(place('PA080S').split('/')[0], 'ilaclama');
+  const groups = {};
+  for (const i of items.filter((x) => !x.spare)) {
+    const g = C.placeSacar(i.cats, S.displayName({ title: i.title, code: i.code, brand: '' })).group;
+    groups[g] = (groups[g] || 0) + 1;
+  }
+  assert.deepEqual(groups, { 'guc-urunleri': 106, 'model-ucaklar': 39, ilaclama: 1 });
 });
 
 // --- Oturum, giriş ve tarama --------------------------------------------------------------------------------------------------
@@ -495,7 +547,8 @@ test('saçar: kategori yerleşimi tablosu — güç ürünleri, yeni Model Uçak
   assert.deepEqual(DEPARTMENTS.find((d) => d.key === 'model'), { key: 'model', name: 'Model Uçak ve İHA', groups: ['model-ucaklar'] });
   assert.equal(DEPARTMENTS.filter((d) => d.groups.includes('model-ucaklar')).length, 1);
   const { subgroupFor } = await import('../lib/sync/subgroups.js');
-  assert.equal(subgroupFor('model-ucaklar', 'Stinger Engines Benzinli Motor 20cc 2.8hp STN-20RE'), 'motor');
+  assert.equal(subgroupFor('model-ucaklar', 'Stinger Engines Benzinli Motor 20cc 2.8Hp STN-20RE'), 'motor');
+  for (const [t, want] of [['DLE 60 Model Uçak Motoru', 'motor'], ['Benzinli Uçak Motoru 20cc', 'motor'], ['Jet Türbin Motoru 100N', 'motor'], ['Uçak Servosu 25kg', 'servo-elektronik'], ['Kanat Servo Motoru 20kg', 'servo-elektronik'], ['FPV Kamera Uçak İçin', 'servo-elektronik'], ['Model Uçak Lipo Batarya 6S', 'servo-elektronik'], ['Model Uçak Gövde Kiti', 'ucak'], ['HEEWING KANAT SERİSİ F01 - PNP', 'ucak']]) assert.equal(subgroupFor('model-ucaklar', t), want, t);
   assert.equal(subgroupFor('model-ucaklar', 'DLE170M Havacılık Motoru'), 'motor');
   assert.equal(subgroupFor('model-ucaklar', 'Servo Motor 48kg - 93gr - Alüminyum Kollu MU-Y-PW-48AH'), 'servo-elektronik');
   assert.equal(subgroupFor('model-ucaklar', 'RadioMaster Pocket Elrs Radio controller HW-002'), 'servo-elektronik');
@@ -571,8 +624,8 @@ test('saçar: kapak fotoğrafı inmemiş Saçar ürünü feed\'e, ana sayfaya ve
   assert.match(sync, /await sacarThumbs\(\{ log: scLog \}\);/);
   // Kapı: getImage kapıyı aldıktan sonra slot() kuyruğunda beklemez; downloadImage yönlendirmenin her adımını kapıdan geçirir.
   const ic = readFileSync(new URL('../lib/image-cache.js', import.meta.url), 'utf8');
-  assert.match(ic, /enqueueGated\(row\);\n      return null;\n    \}\n    inflight\.set\(\n      id,\n      fetchOne\(row\)/);
-  assert.match(ic, /if \(hop > 0 && current\.startsWith\(GATED_PREFIX\)\) await dbGate\(new URL\(current\)\.hostname, GATE_MS\)\(\);/);
+  assert.match(ic, /enqueueGated\(row\);\n      return null;\n    \}\n    inflight\.set\(\n      id,\n      fetchOne\(row, false, \{ gateHop: 'try' \}\)/);
+  assert.match(ic, /\} else await dbGate\(new URL\(current\)\.hostname, GATE_MS\)\(\);/, 'arka plan yolu yönlendirmede kapıyı bekler');
 });
 
 test('saçar: bellek kapısı istekleri en az 30 sn aralıklar; oturum yönlendirmeyi de kapıdan geçirir, başka alan adına gitmez', async () => {
@@ -695,11 +748,14 @@ test('saçar: tarama + eşitleme (gerçek PostgreSQL)', { skip: !dbUrl && 'TEST_
     assert.deepEqual([dle.source, dle.price, dle.in_stock, dle.group_slug, dle.subgroup, dle.brand, dle.pending], ['sacar', 85400, true, 'model-ucaklar', 'motor', 'DLE', false]);
     assert.ok(dle.images.length && dle.images.every((i) => i.startsWith('/img/')));
     const stn = await row('STN-20RE');
-    assert.deepEqual([stn.name, stn.group_slug, stn.subgroup], ['Stinger Engines Benzinli Motor 20cc 2.8hp STN-20RE', 'model-ucaklar', 'motor']);
+    assert.deepEqual([stn.name, stn.group_slug, stn.subgroup], ['Stinger Engines Benzinli Motor 20cc 2.8Hp STN-20RE', 'model-ucaklar', 'motor']);
     assert.deepEqual(await row('PA080S').then((r) => [r.group_slug, r.price, r.brand]), ['ilaclama', 6100, 'Palmera']);
     assert.deepEqual(await row('WP50').then((r) => [r.group_slug, r.subgroup, r.price, r.brand, r.name]), ['guc-urunleri', 'su-motoru', 6551.94, 'GM Power', "GM Power WP50 Benzinli Su Pompası 2''"]);
     assert.deepEqual(await row('GM3DEYAP').then((r) => [r.in_stock, r.price]), [false, 48800], 'stokta olmayan ürün stok dışı eklenir');
     assert.equal(st.sacar.matchCount, 3);
+    assert.deepEqual(st.sacar.spare.map((x) => x.code).sort(), ['SM-01121', 'STN-10SE-002'], 'eklenmeyen yedek parçalar (kod + başlık) özette');
+    assert.equal(st.sacar.spare.find((x) => x.code === 'SM-01121').title, 'GoldMoto Soket - 4 Pinli - 14 x 17mm SM-01121');
+    assert.ok(l1.some((l) => /yedek parça olduğu için eklenmeyen 2 \(.*SM-01121 GoldMoto Soket/.test(l)), 'günlükte de listelenir');
     assert.deepEqual(st.sacarMatched, { GM200F20: 'GM200F20', 'WB20-ATALAR': 'WB20' });
     // Kapak fotoğrafı inene kadar Saçar ürünleri feed'e / ana sayfaya girmez (ürün sayfası açık).
     const { FEED_WHERE } = await import('../lib/merchant-feed.js');
@@ -751,6 +807,32 @@ test('saçar: tarama + eşitleme (gerçek PostgreSQL)', { skip: !dbUrl && 'TEST_
     await syncAll((m) => l4.push(m));
     assert.ok(l4.some((l) => /saçar: kapalı/.test(l)));
     assert.equal((await scan()).skipped !== undefined, true);
+    // Web isteği (getImage): kapı alınır, ilk istek 302 ile aynı siteye yönlenir; yönlendirme adımı için kapı doluysa BEKLEMEZ, hemen
+    // döner (404), fotoğraf başarısız sayılmaz ve arka plan kuyruğuna girer; kuyruk kapıyı bekleyerek indirir.
+    const IC = await import('../lib/image-cache.js');
+    const src = `${B}/idea/bu/62/myassets/products/1/yonlenen.png`;
+    await IC.registerImages([src]);
+    const id = IC.imageId(src);
+    const hits = [];
+    IC.setImageFetch(async (u) => {
+      hits.push(String(u));
+      if (String(u) === src) return new Response(null, { status: 302, headers: { location: `${B}/idea/bu/62/myassets/products/1/hedef.png` } });
+      return new Response(Buffer.from('89504e470d0a1a0a', 'hex'), { status: 200, headers: { 'content-type': 'image/png' } });
+    });
+    await query('DELETE FROM source_gates');
+    const t0 = Date.now();
+    const got = await IC.getImage(id);
+    assert.equal(got, null);
+    assert.ok(Date.now() - t0 < 3000, `beklemeden döndü (${Date.now() - t0} ms)`);
+    assert.deepEqual(hits, [src], 'yönlendirme adımı istenmedi (kapı dolu)');
+    assert.deepEqual(IC.gatedQueueIds(), [id], 'kuyruğa girdi');
+    assert.equal((await one('SELECT fail FROM image_cache WHERE id = $1', [id])).fail, 0, 'başarısız sayılmadı');
+    // Kuyruk: kapı boşalınca indirir (bu kez yönlendirmesiz yanıt; bekleyen kapıyla).
+    IC.setImageFetch(async () => new Response(Buffer.from('89504e470d0a1a0a', 'hex'), { status: 200, headers: { 'content-type': 'image/png' } }));
+    await query("UPDATE source_gates SET last_at = 'epoch'");
+    for (let i = 0; i < 50 && IC.gatedQueueIds().length + (await one('SELECT count(*)::int AS n FROM image_cache WHERE id = $1 AND fetched_at IS NULL', [id])).n > 0; i++) await new Promise((r) => setTimeout(r, 100));
+    assert.ok((await one('SELECT fetched_at FROM image_cache WHERE id = $1', [id])).fetched_at, 'kuyruk indirdi');
+    IC.setImageFetch(null);
   } finally {
     globalThis.fetch = realFetch;
     await query(`DELETE FROM products WHERE ${TEST}`).catch(() => {});

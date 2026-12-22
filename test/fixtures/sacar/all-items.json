@@ -1101,7 +1101,7 @@
    "code": "STN-125T-PRO-003",
    "title": "GİRİŞ VALFİ - KARBÜRATÖR BOĞAZI - İNSİLATÖR",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": true
   },
@@ -1109,7 +1109,7 @@
    "code": "STN-125T-PRO-001",
    "title": "SUSTURUCU EGZOZ",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": true
   },
@@ -1117,7 +1117,7 @@
    "code": "STN-125T-002",
    "title": "TAKIM CONTA",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": true
   },
@@ -1125,7 +1125,7 @@
    "code": "STN-10RE-003",
    "title": "GİRİŞ VALFİ - KARBÜRATÖR BOĞAZI - İNSİLATÖR",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": true
   },
@@ -1133,7 +1133,7 @@
    "code": "HW-T2-V-PNP-45FULL",
    "title": "HEEWING FPV SERİSİ T2 CRUZA VTOL PNP 45 FULL SET",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": false
   },
@@ -1141,7 +1141,7 @@
    "code": "STN-20SE",
    "title": "BENZİNLİ MOTOR 20cc 2.8hp",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": false
   },
@@ -1149,7 +1149,7 @@
    "code": "STN-63SE",
    "title": "BENZİNLİ MOTOR 63cc 6.5gp",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": false
   },
@@ -1157,7 +1157,7 @@
    "code": "STN-40TWN",
    "title": "BENZİNLİ MOTOR 40cc 4.6hp ÇİFT SİLİNDİRLİ",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": false
   },
@@ -1165,7 +1165,7 @@
    "code": "STN-40TWN-E",
    "title": "BENZİNLİ MOTOR 40cc 4.6hp ÇİFT SİL. - MARŞLI",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": false
   },
@@ -1173,7 +1173,7 @@
    "code": "STN-35SE",
    "title": "BENZİNLİ MOTOR 35cc 4.1hp",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": false
   },
@@ -1181,7 +1181,7 @@
    "code": "STN-35RE",
    "title": "BENZİNLİ MOTOR 35cc 4.1hp",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": false
   },
@@ -1189,7 +1189,7 @@
    "code": "STN-30TWN",
    "title": "BENZİNLİ MOTOR 30cc 3.7hp ÇİFT SİLİNDİRLİ",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": false
   },
@@ -1197,7 +1197,7 @@
    "code": "STN-26SE",
    "title": "BENZİNLİ MOTOR 26cc 3.1hp",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": false
   },
@@ -1205,7 +1205,7 @@
    "code": "STN-26RE",
    "title": "BENZİNLİ MOTOR 26cc 3.1hp",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": false
   },
@@ -1213,7 +1213,7 @@
    "code": "STN-20TWN",
    "title": "BENZİNLİ MOTOR 20cc 2.8hp ÇİFT SİLİNDİRLİ",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": false
   },
@@ -1221,7 +1221,7 @@
    "code": "STN-185GE",
    "title": "BENZİNLİ MOTOR 185cc 18.5hp MARŞLI VE ALTERNATÖRLÜ",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": false
   },
@@ -1229,7 +1229,7 @@
    "code": "STN-185E",
    "title": "BENZİNLİ MOTOR 185cc 18.5hp MARŞLI",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": false
   },
@@ -1237,7 +1237,7 @@
    "code": "STN-185",
    "title": "BENZİNLİ MOTOR 185cc 18.5hp",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": false
   },
@@ -1245,7 +1245,7 @@
    "code": "STN-15SE",
    "title": "BENZİNLİ MOTOR 20cc 2.8hp",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": false
   },
@@ -1253,7 +1253,7 @@
    "code": "STN-15RE",
    "title": "BENZİNLİ MOTOR 20cc 2.8hp",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": false
   },
@@ -1261,7 +1261,7 @@
    "code": "STN-125E",
    "title": "BENZİNLİ MOTOR 125cc 13hp MARŞLI",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": false
   },
@@ -1269,7 +1269,7 @@
    "code": "STN-125",
    "title": "BENZİNLİ MOTOR 125cc 13hp",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": false
   },
@@ -1277,7 +1277,7 @@
    "code": "STN-10SE",
    "title": "BENZİNLİ MOTOR 10cc - 1,9hp",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": false
   },
@@ -1285,7 +1285,7 @@
    "code": "STN-10RE",
    "title": "BENZİNLİ MOTOR 10cc 1.9hp",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": false
   },
@@ -1293,7 +1293,7 @@
    "code": "HW-001",
    "title": "LİPO PİL - BATARYA - 7800mah 23.1V 25C Li Hv 6S1P",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": false
   },
@@ -1301,7 +1301,7 @@
    "code": "HW-T2-V-PNP-45",
    "title": "HEEWING FPV SERİSİ T2 CRUZA VTOL PNP 45 - DENGELEYİCİ DAHİL",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": false
   },
@@ -1309,7 +1309,7 @@
    "code": "HW-T1-V-PNP-GY",
    "title": "HEEWING FPV SERİSİ T1 RANGER VTOL PNP",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": false
   },
@@ -1317,7 +1317,7 @@
    "code": "HW-T1-PNP-P-GY",
    "title": "HEEWING FPV SERİSİ T1 RANGER PNP",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": false
   },
@@ -1325,7 +1325,7 @@
    "code": "HW-F01-PNP",
    "title": "HEEWING KANAT SERİSİ F01 - PNP",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": false
   },
@@ -1333,7 +1333,7 @@
    "code": "HX75",
    "title": "BENZİNLİ MOTOR 74cc - 7hp HX75",
    "cats": [
-    "model-ucaklar_tp_2"
+    "model-ucaklar"
    ],
    "spare": false
   },
