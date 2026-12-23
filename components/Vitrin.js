@@ -8,7 +8,7 @@ import { unpackRows, BANDS, pageHref, DEFAULT_FILTERS } from '@/lib/rows.js';
 import { CompareToggle } from './Compare.js';
 import { FavToggle } from './Favorites.js';
 import { ratingText, ratingLabel } from '@/lib/review-rules.js';
-import { QUOTE_LABEL, QUOTE_BADGE } from '@/lib/quote-only.js';
+import { QUOTE_LABEL, QUOTE_BADGE, shownCode } from '@/lib/quote-only.js';
 
 // Kart fotoğrafı: ızgarada mobilde 2 sütun, masaüstünde ~230-330 px; varyantlar 240/400/800 (yüksek yoğunluklu ekranlar).
 export const CARD_SIZES = '(max-width: 600px) calc(50vw - 21px), 320px';
@@ -32,7 +32,7 @@ export function Card({ p, label, priority, children = null }) {
       <div className="pk-body">
         {/* Karşılaştırma fiyat ister: teklif ürününde düğme yok. */}
         {!p.quote && <CompareToggle slug={p.slug} name={p.name} />}
-        <div className="pk-sku">{label} · Kod: {p.sku}</div>
+        <div className="pk-sku">{label} · Kod: {shownCode(p.sku)}</div>
         <h3 className="pk-title"><a href={url}>{p.name}</a></h3>
         {p.rc > 0 && ratingText(p.ra) && (
           <p className="pk-card-rating"><span aria-hidden="true"><span className="pk-card-star">★</span> {ratingText(p.ra)} <span className="pk-card-rc">({p.rc})</span></span><span className="pk-sr">{`${ratingLabel(p.ra)} puan, ${p.rc} değerlendirme`}</span></p>
@@ -51,7 +51,7 @@ export function Card({ p, label, priority, children = null }) {
 
 /** Ürün ızgarası: kategori ve fiyat filtresi, arama, sıralama; kaydırdıkça devamı yüklenir. Gelen sıra "karışık" sıradır. */
 // eager: ilk kaç kart hemen yüklenir (sayfanın ilk ekranı; React bunlar için önyükleme bağlantısı da üretir), ilki öncelikli. Ana sayfada vitrin rayların altındadır: 0.
-export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, groupCounts = null, labels, step = 60, mixedLabel = 'Karışık', showGroups = true, stockCount = null, server = null, eager = 4 }) {
+export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, groupCounts = null, labels, step = 60, mixedLabel = 'Karışık', showGroups = true, stockCount = null, server = null, eager = 4, stockWord = 'stokta' }) {
   // server: { base, filters } verilirse (sayfalı kategoriler) fiyat aralığı, arama ve sıralama sunucuda tüm kategoriye
   // uygulanır: araçlar adres parametreleriyle (?fiyat=&sirala=&q=) çalışır, liste istemcide yeniden süzülmez.
   const sf = server ? { ...DEFAULT_FILTERS, ...(server.filters || {}) } : null;
@@ -196,7 +196,7 @@ export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, 
               // "Yalnız stokta olanlar": varsayılan kapalı (kategori tüm ürünlerini gösterir); seçilince adrese stok=1 yazılır.
               <label className="pk-stocktoggle">
                 <input type="checkbox" name="stok" value="1" defaultChecked={Boolean(sf.stok)} onChange={(e) => e.currentTarget.form?.requestSubmit()} />
-                <span>Yalnız stokta olanlar</span>
+                <span>Yalnız {stockWord} olanlar</span>
               </label>
             )}
             {server.brands?.length > 0 && (
@@ -254,8 +254,8 @@ export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, 
         // Kategori sayfaları stokta olmayan ürünleri de listeler: stoktaki ve toplam ürün sayısı ayrı yazılır (alt kategori düğmeleri
         // stoktaki sayıyı gösterir). Sunucu süzgecinde sayılar süzülmüş sonucun tamamına aittir.
         <p className="pk-meta">{server || unfiltered
-          ? <><strong>{stockCount}</strong> stokta · {total ?? allCount} ürün</>
-          : <><strong>{list.filter((r) => r.inStock).length}</strong> stokta · {list.length} ürün</>}</p>
+          ? <><strong>{stockCount}</strong> {stockWord} · {total ?? allCount} ürün</>
+          : <><strong>{list.filter((r) => r.inStock).length}</strong> {stockWord} · {list.length} ürün</>}</p>
       ) : (
         <p className="pk-meta"><strong>{!full && unfiltered ? (cat === 'all' ? allCount : counts[cat] ?? list.length) : list.length}</strong> ürün</p>
       )}

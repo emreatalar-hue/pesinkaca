@@ -51,7 +51,7 @@ function Row({ r, open }) {
             {d.note && <tr><th scope="row">Mesaj</th><td className="pk-qa-q">{d.note}</td></tr>}
           </tbody>
         </table>
-        <p className="pk-meta">E-posta bildirimi: {r.notifiedAt ? 'gönderildi' : 'gönderilmedi'}{r.statusAt ? ` · Son durum değişikliği: ${when(r.statusAt)}` : ''}</p>
+        <p className="pk-meta">E-posta bildirimi: {r.notifiedAt ? 'gönderildi' : 'gönderilmedi'}{r.consentAt ? ` · KVKK onayı: ${when(r.consentAt)}` : ''}{r.statusAt ? ` · Son durum değişikliği: ${when(r.statusAt)}` : ''}</p>
         <div className="pk-radios pk-quote-status" role="radiogroup" aria-label={`Talep #${r.id} durumu`}>
           {STATUSES.map(([k, t]) => (
             <label key={k} className="pk-check">

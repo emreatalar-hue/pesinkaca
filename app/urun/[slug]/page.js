@@ -13,7 +13,7 @@ import { gaItem } from '@/lib/analytics.js';
 import Gallery from '@/components/Gallery.js';
 import groups from '@/lib/sync/groups.js';
 import { AlertForm, QuestionForm, QuoteActions } from '@/components/ProductForms.js';
-import { isQuoteOnly, quoteWhatsapp, quoteWhatsappText, QUOTE_LABEL, QUOTE_BADGE } from '@/lib/quote-only.js';
+import { isQuoteOnly, quoteWhatsapp, quoteWhatsappText, shownCode, QUOTE_LABEL, QUOTE_BADGE } from '@/lib/quote-only.js';
 import { CompareToggle } from '@/components/Compare.js';
 import { FavToggle } from '@/components/Favorites.js';
 import { publicQuestions } from '@/lib/engage.js';
@@ -45,7 +45,8 @@ export async function generateMetadata({ params }) {
   const image = p.images?.[0] || { url: '/opengraph-image.png', width: 1200, height: 630, alt: 'peşin kaça? — KDV dahil peşin fiyatlar' };
   const description = productMetaDescription(p);
   return {
-    title: productTitle(p.name, p.price), // uzunsa " | pesinkaca.com" eki atılır (lib/seo.js)
+    // Teklif kataloğunda SEO başlığı verilmişse o kullanılır (products.meta.seoTitle).
+    title: productTitle(typeof p.meta?.seoTitle === 'string' && p.meta.seoTitle ? p.meta.seoTitle : p.name, p.price), // uzunsa " | pesinkaca.com" eki atılır (lib/seo.js)
     description,
     alternates: { canonical: `/urun/${p.slug}` },
     openGraph: { type: 'website', siteName: 'peşin kaça?', locale: 'tr_TR', url: `/urun/${p.slug}`, title: p.name, description, images: [image] },
@@ -136,9 +137,17 @@ export default async function ProductPage({ params }) {
         <a href="/">Ana sayfa</a> / <a href={`/kategori/${p.group_slug}`}>{labels[p.group_slug]}</a>{subName && <> / <a href={`/kategori/${p.group_slug}/${p.subgroup}`}>{subName}</a></>} / <span className="pk-crumb-current" aria-current="page">{p.name}</span>
       </nav>
       <div className="pk-product-top">
-        <Gallery images={(p.images?.length ? p.images : [p.thumb]).filter(Boolean)} name={p.name} />
+        {p.meta?.representativeImage ? (
+          // Katalogda fotoğrafın başka modelden / temsili olduğu belirtilmiş (teklif kataloğu).
+          <div className="pk-gallery-wrap">
+            <Gallery images={(p.images?.length ? p.images : [p.thumb]).filter(Boolean)} name={p.name} />
+            <p className="pk-meta pk-photo-note">Görsel temsilidir.</p>
+          </div>
+        ) : (
+          <Gallery images={(p.images?.length ? p.images : [p.thumb]).filter(Boolean)} name={p.name} />
+        )}
         <div className="pk-summary">
-          <div className="pk-sku">{labels[p.group_slug]} · Kod: {p.sku}</div>
+          <div className="pk-sku">{labels[p.group_slug]} · Kod: {shownCode(p)}</div>
           <h1>{p.name}</h1>
           {reviewStats.count > 0 && (
             <p className="pk-rv-sum">
@@ -155,7 +164,7 @@ export default async function ProductPage({ params }) {
             <p className="pk-pb-sub">Bu ürünün güncel fiyatını ve teslim süresini size özel olarak bildiriyoruz. Formu doldurun ya da WhatsApp'tan, telefonla bize ulaşın; en kısa sürede dönüş yapalım.</p>
             <QuoteActions slug={p.slug} wa={quoteWa} tel={seller.phone ? telHref(seller.phone) : ''} phone={seller.phone || ''} />
             <ul className="pk-pb-trust">
-              <li><Icon d={ICONS.shield} /><span><strong>{warranty.strong}</strong> {warranty.rest}</span></li>
+              {warranty && <li><Icon d={ICONS.shield} /><span><strong>{warranty.strong}</strong> {warranty.rest}</span></li>}
               <li><Icon d={ICONS.chat} /><span><strong>Fiyat teklifi ücretsizdir,</strong> sizi hiçbir yükümlülük altına sokmaz</span></li>
             </ul>
           </div>
@@ -187,7 +196,7 @@ export default async function ProductPage({ params }) {
                 <li><Icon d={ICONS.truck} /><span><strong>Ücretsiz kargo,</strong> KDV ve kargo ücreti dahil</span></li>
               ))}
               <li><Icon d={ICONS.bank} /><span><strong>Sadece EFT / havale ile,</strong> tek çekim / taksit yok!</span></li>
-              <li><Icon d={ICONS.shield} /><span><strong>{warranty.strong}</strong> {warranty.rest}</span></li>
+              {warranty && <li><Icon d={ICONS.shield} /><span><strong>{warranty.strong}</strong> {warranty.rest}</span></li>}
             </ul>
             <Carriers logos={carrierLogos()} className="pk-carriers-pb" />
             {priced && <p className="pk-meta">{handlingText()} içinde kargoya verilir.</p>}
@@ -197,7 +206,7 @@ export default async function ProductPage({ params }) {
                 <span>Sorunuz mu var? Hemen yanıtlayalım.</span>
                 <div className="pk-pb-help-btns">
                   {seller.mobile && (
-                    <a className="pk-pb-wa" href={waHref(seller.mobile, `Merhaba, ${p.name} (Kod: ${p.sku}) hakkında bilgi almak istiyorum.`)} target="_blank" rel="noopener noreferrer">
+                    <a className="pk-pb-wa" href={waHref(seller.mobile, `Merhaba, ${p.name} (Kod: ${shownCode(p)}) hakkında bilgi almak istiyorum.`)} target="_blank" rel="noopener noreferrer">
                       <Icon d={ICONS.chat} />WhatsApp'tan sorun
                     </a>
                   )}

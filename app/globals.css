@@ -901,3 +901,16 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
 .pk-quote-form>strong{font-size:17px}
 .pk-quote-form .pk-meta{margin:0}
 @media (max-width:600px){.pk-price-quote span{font-size:14px}.pk-quote-btns .pk-btn{flex:1 1 100%}.pk-quote-form{padding:12px}.pk-quote-form input,.pk-quote-form textarea{font-size:16px}}
+.pk-form .pk-quote-kvkk{align-items:flex-start;line-height:1.45;font-size:14px}
+.pk-form .pk-quote-kvkk input{flex:0 0 auto;margin-top:1px}
+.pk-quote-status .pk-check{min-height:44px;padding:0 6px;cursor:pointer}
+.pk-quote-status .pk-check input{width:22px;height:22px}
+.pk-form .pk-quote-kvkk{align-items:flex-start;line-height:1.45;font-size:14px}
+.pk-form .pk-quote-kvkk input{flex:0 0 auto;margin-top:1px}
+.pk-quote-status .pk-check{min-height:44px;padding:0 6px;cursor:pointer}
+.pk-quote-status .pk-check input{width:22px;height:22px}
+/* "Görsel temsilidir" notu: galeri ve not birlikte galerinin yerini tutar. */
+.pk-gallery-wrap{flex:1 1 480px;min-width:0;align-self:flex-start;display:flex;flex-direction:column;gap:6px}
+.pk-gallery-wrap>.pk-gallery{flex:none;align-self:stretch}
+.pk-photo-note{margin:0;padding:0 4px;font-size:13px}
+.pk-pricebox-quote .pk-pb-trust{grid-template-columns:1fr}.pk-pricebox-quote .pk-pb-trust li{flex-direction:row;align-items:center}

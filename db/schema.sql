@@ -252,6 +252,8 @@ CREATE INDEX IF NOT EXISTS quote_requests_created ON quote_requests (created_at 
 ALTER TABLE quote_requests ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'kurumsal';
 ALTER TABLE quote_requests ADD COLUMN IF NOT EXISTS product_sku text;
 ALTER TABLE quote_requests ADD COLUMN IF NOT EXISTS status_at timestamptz;
+-- Ürün fiyat teklifi formunda KVKK aydınlatma metni onay kutusu (Emre'nin kararı, 2026-12-23; yalnız bu form): onay zamanı.
+ALTER TABLE quote_requests ADD COLUMN IF NOT EXISTS consent_at timestamptz;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'quote_requests_status_check2') THEN
@@ -408,6 +410,8 @@ ALTER TABLE products ADD COLUMN IF NOT EXISTS hold_pending boolean;
 -- Teklif ürünü (2026-12-23, lib/quote-only.js; lib/sync/teklif.js): fiyatı gösterilmez (price = 0), "fiyat teklifi al" ile satılır; satışta
 -- sayılır (in_stock), sepete eklenemez, feed / ana sayfa / vitrin dışıdır. Elle fiyat (admin_price) girilemez. Fiyat listesi gelince false olur.
 ALTER TABLE products ADD COLUMN IF NOT EXISTS quote_only boolean NOT NULL DEFAULT false;
+-- Kaynağa özel ek bilgi (teklif kataloğu: representativeImage, seoTitle, images = tüm fotoğraf listesi; lib/sync/run.js releaseTeklifPhotos).
+ALTER TABLE products ADD COLUMN IF NOT EXISTS meta jsonb NOT NULL DEFAULT '{}';
 -- İlk kurulumda bir kez doldurulur (boşken); tetikleyici sütunlarına dokunmadığı için tetikleyici çalışmaz.
 UPDATE products SET source_price = price WHERE source_price IS NULL;
 UPDATE products SET source_in_stock = in_stock WHERE source_in_stock IS NULL;

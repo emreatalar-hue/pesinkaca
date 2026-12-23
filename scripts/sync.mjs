@@ -4,7 +4,7 @@
 // güncellenir. marintek.store tam taraması Pzt/Çar/Cum 15:00'te (MARINTEK_SCHEDULE; kaçırılan dilim açılışta bir kez) ayrı çalışır,
 // bitince eşitleme sonucu ürünlere uygular (lib/sync/marintek-store.js, lib/sync/marintek-schedule.js).
 import { pool, query } from '../lib/db.js';
-import { syncAll } from '../lib/sync/run.js';
+import { syncAll, releaseTeklifPhotos } from '../lib/sync/run.js';
 import { applyManualDescriptions, applyManualImages, rewriteBatch } from '../lib/rewrite.js';
 import { warmImages } from '../lib/image-cache.js';
 import { applyRemovedProducts } from '../lib/removed.js';
@@ -50,6 +50,13 @@ async function run() {
     await warmImages({ limit: Number(process.env.IMAGE_WARM_LIMIT) || 600, log: (m) => console.log(`[sync ${stamp()}] ${m}`) });
   } catch (err) {
     console.error(`[sync ${stamp()}] ${err.message}`);
+  }
+  // Teklif ürünleri (dıştan takma motorlar): fotoğrafı yeni inen ürün hemen açılır (bir sonraki eşitlemeyi beklemez).
+  try {
+    const g = await releaseTeklifPhotos();
+    if (g.shown || g.hidden) console.log(`[sync ${stamp()}] teklif: fotoğrafı inen ${g.shown} ürün açıldı; fotoğraf bekleyen ${g.waiting} ürün.`);
+  } catch (err) {
+    console.error(`[sync ${stamp()}] teklif fotoğraf kapısı: ${err.message}`);
   }
 }
 

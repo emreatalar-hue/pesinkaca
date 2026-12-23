@@ -151,7 +151,7 @@ test('site haritası, canonical ve 404 kaynakta doğru', () => {
   assert.match(schema, /ADD COLUMN IF NOT EXISTS updated_at timestamptz;\nUPDATE products SET updated_at = synced_at WHERE updated_at IS NULL;/);
   const run = read('lib/sync/run.js');
   assert.match(run, /content_hash=\$13, source_url=\$14, synced_at=now\(\), updated_at=now\(\)/, 'içerik değişince');
-  assert.match(run, /in_stock=\$4, (?:quote_only=\$5, )?synced_at=now\(\), updated_at=now\(\)/, 'fiyat/stok değişince');
+  assert.match(run, /in_stock=\$4, quote_only=\$5, synced_at=now\(\), updated_at=now\(\)/, 'fiyat/stok değişince');
   assert.match(run, /photo_source='at', updated_at=now\(\)/, 'fotoğraf değişince');
   assert.match(read('app/page.js'), /alternates: \{ canonical: '\/' \}/);
   for (const [f, u] of [['app/kvkk/page.js', '/kvkk'], ['app/mesafeli-satis-sozlesmesi/page.js', '/mesafeli-satis-sozlesmesi'], ['app/on-bilgilendirme/page.js', '/on-bilgilendirme']]) {

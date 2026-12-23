@@ -8,6 +8,7 @@ import { COMPARE_MAX, attrRows, cleanSlugs, differs, toggleSlug } from '@/lib/co
 import { renameList } from '@/lib/rename-rules.js';
 import { AddToCart } from './Cart.js';
 import SafeImg from './SafeImg.js';
+import { shownCode } from '@/lib/quote-only.js';
 
 // Karşılaştırma listesi tarayıcıda (localStorage) yalnızca ürün adresleri (slug) olarak tutulur; ürün bilgisi sunucudan alınır.
 // Sayfadaki tüm "Karşılaştır" düğmeleri tek bir ortak kaydı dinler (yüzlerce kartta yüzlerce ayrı dinleyici açılmaz).
@@ -201,7 +202,7 @@ export function CompareView() {
                   <button type="button" className="pk-cmp-x" aria-label={`${p.name}: karşılaştırmadan çıkar`} onClick={() => remove(p.slug)}>×</button>
                   <a className="pk-cmp-img" href={`/urun/${p.slug}`} tabIndex={-1} aria-hidden="true"><SafeImg src={p.thumb} alt="" width="200" height="150" widths={[240, 400]} sizes="200px" loading="lazy" decoding="async" /></a>
                   <a className="pk-cmp-name" href={`/urun/${p.slug}`}>{p.name}</a>
-                  <small>Kod: {p.sku}</small>
+                  <small>Kod: {shownCode(p.sku)}</small>
                 </th>
               ))}
             </tr>

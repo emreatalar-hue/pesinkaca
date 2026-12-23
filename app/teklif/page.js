@@ -1,4 +1,5 @@
 import { productBySlug } from '@/lib/catalog.js';
+import { shownCode } from '@/lib/quote-only.js';
 import { validSlug } from '@/lib/engage-rules.js';
 import { QuoteRequestForm } from '@/components/ProductForms.js';
 
@@ -13,7 +14,7 @@ export default async function QuoteRequestPage({ searchParams }) {
     <div className="pk-wrap pk-mid">
       <h1>Kurumsal / toplu alım için teklif isteyin</h1>
       {p ? (
-        <p className="pk-note">Ürün: <a href={`/urun/${p.slug}`}><strong>{p.name}</strong></a> (Kod: {p.sku})</p>
+        <p className="pk-note">Ürün: <a href={`/urun/${p.slug}`}><strong>{p.name}</strong></a> (Kod: {shownCode(p)})</p>
       ) : (
         <p className="pk-meta">Teklif istediğiniz ürünleri ve adetlerini not alanına yazabilirsiniz.</p>
       )}

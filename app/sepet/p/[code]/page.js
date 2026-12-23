@@ -1,4 +1,5 @@
 import { loadShare, pricedShare } from '@/lib/cart-share.js';
+import { shownCode } from '@/lib/quote-only.js';
 import { priceText } from '@/lib/ui-money.js';
 import { validShareCode } from '@/lib/cart-share-rules.js';
 import SafeImg from '@/components/SafeImg.js';
@@ -27,8 +28,8 @@ export default async function SharedCartPage({ params }) {
               <SafeImg src={l.thumb} alt="" width="72" height="54" widths={[240]} sizes="72px" decoding="async" />
               <div className="pk-line-main">
                 <a href={`/urun/${l.slug}`}>{l.name}</a>
-                <small>Kod: {l.sku} · {l.unpriced ? 'Fiyat bilgisi için bize ulaşın' : `${priceText(l.price)} · KDV dahil`}</small>
-                {!l.inStock && <strong className="pk-warn">Bu ürün şu an stokta yok; sepete eklenmez.</strong>}
+                <small>Kod: {shownCode(l.sku)} · {l.quote ? <>Fiyatı teklifle verilir; <a href={`/urun/${l.slug}#teklif`}>fiyat teklifi alın</a></> : l.unpriced ? 'Fiyat bilgisi için bize ulaşın' : `${priceText(l.price)} · KDV dahil`}</small>
+                {!l.inStock && !l.quote && <strong className="pk-warn">Bu ürün şu an stokta yok; sepete eklenmez.</strong>}
               </div>
               <span className="pk-line-qty">{l.qty} adet</span>
               {l.unpriced ? <span className="pk-line-sum">—</span> : <strong className="pk-line-sum">{priceText(l.price * l.qty)}</strong>}

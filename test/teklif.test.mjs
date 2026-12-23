@@ -5,7 +5,7 @@
 // Sonda TEST_DATABASE_URL tanımlıysa gerçek PostgreSQL'de eşitleme (syncAll) + form denemesi yapılır; yoksa atlanır.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { readFileSync, existsSync, writeFileSync, mkdtempSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -24,13 +24,13 @@ const NO_PRICES = path.join(tmp, 'yok.json');
 
 test('teklif: katalog satırı → ürün (SKU, mpn, marka, kategori, açıklama, özellikler, fotoğraf)', async () => {
   const r = await T.fetchTeklif({ file: FIXTURE, pricesFile: NO_PRICES, local: (u) => `/img/${u.length}` });
-  assert.equal(r.report.catalog, 7);
-  assert.equal(r.items.length, 7);
+  assert.equal(r.report.catalog, 8);
+  assert.equal(r.items.length, 8);
   const y = r.items.find((x) => x.sku === 'YAMAHA-F20GMHS');
   assert.deepEqual([y.source, y.mpn, y.brand, y.group, y.subgroup, y.quote, y.price, y.inStock], ['teklif', 'F20GMHS', 'Yamaha', 'deniz-motoru', 'benzinli', true, 0, true]);
   assert.match(y.desc, /^<p>Yamaha F20G[^<]*<\/p><p>İpli marşı/);
   assert.deepEqual(y.attrs['Model kodu'], ['F20GMHS, F20GML']);
-  assert.deepEqual(y.attrs['Güç'], ['20 hp (14,7 kW)']);
+  assert.deepEqual(y.attrs['Güç'], ['20 Hp (14,7 kW)']);
   assert.deepEqual(y.attrs['Motor tipi'], ['4 zamanlı']);
   assert.deepEqual(y.attrs['Silindir hacmi'], ['432 cm³']);
   assert.equal(y.imageSources.length, 2, 'izinli olmayan alan adındaki fotoğraf atılır (hotlink / SSRF yok)');
@@ -40,8 +40,19 @@ test('teklif: katalog satırı → ürün (SKU, mpn, marka, kategori, açıklama
   const h = r.items.find((x) => x.sku === 'HONDA-BF2.3');
   assert.equal(h.brand, 'Honda');
   assert.match(h.name, /^Honda BF2\.3/);
-  assert.deepEqual(h.attrs['Güç'], ['2,3 hp (1,7 kW)']);
-  assert.deepEqual(r.items.map((x) => x.brand).sort(), ['Honda', 'Parsun', 'Suzuki', 'Suzuki', 'Tohatsu', 'Yamaha', 'Yamaha']);
+  assert.deepEqual(h.attrs['Güç'], ['2,3 Hp (1,7 kW)']);
+  assert.deepEqual(r.items.map((x) => x.brand).sort(), ['Honda', 'Parsun', 'Suzuki', 'Suzuki', 'Tohatsu', 'Yamaha', 'Yamaha', 'Yamaha']);
+  // Katalogda "Maksimum güç" (kW) varsa Güç satırı yalnız beygir gücü; küçük harfli alanlar cümle düzeninde; seçenekler; temsili görsel ve SEO başlığı.
+  const f = r.items.find((x) => x.sku === 'YAMAHA-F2.5BMHS');
+  assert.deepEqual([f.attrs['Güç'], f.attrs['Maksimum güç'], f.attrs['Şaft boyu'], f.attrs['Marş'], f.attrs['Kumanda'], f.attrs['Şaft seçenekleri']], [['2,5 Hp'], ['1,8 kW'], ['Kısa'], ['İpli'], ['Yekeli'], ['Kısa, Uzun']]);
+  assert.deepEqual(f.meta, { representativeImage: true, seoTitle: 'Yamaha F2.5BMHS Fiyatı ve Özellikleri' });
+  assert.equal(f.slugName, true, 'ad kodu içeriyor: adres yalnız addan');
+  assert.deepEqual(f.attrs['Model kodu'], ['F2.5BMHS'], 'eşleme anahtarı (matchKey) Model kodu satırında tekrar etmez');
+  assert.equal(y.meta.representativeImage, undefined);
+  assert.equal(y.holdPhoto, true, 'sahibin fotoğrafı yoksa fotoğraf inene kadar gizli');
+  // Yeni isteğe bağlı alanlar: LPG yakıt, ultra uzun şaft, notlar.
+  const lpg = T.toTeklifItem({ brand: 'Tohatsu', code: 'MFS5DS-LPG', name: 'Tohatsu MFS5D LPG 5 Hp Motor', fuel: 'lpg', shaft: 'ultra uzun', hp: 5, description: 'x', notes: 'Not', images: [] }).item;
+  assert.deepEqual([lpg.attrs['Yakıt'], lpg.attrs['Şaft boyu'], lpg.subgroup, lpg.meta], [['LPG'], ['Ultra uzun'], 'benzinli', {}]);
   // Açıklama HTML kaçışlı.
   assert.equal(T.descHtml('a <b>\n\nc & d'), '<p>a &lt;b&gt;</p><p>c &amp; d</p>');
   // Geçersiz satırlar ve tekrarlar raporlanır.
@@ -66,9 +77,11 @@ test('teklif: kod ve fiyat ayrıştırma, fiyat listesi', () => {
   assert.equal(T.parsePrice(45000), 45000);
   assert.equal(T.parsePrice('45000.40'), 45000.4);
   for (const v of [0, -5, 'abc', '', null, 1e9]) assert.equal(T.parsePrice(v), null, String(v));
-  const { prices, invalid } = T.parsePriceList({ _not: 'açıklama', 'F20GMHS': '123.456,78', 'XX9': 0, 'MFS5DS': 60000 });
+  assert.equal(T.parsePrice('999,99', T.PRICE_MIN), null, 'fiyat listesinde 1.000 TL altı geçersiz');
+  assert.equal(T.parsePrice('1.000', T.PRICE_MIN), 1000);
+  const { prices, invalid } = T.parsePriceList({ _not: 'açıklama', 'F20GMHS': '123.456,78', 'XX9': 0, 'MFS5DS': 60000, 'UCUZ1': 850 });
   assert.equal(prices.get('F20GMHS').price, 123456.78);
-  assert.deepEqual(invalid, ['XX9']);
+  assert.deepEqual(invalid, ['XX9', 'UCUZ1']);
   assert.equal(T.parsePriceList([{ code: 'BF2.3', price: 1000 }]).prices.get('BF23').price, 1000);
 });
 
@@ -80,7 +93,7 @@ test('teklif: fiyat listesindeki model fiyatlı ürüne döner, katalogda olmaya
   assert.deepEqual([r.items.find((x) => x.sku === 'TOHATSU-MFS5DS').price, r.items.find((x) => x.sku === 'HONDA-BF2.3').quote], [60000, true]);
   assert.deepEqual(r.report.unknownPrices, ['YENI99']);
   assert.deepEqual(r.report.invalidPrices, ['BOZUK']);
-  assert.deepEqual([r.report.priced, r.report.quote], [2, 5]);
+  assert.deepEqual([r.report.priced, r.report.quote], [2, 6]);
 });
 
 test('teklif: başka kaynakta aynı model varsa eklenmez (çakışma listesi)', async () => {
@@ -90,6 +103,9 @@ test('teklif: başka kaynakta aynı model varsa eklenmez (çakışma listesi)', 
     { sku: 'B-1', name: 'Yamaha F40 FETL Dıştan Takma Motor 40 Hp', brand: 'Yamaha', source: 'bati', group_slug: 'deniz-motoru' }, // adında kod
     { sku: 'B-2', name: 'Honda BF2.3 uyumlu pervane', brand: 'Honda', source: 'bati', group_slug: 'aksesuar' }, // motor değil: engellemez
     { sku: 'B-3', name: 'Parsun T2.6CBMS Dıştan Takma Motor', brand: 'Hidea', source: 'bati', group_slug: 'deniz-motoru' }, // başka marka
+    { sku: 'B-4', name: 'Yamaha F2.5BMHS motor yakıt filtresi', brand: 'Yamaha', source: 'bati', group_slug: 'deniz-motoru' }, // aksesuar adı
+    { sku: 'B-5', name: 'Yamaha F2.5BMHS motor yakıt filtresi', brand: 'Yamaha', source: 'bati', group_slug: 'yedek-parca' }, // yedek parça
+    { sku: 'B-6', name: 'Yamaha F20GMHS Dıştan Takma Motor Pervanesi', brand: 'Yamaha', source: 'marintek', group_slug: 'aksesuar' }, // aksesuar grubu
   ];
   const r = await T.fetchTeklif({ file: FIXTURE, pricesFile: NO_PRICES, others });
   const c = Object.fromEntries(r.report.conflicts.map((x) => [x.teklif, `${x.source} ${x.sku} ${x.reason}`]));
@@ -98,14 +114,18 @@ test('teklif: başka kaynakta aynı model varsa eklenmez (çakışma listesi)', 
   assert.match(c['TOHATSU-MFS5DS'], /üretici parça no/);
   assert.match(c['YAMAHA-F40FETL'], /motor adında model kodu/);
   assert.ok(!r.items.some((x) => Object.hasOwn(c, x.sku)));
+  assert.ok(r.items.some((x) => x.sku === 'YAMAHA-F2.5BMHS') && r.items.some((x) => x.sku === 'YAMAHA-F20GMHS'), 'filtre / pervane motoru engellemez');
+  assert.equal(T.isEngineRow({ group_slug: 'deniz-motoru', name: 'Yamaha F2.5BMHS motor yakıt filtresi' }), false);
+  assert.equal(T.isEngineRow({ group_slug: 'deniz-motoru', name: 'Yamaha F40 FETL Dıştan Takma Motor' }), true);
   // Sitede zaten bulunan teklif ürünü çakışma yüzünden kapanmaz (yalnız yeni ürün engellenir); kaldırılanlar eklenmez.
   const k = await T.fetchTeklif({ file: FIXTURE, pricesFile: NO_PRICES, others, known: new Set(['SUZUKI-DF2.5S']), removed: new Set(['PARSUN-T2.6CBMS']) });
   assert.ok(k.items.some((x) => x.sku === 'SUZUKI-DF2.5S'));
   assert.ok(!k.items.some((x) => x.sku === 'PARSUN-T2.6CBMS'));
   assert.deepEqual(k.report.removed, ['PARSUN-T2.6CBMS']);
+  assert.deepEqual(k.report.alsoElsewhere.map((x) => x.teklif), ['SUZUKI-DF2.5S'], 'sonradan başka kaynakta listelenen motor raporlanır');
 });
 
-test('teklif: distribütör fotoğrafları izin listesinde, gösterildikçe iner; gerçek katalogdaki her fotoğraf izinli', async () => {
+test('teklif: distribütör fotoğrafları izin listesinde, toplu iner; gerçek katalogdaki her fotoğraf izinli', async () => {
   const { isLocalSource } = await import('../lib/img-src.js');
   const IC = await import('../lib/image-cache.js');
   assert.ok(isLocalSource('https://www.suzuki.com.tr/asset/marine/images/df99b.png'));
@@ -113,8 +133,9 @@ test('teklif: distribütör fotoğrafları izin listesinde, gösterildikçe iner
   assert.ok(!isLocalSource('https://suzuki.com.tr.evil.example/a.png'));
   assert.ok(!isLocalSource('https://www.suzuki.com.tr/index.php'), 'resim uzantılı yol');
   assert.ok(!isLocalSource('https://www.suzuki.com.tr:8443/a.png'));
-  assert.ok(IC.isLazySource('https://www.parsun.com.tr/urun/t26.jpg'));
-  assert.match(IC.LAZY_SQL, /parsun/);
+  // Toplu iner (ürün ilk fotoğraf inene kadar gizli): "gösterildikçe indir" listesinde değil.
+  assert.ok(!IC.isLazySource('https://www.parsun.com.tr/urun/t26.jpg'));
+  assert.doesNotMatch(IC.LAZY_SQL, /parsun|suzuki/);
   // Yönlendirme iç ağa / başka alana giderse indirilmez (her adım izin listesinden geçer).
   const hop = async () => ({ status: 302, headers: { get: (k) => (k === 'location' ? 'http://127.0.0.1/x.png' : null) }, body: { cancel: async () => {} } });
   await assert.rejects(IC.downloadImage('https://www.parsun.com.tr/urun/t26.jpg', {}, { fetchImpl: hop }), /izin verilmeyen/);
@@ -133,9 +154,22 @@ test('teklif: fiyatsız ürün kuralları (WhatsApp, JSON-LD, feed, vitrin, sepe
   assert.equal(Q.quoteWhatsapp({ mobile: '+90 (532) 111 22 33' }, { WHATSAPP_NUMARA: '90 555 000 11 22' }), '905550001122');
   assert.equal(Q.quoteWhatsapp({ mobile: '+90 (532) 111 22 33' }, {}), '+90 (532) 111 22 33');
   assert.equal(Q.quoteWhatsapp({}, { WHATSAPP_NUMARA: '12' }), '');
-  assert.equal(Q.quoteWhatsappText({ name: 'Yamaha F20', mpn: 'F20GMHS', sku: 'YAMAHA-F20GMHS' }, 'https://x.co/urun/a'), 'Merhaba, Yamaha F20 (Kod: F20GMHS) için fiyat teklifi almak istiyorum. https://x.co/urun/a');
+  assert.equal(Q.quoteWhatsappText({ name: 'Yamaha F20', mpn: 'F20GMHS', sku: 'YAMAHA-F20GMHS' }, 'https://x.co/urun/a'), 'Merhaba, Yamaha F20 (Kod: Yamaha F20GMHS) için fiyat teklifi almak istiyorum. https://x.co/urun/a');
   const { waHref } = await import('../lib/contact.js');
   assert.match(waHref('905550001122', 'a b'), /^https:\/\/wa\.me\/905550001122\?text=a%20b$/);
+  // Müşteriye gösterilen kod: iç SKU biçimi (YAMAHA-F20GMHS) değil, marka + model kodu.
+  assert.equal(Q.shownCode('YAMAHA-F20GMHS'), 'Yamaha F20GMHS');
+  assert.equal(Q.shownCode({ sku: 'HONDA-BF2.3DHSCHU', source: 'teklif' }), 'Honda BF2.3DHSCHU');
+  assert.equal(Q.shownCode({ sku: 'SUZUKI-X1', source: 'bati' }), 'SUZUKI-X1', 'başka kaynağın kodu değişmez');
+  assert.equal(Q.shownCode('GM200F20'), 'GM200F20');
+  for (const f of ['components/Vitrin.js', 'components/Cart.js', 'components/Compare.js', 'app/urun/[slug]/page.js', 'app/sepet/p/[code]/page.js', 'app/siparis/[no]/page.js', 'lib/order-format.js', 'lib/legal-docs.js']) {
+    assert.match(read(f), /shownCode\(/, f);
+    assert.doesNotMatch(read(f), /Kod: \{(?:p|l|i)\.sku\}|\(Kod: \$\{i\.sku\}\)|Kod: \$\{esc\(l\.sku\)\}/, f);
+  }
+  // Garanti satırı: teklif ürününde Emre onaylayana kadar yok.
+  const W = await import('../lib/warranty.js');
+  assert.equal(W.warrantyLine({ source: 'teklif', brand: 'Yamaha' }), null);
+  assert.match(read('app/urun/[slug]/page.js'), /\{warranty && <li>/);
   // JSON-LD: fiyatsız üründe Product/Offer yazılmaz (sahte fiyat yok).
   const { productJsonLd, productTitle } = await import('../lib/seo.js');
   assert.equal(productJsonLd({ name: 'x', slug: 'x', price: 0, in_stock: true, quote_only: true, images: [] }, 'https://x.co', 'd'), null);
@@ -172,8 +206,8 @@ test('teklif: fiyatsız ürün kuralları (WhatsApp, JSON-LD, feed, vitrin, sepe
   const forms = read('components/ProductForms.js');
   assert.match(forms, /\{wa && \(/, 'WhatsApp numarası yoksa düğme yok');
   assert.match(forms, /\{tel && \(/, 'telefon yoksa düğme yok');
-  // KVKK: diğer formlar gibi aydınlatma notu (m. 5/2-c), onay kutusu yok (test/hukuk.test.mjs).
-  assert.match(forms.slice(forms.indexOf('export function QuoteActions')), /<PrivacyNote \/>/);
+  // KVKK: bu formda onay kutusu zorunlu (Emre'nin kararı; diğer formlarda yok, test/hukuk.test.mjs).
+  assert.match(forms.slice(forms.indexOf('export function QuoteActions')), /<input type="checkbox" name="kvkk" required \/>/);
   // Sepet: teklif ürünü fiyatsız satır (sipariş açılmaz).
   const { guardLines } = await import('../lib/price-guard.js');
   const [l] = guardLines([{ sku: 'YAMAHA-F20GMHS', price: 0, inStock: true, quote: true }]);
@@ -186,7 +220,7 @@ test('teklif: fiyatsız ürün kuralları (WhatsApp, JSON-LD, feed, vitrin, sepe
 
 test('teklif formu: doğrulama, hız sınırı ve kişisel verisiz bildirim', async () => {
   const { validateProductQuote, validQuoteStatus } = await import('../lib/engage-rules.js');
-  const ok = { slug: 'yamaha-f20', name: 'Ayşe Yılmaz', phone: '0532 123 45 67', email: '', message: 'Uzun şaft olsun' };
+  const ok = { slug: 'yamaha-f20', name: 'Ayşe Yılmaz', phone: '0532 123 45 67', email: '', message: 'Uzun şaft olsun', kvkk: true };
   assert.deepEqual(validateProductQuote(ok).value, { slug: 'yamaha-f20', name: 'Ayşe Yılmaz', phone: '05321234567', email: '', message: 'Uzun şaft olsun' });
   assert.ok(validateProductQuote({ ...ok, phone: '', email: 'A@B.co' }).value.email === 'a@b.co', 'yalnız e-posta yeterli');
   assert.match(validateProductQuote({ ...ok, phone: '', email: '' }).error, /telefon numaranızı ya da e-posta/);
@@ -194,6 +228,8 @@ test('teklif formu: doğrulama, hız sınırı ve kişisel verisiz bildirim', as
   assert.match(validateProductQuote({ ...ok, email: 'bozuk' }).error, /e-posta/);
   assert.match(validateProductQuote({ ...ok, name: 'A' }).error, /Adınızı/);
   assert.match(validateProductQuote({ ...ok, slug: 'BOZUK slug' }).error, /Ürün/);
+  assert.match(validateProductQuote({ ...ok, kvkk: false }).error, /KVKK/);
+  assert.match(validateProductQuote({ ...ok, kvkk: 'on' }).error, /KVKK/, 'yalnız true kabul edilir');
   assert.match(validateProductQuote({ ...ok, message: 'x'.repeat(1001) }).error, /1000/);
   assert.equal(validateProductQuote({ ...ok, name: 'Ali <script>' }).value.name, 'Ali script');
   assert.ok(validQuoteStatus('arandi') && !validQuoteStatus('sil') && !validQuoteStatus('__proto__'));
@@ -231,7 +267,8 @@ const dbUrl = process.env.TEST_DATABASE_URL;
 test('teklif: eşitleme + form + fiyat listesi (gerçek PostgreSQL)', { skip: !dbUrl && 'TEST_DATABASE_URL yok' }, async () => {
   const pricesFile = path.join(tmp, 'prices-db.json');
   writeFileSync(pricesFile, '{}');
-  const env = { DATABASE_URL: dbUrl, SOLARDEPO: '0', DALLE: '0', SUCA: '0', KBK: '0', MARINTEK: '0', SACAR: '0', BATI_FEED: '', SU_FEED: '', AT_FEED: '', NUTMEC_API: 'https://nutmec.invalid/x', TEKLIF_FILE: FIXTURE.pathname, TEKLIF_PRICES: pricesFile, DATA_KEYS: `t1:${Buffer.alloc(32, 7).toString('base64')}`, INDEX_KEY: Buffer.alloc(32, 9).toString('base64') };
+  const photoDir = mkdtempSync(path.join(tmpdir(), 'teklif-foto-'));
+  const env = { TEKLIF_PHOTO_DIR: photoDir, DATABASE_URL: dbUrl, SOLARDEPO: '0', DALLE: '0', SUCA: '0', KBK: '0', MARINTEK: '0', SACAR: '0', BATI_FEED: '', SU_FEED: '', AT_FEED: '', NUTMEC_API: 'https://nutmec.invalid/x', TEKLIF_FILE: FIXTURE.pathname, TEKLIF_PRICES: pricesFile, DATA_KEYS: `t1:${Buffer.alloc(32, 7).toString('base64')}`, INDEX_KEY: Buffer.alloc(32, 9).toString('base64') };
   const saved = Object.fromEntries([...Object.keys(env), 'TEKLIF'].map((k) => [k, process.env[k]]));
   Object.assign(process.env, env);
   const realFetch = globalThis.fetch;
@@ -242,11 +279,17 @@ test('teklif: eşitleme + form + fiyat listesi (gerçek PostgreSQL)', { skip: !d
   const { query, many, one, pool } = await import('../lib/db.js');
   const { migrate } = await import('../scripts/migrate.mjs');
   const row = async (sku) => one('SELECT id, slug, price::float AS price, in_stock, quote_only, source, pending, group_slug, subgroup, mpn, brand, rewritten, attrs FROM products WHERE sku = $1', [sku]);
-  const CLEAN = "source = 'teklif' OR sku = 'ZENTRADF2.5S'";
+  const CLEAN = "source = 'teklif' OR sku IN ('ZENTRADF2.5S', 'ZENTRAF40FETL')";
+  const IC = await import('../lib/image-cache.js');
+  const { releaseTeklifPhotos } = await import('../lib/sync/run.js');
+  // Fotoğraf sunucuları: suzuki.com.tr 403 (sunucu kimliğini reddeder; kimlik değiştirilmez), diğerleri küçük bir PNG döner.
+  const PNG = Buffer.from('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082', 'hex');
+  IC.setImageFetch(async (u) => (/suzuki\.com\.tr/.test(String(u)) ? new Response('yasak', { status: 403 }) : new Response(PNG, { status: 200, headers: { 'content-type': 'image/png' } })));
   try {
     await migrate();
     await query(`DELETE FROM quote_requests WHERE kind = 'urun'`);
     await query(`DELETE FROM products WHERE ${CLEAN}`);
+    await query("DELETE FROM image_cache WHERE url ~ '^https://www\\.(yamaha-motor|hondamarine|suzuki|tohatsu|parsun)\\.com\\.tr/'");
     process.env.TEKLIF = '0';
     await syncAll(() => {}); // kategoriler
     delete process.env.TEKLIF;
@@ -254,12 +297,25 @@ test('teklif: eşitleme + form + fiyat listesi (gerçek PostgreSQL)', { skip: !d
     await query(`INSERT INTO products (sku, slug, source, name, brand, group_slug, price, in_stock) VALUES ('ZENTRADF2.5S', 'suzuki-df25-test', 'at', 'Suzuki DF2.5 Motor', 'Suzuki', 'deniz-motoru', 30000, true)`);
     const log = [];
     const stats = await syncAll((m) => log.push(m));
-    assert.ok(log.some((l) => /^teklif: katalogda 7 model; 6 ürün işleniyor \(6 fiyat teklifiyle, 0 fiyat listesinden fiyatlı\); başka kaynakta aynı model olduğu için eklenmeyen 1: SUZUKI-DF2\.5S = at ZENTRADF2\.5S/.test(l)), log.join('\n'));
+    assert.ok(log.some((l) => /^teklif: katalogda 8 model; 7 ürün işleniyor \(7 fiyat teklifiyle, 0 fiyat listesinden fiyatlı\); başka kaynakta aynı model olduğu için eklenmeyen 1: SUZUKI-DF2\.5S = at ZENTRADF2\.5S/.test(l)), log.join('\n'));
+    assert.ok(log.some((l) => /^teklif: fotoğrafı henüz inmediği için gizli bekleyen 7 ürün/.test(l)), log.join('\n'));
     assert.equal(stats.teklif.conflicts.length, 1);
+    assert.equal(stats.teklif.photoWaiting, 7);
     assert.equal(await row('SUZUKI-DF2.5S'), null);
-    const y = await row('YAMAHA-F20GMHS');
-    assert.deepEqual([y.source, y.price, y.in_stock, y.quote_only, y.pending, y.group_slug, y.subgroup, y.mpn, y.brand, y.rewritten], ['teklif', 0, true, true, false, 'deniz-motoru', 'benzinli', 'F20GMHS', 'Yamaha', false]);
-    assert.equal((await one("SELECT count(*)::int AS n FROM image_cache WHERE url LIKE 'https://www.yamaha-motor.com.tr/%f20gmhs%' AND fetched_at IS NULL")).n, 2, 'fotoğraf kayıtlı, indirilmedi');
+    let y = await row('YAMAHA-F20GMHS');
+    assert.deepEqual([y.source, y.price, y.in_stock, y.quote_only, y.pending, y.group_slug, y.subgroup, y.mpn, y.brand, y.rewritten], ['teklif', 0, true, true, true, 'deniz-motoru', 'benzinli', 'F20GMHS', 'Yamaha', false], 'fotoğraf inene kadar gizli');
+    assert.equal(y.slug, 'yamaha-f20gmhs-20-hp-4-zamanli-distan-takma-motor-kisa-saft-ipli-mars', 'adres addan, kod tekrar etmez');
+    assert.ok(!y.slug.includes('--'));
+    // Fotoğraf turu (scripts/sync.mjs: warmImages + releaseTeklifPhotos): inen ürünler açılır; 403 veren Suzuki gizli kalır.
+    await IC.warmImages({ delayMs: 0 });
+    const g = await releaseTeklifPhotos();
+    assert.deepEqual([g.shown, g.waiting], [6, 1]);
+    assert.equal((await row('SUZUKI-DF9.9BS')).pending, true);
+    y = await row('YAMAHA-F20GMHS');
+    assert.equal(y.pending, false);
+    assert.equal((await one('SELECT thumb FROM products WHERE id = $1', [y.id])).thumb.startsWith('/img/'), true);
+    const meta = (await one("SELECT meta FROM products WHERE sku = 'YAMAHA-F2.5BMHS'")).meta;
+    assert.deepEqual([meta.representativeImage, meta.seoTitle, meta.images.length], [true, 'Yamaha F2.5BMHS Fiyatı ve Özellikleri', 1]);
     // İkinci tur: hiçbir şey değişmez, fiyat koruması stok dışı yapmaz.
     await syncAll(() => {});
     assert.equal((await row('YAMAHA-F20GMHS')).in_stock, true);
@@ -268,7 +324,8 @@ test('teklif: eşitleme + form + fiyat listesi (gerçek PostgreSQL)', { skip: !d
     const C = await import('../lib/catalog.js');
     const cp = await C.categoryPage('deniz-motoru', null, 1, { fiyat: '0-0', sirala: 'asc', q: '' });
     const qrows = cp.rows.filter((r) => r.quote);
-    assert.equal(qrows.length, 6);
+    assert.equal(qrows.length, 6, 'fotoğrafı inmemiş Suzuki gizli');
+    assert.equal(cp.hasQuote, true, 'sayılar "satışta" yazılır');
     assert.ok(cp.rows.findIndex((r) => r.quote) > cp.rows.findLastIndex((r) => !r.quote), 'fiyata göre sıralamada en sonda');
     assert.ok(cp.subs.some((s) => s.slug === 'benzinli'));
     const band = await C.categoryPage('deniz-motoru', null, 1, { fiyat: '0-10000', sirala: 'rec', q: '' });
@@ -294,11 +351,12 @@ test('teklif: eşitleme + form + fiyat listesi (gerçek PostgreSQL)', { skip: !d
     // Teklif formu: şifreli kayıt, panelde çözülür, durum güncellenir.
     const E = await import('../lib/engage.js');
     const { validateProductQuote } = await import('../lib/engage-rules.js');
-    const v = validateProductQuote({ slug: y.slug, name: 'Ayşe Yılmaz', phone: '0532 123 45 67', email: 'ayse@example.com', message: 'Uzun şaft' });
+    const v = validateProductQuote({ slug: y.slug, name: 'Ayşe Yılmaz', phone: '0532 123 45 67', email: 'ayse@example.com', message: 'Uzun şaft', kvkk: true });
     const made = await E.createProductQuote(v.value);
     assert.ok(made.ok);
     const raw = await one('SELECT * FROM quote_requests WHERE id = $1', [made.id]);
-    assert.deepEqual([raw.kind, raw.product_sku, raw.status, raw.quantity], ['urun', 'F20GMHS', 'yeni', 1]);
+    assert.deepEqual([raw.kind, raw.product_sku, raw.status, raw.quantity], ['urun', 'Yamaha F20GMHS', 'yeni', 1]);
+    assert.ok(raw.consent_at, 'KVKK onay zamanı saklanır');
     for (const pii of ['Ayşe', '05321234567', 'ayse@example.com', 'Uzun şaft']) assert.ok(!JSON.stringify(raw).includes(pii), `düz metin yok: ${pii}`);
     const list = await E.adminQuotes({ status: 'yeni' });
     const mine = list.find((r) => r.id === made.id);
@@ -332,6 +390,18 @@ test('teklif: eşitleme + form + fiyat listesi (gerçek PostgreSQL)', { skip: !d
     await syncAll(() => {});
     const yq = await row('YAMAHA-F20GMHS');
     assert.deepEqual([yq.price, yq.quote_only, yq.in_stock], [0, true, true]);
+    // Sahibin fotoğrafı (public/teklif-foto/<SKU>/): Suzuki hemen açılır, ilk fotoğraf sahibinki.
+    mkdirSync(path.join(photoDir, 'SUZUKI-DF9.9BS'));
+    writeFileSync(path.join(photoDir, 'SUZUKI-DF9.9BS', '1.webp'), 'x');
+    const l3 = [];
+    const s3 = await syncAll((m) => l3.push(m));
+    const sz = await one("SELECT pending, thumb, images FROM products WHERE sku = 'SUZUKI-DF9.9BS'");
+    assert.deepEqual([sz.pending, sz.thumb, s3.teklif.ownPhotos, s3.teklif.photoWaiting], [false, '/teklif-foto/SUZUKI-DF9.9BS/1.webp', 1, 0], l3.join('\n'));
+    // Sitede teklif ürünü olan motor sonradan başka kaynakta da listelenirse teklif ürünü kalır, raporlanır.
+    await query(`INSERT INTO products (sku, slug, source, name, brand, group_slug, price, in_stock) VALUES ('ZENTRAF40FETL', 'yamaha-f40-test', 'at', 'Yamaha F40FETL Motor', 'Yamaha', 'deniz-motoru', 400000, true)`);
+    const s4 = await syncAll(() => {});
+    assert.deepEqual(s4.teklif.alsoElsewhere.map((x) => [x.teklif, x.sku]), [['YAMAHA-F40FETL', 'ZENTRAF40FETL']]);
+    assert.equal((await row('YAMAHA-F40FETL')).in_stock, true);
     // Katalogdan çıkan model satıştan kalkar (silinmez).
     const smaller = writeTmp('small.json', fx().filter((r) => r.code !== 'BF2.3'));
     process.env.TEKLIF_FILE = smaller;
@@ -339,6 +409,8 @@ test('teklif: eşitleme + form + fiyat listesi (gerçek PostgreSQL)', { skip: !d
     assert.equal((await row('HONDA-BF2.3')).in_stock, false);
   } finally {
     globalThis.fetch = realFetch;
+    IC.setImageFetch(null);
+    await query("DELETE FROM image_cache WHERE url ~ '^https://www\\.(yamaha-motor|hondamarine|suzuki|tohatsu|parsun)\\.com\\.tr/'").catch(() => {});
     await query(`DELETE FROM quote_requests WHERE kind = 'urun'`).catch(() => {});
     await query(`DELETE FROM products WHERE ${CLEAN}`).catch(() => {});
     for (const [k, v] of Object.entries(saved)) {

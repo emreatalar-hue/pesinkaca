@@ -73,10 +73,17 @@ test('satıcı bilgileri: KEP / oda ortamdan, güvensiz adres atılır', async (
 });
 
 test('KVKK: formlarda onay kutusu yok, hukuki sebep 5/2-c, Bizimhesap alıcı grubunda', async () => {
-  const forms = await read('components/ProductForms.js');
+  const all = await read('components/ProductForms.js');
+  // İstisna yalnız ürün fiyat teklifi formu (QuoteActions; Emre'nin kararı, 2026-12-23): orada KVKK onay kutusu zorunludur.
+  const qa = all.slice(all.indexOf('export function QuoteActions'), all.indexOf('/** Bildirim iptali'));
+  assert.ok(qa.length > 500);
+  assert.equal((all.match(/type="checkbox"/g) || []).length, 1);
+  assert.match(qa, /<input type="checkbox" name="kvkk" required \/>/);
+  assert.match(qa, /KVKK aydınlatma metnini<\/a> okudum ve onaylıyorum\./);
+  const forms = all.replace(qa, '');
   assert.doesNotMatch(forms, /type="checkbox"/);
   assert.doesNotMatch(forms, /okudum/);
-  assert.equal((forms.match(/<PrivacyNote \/>/g) || []).length, 4); // soru, bildirim, kurumsal teklif, ürün fiyat teklifi
+  assert.equal((forms.match(/<PrivacyNote \/>/g) || []).length, 3);
   assert.match(forms, /Kişisel verileriniz talebinizi yanıtlamak için işlenir\. Ayrıntılar: <a href="\/kvkk"/);
   const rules = await read('lib/engage-rules.js');
   assert.doesNotMatch(rules, /KVKK aydınlatma metnini onaylayın/);

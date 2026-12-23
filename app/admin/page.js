@@ -21,8 +21,9 @@ export default async function AdminPage({ searchParams }) {
   const counts = await one(`SELECT count(*)::int AS total, count(*) FILTER (WHERE in_stock)::int AS stock,
       count(*) FILTER (WHERE in_stock AND NOT pending AND price > 0 AND price < $1 AND NOT (group_slug = ANY($2)))::int AS home,
       count(*) FILTER (WHERE rewritten)::int AS rewritten,
-      count(*) FILTER (WHERE NOT admin_hidden AND coalesce(hold_pending, pending))::int AS pending,
-      count(*) FILTER (WHERE NOT admin_hidden AND coalesce(hold_pending, pending) AND rewrite_fail >= 3)::int AS stuck,
+      count(*) FILTER (WHERE NOT admin_hidden AND coalesce(hold_pending, pending) AND source <> 'teklif')::int AS pending,
+      count(*) FILTER (WHERE NOT admin_hidden AND coalesce(hold_pending, pending) AND source = 'teklif')::int AS teklif_photo,
+      count(*) FILTER (WHERE NOT admin_hidden AND coalesce(hold_pending, pending) AND rewrite_fail >= 3 AND source <> 'teklif')::int AS stuck,
       count(*) FILTER (WHERE admin_hidden)::int AS hidden,
       count(*) FILTER (WHERE admin_price IS NOT NULL OR admin_stock IS NOT NULL)::int AS manual FROM products WHERE source <> 'replaced'`, [Number(process.env.HOME_MAX_PRICE || 200000), [...PART_GROUPS]]);
   const sync = await one('SELECT started_at, finished_at, ok FROM sync_runs ORDER BY id DESC LIMIT 1');
@@ -59,6 +60,8 @@ export default async function AdminPage({ searchParams }) {
       </ul>
       <p>Özgün açıklama: <strong>{counts.rewritten}</strong> ürün yazıldı, <strong>{counts.total - counts.rewritten}</strong> ürün kaynak açıklamasıyla duruyor.{process.env.ANTHROPIC_API_KEY ? '' : ' Otomatik yazım kapalı (API anahtarı tanımlı değil).'}</p>
       {counts.pending > 0 && <p>Açıklaması yazılmayı bekleyen ve bu yüzden sitede gösterilmeyen ürün: <a href="/admin/urunler?durum=bekleyen"><strong>{counts.pending}</strong></a>{counts.stuck ? ` (${counts.stuck} tanesi 3 denemede yazılamadı)` : ''}.</p>}
+
+      {counts.teklif_photo > 0 && <p>Fotoğraf bekleyen teklif ürünü: <strong>{counts.teklif_photo}</strong> (dıştan takma motorlar; distribütör fotoğrafı sunucuya inince ya da <code>public/teklif-foto/&lt;ürün kodu&gt;/</code> klasörüne fotoğraf eklenince kendiliğinden sitede açılır).</p>}
 
       <h2>Bekleyen işler</h2>
       <ul className="pk-admin-stats">

@@ -26,6 +26,8 @@ function MoreText({ id, children }) {
 export default function CategoryView({ data }) {
   const { category, subs, sub, rows, page = 1, pages = 1, filters = null } = data;
   const total = data.stock ?? subs.reduce((s, x) => s + x.n, 0); // düğmelerdeki sayılar stoktaki ürünlerdir
+  // Fiyat teklifiyle satılan ürünler (lib/quote-only.js) "Satışta" rozetlidir: o kategoride sayılar "satışta" diye yazılır.
+  const word = data.hasQuote ? 'satışta' : 'stokta';
   // Otomotiv Yedek Parça kategorisi (KBK) "sepete tek kargo" kuralıyla gönderilir (lib/shipping.js). Ana kategori sayfasında kural
   // kategori yazısındadır (lib/sync/groups.js); alt kategori sayfalarında aşağıdaki cümle gösterilir.
   const autoCat = category.slug === AUTO_GROUP;
@@ -40,10 +42,10 @@ export default function CategoryView({ data }) {
         <h1>{sub ? `${sub.name}` : category.name}</h1>
         {subs.length > 1 && (
           <nav className="pk-subnav" aria-label={`${category.name} alt kategorileri`}>
-            <a href={`/kategori/${category.slug}`} className={!sub ? 'is-on' : ''} aria-current={!sub ? 'page' : undefined}>Tümü <small>{total} stokta</small></a>
+            <a href={`/kategori/${category.slug}`} className={!sub ? 'is-on' : ''} aria-current={!sub ? 'page' : undefined}>Tümü <small>{total} {word}</small></a>
             {subs.map((s) => (
               <a key={s.slug} href={`/kategori/${category.slug}/${s.slug}`} className={sub?.slug === s.slug ? 'is-on' : ''} aria-current={sub?.slug === s.slug ? 'page' : undefined}>
-                {s.name} <small>{s.n}<span className="sr-only"> stokta</span></small>
+                {s.name} <small>{s.n}<span className="sr-only"> {word}</span></small>
               </a>
             ))}
           </nav>
@@ -67,7 +69,7 @@ export default function CategoryView({ data }) {
         total={data.total ?? rows.length}
         stockCount={data.stockCount ?? rows.filter((r) => r.inStock).length}
         server={{ base, filters, brands: data.brands }}
-        labels={{ ...groupLabels, ...allLabels }} showGroups={false} mixedLabel="Önerilen" />
+        labels={{ ...groupLabels, ...allLabels }} showGroups={false} mixedLabel="Önerilen" stockWord={word} />
       {pages > 1 && (
         // Taranabilir sayfa bağlantıları: kategorinin tüm ürünleri sayfalar boyunca gösterilir.
         <nav className="pk-wrap pk-pager" aria-label="Sayfalar">

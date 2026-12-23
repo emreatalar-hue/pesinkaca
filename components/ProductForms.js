@@ -22,7 +22,8 @@ function Honeypot() {
 
 /**
  * KVKK bilgilendirmesi (aydınlatma; açık rıza değildir, onay kutusu yoktur). Bu formlardaki veriler talebin yanıtlanması
- * için KVKK m. 5/2-c'ye dayanılarak işlenir; ayrıntılar /kvkk sayfasındadır.
+ * için KVKK m. 5/2-c'ye dayanılarak işlenir; ayrıntılar /kvkk sayfasındadır. İstisna: ürün fiyat teklifi formunda (QuoteActions)
+ * Emre'nin kararıyla (2026-12-23) zorunlu onay kutusu vardır.
  */
 function PrivacyNote() {
   return <p className="pk-meta pk-privacy-note">Kişisel verileriniz talebinizi yanıtlamak için işlenir. Ayrıntılar: <a href="/kvkk" target="_blank">KVKK aydınlatma metni</a>.</p>;
@@ -128,7 +129,7 @@ export function QuoteActions({ slug, wa = '', tel = '', phone = '' }) {
   const [open, setOpen] = useState(false);
   const formId = useId();
   const box = useRef(null);
-  const [state, onSubmit] = useSubmit('/api/forms/urun-teklif', (f) => ({ slug, name: f.name, phone: f.phone, email: f.email, message: f.message, }));
+  const [state, onSubmit] = useSubmit('/api/forms/urun-teklif', (f) => ({ slug, name: f.name, phone: f.phone, email: f.email, message: f.message, kvkk: f.kvkk === 'on' }));
   useEffect(() => {
     if (window.location.hash === '#teklif') setOpen(true);
   }, []);
@@ -164,9 +165,13 @@ export function QuoteActions({ slug, wa = '', tel = '', phone = '' }) {
             <label>Telefon<input name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="05XX XXX XX XX" maxLength={20} /></label>
             <label>E-posta<input name="email" type="email" autoComplete="email" maxLength={254} /></label>
             <label>Mesajınız (isteğe bağlı)<textarea name="message" maxLength={1000} rows={3} placeholder="Ör. şaft boyu, marş tipi, teslim yeri" /></label>
+            {/* KVKK onay kutusu yalnız bu formda (Emre'nin kararı, 2026-12-23); diğer formlarda aydınlatma notu (PrivacyNote) yeterlidir. */}
+            <label className="pk-check pk-quote-kvkk">
+              <input type="checkbox" name="kvkk" required />
+              <span>Kişisel verilerimin teklif talebimin yanıtlanması amacıyla işlenmesine ilişkin <a href="/kvkk" target="_blank">KVKK aydınlatma metnini</a> okudum ve onaylıyorum.</span>
+            </label>
             {state.error && <p className="pk-error" role="alert">{state.error}</p>}
             <button disabled={state.busy}>{state.busy ? 'Gönderiliyor…' : 'Teklif iste'}</button>
-            <PrivacyNote />
           </form>
         )}
       </div>
