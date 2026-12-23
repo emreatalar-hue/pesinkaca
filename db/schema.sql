@@ -311,6 +311,9 @@ ALTER TABLE image_cache ADD COLUMN IF NOT EXISTS last_modified text;
 ALTER TABLE image_cache ADD COLUMN IF NOT EXISTS checked_at timestamptz;
 -- true: fotoğraf IMAGE_DIR klasöründe dosya olarak duruyor (bytes boş).
 ALTER TABLE image_cache ADD COLUMN IF NOT EXISTS in_file boolean NOT NULL DEFAULT false;
+-- Saklanan fotoğrafın boyutu (dosya başlığından, lib/image-size.js); teklif fotoğrafı kalite kuralı kullanır. Boşsa ilk gerektiğinde okunur.
+ALTER TABLE image_cache ADD COLUMN IF NOT EXISTS width integer;
+ALTER TABLE image_cache ADD COLUMN IF NOT EXISTS height integer;
 DROP INDEX IF EXISTS image_cache_pending_idx;
 CREATE INDEX IF NOT EXISTS image_cache_new_idx ON image_cache (created_at) WHERE fetched_at IS NULL AND fail < 3;
 -- irhaltarim.com.tr fotoğraflarının düzenleme durumu (lib/photo-restyle.js): 0 = asıl fotoğraf, N = N. sürümle düzenlendi,
@@ -412,6 +415,8 @@ ALTER TABLE products ADD COLUMN IF NOT EXISTS hold_pending boolean;
 ALTER TABLE products ADD COLUMN IF NOT EXISTS quote_only boolean NOT NULL DEFAULT false;
 -- Kaynağa özel ek bilgi (teklif kataloğu: representativeImage, seoTitle, images = tüm fotoğraf listesi; lib/sync/run.js releaseTeklifPhotos).
 ALTER TABLE products ADD COLUMN IF NOT EXISTS meta jsonb NOT NULL DEFAULT '{}';
+-- Sipariş satırında müşteriye gösterilen kod (sipariş anındaki; teklif kataloğu "Yamaha F20GMHS", lib/quote-only.js shownCode). Boşsa sku.
+ALTER TABLE order_items ADD COLUMN IF NOT EXISTS shown_code text;
 -- İlk kurulumda bir kez doldurulur (boşken); tetikleyici sütunlarına dokunmadığı için tetikleyici çalışmaz.
 UPDATE products SET source_price = price WHERE source_price IS NULL;
 UPDATE products SET source_in_stock = in_stock WHERE source_in_stock IS NULL;

@@ -32,7 +32,7 @@ export function Card({ p, label, priority, children = null }) {
       <div className="pk-body">
         {/* Karşılaştırma fiyat ister: teklif ürününde düğme yok. */}
         {!p.quote && <CompareToggle slug={p.slug} name={p.name} />}
-        <div className="pk-sku">{label} · Kod: {shownCode(p.sku)}</div>
+        <div className="pk-sku">{label} · Kod: {shownCode(p)}</div>
         <h3 className="pk-title"><a href={url}>{p.name}</a></h3>
         {p.rc > 0 && ratingText(p.ra) && (
           <p className="pk-card-rating"><span aria-hidden="true"><span className="pk-card-star">★</span> {ratingText(p.ra)} <span className="pk-card-rc">({p.rc})</span></span><span className="pk-sr">{`${ratingLabel(p.ra)} puan, ${p.rc} değerlendirme`}</span></p>

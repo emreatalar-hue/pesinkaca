@@ -152,7 +152,7 @@ export default async function OrderPage({ params, searchParams }) {
           <li key={i.sku}>
             <div className="pk-line-main">
               {i.slug ? <a href={`/urun/${i.slug}`}>{i.name}</a> : <span>{i.name}</span>}
-              <small>Kod: {shownCode(i.sku)} · {priceText(i.price)}{split?.autoFee && i.auto ? ' · otomotiv parçası (sepete tek kargo)' : ''}</small>
+              <small>Kod: {shownCode(i)} · {priceText(i.price)}{split?.autoFee && i.auto ? ' · otomotiv parçası (sepete tek kargo)' : ''}</small>
             </div>
             <span className="pk-line-qty">{i.qty} adet</span>
             <strong className="pk-line-sum">{priceText(i.price * i.qty)}</strong>

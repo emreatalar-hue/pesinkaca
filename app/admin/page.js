@@ -18,11 +18,12 @@ export default async function AdminPage({ searchParams }) {
   if (sp?.durum) redirect(`/admin/siparisler?durum=${encodeURIComponent(String(sp.durum))}`);
   const oc = Object.fromEntries((await orderCounts()).map((r) => [r.status, r.n]));
   const withReceipt = await pendingWithReceipt().catch(() => 0);
-  const counts = await one(`SELECT count(*)::int AS total, count(*) FILTER (WHERE in_stock)::int AS stock,
+  const counts = await one(`SELECT count(*)::int AS total, count(*) FILTER (WHERE in_stock AND NOT (source = 'teklif' AND coalesce(hold_pending, pending)))::int AS stock,
       count(*) FILTER (WHERE in_stock AND NOT pending AND price > 0 AND price < $1 AND NOT (group_slug = ANY($2)))::int AS home,
       count(*) FILTER (WHERE rewritten)::int AS rewritten,
       count(*) FILTER (WHERE NOT admin_hidden AND coalesce(hold_pending, pending) AND source <> 'teklif')::int AS pending,
       count(*) FILTER (WHERE NOT admin_hidden AND coalesce(hold_pending, pending) AND source = 'teklif')::int AS teklif_photo,
+      count(*) FILTER (WHERE NOT admin_hidden AND coalesce(hold_pending, pending) AND source = 'teklif' AND meta->>'lowQuality' = 'true')::int AS teklif_low,
       count(*) FILTER (WHERE NOT admin_hidden AND coalesce(hold_pending, pending) AND rewrite_fail >= 3 AND source <> 'teklif')::int AS stuck,
       count(*) FILTER (WHERE admin_hidden)::int AS hidden,
       count(*) FILTER (WHERE admin_price IS NOT NULL OR admin_stock IS NOT NULL)::int AS manual FROM products WHERE source <> 'replaced'`, [Number(process.env.HOME_MAX_PRICE || 200000), [...PART_GROUPS]]);
@@ -61,7 +62,11 @@ export default async function AdminPage({ searchParams }) {
       <p>Özgün açıklama: <strong>{counts.rewritten}</strong> ürün yazıldı, <strong>{counts.total - counts.rewritten}</strong> ürün kaynak açıklamasıyla duruyor.{process.env.ANTHROPIC_API_KEY ? '' : ' Otomatik yazım kapalı (API anahtarı tanımlı değil).'}</p>
       {counts.pending > 0 && <p>Açıklaması yazılmayı bekleyen ve bu yüzden sitede gösterilmeyen ürün: <a href="/admin/urunler?durum=bekleyen"><strong>{counts.pending}</strong></a>{counts.stuck ? ` (${counts.stuck} tanesi 3 denemede yazılamadı)` : ''}.</p>}
 
-      {counts.teklif_photo > 0 && <p>Fotoğraf bekleyen teklif ürünü: <strong>{counts.teklif_photo}</strong> (dıştan takma motorlar; distribütör fotoğrafı sunucuya inince ya da <code>public/teklif-foto/&lt;ürün kodu&gt;/</code> klasörüne fotoğraf eklenince kendiliğinden sitede açılır).</p>}
+      {counts.teklif_photo > 0 && (
+        <p>
+          Fotoğraf bekleyen teklif ürünü: <strong>{counts.teklif_photo}</strong>{counts.teklif_low > 0 && <> · Düşük kaliteli fotoğraf nedeniyle bekleyen: <strong>{counts.teklif_low}</strong> (en az 600 × 400 px ve 15 KB gerekir)</>} (dıştan takma motorlar; "stokta" sayısına dahil değildir). Distribütör fotoğrafı sunucuya inince ya da ürün koduyla adlandırılmış klasöre fotoğraf eklenince kendiliğinden sitede açılır. Örnek: <code>public/teklif-foto/SUZUKI-DF2.5S/1.webp</code> (koddaki "/" klasör adında "_" olur).
+        </p>
+      )}
 
       <h2>Bekleyen işler</h2>
       <ul className="pk-admin-stats">

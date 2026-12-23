@@ -197,7 +197,7 @@ function Lines({ q, setQty, editable }) {
           <SafeImg src={l.thumb} alt="" width="72" height="54" widths={[240]} sizes="72px" decoding="async" />
           <div className="pk-line-main">
             <a href={`/urun/${l.slug}`}>{l.name}</a>
-            <small>Kod: {shownCode(l.sku)} · {l.unpriced ? (l.quote ? <>Fiyatı teklifle verilir; sepetten çıkarıp <a href={`/urun/${l.slug}#teklif`}>fiyat teklifi alın</a></> : 'Fiyat bilgisi için bize ulaşın') : <>{priceText(l.price)} · {l.shippingFee > 0 ? `KDV dahil, +${priceText(l.shippingFee)} kargo` : l.auto ? (Number(q.shippingAuto?.fee) > 0 ? 'KDV dahil · otomotiv parçası (sepete tek kargo)' : 'KDV dahil · otomotiv parçası, kargo ücretsiz') : priceNote(l.price)}</>}</small>
+            <small>Kod: {shownCode(l)} · {l.unpriced ? (l.quote ? <>Fiyatı teklifle verilir; sepetten çıkarıp <a href={`/urun/${l.slug}#teklif`}>fiyat teklifi alın</a></> : 'Fiyat bilgisi için bize ulaşın') : <>{priceText(l.price)} · {l.shippingFee > 0 ? `KDV dahil, +${priceText(l.shippingFee)} kargo` : l.auto ? (Number(q.shippingAuto?.fee) > 0 ? 'KDV dahil · otomotiv parçası (sepete tek kargo)' : 'KDV dahil · otomotiv parçası, kargo ücretsiz') : priceNote(l.price)}</>}</small>
             {!l.inStock && !l.quote && <strong className="pk-warn">Bu ürün şu an stokta yok; siparişe eklenemez.</strong>}
           </div>
           {editable ? (
@@ -239,7 +239,13 @@ export function CartView({ updated = false, logos = {} }) {
       {q.lines.some((l) => l.inStock) && <Totals q={q} />}
       <p className="pk-meta">Ödeme yalnızca havale / EFT ile alınır. Gösterilen fiyatlar havale fiyatıdır; {thresholdText()} ve üzeri ürünlerde kargo ücretsizdir.</p>
       <Carriers logos={logos} />
-      {blocked ? <p className="pk-error">Stokta olmayan ürünleri sepetten çıkarın.</p> : <a className="pk-btn" href="/odeme">Siparişi tamamla</a>}
+      {blocked ? (
+        <>
+          {/* Teklif ürünü (fiyatsız) ve stokta olmayan ürün ayrı uyarılır; ikisi de varsa iki satır. */}
+          {q.lines.some((l) => l.quote) && <p className="pk-error">Fiyatı teklifle verilen ürünleri sepetten çıkarın; fiyat teklifini ürün sayfasından alabilirsiniz.</p>}
+          {q.lines.some((l) => !l.inStock && !l.quote) && <p className="pk-error">Stokta olmayan ürünleri sepetten çıkarın.</p>}
+        </>
+      ) : <a className="pk-btn" href="/odeme">Siparişi tamamla</a>}
       <ShareCart items={items} />
       <ol className="pk-steps" aria-label="Havale ile sipariş nasıl tamamlanır">
         <li><strong>Siparişi oluşturun.</strong> Sipariş numaranız ve şirket banka hesaplarımız gösterilir.</li>
@@ -359,7 +365,7 @@ export function CheckoutForm({ me, open = true, logos = {}, seller, saved = null
   if (!ready || !q) return <p className="pk-meta">Sepetiniz yükleniyor…</p>;
   if (!q.ok) return <p className="pk-error" role="alert">{q.error}</p>;
   if (!q.lines.length) return <div className="pk-empty"><p>Sepetiniz boş.</p><a className="pk-btn" href="/">Ürünlere göz atın</a></div>;
-  if (q.lines.some((l) => !l.inStock)) return <p className="pk-error">Sepetinizde stokta olmayan ürün var. <a href="/sepet">Sepete dönün</a>.</p>;
+  if (q.lines.some((l) => !l.inStock)) return <p className="pk-error">{q.lines.some((l) => l.quote) ? 'Sepetinizde fiyatı teklifle verilen ürün var.' : 'Sepetinizde stokta olmayan ürün var.'} <a href="/sepet">Sepete dönün</a>.</p>;
 
   async function submit(e) {
     e.preventDefault();

@@ -130,7 +130,7 @@ test('bağlantılar: sipariş sayfası, ürün sayfası, kart, yönetici, kuyruk
   assert.doesNotMatch(read('components/Reviews.js'), /dangerouslySetInnerHTML/);
   assert.match(read('components/Reviews.js'), /Doğrulanmış alıcı/);
   assert.match(read('components/Vitrin.js'), /p\.rc > 0/);
-  assert.match(read('lib/rows.js'), /'rc', 'ra', 'quote'\]/);
+  assert.match(read('lib/rows.js'), /'rc', 'ra', 'quote', 'codeShown'\]/);
   assert.match(read('app/admin/etkilesim/page.js'), /<AdminReviews/);
   assert.match(read('app/api/admin/yorum/route.js'), /st\.state !== 'ok'/);
   assert.ok(route.indexOf('review-order:') > route.indexOf('if (!order)'), 'sipariş başına sınır sahiplik denetiminden sonra');

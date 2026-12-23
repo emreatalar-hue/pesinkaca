@@ -16,7 +16,8 @@ export default async function SharedCartPage({ params }) {
   if (!share) notFound();
   const { lines, missing, subtotal } = await pricedShare(share.items);
   const addable = lines.filter((l) => l.inStock).map((l) => ({ sku: l.sku, qty: l.qty }));
-  const out = lines.filter((l) => !l.inStock).length;
+  const out = lines.filter((l) => !l.inStock && !l.quote).length;
+  const quoted = lines.filter((l) => l.quote).length;
   return (
     <div className="pk-wrap pk-mid">
       <h1>Paylaşılan sepet</h1>
@@ -28,7 +29,7 @@ export default async function SharedCartPage({ params }) {
               <SafeImg src={l.thumb} alt="" width="72" height="54" widths={[240]} sizes="72px" decoding="async" />
               <div className="pk-line-main">
                 <a href={`/urun/${l.slug}`}>{l.name}</a>
-                <small>Kod: {shownCode(l.sku)} · {l.quote ? <>Fiyatı teklifle verilir; <a href={`/urun/${l.slug}#teklif`}>fiyat teklifi alın</a></> : l.unpriced ? 'Fiyat bilgisi için bize ulaşın' : `${priceText(l.price)} · KDV dahil`}</small>
+                <small>Kod: {shownCode(l)} · {l.quote ? <>Fiyatı teklifle verilir; <a href={`/urun/${l.slug}#teklif`}>fiyat teklifi alın</a></> : l.unpriced ? 'Fiyat bilgisi için bize ulaşın' : `${priceText(l.price)} · KDV dahil`}</small>
                 {!l.inStock && !l.quote && <strong className="pk-warn">Bu ürün şu an stokta yok; sepete eklenmez.</strong>}
               </div>
               <span className="pk-line-qty">{l.qty} adet</span>
@@ -42,6 +43,7 @@ export default async function SharedCartPage({ params }) {
         <>
           <div className="pk-subtotal"><span>Stoktaki ürünlerin toplamı (KDV dahil, kargo hariç)</span><span>{priceText(subtotal)}</span></div>
           {out > 0 && <p className="pk-meta">Stokta olmayan {out} ürün sepete eklenmez.</p>}
+          {quoted > 0 && <p className="pk-meta">Fiyatı teklifle verilen {quoted} ürün sepete eklenmez; fiyat teklifini ürün sayfasından alabilirsiniz.</p>}
           <SharedCart items={addable} />
         </>
       ) : (

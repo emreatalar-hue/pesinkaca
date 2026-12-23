@@ -54,7 +54,7 @@ async function run() {
   // Teklif ürünleri (dıştan takma motorlar): fotoğrafı yeni inen ürün hemen açılır (bir sonraki eşitlemeyi beklemez).
   try {
     const g = await releaseTeklifPhotos();
-    if (g.shown || g.hidden) console.log(`[sync ${stamp()}] teklif: fotoğrafı inen ${g.shown} ürün açıldı; fotoğraf bekleyen ${g.waiting} ürün.`);
+    if (g.shown || g.hidden) console.log(`[sync ${stamp()}] teklif: fotoğrafı inen ${g.shown} ürün açıldı; fotoğraf bekleyen ${g.waiting} ürün${g.lowQuality.length ? ` (düşük kaliteli fotoğraf nedeniyle ${g.lowQuality.length})` : ''}.`);
   } catch (err) {
     console.error(`[sync ${stamp()}] teklif fotoğraf kapısı: ${err.message}`);
   }
