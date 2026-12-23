@@ -1,7 +1,8 @@
 # Güvenlik güncellemesi botu (Emre'nin kararı, 2026-12-23): Next.js 15.5 hattı ve React 19 yamalarını 6 saatte bir kontrol eder.
-# Ana sürüm değişmez: next@^15.5 (16'ya geçmez), react ve react-dom ^19.
-# Bekleme: yeni sürümler normalde 3 gün bekletilir (npm --before). Mevcut kilit dosyasında bir üretim bağımlılığında
-# high/critical açık varsa (npm audit --omit=dev) bekleme atlanır, en yeni yama hemen alınır.
+# Sınır: next@^15.5 (16'ya geçmez; 15.x içinde 15.6 gibi hat yükseltmesi 3 gün bekler), react ve react-dom ^19.
+# Bekleme: next, react ve react-dom'un kilitteki küçük sürüm hattındaki yamalar (ör. 15.5.x,
+# React 19.3.x) beklemeden alınır. Hat yükseltmesi (ör. 15.5 → 15.6) ve diğer bütün bağımlılıklar 3 gün bekletilir (npm --before);
+# mevcut kilit dosyasında bir üretim bağımlılığında high/critical açık varsa (npm audit --omit=dev) bu bekleme de atlanır.
 # Kapı: Peşinkaça'da ayrı bir test/yayın akışı yoktur ve main'e her gönderim Easypanel'de doğrudan yayına çıkar. Bu yüzden
 # değişiklik varsa npm ci → npm test → npm run build hepsi geçmeden hiçbir şey kaydedilmez; biri düşerse iş akışı kırmızı biter
 # ve site eski, çalışan sürümde kalır. Gönderim GITHUB_TOKEN ile yapılır; Easypanel'in GitHub webhook'u yayını başlatır.
@@ -54,15 +55,58 @@ jobs:
           fi
           echo "before=$BEFORE" >> "${GITHUB_OUTPUT:-/dev/null}"
           echo "acik=$ACIK" >> "${GITHUB_OUTPUT:-/dev/null}"
-      - name: Bağımlılıkları en yeni yama sürümüne getir
+      - name: Bağımlılıkları güncelle (yama beklemesiz, hat yükseltmesi 3 gün bekler)
+        id: kurulum
         env:
           BEFORE: ${{ steps.karar.outputs.before }}
+          SINIR_NEXT: '15.5'
+          SINIR_REACT: '19'
         run: |
-          # BEFORE doluysa 3 günlük bekleme: yeni yayımlanmış (henüz topluluk tarafından denenmemiş) paket sürümleri alınmaz.
-          # Boşsa (açık bulundu) en yeni yama hemen alınır.
           if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; fi
-          npm install --no-audit --no-fund ${BEFORE:+--before="$BEFORE"} next@^15.5 react@^19 react-dom@^19
-          npm update --no-audit --no-fund ${BEFORE:+--before="$BEFORE"}
+          # next, react, react-dom: hedef = kilitteki sürüm, aynı küçük sürüm hattının en yeni yaması (ör. 16.5.x, beklemesiz) ve
+          # sınır içindeki en yeni sürüm (BEFORE doluysa yalnız o tarihten önce yayımlananlar; hat yükseltmesi 3 gün bekler)
+          # arasından en büyüğü. Sürüm asla düşürülmez. Sürüm bilgisi alınamazsa paket değişmez.
+          KUR=""; YAMA=0; BILGI=$(mktemp)
+          for p in "next:$SINIR_NEXT" "react:$SINIR_REACT" "react-dom:$SINIR_REACT"; do
+            ad=${p%%:*}; sinir=${p#*:}
+            cur=$(node -p "(require('./package-lock.json').packages['node_modules/$ad'] || {}).version || ''" 2>/dev/null || true)
+            npm view "$ad" versions time --json > "$BILGI" 2>/dev/null || true
+            sonuc=$(node -e '
+              const [dosya, cur, sinir, once] = process.argv.slice(1);
+              const j = JSON.parse(require("fs").readFileSync(dosya, "utf8")), t = j.time || {}, sv = /^\d+\.\d+\.\d+$/;
+              const vs = [].concat(j.versions || []).filter((v) => sv.test(v) && t[v]);
+              const k = (v) => v.split(".").map(Number);
+              const cmp = (a, b) => { const p = k(a), q = k(b); return p[0] - q[0] || p[1] - q[1] || p[2] - q[2]; };
+              const enb = (a) => a.filter(Boolean).sort(cmp).pop() || "";
+              const [sM, sm = 0] = sinir.split(".").map(Number);
+              const icinde = (v) => { const [M, m] = k(v); return M === sM && m >= sm; };
+              const c = sv.test(cur) ? cur : "", hat = c && c.split(".").slice(0, 2).join(".") + ".";
+              const yama = enb(vs.filter((v) => hat && v.startsWith(hat) && icinde(v)));
+              const ust = enb(vs.filter((v) => icinde(v) && (!once || Date.parse(t[v]) < Date.parse(once))));
+              const bekl = enb([c, ust]), hedef = enb([c, yama, ust]);
+              if (!hedef || hedef === c) console.log(c + " ayni");
+              else console.log(hedef + " " + (bekl && cmp(hedef, bekl) > 0 ? "yama" : "bekl"));
+            ' "$BILGI" "$cur" "$sinir" "$BEFORE" 2>/dev/null || true)
+            hedef=${sonuc%% *}; tur=${sonuc##* }
+            case "$tur" in
+              yama) echo "Yama (beklemesiz): $ad $cur → $hedef"; YAMA=1; KUR="$KUR $ad@$hedef" ;;
+              bekl) echo "Güncelleme: $ad ${cur:-yok} → $hedef"; KUR="$KUR $ad@$hedef" ;;
+              ayni) echo "$ad $cur: güncel" ;;
+              *)    echo "$ad: sürüm bilgisi alınamadı, değişmedi" ;;
+            esac
+          done
+          rm -f "$BILGI"
+          if [ -n "$KUR" ]; then npm install --no-audit --no-fund $KUR; fi
+          # Diğer bağımlılıklar: açık yoksa 3 gün bekler (next/react/react-dom yukarıda; burada yeniden çözülmezler).
+          if [ -n "$BEFORE" ]; then
+            DIGER=$(node -p "const p = require('./package.json'); Object.keys({ ...p.dependencies, ...p.devDependencies }).filter((n) => !['next', 'react', 'react-dom'].includes(n)).join(' ')")
+            if [ -n "$DIGER" ]; then
+              npm update --no-audit --no-fund --before="$BEFORE" $DIGER || echo "::warning::npm update (3 günlük bekleme) yapılamadı; diğer bağımlılıklar bu turda güncellenmedi"
+            fi
+          else
+            npm update --no-audit --no-fund
+          fi
+          echo "yama=$YAMA" >> "${GITHUB_OUTPUT:-/dev/null}"
           git status --short package.json package-lock.json
       - name: Değişiklik var mı?
         id: fark
@@ -86,6 +130,7 @@ jobs:
         if: steps.fark.outputs.degisti == '1'
         env:
           ACIK: ${{ steps.karar.outputs.acik }}
+          YAMA: ${{ steps.kurulum.outputs.yama }}
         run: |
           v=$(node -e "console.log(require('next/package.json').version)")
           git config user.name "pesinkaca-bot"
@@ -93,6 +138,8 @@ jobs:
           git add package.json package-lock.json
           if [ -n "$ACIK" ]; then
             git commit -m "Güvenlik güncellemesi (acil, açık: $ACIK): Next.js $v"
+          elif [ "$YAMA" = 1 ]; then
+            git commit -m "Güvenlik güncellemesi: Next.js $v (yama, beklemesiz)"
           else
             git commit -m "Güvenlik güncellemesi: Next.js $v"
           fi
