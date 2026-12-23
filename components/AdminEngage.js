@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { priceText } from '@/lib/format.js';
 
-// Yönetici paneli: ürün soruları, teklif talepleri ve kuponlar.
+// Yönetici paneli: ürün soruları ve kuponlar (teklif talepleri: components/AdminQuotes.js).
 async function post(action, data) {
   try {
     const res = await fetch(`/api/admin/${action}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
@@ -64,52 +64,6 @@ export function AdminQuestions({ pending, published }) {
       )}
     </>
   );
-}
-
-function QuoteRow({ r }) {
-  const [status, setStatus] = useState(r.status);
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  const d = r.data || {};
-  return (
-    <details className="pk-order">
-      <summary>
-        <strong>{d.company}</strong> · {when(r.createdAt)} · {r.productName || 'Ürün belirtilmedi'} · {r.quantity} adet ·{' '}
-        <span className={`pk-st ${status === 'islendi' ? 'pk-st-teslim-edildi' : 'pk-st-odeme-bekleniyor'}`}>{status === 'islendi' ? 'İşlendi' : 'Yeni'}</span>
-      </summary>
-      <div className="pk-order-body">
-        {r.slug && <p><a href={`/urun/${r.slug}`} target="_blank" rel="noopener">Ürün sayfası</a></p>}
-        <p>{d.name} · {d.phone} · {d.email}</p>
-        {d.note && <p className="pk-qa-q">Not: {d.note}</p>}
-        <p className="pk-meta">E-posta bildirimi: {r.notifiedAt ? 'gönderildi' : 'gönderilmedi'}{r.handledAt ? ` · İşlendi: ${when(r.handledAt)}` : ''}</p>
-        {status === 'yeni' && (
-          <div className="pk-actions">
-            <button
-              type="button"
-              className="pk-btn"
-              disabled={busy}
-              onClick={async () => {
-                setBusy(true);
-                setError('');
-                const x = await post('quote-handled', { id: r.id });
-                setBusy(false);
-                if (x.ok) setStatus('islendi');
-                else setError(x.error || 'Kaydedilemedi.');
-              }}
-            >
-              İşlendi olarak işaretle
-            </button>
-          </div>
-        )}
-        {error && <p className="pk-error" role="alert">{error}</p>}
-      </div>
-    </details>
-  );
-}
-
-export function AdminQuoteRequests({ requests }) {
-  if (!requests.length) return <p>Teklif talebi yok.</p>;
-  return <div className="pk-orders">{requests.map((r) => <QuoteRow key={r.id} r={r} />)}</div>;
 }
 
 export function AdminCoupons({ coupons }) {

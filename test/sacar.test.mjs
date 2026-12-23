@@ -647,7 +647,7 @@ test('saçar: kaynak ürünü — gerçek stok kodu, marka, temiz açıklama (Sa
 
 test('saçar: fotoğraflar gösterildikçe iner ve 30 sn kapısından geçer; toplu indirme yok', async () => {
   const ic = readFileSync(new URL('../lib/image-cache.js', import.meta.url), 'utf8');
-  assert.match(ic, /export const LAZY_SQL = "url NOT LIKE 'https:\/\/marintek\.store\/%'" \+ " AND url NOT LIKE 'https:\/\/www\.sacarmakina\.com\.tr\/%'";/);
+  assert.match(ic, /export const LAZY_SQL = "url NOT LIKE 'https:\/\/marintek\.store\/%'" \+ " AND url NOT LIKE 'https:\/\/www\.sacarmakina\.com\.tr\/%'"/);
   assert.match(ic, /acquireGate\(new URL\(row\.url\)\.hostname, GATE_MS\)/);
   const { isLazySource } = await import('../lib/image-cache.js');
   const { isLocalSource } = await import('../lib/img-src.js');

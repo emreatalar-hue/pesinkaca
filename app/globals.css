@@ -884,3 +884,20 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
   .pk-acct .pk-hdr-lbl,.pk-favlink .pk-hdr-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .pk-favlink .pk-badge{position:absolute;top:2px;right:-4px;min-width:19px;height:19px;font-size:12px;padding:0 5px}
 }
+/* Teklif ürünü (fiyatı gösterilmez; lib/quote-only.js): kartta ve ürün sayfasında fiyat yerine "Fiyat için teklif alın", ürün sayfasında
+   "Fiyat teklifi al" formu + WhatsApp + telefon düğmeleri. Düğmeler en az 46 px yüksekliğinde, dar ekranda alt alta. */
+.pk-price-quote span{font-size:16px;line-height:1.3;padding:3px 8px;background:#E8F1EA;color:#0B4F2A;white-space:normal}
+.pk-pricebox .pk-price-quote-lg span{display:inline-block;font-size:clamp(20px,2.4vw,26px)!important;padding:6px 14px!important;border-radius:10px}
+.pk-quote{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+.pk-quote-btns{display:flex;flex-wrap:wrap;gap:8px}
+.pk-quote-btns .pk-btn{flex:1 1 160px;min-height:48px;padding:0 16px;border:0;font:inherit;font-size:15px;font-weight:700;cursor:pointer;gap:6px;text-align:center}
+.pk-quote-btns .pk-quote-main{flex:1 1 100%;background:var(--pk-accent);color:var(--pk-ink)!important;font-size:16px}
+.pk-quote-btns .pk-quote-main:hover{background:#F2C800}
+.pk-quote-btns .pk-quote-wa{background:#1E7B3A}
+.pk-quote-btns .pk-quote-wa:hover{background:#17652F;color:#fff}
+.pk-quote-btns .pk-quote-tel{background:#fff;color:var(--pk-ink)!important;border:1.5px solid var(--pk-ink)}
+.pk-quote-num{font-weight:600;white-space:nowrap}
+.pk-quote-form{background:#fff;border:1px solid var(--pk-line);border-radius:12px;padding:16px}
+.pk-quote-form>strong{font-size:17px}
+.pk-quote-form .pk-meta{margin:0}
+@media (max-width:600px){.pk-price-quote span{font-size:14px}.pk-quote-btns .pk-btn{flex:1 1 100%}.pk-quote-form{padding:12px}.pk-quote-form input,.pk-quote-form textarea{font-size:16px}}

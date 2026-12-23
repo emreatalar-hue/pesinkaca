@@ -6,9 +6,9 @@ import { sameOrigin, readJson, audit } from '@/lib/security.js';
 import { parseRule, ipMatches } from '@/lib/ip.js';
 import { setOrderStatus } from '@/lib/shop.js';
 import { STATUS, ORDER_NO_RE } from '@/lib/shop-rules.js';
-import { answerQuestion, hideQuestion, markQuoteHandled } from '@/lib/engage.js';
+import { answerQuestion, hideQuestion, markQuoteHandled, setQuoteStatus } from '@/lib/engage.js';
 import { createCoupon, setCouponActive } from '@/lib/coupons.js';
-import { cleanAnswer, validateCouponInput } from '@/lib/engage-rules.js';
+import { cleanAnswer, validateCouponInput, validQuoteStatus } from '@/lib/engage-rules.js';
 import { validateProductInput, validatePasswordChange } from '@/lib/admin-rules.js';
 import { updateProductAdmin, closeOtherAdminSessions } from '@/lib/admin-data.js';
 import { rateLimit } from '@/lib/security.js';
@@ -102,6 +102,16 @@ export async function POST(request, { params }) {
     return NextResponse.json({ ok: true });
   }
 
+  // Teklif talebi durumu: yeni / arandi / kapandi (/admin/teklifler).
+  if (action === 'quote-status') {
+    const id = Number(body.id);
+    if (!Number.isSafeInteger(id) || id < 1 || !validQuoteStatus(body.status)) return fail(400, 'Geçersiz istek.');
+    const r = await setQuoteStatus(id, body.status);
+    if (!r) return fail(404, 'Talep bulunamadı; sayfayı yenileyin.');
+    audit('quote_request_status', { kind: 'admin', id: st.admin.id, ip: st.ip, meta: { request: id, status: body.status } });
+    return NextResponse.json({ ok: true, status: r.status });
+  }
+
   if (action === 'coupon-create') {
     const v = validateCouponInput(body);
     if (v.error) return fail(400, v.error);
@@ -130,6 +140,10 @@ export async function POST(request, { params }) {
   if (action === 'product-update') {
     const v = validateProductInput(body);
     if (v.error) return fail(400, v.error);
+    // Teklif ürününe (fiyatı gösterilmez) elle fiyat girilmez: fiyat yalnız fiyat listesinden gelir (data/marine-outboard-prices.json).
+    if (v.value.price !== null && v.value.price !== undefined && (await one('SELECT 1 FROM products WHERE id = $1 AND quote_only', [v.value.id]))) {
+      return fail(400, 'Bu ürün fiyat teklifiyle satılıyor; fiyatı fiyat listesinden gelir (data/marine-outboard-prices.json). Elle fiyat girilemez.');
+    }
     const product = await updateProductAdmin(v.value.id, v.value);
     if (!product) return fail(404, 'Ürün bulunamadı.');
     audit('product_admin_update', { kind: 'admin', id: st.admin.id, ip: st.ip, meta: { sku: product.sku, price: v.value.price, stock: v.value.stock, hidden: v.value.hidden } });

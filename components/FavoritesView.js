@@ -60,8 +60,14 @@ export default function FavoritesView({ member }) {
       <ul className="pk-grid pk-fav-grid">
         {list.map((p) => (
           <Card key={p.id} p={p} label={p.groupName}>
-            <AddToCart sku={p.sku} inStock={p.inStock} info={{ name: p.name, thumb: p.thumb || '', price: p.price, note: priceNote(p.price, { auto: p.auto === true }) }} />
-            <AlertForm slug={p.slug} inStock={p.inStock} />
+            {p.quote ? (
+              <a className="pk-btn" href={`/urun/${p.slug}#teklif`}>Fiyat teklifi al</a>
+            ) : (
+              <>
+                <AddToCart sku={p.sku} inStock={p.inStock} info={{ name: p.name, thumb: p.thumb || '', price: p.price, note: priceNote(p.price, { auto: p.auto === true }) }} />
+                <AlertForm slug={p.slug} inStock={p.inStock} />
+              </>
+            )}
           </Card>
         ))}
       </ul>

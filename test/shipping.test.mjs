@@ -184,15 +184,15 @@ test('Merchant feed ve JSON-LD: otomotiv parçasının tek başına kargo ücret
 
 test('kaynak kontrolleri: sunucu hesabı, sepet, ürün sayfası, kartlar aynı kuralı kullanır', () => {
   const shop = read('lib/shop.js');
-  assert.match(shop, /cols: 'p\.slug, p\.name, p\.price, p\.in_stock, p\.thumb, p\.source'/, 'quote kaynağı okur (eski kodlar lib/sku-alias.js ile çözülür)');
+  assert.match(shop, /cols: 'p\.slug, p\.name, p\.price, p\.in_stock, p\.thumb, p\.source(?:, p\.quote_only)?'/, 'quote kaynağı okur (eski kodlar lib/sku-alias.js ile çözülür)');
   assert.match(shop, /auto: isAutoPart\(p\)/);
   assert.match(shop, /shippingAuto: ship\.auto/);
   assert.match(read('app/api/shop/[action]/route.js'), /shippingAuto: q\.shippingAuto/);
   assert.match(read('components/Cart.js'), /AUTO_SHIP_LABEL/);
   assert.match(read('app/urun/[slug]/page.js'), /isAutoShippingExtra\(price\)/);
   assert.match(read('components/Vitrin.js'), /priceNote\(p\.price, \{ auto: p\.auto === true \}\)/);
-  assert.match(read('lib/catalog.js'), /price_label, source'/);
-  assert.match(read('lib/search.js'), /price_label, source FROM products/);
+  assert.match(read('lib/catalog.js'), /price_label, source(?:, quote_only)?'/);
+  assert.match(read('lib/search.js'), /price_label, source(?:, quote_only)? FROM products/);
   assert.match(read('lib/customer-mail-tasks.js'), /p\.source FROM order_items i LEFT JOIN products p/);
   assert.match(read('next.config.mjs'), /KARGO_UCRETI_OTOMOTIV/);
 });

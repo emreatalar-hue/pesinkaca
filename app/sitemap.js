@@ -7,7 +7,8 @@ export const dynamic = 'force-dynamic';
 // Kurumsal ve yasal bilgi sayfaları.
 const INFO_PAGES = ['/hakkimizda', '/iletisim', '/iade-ve-cayma', '/on-bilgilendirme', '/mesafeli-satis-sozlesmesi', '/kvkk', '/cerez-politikasi'];
 // Kategori sayfasında listelenen ürünler (stokta olmayanlar dahil) ve stokta, satışa uygun ürünler.
-const LISTED = 'NOT p.pending AND p.price > 0';
+// Teklif ürünleri (fiyatı gösterilmez, lib/quote-only.js) sayfası dizine açıktır.
+const LISTED = 'NOT p.pending AND (p.price > 0 OR p.quote_only)';
 const LIVE = `p.in_stock AND ${LISTED}`;
 
 export default async function sitemap() {

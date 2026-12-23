@@ -196,7 +196,7 @@ function Lines({ q, setQty, editable }) {
           <SafeImg src={l.thumb} alt="" width="72" height="54" widths={[240]} sizes="72px" decoding="async" />
           <div className="pk-line-main">
             <a href={`/urun/${l.slug}`}>{l.name}</a>
-            <small>Kod: {l.sku} · {l.unpriced ? 'Fiyat bilgisi için bize ulaşın' : <>{priceText(l.price)} · {l.shippingFee > 0 ? `KDV dahil, +${priceText(l.shippingFee)} kargo` : l.auto ? (Number(q.shippingAuto?.fee) > 0 ? 'KDV dahil · otomotiv parçası (sepete tek kargo)' : 'KDV dahil · otomotiv parçası, kargo ücretsiz') : priceNote(l.price)}</>}</small>
+            <small>Kod: {l.sku} · {l.unpriced ? (l.quote ? <>Fiyatı teklifle verilir; sepetten çıkarıp <a href={`/urun/${l.slug}#teklif`}>fiyat teklifi alın</a></> : 'Fiyat bilgisi için bize ulaşın') : <>{priceText(l.price)} · {l.shippingFee > 0 ? `KDV dahil, +${priceText(l.shippingFee)} kargo` : l.auto ? (Number(q.shippingAuto?.fee) > 0 ? 'KDV dahil · otomotiv parçası (sepete tek kargo)' : 'KDV dahil · otomotiv parçası, kargo ücretsiz') : priceNote(l.price)}</>}</small>
             {!l.inStock && <strong className="pk-warn">Bu ürün şu an stokta yok; siparişe eklenemez.</strong>}
           </div>
           {editable ? (

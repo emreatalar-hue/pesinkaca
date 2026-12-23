@@ -76,7 +76,7 @@ test('KVKK: formlarda onay kutusu yok, hukuki sebep 5/2-c, Bizimhesap alıcı gr
   const forms = await read('components/ProductForms.js');
   assert.doesNotMatch(forms, /type="checkbox"/);
   assert.doesNotMatch(forms, /okudum/);
-  assert.equal((forms.match(/<PrivacyNote \/>/g) || []).length, 3);
+  assert.equal((forms.match(/<PrivacyNote \/>/g) || []).length, 4); // soru, bildirim, kurumsal teklif, ürün fiyat teklifi
   assert.match(forms, /Kişisel verileriniz talebinizi yanıtlamak için işlenir\. Ayrıntılar: <a href="\/kvkk"/);
   const rules = await read('lib/engage-rules.js');
   assert.doesNotMatch(rules, /KVKK aydınlatma metnini onaylayın/);

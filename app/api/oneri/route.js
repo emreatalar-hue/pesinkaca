@@ -24,7 +24,7 @@ export async function GET(request) {
     return NextResponse.json({
       q,
       total: r.total,
-      products: r.products.map((p) => ({ name: p.name, href: `/urun/${p.slug}`, thumb: p.thumb, price: p.price })),
+      products: r.products.map((p) => ({ name: p.name, href: `/urun/${p.slug}`, thumb: p.thumb, price: p.price, ...(p.quote ? { quote: true } : {}) })),
       categories: r.categories.map((c) => ({ name: c.name, n: c.n, href: pageHref('/ara', 1, { q, grup: c.slug }) })),
       all: pageHref('/ara', 1, { q }),
     }, { headers: CACHE });

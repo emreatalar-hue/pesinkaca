@@ -8,6 +8,7 @@ import { unpackRows, BANDS, pageHref, DEFAULT_FILTERS } from '@/lib/rows.js';
 import { CompareToggle } from './Compare.js';
 import { FavToggle } from './Favorites.js';
 import { ratingText, ratingLabel } from '@/lib/review-rules.js';
+import { QUOTE_LABEL, QUOTE_BADGE } from '@/lib/quote-only.js';
 
 // Kart fotoğrafı: ızgarada mobilde 2 sütun, masaüstünde ~230-330 px; varyantlar 240/400/800 (yüksek yoğunluklu ekranlar).
 export const CARD_SIZES = '(max-width: 600px) calc(50vw - 21px), 320px';
@@ -22,16 +23,26 @@ export function Card({ p, label, priority, children = null }) {
       <FavToggle id={p.id} name={p.name} />
       <a className="pk-img" href={url} tabIndex={-1} aria-hidden="true">
         <SafeImg src={p.thumb} alt="" width="300" height="225" widths={CARD_WIDTHS} sizes={CARD_SIZES} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority === 'high' ? 'high' : undefined} decoding="async" />
-        <span className={`pk-stock ${p.inStock ? 'is-in' : 'is-out'}`}>{p.inStock ? 'Stokta' : 'Stokta yok'}</span>
+        {p.quote ? (
+          <span className="pk-stock is-in">{QUOTE_BADGE}</span>
+        ) : (
+          <span className={`pk-stock ${p.inStock ? 'is-in' : 'is-out'}`}>{p.inStock ? 'Stokta' : 'Stokta yok'}</span>
+        )}
       </a>
       <div className="pk-body">
-        <CompareToggle slug={p.slug} name={p.name} />
+        {/* Karşılaştırma fiyat ister: teklif ürününde düğme yok. */}
+        {!p.quote && <CompareToggle slug={p.slug} name={p.name} />}
         <div className="pk-sku">{label} · Kod: {p.sku}</div>
         <h3 className="pk-title"><a href={url}>{p.name}</a></h3>
         {p.rc > 0 && ratingText(p.ra) && (
           <p className="pk-card-rating"><span aria-hidden="true"><span className="pk-card-star">★</span> {ratingText(p.ra)} <span className="pk-card-rc">({p.rc})</span></span><span className="pk-sr">{`${ratingLabel(p.ra)} puan, ${p.rc} değerlendirme`}</span></p>
         )}
-        <div className="pk-price"><span>{priceText(p.price)}</span> <small>{p.label ? `${p.label} · ` : ''}{priceNote(p.price, { auto: p.auto === true })}</small></div>
+        {/* Teklif ürünü (lib/quote-only.js): fiyat ve kargo notu yok. */}
+        {p.quote ? (
+          <div className="pk-price pk-price-quote"><span>{QUOTE_LABEL}</span></div>
+        ) : (
+          <div className="pk-price"><span>{priceText(p.price)}</span> <small>{p.label ? `${p.label} · ` : ''}{priceNote(p.price, { auto: p.auto === true })}</small></div>
+        )}
         {children || <a className="pk-btn" href={url}>Ürünü incele</a>}
       </div>
     </li>
@@ -133,9 +144,11 @@ export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, 
     if (server) return rows;
     const [min, max] = band.split('-').map(Number);
     const needle = q.trim().toLocaleLowerCase('tr-TR');
-    const out = rows.filter((r) => (cat === 'all' || r.group === cat) && r.price >= min && (!max || r.price < max) && (!needle || `${r.sku} ${r.name}`.toLocaleLowerCase('tr-TR').includes(needle)));
-    if (sort === 'asc') out.sort((a, b) => a.price - b.price);
-    else if (sort === 'desc') out.sort((a, b) => b.price - a.price);
+    // Fiyat aralığı seçilince teklif ürünleri (fiyatsız) gösterilmez; fiyat sıralamasında en sona düşer.
+    const out = rows.filter((r) => (cat === 'all' || r.group === cat) && r.price >= min && (!max || r.price < max) && (!(min || max) || !r.quote) && (!needle || `${r.sku} ${r.name}`.toLocaleLowerCase('tr-TR').includes(needle)));
+    const q = (r) => (r.quote ? 1 : 0);
+    if (sort === 'asc') out.sort((a, b) => q(a) - q(b) || a.price - b.price);
+    else if (sort === 'desc') out.sort((a, b) => q(a) - q(b) || b.price - a.price);
     else if (sort === 'az') out.sort((a, b) => a.name.localeCompare(b.name, 'tr'));
     return out;
   }, [rows, cat, band, q, sort, server]);

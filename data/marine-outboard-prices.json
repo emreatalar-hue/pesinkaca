@@ -1,0 +1,3 @@
+{
+  "_not": "Dıştan takma motor fiyat listesi (lib/sync/teklif.js): { \"MODEL KODU\": TL KDV dahil satış fiyatı }. Fiyatı olan model fiyatlı ürüne döner; olmayan 'Fiyat teklifi al' ile satılır. Doldurmak için: node scripts/teklif-fiyat.mjs liste.csv"
+}

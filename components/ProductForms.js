@@ -1,7 +1,7 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
-// Ziyaretçi formları: ürün sorusu, stok/fiyat bildirimi, kurumsal teklif ve bildirim iptali.
+// Ziyaretçi formları: ürün sorusu, stok/fiyat bildirimi, kurumsal teklif, ürün fiyat teklifi ve bildirim iptali.
 async function post(url, data) {
   try {
     const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
@@ -117,6 +117,60 @@ export function QuoteRequestForm({ slug }) {
       <button disabled={state.busy}>{state.busy ? 'Gönderiliyor…' : 'Teklif iste'}</button>
       <PrivacyNote />
     </form>
+  );
+}
+
+/**
+ * Fiyatı gösterilmeyen ürün (lib/quote-only.js): "Fiyat teklifi al" düğmesi formu açar; yanında WhatsApp ve telefon düğmeleri
+ * (tanımlı değilse gösterilmez). Adres #teklif ile açılırsa form açık gelir. Ad zorunlu; telefon ya da e-postadan biri yeterli.
+ */
+export function QuoteActions({ slug, wa = '', tel = '', phone = '' }) {
+  const [open, setOpen] = useState(false);
+  const formId = useId();
+  const box = useRef(null);
+  const [state, onSubmit] = useSubmit('/api/forms/urun-teklif', (f) => ({ slug, name: f.name, phone: f.phone, email: f.email, message: f.message, }));
+  useEffect(() => {
+    if (window.location.hash === '#teklif') setOpen(true);
+  }, []);
+  useEffect(() => {
+    if (open) box.current?.querySelector('input[name="name"]')?.focus({ preventScroll: false });
+  }, [open]);
+  return (
+    <div className="pk-quote" id="teklif">
+      <div className="pk-quote-btns">
+        <button type="button" className="pk-btn pk-quote-main" aria-expanded={open} aria-controls={formId} onClick={() => setOpen((v) => !v)}>
+          Fiyat teklifi al
+        </button>
+        {wa && (
+          <a className="pk-btn pk-quote-wa" href={wa} target="_blank" rel="noopener noreferrer">
+            WhatsApp'tan sor
+          </a>
+        )}
+        {tel && (
+          <a className="pk-btn pk-quote-tel" href={tel} aria-label={phone ? `Ara: ${phone}` : 'Ara'}>
+            Ara{phone ? <span className="pk-quote-num"> {phone}</span> : null}
+          </a>
+        )}
+      </div>
+      <div id={formId} ref={box} hidden={!open}>
+        {state.done ? (
+          <p className="pk-note" role="status"><strong>Teklif talebiniz alındı.</strong> Ekibimiz bu ürünün güncel fiyatı ve teslim süresiyle en kısa sürede size dönecek. Teşekkür ederiz.</p>
+        ) : (
+          <form className="pk-form pk-quote-form" onSubmit={onSubmit}>
+            <strong>Fiyat teklifi isteyin</strong>
+            <p className="pk-meta">Telefon numaranızı ya da e-posta adresinizi yazmanız yeterli; ikisini birden yazabilirsiniz.</p>
+            <Honeypot />
+            <label>Ad soyad<input name="name" autoComplete="name" required minLength={3} maxLength={120} /></label>
+            <label>Telefon<input name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="05XX XXX XX XX" maxLength={20} /></label>
+            <label>E-posta<input name="email" type="email" autoComplete="email" maxLength={254} /></label>
+            <label>Mesajınız (isteğe bağlı)<textarea name="message" maxLength={1000} rows={3} placeholder="Ör. şaft boyu, marş tipi, teslim yeri" /></label>
+            {state.error && <p className="pk-error" role="alert">{state.error}</p>}
+            <button disabled={state.busy}>{state.busy ? 'Gönderiliyor…' : 'Teklif iste'}</button>
+            <PrivacyNote />
+          </form>
+        )}
+      </div>
+    </div>
   );
 }
 

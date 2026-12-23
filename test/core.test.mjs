@@ -969,7 +969,7 @@ test('kategori süzgeci: parametreler, bağlantılar ve parametreli SQL', async 
   assert.equal(pageHref('/kategori/bahce', 1, { fiyat: '0-0', sirala: 'rec', q: '' }), '/kategori/bahce');
   const w = categoryWhere({ fiyat: '10000-50000', sirala: 'asc', q: "testere'; DROP TABLE products; --" });
   assert.match(w.where, /price >= \$3 AND price < \$4/);
-  assert.equal(w.order, 'price ASC, id');
+  assert.equal(w.order, 'quote_only, price ASC, id'); // teklif ürünleri (fiyatsız) en sonda
   assert.ok(!/DROP|testere/.test(w.where), 'arama metni SQL metnine girmez, parametre olur');
   assert.deepEqual(w.params.slice(0, 2), [10000, 50000]);
   assert.ok(w.params.includes('testere'));

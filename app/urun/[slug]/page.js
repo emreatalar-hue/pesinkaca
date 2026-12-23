@@ -12,7 +12,8 @@ import { GaEvent } from '@/components/Analytics.js';
 import { gaItem } from '@/lib/analytics.js';
 import Gallery from '@/components/Gallery.js';
 import groups from '@/lib/sync/groups.js';
-import { AlertForm, QuestionForm } from '@/components/ProductForms.js';
+import { AlertForm, QuestionForm, QuoteActions } from '@/components/ProductForms.js';
+import { isQuoteOnly, quoteWhatsapp, quoteWhatsappText, QUOTE_LABEL, QUOTE_BADGE } from '@/lib/quote-only.js';
 import { CompareToggle } from '@/components/Compare.js';
 import { FavToggle } from '@/components/Favorites.js';
 import { publicQuestions } from '@/lib/engage.js';
@@ -122,6 +123,9 @@ export default async function ProductPage({ params }) {
   const shipBy = p.in_stock && priced ? shipBySentence() : null;
   // Ölçüm (GA4/Google Ads, yalnız çerez onayıyla; components/Analytics.js): view_item ve add_to_cart için ürün bilgisi.
   const ga = priced ? { sku: p.sku, name: p.name, price, brand: p.brand || '', category: labels[p.group_slug] || '' } : null;
+  // Teklif ürünü (lib/quote-only.js): fiyat, kargo, kargoya veriliş, havale kutusu ve sepet yok; "Fiyat teklifi al" formu + WhatsApp + telefon.
+  const quote = isQuoteOnly(p);
+  const quoteWa = quote ? waHref(quoteWhatsapp(seller), quoteWhatsappText(p, `${base}/urun/${p.slug}`)) : '';
   const jsonLd = productJsonLd(p, base, plain(p.short_html) || plain(p.description_html).slice(0, 500), reviewJsonLd(reviewStats, reviews));
   return (
     <div className="pk-wrap pk-product">
@@ -141,6 +145,21 @@ export default async function ProductPage({ params }) {
               <a href="#yorumlar"><Stars value={p.review_avg} /> <strong>{ratingText(p.review_avg)}</strong> <span>({reviewStats.count} değerlendirme)</span></a>
             </p>
           )}
+          {quote ? (
+          <div className="pk-pricebox pk-pricebox-quote" id="pk-pricebox">
+            <div className="pk-pb-head">
+              <span className="pk-pb-label">fiyat teklifi</span>
+              <span className={`pk-pb-stock ${p.in_stock ? 'is-in' : 'is-out'}`}>{p.in_stock ? QUOTE_BADGE : 'Şu an satışta değil'}</span>
+            </div>
+            <div className="pk-price pk-price-quote pk-price-quote-lg"><span>{QUOTE_LABEL}</span></div>
+            <p className="pk-pb-sub">Bu ürünün güncel fiyatını ve teslim süresini size özel olarak bildiriyoruz. Formu doldurun ya da WhatsApp'tan, telefonla bize ulaşın; en kısa sürede dönüş yapalım.</p>
+            <QuoteActions slug={p.slug} wa={quoteWa} tel={seller.phone ? telHref(seller.phone) : ''} phone={seller.phone || ''} />
+            <ul className="pk-pb-trust">
+              <li><Icon d={ICONS.shield} /><span><strong>{warranty.strong}</strong> {warranty.rest}</span></li>
+              <li><Icon d={ICONS.chat} /><span><strong>Fiyat teklifi ücretsizdir,</strong> sizi hiçbir yükümlülük altına sokmaz</span></li>
+            </ul>
+          </div>
+          ) : (
           <div className="pk-pricebox" id="pk-pricebox">
             <div className="pk-pb-head">
               <span className="pk-pb-label">{p.price_label || 'peşin fiyat'}</span>
@@ -191,11 +210,12 @@ export default async function ProductPage({ params }) {
               </div>
             )}
           </div>
+          )}
           <div className="pk-pb-more">
-            <AlertForm slug={p.slug} inStock={p.in_stock && priced} />
+            {!quote && <AlertForm slug={p.slug} inStock={p.in_stock && priced} />}
             <FavToggle id={p.id} name={p.name} inline />
-            <CompareToggle slug={p.slug} name={p.name} inline />
-            <p className="pk-meta pk-b2b"><a className="pk-b2b-link" href={`/teklif?urun=${encodeURIComponent(p.slug)}`}>Kurumsal / toplu alım için teklif isteyin</a></p>
+            {!quote && <CompareToggle slug={p.slug} name={p.name} inline />}
+            {!quote && <p className="pk-meta pk-b2b"><a className="pk-b2b-link" href={`/teklif?urun=${encodeURIComponent(p.slug)}`}>Kurumsal / toplu alım için teklif isteyin</a></p>}
           </div>
           {/* Açıklamalar eşitleme sırasında sanitize-html ile temizlenerek kaydedilir. */}
           {p.short_html && <div className="pk-prose pk-lead" dangerouslySetInnerHTML={{ __html: p.short_html }} />}
@@ -210,7 +230,7 @@ export default async function ProductPage({ params }) {
           )}
         </div>
       </div>
-      <StickyBuy sku={p.sku} inStock={p.in_stock && priced} price={priceText(price)} note={priceNote(price, { auto })} info={addedInfo} ga={ga} />
+      {!quote && <StickyBuy sku={p.sku} inStock={p.in_stock && priced} price={priceText(price)} note={priceNote(price, { auto })} info={addedInfo} ga={ga} />}
       <section className="pk-desc">
         <h2>Açıklama</h2>
         <div className="pk-prose" dangerouslySetInnerHTML={{ __html: p.description_html }} />

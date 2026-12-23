@@ -151,7 +151,7 @@ export default function SearchBox() {
               <a key={p.href} id={optId(`p${i}`)} role="option" aria-selected={activeKey === `p${i}`} tabIndex={-1} className={`pk-sg-opt pk-sg-prod ${activeKey === `p${i}` ? 'is-on' : ''}`} href={p.href} onMouseEnter={() => setActive(idx(`p${i}`))}>
                 <SafeImg src={p.thumb} alt="" width="44" height="44" widths={[240]} sizes="44px" loading="lazy" decoding="async" />
                 <span className="pk-sg-name">{p.name}</span>
-                <strong className="pk-sg-price">{priceText(p.price)}</strong>
+                <strong className="pk-sg-price">{p.quote ? 'Teklif alın' : priceText(p.price)}</strong>
               </a>
             ))}
           </div>

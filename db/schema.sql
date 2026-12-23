@@ -246,6 +246,24 @@ CREATE TABLE IF NOT EXISTS quote_requests (
   notify_retry_at timestamptz
 );
 CREATE INDEX IF NOT EXISTS quote_requests_created ON quote_requests (created_at DESC);
+-- Ürün fiyat teklifi (2026-12-23): kind 'urun' = fiyatı gösterilmeyen ürünün "Fiyat teklifi al" formu (lib/quote-only.js), 'kurumsal' =
+-- /teklif toplu alım formu. Kişisel veriler data_enc'de şifreli (ad, telefon, e-posta, mesaj). Durumlar: yeni → arandi → kapandi
+-- (eski 'islendi' kayıtları 'kapandi' sayılır). Satıcı bildirim e-postasında kişisel veri yoktur (lib/engage-mail.js productQuoteMail).
+ALTER TABLE quote_requests ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'kurumsal';
+ALTER TABLE quote_requests ADD COLUMN IF NOT EXISTS product_sku text;
+ALTER TABLE quote_requests ADD COLUMN IF NOT EXISTS status_at timestamptz;
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'quote_requests_status_check2') THEN
+    ALTER TABLE quote_requests DROP CONSTRAINT IF EXISTS quote_requests_status_check;
+    ALTER TABLE quote_requests ADD CONSTRAINT quote_requests_status_check2 CHECK (status IN ('yeni', 'arandi', 'kapandi', 'islendi'));
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'quote_requests_kind_check') THEN
+    ALTER TABLE quote_requests ADD CONSTRAINT quote_requests_kind_check CHECK (kind IN ('kurumsal', 'urun'));
+  END IF;
+END $$;
+UPDATE quote_requests SET status = 'kapandi', status_at = coalesce(status_at, handled_at) WHERE status = 'islendi';
+CREATE INDEX IF NOT EXISTS quote_requests_status ON quote_requests (status, created_at DESC);
 
 -- Kupon / kampanya. Kod büyük harf (A-Z, 0-9, "-"). used_count sipariş işlemi içinde koşullu artırılır.
 CREATE TABLE IF NOT EXISTS coupons (
@@ -387,6 +405,9 @@ ALTER TABLE products ADD COLUMN IF NOT EXISTS admin_changed_at timestamptz;
 ALTER TABLE products ADD COLUMN IF NOT EXISTS source_price numeric(12,2);
 ALTER TABLE products ADD COLUMN IF NOT EXISTS source_in_stock boolean;
 ALTER TABLE products ADD COLUMN IF NOT EXISTS hold_pending boolean;
+-- Teklif ürünü (2026-12-23, lib/quote-only.js; lib/sync/teklif.js): fiyatı gösterilmez (price = 0), "fiyat teklifi al" ile satılır; satışta
+-- sayılır (in_stock), sepete eklenemez, feed / ana sayfa / vitrin dışıdır. Elle fiyat (admin_price) girilemez. Fiyat listesi gelince false olur.
+ALTER TABLE products ADD COLUMN IF NOT EXISTS quote_only boolean NOT NULL DEFAULT false;
 -- İlk kurulumda bir kez doldurulur (boşken); tetikleyici sütunlarına dokunmadığı için tetikleyici çalışmaz.
 UPDATE products SET source_price = price WHERE source_price IS NULL;
 UPDATE products SET source_in_stock = in_stock WHERE source_in_stock IS NULL;
@@ -405,8 +426,9 @@ BEGIN
 END $$;
 CREATE OR REPLACE FUNCTION products_ov_admin() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
+  IF NEW.quote_only THEN NEW.admin_price := NULL; END IF;  -- teklif ürününe elle fiyat yazılmaz (fiyat yalnız fiyat listesinden)
   NEW.price := COALESCE(NEW.admin_price, NEW.source_price, NEW.price);
-  NEW.in_stock := COALESCE(NEW.admin_stock, NEW.source_in_stock, NEW.in_stock) AND NEW.price > 0;  -- elle karar varsa ov_9 yeniden hesaplar
+  NEW.in_stock := COALESCE(NEW.admin_stock, NEW.source_in_stock, NEW.in_stock) AND (NEW.price > 0 OR NEW.quote_only);  -- elle karar varsa ov_9 yeniden hesaplar
   NEW.pending := NEW.admin_hidden OR COALESCE(NEW.hold_pending, NEW.pending);
   RETURN NEW;
 END $$;
@@ -434,7 +456,7 @@ CREATE OR REPLACE FUNCTION products_ov_final() RETURNS trigger LANGUAGE plpgsql 
 BEGIN
   IF NEW.admin_stock IS NOT NULL OR NEW.admin_price IS NOT NULL THEN
     NEW.in_stock := COALESCE(NEW.admin_stock, NEW.source_in_stock, NEW.in_stock)
-      AND NEW.price > 0 AND COALESCE(NEW.source_price, NEW.price) > 0;
+      AND ((NEW.price > 0 AND COALESCE(NEW.source_price, NEW.price) > 0) OR NEW.quote_only);
   END IF;
   RETURN NEW;
 END $$;

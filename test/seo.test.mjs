@@ -44,10 +44,10 @@ test('fiyat koruması: sipariş, eşitleme ve listeler koda bağlı', () => {
   assert.match(run, /UPDATE products SET in_stock=false, updated_at=now\(\) WHERE in_stock AND price <= 0/, 'eşitleme sonunda son koruma');
   assert.match(run, /if \(!\(Number\(o\.price\) > 0\)\) continue;/, 'solardepo/dalle 0 fiyat yazmaz');
   const cat = read('lib/catalog.js');
-  assert.match(cat, /AND in_stock AND NOT pending AND price > 0 ORDER BY \(subgroup/, 'benzer ürünlerde 0 TL yok');
+  assert.match(cat, /AND in_stock AND NOT pending AND \(price > 0 OR \(\$5::boolean AND quote_only\)\) ORDER BY \(subgroup/, 'benzer ürünlerde 0 TL yok (teklif ürünleri yalnız teklif ürünü sayfasında, fiyatsız kartla)');
   assert.match(cat, /slug = ANY\(\$1\) AND NOT pending AND price > 0/, 'karşılaştırmada 0 TL yok');
-  assert.match(cat, /'price > 0', 'NOT pending'/, 'kategori listesi');
-  assert.match(read('lib/search.js'), /WHERE price > 0 AND NOT pending/, 'arama');
+  assert.match(cat, /LISTED_SQL\(\), 'NOT pending'/, 'kategori listesi');
+  assert.match(read('lib/search.js'), /WHERE \(price > 0 OR quote_only\) AND NOT pending/, 'arama');
   const page = read('app/urun/[slug]/page.js');
   assert.match(page, /fiyat bilgisi için bize ulaşın/);
   assert.match(page, /inStock=\{p\.in_stock && priced\}/);
@@ -145,13 +145,13 @@ test('site haritası, canonical ve 404 kaynakta doğru', () => {
   assert.match(sm, /updated_at/);
   assert.doesNotMatch(sm, /synced_at/, 'lastmod eşitleme zamanı değil, gerçek değişiklik zamanı');
   assert.match(sm, /p\.in_stock AND \$\{LISTED\}/);
-  assert.match(sm, /NOT p\.pending AND p\.price > 0/, 'fiyatı 0 olan ürün haritada yok');
+  assert.match(sm, /NOT p\.pending AND \(p\.price > 0 OR p\.quote_only\)/, 'fiyatı 0 olan ürün haritada yok (teklif ürünü hariç)');
   assert.match(sm, /HAVING count\(\*\) FILTER \(WHERE p\.in_stock\) > 0/, 'boş kategori haritada yok');
   const schema = read('db/schema.sql');
   assert.match(schema, /ADD COLUMN IF NOT EXISTS updated_at timestamptz;\nUPDATE products SET updated_at = synced_at WHERE updated_at IS NULL;/);
   const run = read('lib/sync/run.js');
   assert.match(run, /content_hash=\$13, source_url=\$14, synced_at=now\(\), updated_at=now\(\)/, 'içerik değişince');
-  assert.match(run, /in_stock=\$4, synced_at=now\(\), updated_at=now\(\)/, 'fiyat/stok değişince');
+  assert.match(run, /in_stock=\$4, (?:quote_only=\$5, )?synced_at=now\(\), updated_at=now\(\)/, 'fiyat/stok değişince');
   assert.match(run, /photo_source='at', updated_at=now\(\)/, 'fotoğraf değişince');
   assert.match(read('app/page.js'), /alternates: \{ canonical: '\/' \}/);
   for (const [f, u] of [['app/kvkk/page.js', '/kvkk'], ['app/mesafeli-satis-sozlesmesi/page.js', '/mesafeli-satis-sozlesmesi'], ['app/on-bilgilendirme/page.js', '/on-bilgilendirme']]) {

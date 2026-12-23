@@ -66,13 +66,13 @@ test('arama: SQL parametreli; alaka puanı fiyat içermez; kullanıcı sıralama
   const { sql, params } = buildMatchSql(parseQuery(evil));
   assert.ok(!/DROP|pompa/.test(sql), 'kullanıcı metni SQL metnine girmez');
   assert.ok(params.some((p) => typeof p === 'string' && p.includes('pompa')));
-  assert.match(sql, /WHERE price > 0 AND NOT pending/);
+  assert.match(sql, /WHERE \(price > 0 OR quote_only\) AND NOT pending/);
   const rec = buildMatchSql(parseQuery('pompa'), { sort: 'rec' }).sql;
   const orderBy = rec.slice(rec.lastIndexOf('ORDER BY'));
   assert.ok(!/price/.test(orderBy), 'önerilen sırada fiyat ölçüt değil');
   assert.match(orderBy, /^ORDER BY sc DESC, in_stock DESC/);
-  assert.match(buildMatchSql(parseQuery('pompa'), { sort: 'asc' }).sql, /ORDER BY price ASC, id/);
-  assert.match(buildMatchSql(parseQuery('pompa'), { sort: 'desc' }).sql, /ORDER BY price DESC, id/);
+  assert.match(buildMatchSql(parseQuery('pompa'), { sort: 'asc' }).sql, /ORDER BY quote_only, price ASC, id/); // teklif ürünleri en sonda
+  assert.match(buildMatchSql(parseQuery('pompa'), { sort: 'desc' }).sql, /ORDER BY quote_only, price DESC, id/);
   // Puan sırası: tüm kelimeler adda (30) > tam kelime (8) / kelime başı (5) > marka/kategori (4).
   assert.match(rec, /THEN 30 ELSE 0 END/);
   // Kelimeler AND (katı), gevşek modda OR + en az n-1 kelime.

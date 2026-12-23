@@ -63,7 +63,7 @@ export default async function AdminPage({ searchParams }) {
       <h2>Bekleyen işler</h2>
       <ul className="pk-admin-stats">
         <li><a href="/admin/etkilesim"><strong>{engage.questions}</strong> cevap bekleyen soru</a></li>
-        <li><a href="/admin/etkilesim"><strong>{engage.quotes}</strong> yeni teklif talebi</a></li>
+        <li><a href="/admin/teklifler?durum=yeni"><strong>{engage.quotes}</strong> yeni teklif talebi</a></li>
         <li><a href="/admin/eposta"><strong>{engage.mail_waiting}</strong> gönderilmeyi bekleyen, <strong>{engage.mail_errors}</strong> gönderilemeyen müşteri e-postası</a></li>
       </ul>
 

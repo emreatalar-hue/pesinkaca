@@ -1,0 +1,80 @@
+[
+  {
+    "brand": "Yamaha Marine",
+    "code": "F20GMHS",
+    "baseModel": "F20G",
+    "name": "Yamaha F20GMHS 20 Hp 4 Zamanlı Dıştan Takma Motor (Kısa Şaft, İpli Marş)",
+    "hp": 20, "kw": 14.7, "stroke": 4, "fuel": "benzinli", "shaft": "Kısa (S)", "start": "İpli marş", "control": "Yeke",
+    "specs": { "Silindir hacmi": "432 cm³", "Silindir sayısı": "2", "Ağırlık": "53 kg", "Yakıt sistemi": "Karbüratör" },
+    "description": "Yamaha F20G, küçük balıkçı tekneleri ve şişme botlar için hafif ve sessiz çalışan 4 zamanlı bir dıştan takma motordur.\n\nİpli marşı ve yeke kumandası sayesinde akü gerektirmeden kolayca çalıştırılır; kısa şaft boyu 38 cm civarı ayna yüksekliğine uygundur.",
+    "images": ["https://www.yamaha-motor.com.tr/images/marine/f20gmhs-1.jpg", "https://www.yamaha-motor.com.tr/images/marine/f20gmhs-2.png", "https://cdn.example.com/hotlink.jpg"],
+    "sourceUrl": "https://www.yamaha-motor.com.tr/marine/f20g",
+    "variants": ["F20GML"]
+  },
+  {
+    "brand": "Honda Marine",
+    "code": "BF2.3",
+    "baseModel": "BF2.3",
+    "name": "Honda BF2.3 2,3 Hp 4 Zamanlı Dıştan Takma Motor",
+    "hp": 2.3, "kw": 1.7, "stroke": 4, "fuel": "benzinli", "shaft": "Kısa (S)", "start": "İpli marş", "control": "Yeke",
+    "specs": { "Ağırlık": "13,5 kg", "Soğutma": "Hava soğutmalı" },
+    "description": "Honda BF2.3, hava soğutmalı yapısıyla Türkiye'de ehliyetsiz kullanılabilen en hafif motorlardan biridir.\n\nŞişme bot ve küçük sandallar için idealdir.",
+    "images": ["https://www.hondamarine.com.tr/uploads/bf23.webp"],
+    "sourceUrl": "https://www.hondamarine.com.tr/bf2-3"
+  },
+  {
+    "brand": "Suzuki",
+    "code": "DF9.9BS",
+    "baseModel": "DF9.9B",
+    "name": "Suzuki DF9.9BS 9,9 Hp 4 Zamanlı Dıştan Takma Motor",
+    "hp": 9.9, "kw": 7.3, "stroke": 4, "fuel": "benzinli", "shaft": "Kısa (S)", "start": "İpli marş", "control": "Yeke",
+    "specs": { "Ağırlık": "44 kg" },
+    "description": "Suzuki DF9.9B, elektronik yakıt enjeksiyonu ile ekonomik ve kolay çalışan bir motordur.",
+    "images": ["https://www.suzuki.com.tr/asset/marine/images/df99b.png"],
+    "sourceUrl": "https://www.suzuki.com.tr/marin/df9-9b"
+  },
+  {
+    "brand": "Tohatsu",
+    "code": "MFS5DS",
+    "baseModel": "MFS5D",
+    "name": "Tohatsu MFS5DS 5 Hp 4 Zamanlı Dıştan Takma Motor",
+    "hp": 5, "kw": 3.7, "stroke": 4, "fuel": "benzinli", "shaft": "Kısa (S)", "start": "İpli marş", "control": "Yeke",
+    "specs": {},
+    "description": "Tohatsu MFS5D, dahili yakıt deposu ve hafif gövdesiyle günlük kullanım için pratik bir motordur.",
+    "images": ["https://www.tohatsu.com.tr/img/mfs5d.jpg"],
+    "sourceUrl": "https://www.tohatsu.com.tr/mfs5d"
+  },
+  {
+    "brand": "Parsun",
+    "code": "T2.6CBMS",
+    "baseModel": "T2.6",
+    "name": "Parsun T2.6CBMS 2,6 Hp 2 Zamanlı Dıştan Takma Motor",
+    "hp": 2.6, "kw": 1.9, "stroke": 2, "fuel": "benzinli", "shaft": "Kısa (S)", "start": "İpli marş", "control": "Yeke",
+    "specs": { "Yakıt karışımı": "%2 yağ" },
+    "description": "Parsun T2.6, ekonomik fiyatı ve basit bakımıyla küçük botlar için tercih edilen 2 zamanlı bir motordur.",
+    "images": ["https://www.parsun.com.tr/urun/t26.jpg"],
+    "sourceUrl": "https://www.parsun.com.tr/t2-6"
+  },
+  {
+    "brand": "Yamaha",
+    "code": "F40FETL",
+    "baseModel": "F40F",
+    "name": "Yamaha F40FETL 40 Hp 4 Zamanlı Dıştan Takma Motor (Uzun Şaft, Marşlı, Uzaktan Kumandalı)",
+    "hp": 40, "kw": 29.4, "stroke": 4, "fuel": "benzinli", "shaft": "Uzun (L)", "start": "Elektrikli marş", "control": "Uzaktan kumanda",
+    "specs": { "Silindir sayısı": "3" },
+    "description": "Yamaha F40F, elektronik yakıt enjeksiyonlu, güç trimli 40 beygirlik bir motordur.\n\nOrta boy gezi ve balıkçı tekneleri için uygundur.",
+    "images": ["https://www.yamaha-motor.com.tr/images/marine/f40fetl.jpg"],
+    "sourceUrl": "https://www.yamaha-motor.com.tr/marine/f40f"
+  },
+  {
+    "brand": "Suzuki",
+    "code": "DF2.5S",
+    "baseModel": "DF2.5",
+    "name": "Suzuki DF2.5S 2,5 Hp 4 Zamanlı Dıştan Takma Motor",
+    "hp": 2.5, "kw": 1.8, "stroke": 4, "fuel": "benzinli", "shaft": "Kısa (S)", "start": "İpli marş", "control": "Yeke",
+    "specs": {},
+    "description": "Suzuki DF2.5, 13 kg ağırlığıyla taşınması kolay bir motordur.",
+    "images": [],
+    "sourceUrl": "https://www.suzuki.com.tr/marin/df2-5"
+  }
+]
