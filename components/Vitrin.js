@@ -146,9 +146,9 @@ export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, 
     const needle = q.trim().toLocaleLowerCase('tr-TR');
     // Fiyat aralığı seçilince teklif ürünleri (fiyatsız) gösterilmez; fiyat sıralamasında en sona düşer.
     const out = rows.filter((r) => (cat === 'all' || r.group === cat) && r.price >= min && (!max || r.price < max) && (!(min || max) || !r.quote) && (!needle || `${r.sku} ${r.name}`.toLocaleLowerCase('tr-TR').includes(needle)));
-    const q = (r) => (r.quote ? 1 : 0);
-    if (sort === 'asc') out.sort((a, b) => q(a) - q(b) || a.price - b.price);
-    else if (sort === 'desc') out.sort((a, b) => q(a) - q(b) || b.price - a.price);
+    const quoteRank = (r) => (r.quote ? 1 : 0);
+    if (sort === 'asc') out.sort((a, b) => quoteRank(a) - quoteRank(b) || a.price - b.price);
+    else if (sort === 'desc') out.sort((a, b) => quoteRank(a) - quoteRank(b) || b.price - a.price);
     else if (sort === 'az') out.sort((a, b) => a.name.localeCompare(b.name, 'tr'));
     return out;
   }, [rows, cat, band, q, sort, server]);

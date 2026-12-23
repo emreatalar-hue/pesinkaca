@@ -481,3 +481,11 @@ test('teklif: eşitleme + form + fiyat listesi (gerçek PostgreSQL)', { skip: !d
     await pool().end();
   }
 });
+
+test('Vitrin: liste hesabı arama durumu q değişkenini gölgelemez (ana sayfa çökmesi)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../components/Vitrin.js', import.meta.url), 'utf8');
+  const memo = src.slice(src.indexOf('const list = useMemo'), src.indexOf('}, [rows, cat, band, q, sort, server]);'));
+  assert.ok(memo.length > 100, 'liste hesabı bulundu');
+  assert.doesNotMatch(memo, /\b(const|let|var)\s+q\s*=/, 'useMemo içinde q yeniden tanımlanmaz');
+});
