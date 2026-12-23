@@ -4,7 +4,7 @@
 //   ("123.456,78", "123456.78" ya da "₺ 95.000" yazımları okunur). --merge: mevcut listedeki diğer kodlar korunur (yoksa liste baştan yazılır).
 // Rapor: fiyatı okunamayan satırlar, katalogda (data/marine-outboards.json) olmayan kodlar (içerikleri eklenmeli) ve fiyatsız kalan modeller.
 import { readFile, writeFile } from 'node:fs/promises';
-import { parsePrice, codeKey, cleanCode, DEFAULT_FILE, DEFAULT_PRICES } from '../lib/sync/teklif.js';
+import { parsePrice, codeKey, cleanCode, DEFAULT_FILE, DEFAULT_PRICES, PRICE_MIN } from '../lib/sync/teklif.js';
 
 const args = process.argv.slice(2);
 const file = args.find((a) => !a.startsWith('--'));
@@ -24,7 +24,7 @@ function parseCsv(text) {
     const sep = line.includes(';') ? ';' : line.includes('\t') ? '\t' : ',';
     const [c, ...rest] = line.split(sep).map((x) => x.trim().replace(/^"|"$/g, ''));
     const code = cleanCode(c);
-    const price = parsePrice(rest.join(sep === ',' ? ',' : ''));
+    const price = parsePrice(rest.join(sep === ',' ? ',' : ''), PRICE_MIN); // 1.000 TL altı geçersiz
     if (!code || price === null) {
       if (i > 0 || /\d/.test(rest.join(''))) bad.push(`${i + 1}: ${line}`);
       continue;
