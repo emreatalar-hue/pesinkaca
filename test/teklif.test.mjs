@@ -56,6 +56,9 @@ test('teklif: kod ve fiyat ayrıştırma, fiyat listesi', () => {
   assert.equal(T.cleanCode(' f20 gmhs '), 'F20GMHS');
   assert.equal(T.cleanCode('BF2.3'), 'BF2.3');
   assert.equal(T.cleanCode('<x>'), '');
+  assert.equal(T.cleanCode('F20A İpli'), 'F20AIPLI');
+  assert.equal(T.cleanCode('DF 2,5 S'), 'DF2.5S');
+  assert.equal(T.cleanCode('BF 2.3 DH SCHU'), 'BF2.3DHSCHU');
   assert.equal(T.codeKey('F20-GMHS'), T.codeKey('f20 gmhs'));
   assert.equal(T.parsePrice('123.456,78'), 123456.78);
   assert.equal(T.parsePrice('95.000'), 95000);
@@ -118,7 +121,9 @@ test('teklif: distribütör fotoğrafları izin listesinde, gösterildikçe iner
   const real = new URL('../data/marine-outboards.json', import.meta.url);
   if (existsSync(real)) {
     const rows = JSON.parse(readFileSync(real, 'utf8'));
-    const bad = (Array.isArray(rows) ? rows : rows.items).flatMap((r) => (r.images || []).filter((u) => !isLocalSource(u)));
+    const { TEKLIF_EXCLUDED_HOSTS } = await import('../lib/img-src.js');
+    const excluded = (u) => TEKLIF_EXCLUDED_HOSTS.some((h) => new URL(u).hostname.replace(/^www\./, '') === h);
+    const bad = (Array.isArray(rows) ? rows : rows.items).flatMap((r) => (r.images || []).filter((u) => !isLocalSource(u) && !excluded(u)));
     assert.deepEqual(bad.slice(0, 10), [], 'katalogdaki fotoğrafın alan adı lib/img-src.js TEKLIF_PHOTO_HOSTS listesine eklenmeli');
   }
 });
