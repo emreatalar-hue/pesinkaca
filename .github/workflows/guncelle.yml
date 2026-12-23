@@ -75,6 +75,7 @@ jobs:
               const [dosya, cur, sinir, once] = process.argv.slice(1);
               const j = JSON.parse(require("fs").readFileSync(dosya, "utf8")), t = j.time || {}, sv = /^\d+\.\d+\.\d+$/;
               const vs = [].concat(j.versions || []).filter((v) => sv.test(v) && t[v]);
+              if (!j || j.error || !Object.keys(t).length || !vs.length) process.exit(0);   // npm hatası ya da eksik bilgi → "alınamadı"
               const k = (v) => v.split(".").map(Number);
               const cmp = (a, b) => { const p = k(a), q = k(b); return p[0] - q[0] || p[1] - q[1] || p[2] - q[2]; };
               const enb = (a) => a.filter(Boolean).sort(cmp).pop() || "";
