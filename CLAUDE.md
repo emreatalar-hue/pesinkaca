@@ -5,6 +5,7 @@
 ## Yapı
 - Next.js (App Router) + Node.js + PostgreSQL (şifreli). GitHub `emreatalar-hue/pesinkaca` → Easypanel (otomatik dağıtım). Servis bellek limiti 1024 MB.
 - `main`'e her gönderim otomatik olarak yayına çıkar.
+- Güvenlik güncellemesi botu (Emre'nin kararı, 2026-12-23; `.github/workflows/guncelle.yml`, 6 saatte bir): next 15.5 hattı ve React; aynı hattaki yamalar beklemeden alınır, hat yükseltmesi ve diğer bağımlılıklar 3 gün bekler (üretim bağımlılığında high/critical açık varsa bekleme atlanır); sürüm asla düşürülmez; `npm test` + `npm run build` geçmeden göndermez.
 
 ## Site kuralları (Emre'nin kararları)
 - Ödeme yalnızca havale/EFT'dir; kartla ödeme eklenmez.
