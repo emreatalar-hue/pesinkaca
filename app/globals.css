@@ -927,8 +927,8 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
 /* Karşılaştırma çubuğu (components/Compare.js): 601–900 px'te ortada ve iki satıra kadar (~80 px, alttan 16 px) → düğme çubuğun üstüne;
    ≤600 px'te tam genişlik, altta (60 px) → 84 px; yapışkan sepet çubuğu da açıksa çubuk 64 px yukarıdadır → 148 px. */
 @media (max-width:900px){body:has(.pk-cmp-tray) .pk-peka-fab{bottom:calc(112px + env(safe-area-inset-bottom))}}
-/* Açık panel 601–1180 px'te ortadaki karşılaştırma çubuğunu örtmesin: çubuk varken panel onun üstünde biter. */
-@media (min-width:601px) and (max-width:1180px){body:has(.pk-cmp-tray) .pk-peka{bottom:112px;height:min(560px,calc(100vh - 128px));height:min(560px,calc(100dvh - 128px))}}
+/* Açık panel 601–1299 px'te ortadaki karşılaştırma çubuğunu örtmesin: çubuk varken panel onun üstünde biter. */
+@media (min-width:601px) and (max-width:1299px){body:has(.pk-cmp-tray) .pk-peka{bottom:112px;height:min(560px,calc(100vh - 128px));height:min(560px,calc(100dvh - 128px))}}
 @media (max-width:600px){
   .pk-peka-fab{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));min-height:48px;padding:0 14px 0 10px}
   .pk-peka-fab-sub{display:none}
