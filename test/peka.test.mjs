@@ -648,6 +648,49 @@ test('anonim mod (kontrol 5): kargo/adres soruları korunur, adres kalıpları g
   assert.equal(T.redactInfo(x), T.redactInfo(x));
 });
 
+test('anonim mod (kontrol 6): adres soruları ve etiketli alan soruları korunur, 8 KB girdiler hızlı, boşluklar normalleşir, önbellek donuk', async () => {
+  for (const t of [
+    'adresim değişti, siparişi yeni adrese gönderebilir misiniz?', 'adresim yanlış girildi düzeltebilir misiniz', 'adresim köyde, kargo gelir mi?',
+    'Adresim yurtdışında gönderim var mı?', 'adresim farklı ilde, şubeden teslim alabilir miyim', 'fatura adresim şirket, kurumsal fatura olur mu',
+    'sipariş no PK-261224-01234 adresim değişti', 'Adres: kısmını boş bıraktım', 'teslimat adresi: kısmına ne yazmalıyım',
+    'fatura adresi: şirket mi şahıs mı olmalı', 'Mağaza adresi: var mı?', 'e-posta adresi: yanlış yazdım',
+    'Ben mühendisim, bu jeneratör yeter mi', 'Ben teknisyenim,', 'Ben çiftçiyim,', 'Ben şahsım,', 'ADIM ADIM kurulum',
+  ]) assert.equal(T.redactInfo(t).text, t, t);
+  for (const [t, re] of [
+    ['adresim Atatürk Mah. 1203 Sk. No:5', /Atatürk|1203|No:5/], ['Ev adresim: Menemen, Ulukent 1. cadde no 8', /Menemen|Ulukent|no 8/],
+    ['adresimiz Kemalpaşa OSB 5. cadde no 10', /Kemalpaşa|cadde|no 10/], ["adresim İzmir'de Karşıyaka", /İzmir/], ['Atatürk Mah. 5 Sk. k:2', /k:2/],
+    ['ADIM SERKAN YILMAZ', /SERKAN|YILMAZ/], ['Ben kerim,', /kerim/],
+  ]) {
+    const r = T.redactInfo(t);
+    assert.equal(r.changed, true, t);
+    assert.doesNotMatch(r.text, re, `${t} → ${r.text}`);
+  }
+  // Unicode boşluklar tek boşluğa iner; gizleme yine çalışır.
+  assert.equal(T.normalizeSpace('a\u00A0\u00A0b\tc\u3000\u200Bd    e\nf'), 'a b c d e\nf');
+  assert.equal(T.redactPii('tel\u00A00532\u00A0123\u00A045\u00A067'), 'tel [telefon]');
+  assert.equal(T.redactPii('adım\u2003\u2003Ayşe Kaya'), 'adım [ad]');
+  // 8 KB'lık kötü niyetli girdiler: her biri < 20 ms (geri izleme sınırlı).
+  const N = 8192;
+  const runs = ['ş'.repeat(N), 'ı'.repeat(N), 'Ş'.repeat(N), 'a'.repeat(N), '\u00A01'.repeat(N / 2), ' 1'.repeat(N / 2), '\t0532 123 45 67'.repeat(N / 15), `Merhaba${' '.repeat(N)}Ali,`, `adım${' '.repeat(N)}Ali`, 'Ab 1 sk ş ı \u00A0 '.repeat(800).slice(0, N), 'Abc '.repeat(N / 4), '12/'.repeat(N / 3), `adresim ${'A'.repeat(20)} `.repeat(N / 30), 'Ab Cd Sokak '.repeat(N / 12), 'adres: '.repeat(N / 7)];
+  for (const t of runs) {
+    const u = `${t}${Math.random()}`;
+    const t0 = performance.now();
+    T.redactInfo(u);
+    const ms = performance.now() - t0;
+    assert.ok(ms < 20, `${JSON.stringify(t.slice(0, 12))}… ${ms.toFixed(1)} ms`);
+  }
+  // Önbellek sonucu donuk; 4 KB'tan uzun metin önbelleğe alınmaz.
+  const r = T.redactInfo(`adım Ayşe ${Math.random()}`);
+  assert.ok(Object.isFrozen(r) && Object.isFrozen(r.kinds));
+  const long = `${'x '.repeat(2100)}${Math.random()}`;
+  assert.notEqual(T.redactInfo(long), T.redactInfo(long), 'uzun metin önbelleğe alınmaz');
+  // Sunucu tarafı en çok 1000 karakter (gizlemeden önce doğrulanır).
+  assert.equal(C.LIMITS.messageChars, 1000);
+  assert.ok(R.validateMessage({ text: 'a'.repeat(1001) }).error);
+  // Düzenli ifadelerde sınırsız boşluk tekrarı kalmadı.
+  assert.doesNotMatch(read('lib/peka-text.js'), /\\\\s[*+]/);
+});
+
 // ---------------------------------------------------------------- E-postalar: kişisel veri ve yazışma yok
 
 test('e-postalar: destek bildirimi ve günlük özet kişisel veri/yazışma içermez, panel bağlantısı var', () => {
