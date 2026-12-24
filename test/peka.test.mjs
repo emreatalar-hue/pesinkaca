@@ -1112,3 +1112,18 @@ test('peka: varsayılanda thinking gönderilmez, effort low gider; araç döngü
   assert.equal(bodies[1].messages.at(-1).content[0].type, 'tool_result');
   assert.match(out.text, /Önerim/);
 });
+
+test('araç döngüsü: son turda tool_choice none gönderilir; model hep arasa da yanıt yazılır', async () => {
+  const n = C.LIMITS.toolRounds;
+  const replies = [];
+  for (let i = 0; i < n - 1; i++) replies.push({ body: streamOf({ tool: { name: 'search_products', input: { query: 'çapa' } }, stop: 'tool_use' }) });
+  replies.push({ body: streamOf({ text: 'Şu çapa makinesini öneririm.' }) });
+  const api = fakeApi(replies);
+  const out = await CH.runTurn({ userText: 'çapa makinesi', spend: spendMock(), fetchImpl: api, env: ENV });
+  assert.equal(api.calls.length, n);
+  for (let i = 0; i < n - 1; i++) assert.equal(api.calls[i].body.tool_choice, undefined, `tur ${i + 1} araç serbest`);
+  assert.deepEqual(api.calls[n - 1].body.tool_choice, { type: 'none' });
+  assert.ok(api.calls[n - 1].body.tools.length > 0, 'araç tanımları korunur (geçmişteki tool_use blokları için)');
+  assert.match(out.text, /çapa makinesini öneririm/);
+  assert.ok(!out.meta.fallback);
+});
