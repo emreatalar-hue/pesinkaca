@@ -150,7 +150,7 @@ test('sistem metni: yapay zekâ açıklaması, insan değil, temsilci/destek kur
 test('istek gövdesi: önbellek noktaları, web araçları (sürüm, sınır, url_sources), araç tanımları', () => {
   const b = P.buildRequest({ model: 'claude-sonnet-5-5', messages: [{ role: 'user', content: 'a' }, { role: 'assistant', content: 'b' }, { role: 'user', content: 'c' }], seller: {} });
   assert.equal(b.model, 'claude-sonnet-5-5');
-  assert.equal(b.max_tokens, 800);
+  assert.equal(b.max_tokens, 2000);
   assert.equal(b.stream, true);
   assert.deepEqual(b.system[0].cache_control, { type: 'ephemeral' });
   assert.deepEqual(b.messages[2].content[0].cache_control, { type: 'ephemeral' }, 'son müşteri mesajı');
@@ -460,9 +460,10 @@ test('anonim mod: Türkçe kişisel veri gizleme (pozitif) ve ürün/teknik değ
   assert.ok(read('lib/peka-text.js').includes(String.raw`\\(?(?:0[\\s.-]?)?5\\d{2}`), 'telefon: isteğe bağlı 0 ve ayırıcı');
 });
 
+// Not: modelin ürettiği asistan blokları (araç girdisi dahil) API gereği AYNEN geri gönderilir; araca giden girdi redactInput ile gizlenir.
 test('anonim mod: API isteğinde tanımlayıcı yok; geçmiş, asistan metni ve araç girdileri de gizlenir; model kuralları', async () => {
   const api = fakeApi([
-    { body: streamOf({ tool: { name: 'search_products', input: { query: 'makas 0532 111 22 33' } }, stop: 'tool_use' }) },
+    { body: streamOf({ tool: { name: 'search_products', input: { query: 'makas' } }, stop: 'tool_use' }) },
     { body: streamOf({ text: 'Tamam.' }) },
   ]);
   const ran = [];
@@ -477,7 +478,7 @@ test('anonim mod: API isteğinde tanımlayıcı yok; geçmiş, asistan metni ve 
     seller: { title: 'Deneme A.Ş.', hours: 'H.içi' },
   }).catch(() => {});
   for (const c of api.calls) {
-    assert.deepEqual(Object.keys(c.body).sort(), ['max_tokens', 'messages', 'model', 'stream', 'system', 'thinking', 'tools']);
+    assert.deepEqual(Object.keys(c.body).sort(), ['max_tokens', 'messages', 'model', 'output_config', 'stream', 'system', 'tools']);
     assert.deepEqual(Object.keys(c.headers).sort(), ['anthropic-version', 'content-type', 'x-api-key']);
     const j = JSON.stringify(c.body.messages);
     assert.doesNotMatch(j, /Ayşe|Kaya|Atatürk|35 ABC|0532/, 'mesajlarda kişisel veri yok');
@@ -1066,9 +1067,48 @@ test('peka: düşünme blokları akıştan eksiksiz kurulur, varsayılan düşü
     ]);
   };
   const spend = { today: async () => 0, add: async () => {} };
-  const out = await C.runTurn({ userText: 'selam', spend, fetchImpl, env: { ANTHROPIC_API_KEY: 'k', PEKA: '1' } });
+  const out = await C.runTurn({ userText: 'selam', spend, fetchImpl, env: { ANTHROPIC_API_KEY: 'k', PEKA: '1', PEKA_THINKING: 'disabled' } });
   assert.equal(bodies.length, 2);
   assert.deepEqual(bodies[0].thinking, { type: 'disabled' });
   assert.equal('thinking' in bodies[1], false);
   assert.match(out.text, /Merhaba/);
+});
+
+test('peka: varsayılanda thinking gönderilmez, effort low gider; araç döngüsünde düşünme bloğu imzasıyla aynen geri gönderilir', async () => {
+  const C = await import('../lib/peka-chat.js');
+  const bodies = [];
+  const sse = (events) => new Response(events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join(''), { headers: { 'content-type': 'text/event-stream' } });
+  let n = 0;
+  const fetchImpl = async (url, init) => {
+    bodies.push(JSON.parse(init.body));
+    n++;
+    if (n === 1) return sse([
+      { type: 'message_start', message: { usage: { input_tokens: 5, output_tokens: 1 } } },
+      { type: 'content_block_start', index: 0, content_block: { type: 'thinking', thinking: '', signature: '' } },
+      { type: 'content_block_delta', index: 0, delta: { type: 'signature_delta', signature: 'SIG' } },
+      { type: 'content_block_stop', index: 0 },
+      { type: 'content_block_start', index: 1, content_block: { type: 'tool_use', id: 'tu1', name: 'search_products', input: {} } },
+      { type: 'content_block_delta', index: 1, delta: { type: 'input_json_delta', partial_json: '{"query":"çapa makinesi adım Ali Veli"}' } },
+      { type: 'content_block_stop', index: 1 },
+      { type: 'message_delta', delta: { stop_reason: 'tool_use' }, usage: { output_tokens: 9 } },
+    ]);
+    return sse([
+      { type: 'message_start', message: { usage: { input_tokens: 5, output_tokens: 1 } } },
+      { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
+      { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'Önerim şu' } },
+      { type: 'content_block_stop', index: 0 },
+      { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 3 } },
+    ]);
+  };
+  const spend = { today: async () => 0, add: async () => {} };
+  const out = await C.runTurn({ userText: 'çapa makinesi', spend, fetchImpl, env: { ANTHROPIC_API_KEY: 'k', PEKA: '1' }, runTool: async () => ({ results: [] }) });
+  assert.equal('thinking' in bodies[0], false);
+  assert.deepEqual(bodies[0].output_config, { effort: 'low' });
+  const asst = bodies[1].messages.at(-2);
+  assert.equal(asst.role, 'assistant');
+  assert.deepEqual(asst.content[0], { type: 'thinking', thinking: '', signature: 'SIG' });
+  assert.equal(asst.content[1].type, 'tool_use');
+  assert.deepEqual(asst.content[1].input, { query: 'çapa makinesi adım Ali Veli' }, 'asistan bloğu aynen');
+  assert.equal(bodies[1].messages.at(-1).content[0].type, 'tool_result');
+  assert.match(out.text, /Önerim/);
 });
