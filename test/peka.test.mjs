@@ -1015,3 +1015,17 @@ test('PEKA varsayılan kapalı: düğme ayarı yok, uçlar ve KVKK/çerez metni 
   assert.match(env, /PEKA=1 ile açılır/);
   assert.match(read('CLAUDE.md'), /yalnız `PEKA=1`/);
 });
+
+test('peka anonim: ad etiketleri ve "adım" sözcüğü soruları bozmaz (kontrol 7)', async () => {
+  const { redactInfo } = await import('../lib/peka-text.js');
+  const txt = (s) => redactInfo(s).text;
+  for (const s of ['Faturada ad soyad olacak mı?', 'Ad soyad yazmam gerekir mi?', 'ad soyad kısmına ne yazayım', 'Kolyeye isim yazdırma var mı?',
+    'İsim baskısı yapıyor musunuz?', 'Tekneye isim yazılır mı', 'İsimlik var mı?', 'ismimi yazmayayım', 'Adımları sırayla yazar mısınız?',
+    'Teşekkürler. Adımlar neler?', 'Adımı atlamışım, tekrar anlatır mısın', 'Adımlı motor var mı?', 'Selam adımlar?', 'ADIMLAR NELER']) {
+    assert.equal(txt(s), s, s);
+  }
+  for (const s of ['adım ali veli', 'Adım Ali Veli', 'ismim ayşe', 'İsmim Ayşe Kaya', 'ad soyad: ali veli', 'Ad Soyad: Ali Veli', 'isim: ayşe',
+    'soyadım yılmaz', 'ADIM SERKAN YILMAZ', 'Merhaba, adım Mehmet', 'Faturada ad soyad Ali Veli olsun', 'İSMİM AYŞE']) {
+    assert.match(txt(s), /\[ad\]/, s);
+  }
+});
