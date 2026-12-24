@@ -559,7 +559,7 @@ test('anonim mod (kontrol 3): marka/il/asistan adı ad sayılmaz, ürün adında
   T.setNeverNames(['Kadmec', 'GM Power', 'Oleo-Mac', 'Stihl']);
   const keep = [
     'Merhaba Peka, makas var mı?', 'Selam Peka!', 'Merhaba PEKA,', 'Merhaba Kadmec, ceviz makinesi', 'Merhaba Stihl,', 'Merhaba Bosch, matkap',
-    'Ben İzmir, Bornova civarındayım', 'Ben Honda.', 'Bosch Bey', 'Merhaba Oleo, testere',
+    'Ben İzmir, Bornova civarındayım', 'Ben Honda.', 'Bosch Bey', 'Merhaba Oleo-Mac, testere',
     'Solar sokak lambası 100W fiyatı', 'Güneş enerjili sokak lambası', 'LED cadde armatürü', 'Solar cadde aydınlatma direği', 'Park ve bahçe sokak tipi bank', 'Sokak lambası 50W',
     'Fatura no: 2024000123', 'takip numarası 2324567890', 'kod: 3125048633', '35 AB 123 kodlu bıçak', '34 A 1234 model kesici',
   ];
@@ -592,6 +592,32 @@ test('anonim mod (kontrol 3): marka/il/asistan adı ad sayılmaz, ürün adında
   assert.equal(msg, '');
   const panel = read('components/PekaPanel.js');
   for (const n of ['name', 'phone', 'email']) assert.match(panel, new RegExp(`<input[^>]*name="${n}"[^>]*onInvalid=\\{fieldInvalid\\} onInput=\\{fieldInput\\}`), n);
+});
+
+test('anonim mod (kontrol 4): çok sözcüklü adlarda il/marka ilk sözcük gizlemeyi atlatamaz; günlük adres yazımları gizlenir', () => {
+  T.setNeverNames(['Kadmec', 'Ali (Usta)', 'Kadıoğlu', 'GM Power']);
+  assert.equal(T.neverName('Ali'), false, 'marka "Ali (Usta)" Ali adını korumaz');
+  assert.equal(T.neverName('Kadıoğlu'), false, 'soyadı biçimli marka eklenmez');
+  assert.equal(T.neverName('Aydın'), false, 'ad olarak da kullanılan il listede yok');
+  assert.equal(T.neverName('Aydın Yılmaz'), false);
+  assert.equal(T.neverName('Kadmec Ahmet'), false);
+  assert.equal(T.neverName('GM Power'), true);
+  const leak = [
+    ['Ben Aydın Yılmaz,', /Aydın|Yılmaz/], ['Merhaba Aydın Kaya,', /Aydın|Kaya/], ['Ben Kadmec Ahmet,', /Ahmet/], ['Merhaba Ali,', /Ali/], ['Ben Aydın,', /Aydın/],
+    ['1203 sk no 5 bornova', /1203|no 5/], ['Bağdat Caddesi 123 Kadıköy', /Bağdat|123/], ['bağdat caddesi 123 kadıköy', /bağdat|123/],
+    ['6110 sokak 5/2 karşıyaka', /6110|5\/2/], ['Gül Sokak 12 Daire 3', /Gül|12|Daire 3/], ['eve gönderin gül sokak 12 bornova', /gül|12/],
+    ['örnekköy 6110 sk 5 d 2', /6110|sk 5|d 2/], ['cemal gürsel caddesi 450 numara', /cemal|450/], ['Kazım Dirik Mah. Ankara Cad. No: 12/4', /Ankara Cad|12\/4/],
+    ['plaka 35 AB 123 numaralı', /35 AB 123/],
+  ];
+  for (const [t, re] of leak) {
+    const r = T.redactInfo(t);
+    assert.equal(r.changed, true, t);
+    assert.doesNotMatch(r.text, re, `${t} → ${r.text}`);
+  }
+  assert.equal(T.redactPii('Merhaba Ayşe Hanım, nasılsınız'), 'Merhaba [ad] Hanım, nasılsınız', 'selam sözcüğü kalır');
+  for (const t of ['Solar sokak lambası 100W fiyatı', 'sokak lambası no 5', 'solar sokak lambası 3 adet', 'Solar Sokak 100W', 'sokak lambası 50W', 'Sokak köpekleri için mama', 'Merhaba Kadmec,', 'Merhaba Peka,', 'Ben İzmir,', '35 AB 123 kodlu bıçak', '34 A 1234 model kesici']) {
+    assert.equal(T.redactInfo(t).text, t, t);
+  }
 });
 
 // ---------------------------------------------------------------- E-postalar: kişisel veri ve yazışma yok
