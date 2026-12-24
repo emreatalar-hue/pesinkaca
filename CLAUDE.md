@@ -31,10 +31,13 @@ Bu depodaki her iş aşağıdaki zincirle yapılır. Ana oturum **şef ajandır*
 2. **PM (`pm`):** Görevleri, sorumlu uzmanı, ölçülebilir kabul kriterlerini ve paralel çalışabilecek işleri çıkarır.
 3. **Uzmanlar:** `gelistirici` (kod, veri, yönlendirme), `icerik-seo` (metin, SEO, çeviri), `tasarim` (düzen, görsel, mobil). Birbirinden bağımsız görevler paralel yürütülür. Uzmanlar yayınlamaz.
 4. **Kontrol (`kontrol`), zorunlu:** İşi yapan ajandan ayrı, onun çalışmasını görmemiş taze bir ajan; yalnız talep, kabul kriterleri ve değişiklik verilir. **ONAY** ya da **RET + gerekçe** döner. RET → uzmana geri, düzelt, yeni bir kontrol ajanıyla tekrar. En çok 3 tur; geçmezse Emre'ye bildirilir.
+   - **İçerik ve ekran kontrolü (`icerik-ekran`), zorunlu:** ziyaretçiye görünen her değişiklikte `kontrol` ajanından ayrı, taze bir ajan daha çalışır: yazım, doğruluk, tutarlılık ve 320–1920 px görünüm. Yayın için iki ajanın da ONAY'ı gerekir.
 5. **Yayın:** Yalnız ONAY alan değişiklik `main`'e gönderilir (her push otomatik yayına çıkar). Gönderimden önce depo kontrolü: `npm install && npm test && npm run build`.
 6. **Kapanış:** Emre'ye kısa özet: ne değişti, kontrol sonucu, yayında mı.
 
 Her ajan sıfırdan başlar: ona bu dosyadaki site kurallarını ve görevi eksiksiz ama öz ver. Kontrol aşaması hiçbir zaman atlanmaz.
+
+Küçük düzeltme yetkisi (Emre'nin kararı, 2026-12-24): yazım hatası, kırık bağlantı ve görünüm hatası (taşma, üst üste binme, okunmayan yazı) düzeltmeleri, `kontrol` ve `icerik-ekran` ajanlarının ikisi de ONAY verirse Emre'ye sorulmadan yayınlanır ve raporda bildirilir. Şunlar bu yetkinin dışındadır, her zaman Emre'ye sorulur: fiyat, stok mantığı, ödeme, kargo, yasal metin, içerik/ürün/sayfa silme, güvenlik ayarı, üyelik ve erişim kuralları, yeni özellik, tasarım değişikliği. Emin olunamayan her şey sorulur.
 <!-- EKIP-MODU:BITIS -->
 - Otomotiv yedek parçaları (source='kbk', lib/shipping.js AUTO_SOURCES) tek gönderi sayılır: bu satırların toplamı 1.500 TL altıysa sepete bir kez `KARGO_UCRETI_OTOMOTIV` (varsayılan `KARGO_UCRETI`) eklenir, 1.500 TL ve üzeriyse ücretsizdir. Diğer ürünlerde satır başı kural aynen geçerlidir.
 - Cayma hâlinde geri ödeme (Emre'nin kararı, 2026-12-16; Mesafeli Sözleşmeler Yönetmeliği m. 12): satıcı, cayma bildiriminin ulaştığı tarihten itibaren 14 gün içinde malın teslim masrafları (ödenen kargo ücreti) dahil tahsil edilen tüm ödemeleri iade eder; kısmi caymada iade edilen ürünlere düşen kargo ücreti de iade edilir. İade kargo ücreti alıcıdan alınmaz. Metinler: `lib/legal-docs.js` (`refundRule`) ve `app/iade-ve-cayma/page.js`.
