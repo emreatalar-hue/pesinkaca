@@ -477,7 +477,7 @@ test('anonim mod: API isteğinde tanımlayıcı yok; geçmiş, asistan metni ve 
     seller: { title: 'Deneme A.Ş.', hours: 'H.içi' },
   }).catch(() => {});
   for (const c of api.calls) {
-    assert.deepEqual(Object.keys(c.body).sort(), ['max_tokens', 'messages', 'model', 'stream', 'system', 'tools']);
+    assert.deepEqual(Object.keys(c.body).sort(), ['max_tokens', 'messages', 'model', 'stream', 'system', 'thinking', 'tools']);
     assert.deepEqual(Object.keys(c.headers).sort(), ['anthropic-version', 'content-type', 'x-api-key']);
     const j = JSON.stringify(c.body.messages);
     assert.doesNotMatch(j, /Ayşe|Kaya|Atatürk|35 ABC|0532/, 'mesajlarda kişisel veri yok');
@@ -1028,4 +1028,47 @@ test('peka anonim: ad etiketleri ve "adım" sözcüğü soruları bozmaz (kontro
     'soyadım yılmaz', 'ADIM SERKAN YILMAZ', 'Merhaba, adım Mehmet', 'Faturada ad soyad Ali Veli olsun', 'İSMİM AYŞE']) {
     assert.match(txt(s), /\[ad\]/, s);
   }
+});
+
+test('peka: düşünme blokları akıştan eksiksiz kurulur, varsayılan düşünme kapalı, reddedilirse ayarsız yeniden denenir', async () => {
+  const C = await import('../lib/peka-chat.js');
+  const P = await import('../lib/peka-prompt.js');
+  const a = C.messageAssembler();
+  const ev = (o) => a.handle({ event: o.type, data: JSON.stringify(o) });
+  ev({ type: 'message_start', message: { usage: { input_tokens: 10, output_tokens: 1 } } });
+  ev({ type: 'content_block_start', index: 0, content_block: { type: 'thinking', thinking: '', signature: '' } });
+  ev({ type: 'content_block_delta', index: 0, delta: { type: 'thinking_delta', thinking: 'düşün' } });
+  ev({ type: 'content_block_delta', index: 0, delta: { type: 'signature_delta', signature: 'SIG123' } });
+  ev({ type: 'content_block_stop', index: 0 });
+  ev({ type: 'content_block_start', index: 1, content_block: { type: 'redacted_thinking', data: 'ENC' } });
+  ev({ type: 'content_block_stop', index: 1 });
+  ev({ type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 5 } });
+  const r = a.result();
+  assert.deepEqual(r.content[0], { type: 'thinking', thinking: 'düşün', signature: 'SIG123' });
+  assert.deepEqual(r.content[1], { type: 'redacted_thinking', data: 'ENC' });
+  const b1 = P.buildRequest({ model: 'm', messages: [{ role: 'user', content: 'x' }], thinking: 'disabled' });
+  assert.deepEqual(b1.thinking, { type: 'disabled' });
+  const b2 = P.buildRequest({ model: 'm', messages: [{ role: 'user', content: 'x' }] });
+  assert.equal('thinking' in b2, false);
+  // Model "disabled" değerini reddederse ikinci çağrı parametresiz gider.
+  const bodies = [];
+  const sse = (events) => new Response(events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join(''), { headers: { 'content-type': 'text/event-stream' } });
+  const fetchImpl = async (url, init) => {
+    const body = JSON.parse(init.body);
+    bodies.push(body);
+    if (body.thinking) return new Response(JSON.stringify({ error: { message: 'thinking.type: disabled is not supported' } }), { status: 400, headers: { 'content-type': 'application/json' } });
+    return sse([
+      { type: 'message_start', message: { usage: { input_tokens: 5, output_tokens: 1 } } },
+      { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
+      { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'Merhaba' } },
+      { type: 'content_block_stop', index: 0 },
+      { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 2 } },
+    ]);
+  };
+  const spend = { today: async () => 0, add: async () => {} };
+  const out = await C.runTurn({ userText: 'selam', spend, fetchImpl, env: { ANTHROPIC_API_KEY: 'k', PEKA: '1' } });
+  assert.equal(bodies.length, 2);
+  assert.deepEqual(bodies[0].thinking, { type: 'disabled' });
+  assert.equal('thinking' in bodies[1], false);
+  assert.match(out.text, /Merhaba/);
 });
