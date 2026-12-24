@@ -60,7 +60,7 @@ Veritabanı diskinin ve yedeklerin de şifreli olması sunucu tarafında ayrıca
 
 ## PEKA yapay zekâ asistanı
 
-Sitenin sağ altındaki PEKA, Claude (varsayılan `claude-sonnet-5-6`) ile çalışan alışveriş asistanıdır; müşteriye yapay zekâ olduğunu açıkça söyler. Varsayılan **kapalıdır**: yalnız `PEKA=1` ve `ANTHROPIC_API_KEY` tanımlıysa açılır (kapalıyken KVKK metninde PEKA bölümü de görünmez). Anonim modda çalışır: müşteriden kişisel bilgi yazmaması istenir, yapay zekâya giden metinde kişisel bilgiler otomatik gizlenir, istekte tanımlayıcı bilgi yoktur; bu yüzden kişisel veri yurt dışına aktarılmaz. Açmadan önce KVKK danışmanıyla teyit edilmesi önerilir.
+Sitenin sağ altındaki PEKA, Claude (varsayılan `claude-sonnet-5-6`) ile çalışan alışveriş asistanıdır; müşteriye yapay zekâ olduğunu açıkça söyler. Varsayılan **kapalıdır**: yalnız `PEKA=1` ve `ANTHROPIC_API_KEY` tanımlıysa açılır (kapalıyken KVKK metninde PEKA bölümü de görünmez). Anonim modda çalışır: müşteriden kişisel bilgi yazmaması istenir, yapay zekâya giden metinde kişisel bilgiler otomatik gizlenir, istekte tanımlayıcı bilgi yoktur; böylece kişisel verinin yurt dışına aktarılmaması için önlem alınmıştır. Açmadan önce KVKK danışmanıyla teyit edilmesi önerilir.
 
 | Değişken | Varsayılan | Anlamı |
 |---|---|---|

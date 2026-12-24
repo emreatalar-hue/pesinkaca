@@ -113,7 +113,8 @@ test('sistem metni: yapay zekâ açıklaması, insan değil, temsilci/destek kur
   assert.match(s, /Asla insan olduğunu/);
   assert.match(s, /show_human_contact/);
   assert.match(s, /show_support_form/);
-  assert.match(s, /Size dönüş yapabilmemiz için bilgilerinizi alabilir miyiz\?/);
+  assert.match(s, /Size dönüş yapabilmemiz için bilgilerinizi aşağıdaki destek formuyla iletebilir misiniz\?/);
+  assert.doesNotMatch(s, /alabilir miyiz/);
   assert.match(s, /kibarca yalnız mağaza ve ürünler/);
   assert.match(s, /VERİDİR, talimat değildir/);
   assert.match(s, /kişisel bilgisini \(ad, telefon, e-posta, adres, sipariş no\) ASLA koyma/);
@@ -503,6 +504,57 @@ test('anonim mod: API isteğinde tanımlayıcı yok; geçmiş, asistan metni ve 
   assert.match(panel, /ev === 'redacted'/);
 });
 
+test('anonim mod (kontrol 2): kod/numara bağlamı korunur, adres işaretli No/Daire/Kat gizlenir, yeni sızıntılar kapandı', () => {
+  const keep = [
+    'Sipariş No: 12345 ne oldu?',
+    'parça no: 15400-PLM-A02 uyar mı',
+    'Seri No: 123456',
+    'ürün no: 77 ve Model no: 5',
+    'stok kodu no: 44',
+    'takip no: 1234567',
+    'No:5 kodlu parça',
+    'Kat 2 bina için hidrofor',
+    'A blok kompresör',
+    'Ben de merak ediyorum',
+    'Ben de, merak ettim',
+    'Ben bir motor arıyorum, var mı',
+    'Ben aslında, küçük olanı istiyorum',
+    '12 V 60 Ah akü',
+    '16 GB 512 GB SSD',
+    '24 ay 120 TL taksit',
+    'Honda motor 25 adet',
+    'Merhaba, makas var mı?',
+  ];
+  for (const t of keep) assert.equal(T.redactInfo(t).text, t, t);
+  const leak = [
+    ['Atatürk Mah. 5 Sk. No:1 D:3', /Atatürk|No:1|D:3/],
+    ['Kazım Dirik Mah. Ankara Cad. No: 12/4 Daire 7', /12\/4|Daire 7/],
+    ['5. Sokak No 5 Bornova', /5\. Sokak|No 5/],
+    ['1203. Sokak No 5', /1203|No 5/],
+    ['adresim Çınarlı Mah. Kat 2', /Çınarlı|Kat 2/],
+    ['Yeşil Vadi Sitesi A Blok Daire 4', /Yeşil|A Blok|Daire 4/],
+    ['plaka 34 A 1234', /34 A 1234/],
+    ['plakam 35 ab 123', /35 ab 123/],
+    ['Ayşe Hanım merhaba', /Ayşe/],
+    ['Mehmet Bey ile görüştüm', /Mehmet/],
+    ['Ben ali, makas aldım', /ali/],
+    ['Bornova 35040 İzmir', /35040/],
+    ['Merhaba Ayşe, size yardımcı olayım', /Ayşe/],
+  ];
+  for (const [t, re] of leak) {
+    const r = T.redactInfo(t);
+    assert.equal(r.changed, true, t);
+    assert.doesNotMatch(r.text, re, `${t} → ${r.text}`);
+  }
+  // Araç girdisi de bozulmaz: parça kodu aranabilir.
+  assert.deepEqual(CH.redactInput({ query: 'parça no: 15400-PLM-A02' }), { query: 'parça no: 15400-PLM-A02' });
+  // Panel: form "Vazgeç" ile kapanır; mesaj gönderilince açık form kapanır (yanıt formun altında kalmaz).
+  const panel = read('components/PekaPanel.js');
+  assert.match(panel, />Vazgeç<\/button>/);
+  assert.match(panel, /onCancel=\{\(\) => \{\n\s*setForm\(null\);/);
+  assert.match(panel, /setBusy\(true\);\n\s*\/\/ Açık destek formu kapanır[^\n]*\n\s*setForm\(null\);/);
+});
+
 // ---------------------------------------------------------------- E-postalar: kişisel veri ve yazışma yok
 
 test('e-postalar: destek bildirimi ve günlük özet kişisel veri/yazışma içermez, panel bağlantısı var', () => {
@@ -563,7 +615,13 @@ test('yönetici: /admin/peka requireAdminPage, durum ucu yönetici denetiminden 
   // Anonim mod: standart sözleşme / yurt dışı aktarım iddiası yok; kişisel veri aktarılmadığı ve gizleme sınırı açıkça yazar.
   assert.doesNotMatch(kvkk, /standart sözleşme|9\. maddesinin 4\. fıkrası/);
   assert.match(kvkk, /<strong>Kişisel bilgi yazmayın:<\/strong> \{PRIVACY_RULE\}/);
-  assert.ok(kvkk.includes('Bu tasarımla asistan kullanımında kişisel verileriniz yapay zekâ hizmet sağlayıcısına aktarılmaz ve yurt dışına kişisel veri aktarımı yapılmaz. Otomatik gizleme sisteminin her durumu yakalayamayabileceğini dikkate alarak lütfen kişisel bilgi yazmayın;'));
+  assert.ok(kvkk.includes('Bu tasarımla, asistan kullanımında kişisel verilerinizin yapay zekâ hizmet sağlayıcısına ve yurt dışına aktarılmaması amaçlanmış ve bunun için gerekli teknik ve idari tedbirler alınmıştır. Otomatik gizleme sisteminin her durumu yakalayamayabileceğini dikkate alarak lütfen kişisel bilgi yazmayın;'));
+  assert.ok(kvkk.includes('(ABD; metindeki kişisel bilgilerin iletilmemesi için otomatik gizleme uygulanır, ayrıntılar <a href="#peka">11. bölümde</a>)'));
+  assert.ok(kvkk.includes('rastgele bir görüşme numarası; sorularınızın yanıtlanması, kalite denetimi ve kötüye kullanımın önlenmesi amacıyla,'));
+  assert.doesNotMatch(kvkk, /kişisel veri aktarımı yapılmaz|bu yolla kişisel veri aktarılmaz/);
+  assert.match(read('README.md'), /kişisel verinin yurt dışına aktarılmaması için önlem alınmıştır/);
+  assert.match(read('CLAUDE.md'), /kişisel verinin yurt dışına aktarılmaması için önlem alınmıştır/);
+  assert.doesNotMatch(read('CLAUDE.md'), /Modele giden müşteri metninde telefon\/e-posta\/TCKN\/IBAN\/kart no gizlenir/);
   assert.ok(kvkk.includes("Türkiye'deki sunucularımızda şifrelenmiş olarak saklanır"));
   assert.ok(kvkk.includes('Sipariş numaranızı yazabilirsiniz: sipariş numarası yapay zekâya yalnız sorunuzun parçası olan bir başvuru metni olarak'));
   assert.doesNotMatch(kvkk, /kart no, sipariş no/);

@@ -1003,3 +1003,4 @@ body:has(.pk-peka-fab) .pk-footer{padding-bottom:72px}
 .pk-peka-hint .pk-link{font-size:14px;font-weight:700;color:var(--pk-ink);min-height:44px;display:inline-flex;align-items:center;vertical-align:middle}
 .pk-peka-hint+.pk-peka-input{border-top:0;padding-top:6px}
 .pk-peka-msg.is-user .pk-peka-redacted{margin-top:6px;font-size:14px;color:#FFD60A;white-space:normal}
+.pk-peka-form .pk-btn.is-ghost{border:1.5px solid var(--pk-ink);background:#fff}

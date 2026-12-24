@@ -101,7 +101,7 @@ function Contacts({ c, refNo, intro }) {
   );
 }
 
-function SupportForm({ note, cid, onDone, onCid }) {
+function SupportForm({ note, cid, onDone, onCid, onCancel }) {
   const [st, setSt] = useState({ busy: false, error: '' });
   const nameRef = useRef(null);
   const id = useId();
@@ -140,7 +140,10 @@ function SupportForm({ note, cid, onDone, onCid }) {
         <span>Kişisel verilerimin destek talebimin yanıtlanması amacıyla işlenmesine ilişkin <a href="/kvkk#peka" target="_blank">KVKK aydınlatma metnini</a> okudum ve onaylıyorum.</span>
       </label>
       {st.error && <p className="pk-error" role="alert">{st.error}</p>}
-      <button className="pk-btn" disabled={st.busy}>{st.busy ? 'Gönderiliyor…' : 'Gönder'}</button>
+      <div className="pk-peka-btns">
+        <button className="pk-btn" disabled={st.busy}>{st.busy ? 'Gönderiliyor…' : 'Gönder'}</button>
+        <button type="button" className="pk-btn is-ghost" onClick={onCancel} disabled={st.busy}>Vazgeç</button>
+      </div>
     </form>
   );
 }
@@ -242,6 +245,8 @@ export default function PekaPanel({ cfg, onClose }) {
     if (t.length > cfg.maxChars) return;
     setText('');
     setBusy(true);
+    // Açık destek formu kapanır: yeni soru ve yanıt formun altında kalıp görünmez olmasın.
+    setForm(null);
     setMsgs((m) => [...m, { role: 'user', text: t }]);
     const userIndex = msgs.length;
     let acc = '';
@@ -357,6 +362,10 @@ export default function PekaPanel({ cfg, onClose }) {
           <SupportForm
             note={form.note}
             cid={cid}
+            onCancel={() => {
+              setForm(null);
+              setTimeout(() => input.current?.focus(), 0);
+            }}
             onCid={(c, r) => {
               store.set(c);
               setCid(c);
