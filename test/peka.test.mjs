@@ -1129,5 +1129,7 @@ test('araç döngüsü: son turda tool_choice none gönderilir; model hep arasa 
 });
 
 test('sistem metni: ürün aramasında en çok 2 search_products kuralı', () => {
-  assert.match(P.systemPrompt({}), /bir yanıtta en çok 2 kez search_products çağır \(gerekirse ek olarak bir get_product\)/);
+  const sp = P.systemPrompt({});
+  assert.match(sp, /bir yanıtta en çok 2 kez search_products çağır;/);
+  assert.match(sp, /karşılaştırmada adı geçen her ürün için bir kez, en çok 5 ürün; bu çağrıları aynı turda birlikte yap/);
 });
