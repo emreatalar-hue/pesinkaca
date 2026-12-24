@@ -18,6 +18,9 @@ import { shortStamp } from '@/lib/format.js';
 import { sellerInfo } from '@/lib/shop.js';
 import { headers } from 'next/headers';
 import { waHref } from '@/lib/contact.js';
+import PekaLauncher from '@/components/PekaLauncher.js';
+import { widgetConfig } from '@/lib/peka-service.js';
+import { quoteWhatsapp } from '@/lib/quote-only.js';
 import { SITE_NAME, SITE_ALT_NAMES, HOME_TITLE, HOME_DESCRIPTION } from '@/lib/brand.js';
 
 export const metadata = {
@@ -63,6 +66,9 @@ export default async function RootLayout({ children }) {
     email: seller.email || undefined,
     address: seller.address ? { '@type': 'PostalAddress', streetAddress: seller.address, addressCountry: 'TR' } : undefined,
   };
+  // PEKA yapay zekâ asistanı (PEKA=0 ya da ANTHROPIC_API_KEY yoksa hiç eklenmez). Panel paketi tıklanınca yüklenir.
+  const peka = widgetConfig();
+  const pekaCfg = peka.enabled ? { welcome: peka.welcome, maxChars: peka.maxChars, waNumber: quoteWhatsapp(seller), phone: seller.phone || '', hours: seller.hours || '' } : null;
   const firstName = customer ? String(customer.name || customer.email || '').trim().split(/[\s@]/)[0].slice(0, 24) : '';
   return (
     <html lang="tr">
@@ -161,6 +167,7 @@ export default async function RootLayout({ children }) {
         </footer>
         <CompareTray />
         <AddedDialog />
+        {pekaCfg && <PekaLauncher cfg={pekaCfg} />}
         <CookieConsent tracking={Boolean(ga)} />
         {ga && <Analytics cfg={ga} nonce={nonce} />}
       </body>

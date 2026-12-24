@@ -11,6 +11,7 @@ import { applyRemovedProducts } from '../lib/removed.js';
 import { processOrderTasks } from '../lib/order-tasks.js';
 import { processEngageTasks } from '../lib/engage-tasks.js';
 import { processGuestOrderTasks } from '../lib/guest-orders.js';
+import { processPekaTasks } from '../lib/peka-tasks.js';
 import { runMarintekScan, scanDue, cleanupStaleScans } from '../lib/sync/marintek-store.js';
 import { runSacarScan, scanDue as sacarScanDue, cleanupStaleScans as sacarCleanup, resumeDetails as sacarResume, prefetchThumbs as sacarThumbs } from '../lib/sync/sacar-store.js';
 import { sacarCredentials } from '../lib/sync/sacar.js';
@@ -241,4 +242,19 @@ if (once) {
   };
   setInterval(guestTick, 60_000);
   guestTick();
+  // PEKA yapay zekâ asistanı: destek talebi bildirimi, saklama süresi temizliği (saatte bir), 09:00 günlük özet. Dakikada bir.
+  let pekaBusy = false;
+  const pekaTick = async () => {
+    if (pekaBusy) return;
+    pekaBusy = true;
+    try {
+      await processPekaTasks((m) => console.log(`[peka ${stamp()}] ${m}`));
+    } catch (err) {
+      console.error(`[peka ${stamp()}] ${err.message}`);
+    } finally {
+      pekaBusy = false;
+    }
+  };
+  setInterval(pekaTick, 60_000);
+  pekaTick();
 }

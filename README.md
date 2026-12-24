@@ -58,6 +58,22 @@ Uygulama yalnızca Easypanel'in vekili (Traefik) arkasında çalıştırılmalı
 
 Veritabanı diskinin ve yedeklerin de şifreli olması sunucu tarafında ayrıca sağlanmalıdır; uygulama içi şifreleme ürün verisi gibi herkese açık alanları kapsamaz.
 
+## PEKA yapay zekâ asistanı
+
+Sitenin sağ altındaki PEKA, Claude (varsayılan `claude-sonnet-5-5`) ile çalışan alışveriş asistanıdır; müşteriye yapay zekâ olduğunu açıkça söyler. `ANTHROPIC_API_KEY` tanımlıysa açılır, `PEKA=0` kapatır.
+
+| Değişken | Varsayılan | Anlamı |
+|---|---|---|
+| `PEKA` | (açık) | `0` → düğme ve uçlar kapalı |
+| `PEKA_MODEL` | `claude-sonnet-5-5` | model kimliği |
+| `PEKA_GUNLUK_LIMIT_USD` | `5` | günlük harcama tavanı (USD); dolunca API çağrılmaz, WhatsApp/telefon gösterilir |
+| `PEKA_SAKLAMA_GUN` | `90` | yazışmaların saklama süresi (gün) |
+| `PEKA_FIYAT_GIRDI`, `PEKA_FIYAT_CIKTI`, `PEKA_FIYAT_ONBELLEK_YAZ`, `PEKA_FIYAT_ONBELLEK_OKU` | model tablosu | milyon token başına USD |
+| `PEKA_FIYAT_ARAMA` | `0.01` | web araması başına USD |
+| `PEKA_API_URL` | Anthropic | yalnız test / ekran görüntüsü için sahte API |
+
+Yazışmalar ve destek talepleri: **Yönetim › PEKA asistan** (`/admin/peka`). Satıcıya yeni destek talebinde ve her gün 09:00'da kişisel veri içermeyen özet e-postası gider (`SIPARIS_BILDIRIM_EPOSTA`).
+
 ## Komutlar
 
 ```

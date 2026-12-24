@@ -736,3 +736,69 @@ UPDATE categories SET description_html = replace(description_html, 'katlı ve ka
  WHERE slug = 'kurutma' AND description_html NOT LIKE '%nem ölçüm cihazları da bu kategoridedir%';
 UPDATE categories SET description_html = replace(description_html, 'zeytin kırma ve çizme aletleri bu kategoride bir aradadır.', 'zeytin kırma ve çizme aletleri bu kategoride bir aradadır. Üzüm makinelerinin tahliye sehpaları ve hazne büyütme kasaları ile şarap ve sirke yapımında kullanılan fermantasyon tankları, hava kilitleri ve şişe tıpalama aletleri de burada yer alır.')
  WHERE slug = 'meyve-pres' AND description_html NOT LIKE '%şişe tıpalama aletleri de burada yer alır%';
+-- PEKA yapay zekâ alışveriş asistanı (Emre'nin isteği, 2026-12-24; lib/peka-*.js). Yazışma metinleri müşteri kişisel bilgi yazabileceği için
+-- şifrelidir (lib/crypto.js; bağlam peka_messages.text / peka_conversations.first). Tarayıcıdaki konuşma belirtecinin yalnız özeti saklanır.
+-- Saklama süresi PEKA_SAKLAMA_GUN (varsayılan 90 gün; son mesajdan itibaren); süre dolan konuşma mesajlarıyla birlikte silinir.
+-- IP adresi saklanmaz (hız sınırı rate_limits'te IP anahtarıyla, 1 gün).
+CREATE TABLE IF NOT EXISTS peka_conversations (
+  id             bigserial PRIMARY KEY,
+  token_hash     text NOT NULL UNIQUE,
+  ref            text NOT NULL UNIQUE,
+  created_at     timestamptz NOT NULL DEFAULT now(),
+  last_at        timestamptz NOT NULL DEFAULT now(),
+  user_turns     int NOT NULL DEFAULT 0,
+  message_count  int NOT NULL DEFAULT 0,
+  first_enc      text,
+  handoff_at     timestamptz,
+  support_at     timestamptz,
+  budget_hit_at  timestamptz,
+  cost_usd       numeric(12,6) NOT NULL DEFAULT 0,
+  searches       int NOT NULL DEFAULT 0,
+  fetches        int NOT NULL DEFAULT 0,
+  page_path      text
+);
+CREATE INDEX IF NOT EXISTS peka_conversations_last ON peka_conversations (last_at DESC);
+CREATE TABLE IF NOT EXISTS peka_messages (
+  id              bigserial PRIMARY KEY,
+  conversation_id bigint NOT NULL REFERENCES peka_conversations (id) ON DELETE CASCADE,
+  role            text NOT NULL CHECK (role IN ('user', 'assistant')),
+  text_enc        text NOT NULL,
+  meta            jsonb NOT NULL DEFAULT '{}',
+  cost_usd        numeric(12,6) NOT NULL DEFAULT 0,
+  created_at      timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS peka_messages_conv ON peka_messages (conversation_id, id);
+-- Destek talepleri (sohbet içi form; KVKK onayı zorunlu, onay zamanı consent_at). Kişisel veri data_enc içinde şifreli.
+-- Kapanan talepler kapanıştan PEKA_SAKLAMA_GUN gün sonra silinir; açık talepler silinmez.
+CREATE TABLE IF NOT EXISTS peka_support (
+  id               bigserial PRIMARY KEY,
+  conversation_id  bigint REFERENCES peka_conversations (id) ON DELETE SET NULL,
+  conv_ref         text,
+  data_enc         text NOT NULL,
+  consent_at       timestamptz NOT NULL,
+  status           text NOT NULL DEFAULT 'yeni' CHECK (status IN ('yeni', 'arandi', 'kapandi')),
+  status_at        timestamptz,
+  created_at       timestamptz NOT NULL DEFAULT now(),
+  notified_at      timestamptz,
+  notify_tries     int NOT NULL DEFAULT 0,
+  notify_retry_at  timestamptz
+);
+CREATE INDEX IF NOT EXISTS peka_support_created ON peka_support (created_at DESC);
+-- Günlük harcama (İstanbul günü; kişisel veri yok, silinmez). Bütçe kapısı ve yönetim sayfası bu tabloyu okur.
+CREATE TABLE IF NOT EXISTS peka_spend (
+  day          date PRIMARY KEY,
+  cost_usd     numeric(12,6) NOT NULL DEFAULT 0,
+  calls        int NOT NULL DEFAULT 0,
+  input_tokens bigint NOT NULL DEFAULT 0,
+  output_tokens bigint NOT NULL DEFAULT 0,
+  cache_write  bigint NOT NULL DEFAULT 0,
+  cache_read   bigint NOT NULL DEFAULT 0,
+  searches     int NOT NULL DEFAULT 0,
+  fetches      int NOT NULL DEFAULT 0,
+  budget_hits  int NOT NULL DEFAULT 0
+);
+-- Günlük özet e-postası (09:00 İstanbul) gönderim kaydı: aynı gün iki kez gönderilmez.
+CREATE TABLE IF NOT EXISTS peka_daily_mail (
+  day      date PRIMARY KEY,
+  sent_at  timestamptz NOT NULL DEFAULT now()
+);

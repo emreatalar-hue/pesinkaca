@@ -15,6 +15,8 @@ import { rateLimit } from '@/lib/security.js';
 import { verifyPassword, passwordProblem, hashPassword } from '@/lib/password.js';
 import { verifySecondFactor, getAccount } from '@/lib/accounts.js';
 import { sendTestMail } from '@/lib/mail-check.js';
+import { setSupportStatus } from '@/lib/peka-store.js';
+import { validSupportStatus } from '@/lib/peka-rules.js';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -109,6 +111,16 @@ export async function POST(request, { params }) {
     const r = await setQuoteStatus(id, body.status);
     if (!r) return fail(404, 'Talep bulunamadı; sayfayı yenileyin.');
     audit('quote_request_status', { kind: 'admin', id: st.admin.id, ip: st.ip, meta: { request: id, status: body.status } });
+    return NextResponse.json({ ok: true, status: r.status });
+  }
+
+  // PEKA destek talebi durumu (yeni / arandı / kapandı).
+  if (action === 'peka-destek') {
+    const id = Number(body.id);
+    if (!Number.isSafeInteger(id) || id < 1 || !validSupportStatus(body.status)) return fail(400, 'Geçersiz istek.');
+    const r = await setSupportStatus(id, body.status);
+    if (!r) return fail(404, 'Talep bulunamadı; sayfayı yenileyin.');
+    audit('peka_support_status', { kind: 'admin', id: st.admin.id, ip: st.ip, meta: { request: id, status: body.status } });
     return NextResponse.json({ ok: true, status: r.status });
   }
 

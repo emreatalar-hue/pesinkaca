@@ -21,6 +21,9 @@ const STORAGE = [
   ['pk_cart_v1', 'Sepetinizdeki ürünlerin kodları ve adetleri. Fiyat ve stok her seferinde sunucudan alınır.'],
   ['pk_compare_v1', 'Karşılaştırma listenize eklediğiniz ürünlerin adresleri.'],
   ['pk_chips_open', 'Ana sayfadaki kategori düğmelerinin açık ya da kapalı görünme tercihi.'],
+  // PEKA yapay zekâ asistanı (components/PekaPanel.js, components/PekaLauncher.js): yalnız asistanı kullanırsanız yazılır; izleme/reklam amacı yoktur.
+  ['pk_peka_cid', 'Yalnız PEKA yapay zekâ asistanına mesaj yazdıysanız: konuşmanızın rastgele belirteci. Sayfa değiştirdiğinizde konuşmanın kaldığı yerden sürmesi için sunucuya gönderilir (sunucuda yalnız özeti tutulur). "Yeni konuşma" ile silinir; konuşma sunucuda saklama süresi sonunda silinir.'],
+  ['pk_peka_open (oturum deposu)', 'PEKA penceresinin açık olup olmadığı; sekme kapanınca silinir.'],
   ['pk_remind_v1', 'Yalnız ödeme sayfasında sepet hatırlatması kutusunu işaretlediyseniz: rastgele bir belirteç ve kaydın tarihi (hatırlatma kaydınızı güncellemek ya da kutuyu kaldırınca silmek için). E-posta adresiniz burada tutulmaz.'],
 ];
 
@@ -40,7 +43,7 @@ export default function CookiePolicy() {
       <p>Bu politika, {s.title || 'satıcı'} tarafından işletilen pesinkaca.com'da hangi çerezlerin ve tarayıcı kayıtlarının kullanıldığını açıklar. Kişisel verilerinizin işlenmesine ilişkin ayrıntılar için <a href="/kvkk">KVKK aydınlatma metnine</a> bakabilirsiniz.</p>
 
       <h2>Çerez nedir?</h2>
-      <p>Çerezler, ziyaret ettiğiniz sitenin tarayıcınıza kaydettiği küçük metin dosyalarıdır. Bazı bilgiler ise çerez yerine tarayıcının yerel depolama alanında (localStorage) tutulur; bu kayıtlar sunucumuza gönderilmez, yalnız sizin tarayıcınızda kalır.</p>
+      <p>Çerezler, ziyaret ettiğiniz sitenin tarayıcınıza kaydettiği küçük metin dosyalarıdır. Bazı bilgiler ise çerez yerine tarayıcının yerel depolama alanında (localStorage) tutulur; bu kayıtlar (aşağıda belirtilen PEKA konuşma belirteci dışında) sunucumuza gönderilmez, yalnız sizin tarayıcınızda kalır.</p>
 
       <h2>Şu an kullanılan çerezler</h2>
       {gaCookies.length

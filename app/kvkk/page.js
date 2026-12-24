@@ -1,6 +1,7 @@
 import { sellerLines } from '@/lib/legal.js';
 import { sellerInfo } from '@/lib/shop.js';
 import { CARRIERS } from '@/lib/shipping.js';
+import { retentionDays } from '@/lib/peka-config.js';
 
 export const metadata = {
   title: 'KVKK aydınlatma metni',
@@ -12,6 +13,7 @@ export const dynamic = 'force-dynamic';
 export default function Kvkk() {
   const { rows, complete } = sellerLines();
   const s = sellerInfo();
+  const pekaDays = retentionDays();
   const carriers = CARRIERS.map((c) => (c.id === 'lojistik' ? 'lojistik firmaları' : c.name)).join(', ');
   return (
     <div className="pk-wrap pk-mid pk-legal">
@@ -27,6 +29,7 @@ export default function Kvkk() {
         <li><strong>Müşteri işlem:</strong> sipariş içeriği, tutarı, sipariş notu, ödeme eşleştirme bilgisi, sipariş ve kargo durumu; üyelik hâlinde hesap bilgileri.</li>
         <li><strong>İşlem güvenliği:</strong> IP adresi, tarayıcı bilgisi, oturum kayıtları ve giriş denemeleri; yönetici hesaplarında iki adımlı doğrulama kayıtları.</li>
         <li><strong>Talep ve form verileri:</strong> ürün sorusu, stok / fiyat bildirimi, ürün fiyat teklifi ve kurumsal teklif formlarında verdiğiniz bilgiler; teslim aldığınız ürünler için yazdığınız değerlendirmeler (puan, başlık, yorum ve görünen ad).</li>
+        <li><strong>Yapay zekâ asistanı (PEKA) yazışmaları:</strong> sohbet penceresine yazdığınız mesajlar, asistanın yanıtları, yazışmanın tarihi ve başladığı sayfa; destek formunu doldurursanız ad soyad, telefon ve/veya e-posta ile kısa notunuz (ayrıntılar <a href="#peka">11. bölümde</a>).</li>
         <li><strong>Çerez ve tarayıcı kayıtları:</strong> oturum ve çerez tercihi çerezleri; tarayıcınızda tutulan sepet ve karşılaştırma listesi. Ayrıntılar <a href="/cerez-politikasi">çerez politikasında</a> yer alır.</li>
       </ul>
 
@@ -42,6 +45,7 @@ export default function Kvkk() {
       <p>Kişisel verileriniz, sitedeki sipariş, üyelik ve iletişim formları ile çerezler aracılığıyla elektronik ortamda, kısmen otomatik yollarla toplanır. Verileriniz KVKK'nın 5. maddesinin 2. fıkrası uyarınca:</p>
       <ul>
         <li>bir sözleşmenin kurulması veya ifasıyla doğrudan ilgili olması (sipariş, teslimat, üyelik; ürün sorusu, stok / fiyat bildirimi, ürün fiyat teklifi ve kurumsal teklif formlarında talebinizin yanıtlanması; m. 5/2-c),</li>
+        <li>yapay zekâ asistanına yönelttiğiniz soruların yanıtlanması ve destek talebinizin sonuçlandırılması (sözleşmenin kurulmasıyla doğrudan ilgili ön işlemler, m. 5/2-c) ile hizmet kalitesinin denetlenmesi ve kötüye kullanımın önlenmesi (meşru menfaat, m. 5/2-f),</li>
         <li>ilgili kişinin kendisi tarafından alenileştirilmiş olması (yayınlanmasını isteyerek gönderdiğiniz ürün değerlendirmesi ve görünen adınız; m. 5/2-d),</li>
         <li>veri sorumlusunun hukuki yükümlülüğünü yerine getirebilmesi (faturalandırma, vergi ve tüketici mevzuatı kapsamındaki saklama; m. 5/2-ç),</li>
         <li>temel hak ve özgürlüklerinize zarar vermemek kaydıyla veri sorumlusunun meşru menfaati (işlem güvenliği, kötüye kullanımın önlenmesi; m. 5/2-f)</li>
@@ -49,7 +53,7 @@ export default function Kvkk() {
       <p>hukuki sebeplerine; analiz çerezlerinde ise açık rızanıza (m. 5/1) dayanılarak işlenir.</p>
 
       <h2>6. Aktarım</h2>
-      <p>Verileriniz yalnızca amaçla sınırlı ve ölçülü olarak şu alıcılarla paylaşılır: siparişinizin teslimi için kargo firmaları ({carriers}); faturalandırma ve muhasebe kayıtları için muhasebe ve e-fatura hizmet sağlayıcısı (Bizimhesap); hizmet aldığımız barındırma ve e-posta gönderim hizmeti sağlayıcıları; talep hâlinde ve mevzuat gereği yetkili kamu kurum ve kuruluşları ile yargı mercileri. Verileriniz pazarlama amacıyla üçüncü kişilerle paylaşılmaz.</p>
+      <p>Verileriniz yalnızca amaçla sınırlı ve ölçülü olarak şu alıcılarla paylaşılır: siparişinizin teslimi için kargo firmaları ({carriers}); faturalandırma ve muhasebe kayıtları için muhasebe ve e-fatura hizmet sağlayıcısı (Bizimhesap); hizmet aldığımız barındırma ve e-posta gönderim hizmeti sağlayıcıları; yapay zekâ asistanını kullanırsanız yazışma metniniz, yanıt üretilmesi için hizmet sağlayıcımız Anthropic'e (yurt dışı; ayrıntılar <a href="#peka">11. bölümde</a>); talep hâlinde ve mevzuat gereği yetkili kamu kurum ve kuruluşları ile yargı mercileri. Verileriniz pazarlama amacıyla üçüncü kişilerle paylaşılmaz.</p>
 
       <h2>7. Saklama ve güvenlik</h2>
       <p>Sipariş, iletişim ve form bilgileriniz (yayınlanan değerlendirmeler — puan, başlık, yorum metni ve görünen ad — hariç; bunlar herkese açık yayınlandığından şifrelenmez) veritabanında şifrelenmiş olarak saklanır ve ilgili mevzuatta öngörülen süreler boyunca tutulur; süre sonunda silinir, yok edilir ya da anonim hâle getirilir. Bağlantılar HTTPS ile şifrelenir.</p>
@@ -80,6 +84,14 @@ export default function Kvkk() {
       <p><strong>Rızanın geri alınması ve ret:</strong> Ödeme sayfasındaki kutuyu kaldırarak (ya da aynı tarayıcıda “Hatırlatmayı iptal et” bağlantısıyla) rızanızı dilediğiniz an geri alabilirsiniz; o tarayıcıdan verdiğiniz rızanın kaydı hemen silinir. Rızayı birden fazla cihazdan verdiyseniz her birinde kutuyu kaldırabilir ya da bize yazarak tüm kayıtların silinmesini isteyebilirsiniz. Hatırlatma e-postasını yanıtlayarak{s.email ? <> ya da <a href={`mailto:${s.email}`}>{s.email}</a> adresine yazarak</> : ''} ticari elektronik ileti almayı ücretsiz olarak reddedebilir, kaydın silinmesini isteyebilirsiniz. Hatırlatma tek seferlik olduğundan e-postada ayrıca iptal bağlantısı bulunmaz.</p>
       <p><strong>Aktarım:</strong> hatırlatma e-postası, hizmet aldığımız e-posta gönderim sağlayıcısı üzerinden iletilir; veriler başka kimseyle paylaşılmaz.</p>
       <p><strong>Sepet paylaşımı:</strong> Sepet sayfasındaki “Sepeti paylaş” ile oluşturulan bağlantı yalnız ürün kodlarını ve adetlerini içerir; adınız, e-postanız ya da başka bir kişisel veriniz bağlantıya ve sunucudaki paylaşım kaydına yazılmaz. Paylaşım kaydı 30 gün sonra silinir. Bağlantıyı WhatsApp ya da e-postayla paylaştığınızda bu hizmetler kendi cihazınız ve hesabınız üzerinden çalışır; sunucumuz e-posta göndermez.</p>
+
+      <h2 id="peka">11. Yapay zekâ alışveriş asistanı (PEKA)</h2>
+      <p><strong>Ne olduğu:</strong> Sitenin sağ alt köşesindeki PEKA, bir <strong>yapay zekâ asistanıdır</strong>; gerçek bir kişi değildir. Ürünler, fiyat, stok, kargo, ödeme ve iade kuralları hakkındaki sorularınızı yanıtlar. Yanıtlar otomatik üretilir ve hatalı olabilir; fiyat ve stok bilgisinin esası ürün sayfasıdır. Asistan hakkınızda hukuki ya da benzeri önemli bir karar vermez. Dilediğiniz an pencerede “Temsilciyle görüş” ile WhatsApp ya da telefonla temsilcimize ulaşabilirsiniz.</p>
+      <p><strong>Amaç:</strong> sorularınızın yanıtlanması; çözülemeyen sorunlarda, sizin isteğinizle, destek talebinizin ekibimizce sonuçlandırılması; yanıt kalitesinin denetlenmesi ve kötüye kullanımın önlenmesi.</p>
+      <p><strong>İşlenen veriler:</strong> pencereye yazdığınız mesajlar ve asistanın yanıtları, yazışmanın tarihi, başladığı sayfa ve rastgele bir görüşme numarası. Asistan sipariş, hesap ya da ödeme bilgilerinize erişmez. Destek formunu doldurursanız ad soyad, telefon ve/veya e-posta ile kısa notunuz ve formdaki onay kutusunu işaretlediğiniz zaman kaydedilir. IP adresiniz yazışmayla birlikte saklanmaz; yalnız kötüye kullanımı önlemek için mesaj sayısını sınırlarken en çok bir gün tutulur.</p>
+      <p><strong>Hukuki sebep:</strong> sözleşmenin kurulmasıyla doğrudan ilgili olması (talebinizin yanıtlanması, m. 5/2-c) ve temel hak ve özgürlüklerinize zarar vermemek kaydıyla meşru menfaatimiz (hizmet kalitesi ve güvenlik, m. 5/2-f).</p>
+      <p><strong>Aktarım ve yurt dışı:</strong> Yanıt üretilmesi için mesajlarınız ve önceki yazışma, hizmet sağlayıcımız Anthropic PBC'nin (Amerika Birleşik Devletleri) yapay zekâ hizmetine iletilir; ürün sorularında asistan, üreticinin sitesi gibi herkese açık web sayfalarında arama yapabilir (aramalara kişisel bilginiz eklenmez). Mesajlarınız iletilmeden önce telefon, e-posta, T.C. kimlik numarası, IBAN ve kart numarası biçimindeki bilgiler otomatik olarak gizlenmeye çalışılır; yine de bu pencereye kişisel bilgilerinizi yazmamanızı rica ederiz. Destek formundaki ad, telefon, e-posta ve not yapay zekâ hizmetine gönderilmez; yalnız ekibimiz görür. Yurt dışına aktarım, KVKK'nın 9. maddesinde öngörülen şartlara uygun olarak gerçekleştirilir.</p>
+      <p><strong>Saklama süresi:</strong> yazışmalar veritabanımızda şifrelenmiş olarak, son mesajdan itibaren {pekaDays} gün saklanır ve süre sonunda kendiliğinden silinir. Destek talepleri sonuçlanana kadar, sonuçlandıktan sonra {pekaDays} gün saklanıp silinir. Tarayıcınızda yalnız konuşmanızın rastgele belirteci tutulur (<a href="/cerez-politikasi">çerez politikası</a>); “Yeni konuşma” düğmesi bu belirteci siler. Yazışmanızın daha önce silinmesini yukarıdaki başvuru yollarıyla, görüşme numaranızı belirterek isteyebilirsiniz.</p>
     </div>
   );
 }
