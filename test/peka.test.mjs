@@ -81,9 +81,9 @@ test('ayarlar: açık/kapalı, model, tavan, saklama, fiyat tablosu ve maliyet',
   assert.equal(C.pekaEnabled({ ANTHROPIC_API_KEY: 'x', PEKA: 'acik' }), false);
   assert.equal(C.pekaEnabled({ ANTHROPIC_API_KEY: 'x', PEKA: '1' }), true);
   assert.equal(C.pekaEnabled({ PEKA: '1' }), false, 'anahtar yoksa kapalı');
-  assert.equal(C.pekaModel({}), 'claude-sonnet-5-5');
+  assert.equal(C.pekaModel({}), 'claude-sonnet-5-6');
   assert.equal(C.pekaModel({ PEKA_MODEL: 'claude-sonnet-5-6' }), 'claude-sonnet-5-6');
-  assert.equal(C.pekaModel({ PEKA_MODEL: 'x y;' }), 'claude-sonnet-5-5');
+  assert.equal(C.pekaModel({ PEKA_MODEL: 'x y;' }), 'claude-sonnet-5-6');
   assert.equal(C.dailyLimitUsd({}), 5);
   assert.equal(C.dailyLimitUsd({ PEKA_GUNLUK_LIMIT_USD: '2,5' }), 2.5);
   assert.equal(C.dailyLimitUsd({ PEKA_GUNLUK_LIMIT_USD: 'abc' }), 5);
@@ -107,7 +107,7 @@ test('ayarlar: açık/kapalı, model, tavan, saklama, fiyat tablosu ve maliyet',
 
 // ---------------------------------------------------------------- Sistem metni ve istek
 
-test('sistem metni: yapay zekâ açıklaması, insan değil, temsilci/destek kuralları, konu sınırı, enjeksiyon direnci, kurallar lib modüllerinden', () => {
+test('sistem metni: yapay zekâ açıklaması, insan değil, temsilci/destek kuralları, konu sınırı, enjeksiyon direnci, kurallar lib modüllerinden', async () => {
   const s = P.systemPrompt({ hours: 'Hafta içi 09:00–17:00' });
   assert.match(s, /yapay zekâ asistanı/);
   assert.match(s, /Asla insan olduğunu/);
@@ -123,15 +123,25 @@ test('sistem metni: yapay zekâ açıklaması, insan değil, temsilci/destek kur
   assert.ok(s.includes(SHIP.autoRuleSentence()));
   assert.ok(s.includes(SHIP.handlingSentence()));
   for (const c of SHIP.CARRIERS) assert.ok(s.includes(c.name), c.name);
-  assert.match(s, /Lojistik/);
   assert.match(s, /yalnızca havale \/ EFT/);
   assert.match(s, /14 gün/);
-  assert.match(s, new RegExp(`${SHIP.thresholdText().replace('.', '\\.')} ve üzeri ürünlerde kargo ücretsiz`));
+  const LD = await import('../lib/legal-docs.js');
+  const pt = LD.policyTexts();
+  assert.ok(s.includes(pt.price) && s.includes(pt.refund) && s.includes(pt.returnCarrier) && s.includes(pt.partialDelivery));
+  assert.ok(s.includes('- Kargo firmaları: DHL, Yurtiçi Kargo, Aras Kargo; büyük gönderilerde lojistik firmaları. Firma, ürünün tedarikçisine göre satıcı tarafından belirlenir; müşteri seçemez. Lojistik firmasıyla gönderilen siparişlerde kargo takip bağlantısı olmayabilir.'));
   assert.match(s, /Fiyat için teklif alın/);
+  assert.match(s, /Bu ürünlerde kargo ücreti ve kargoya veriliş süresi de teklifle bildirilir; 1\.500 TL \/ 300 TL kuralını uygulama\./);
+  // Tekrar yok: kargoya veriliş bir kez, fiyat kuralı bir kez, sarkan "geri ödeme süresi", "Kısaca" ve "kısa adınla" yok.
+  assert.equal(s.split(SHIP.handlingSentence()).length, 2);
+  assert.equal(s.split(pt.price).length, 2);
+  assert.doesNotMatch(s, /geri ödeme süresi|Kısaca|kısa adınla|Kupon indirimi kargo ücretine uygulanmaz\.\n/);
+  assert.match(P.systemPrompt({ title: 'Deneme Ticaret A.Ş.' }), /satıcı Deneme Ticaret A\.Ş\./);
   // Sistem metni değişken veri taşımaz (önbellek her istekte aynı kalır).
   assert.equal(P.systemPrompt({ hours: 'x' }), P.systemPrompt({ hours: 'x' }));
   assert.match(P.WELCOME, /yapay zekâ asistanıyım/);
   assert.match(P.WELCOME, /gerçek bir kişi değilim/);
+  assert.match(P.WELCOME, /yurt dışındaki yapay zekâ hizmet sağlayıcımıza \(Anthropic\) iletilir/);
+  assert.equal(CH.BUDGET_TEXT, 'PEKA şu an yeni sorulara yanıt veremiyor. Sorunuz için WhatsApp ya da telefonla temsilcimize ulaşabilirsiniz; size memnuniyetle yardımcı olurlar.');
   assert.match(C.BOT_TITLE, /^PEKA, peşin kaça\? yapay zekâ asistanı$/);
 });
 
@@ -171,7 +181,12 @@ test('Markdown temizleyici: HTML işlenmez, yalnız güvenli bağlantılar, kal�
   const flat = JSON.stringify(b);
   assert.ok(flat.includes('<script>alert(1)</script>'), 'etiket düz metin olarak kalır (React kaçışlar)');
   const links = p.c.filter((n) => n.t === 'a');
-  assert.deepEqual(links.map((l) => [l.href, l.external]), [['/urun/akulu-makas', false], ['https://www.husqvarna.com/tr/', true]]);
+  assert.deepEqual(links.map((l) => [l.href, l.external]), [['/urun/akulu-makas', false]], 'web sonucunda geçmeyen alan adına dış bağlantı yok');
+  const withHosts = T.parseMarkdownLight('[üretici](https://www.husqvarna.com/tr/) [başka](https://evil.example/)', ['husqvarna.com'])[0].c.filter((n) => n.t === 'a');
+  assert.deepEqual(withHosts.map((l) => [l.href, l.external]), [['https://www.husqvarna.com/tr/', true]]);
+  // Site içi: yalnız ürün, kategori ve bilgi sayfaları.
+  for (const ok of ['/urun/abc-1', '/kategori/bahce', '/kategori/bahce/budama', '/kvkk#peka', '/iade-ve-cayma', '/mesafeli-satis-sozlesmesi', '/on-bilgilendirme', '/iletisim', '/siparis-takip', '/sepet', '/teklif']) assert.ok(T.safeHref(ok), ok);
+  for (const bad of ['/admin', '/admin/peka', '/api/peka/mesaj', '//evil.com', '/urun/../admin', '/hesap', '/odeme']) assert.equal(T.safeHref(bad), null, bad);
   assert.ok(!flat.includes('"href":"javascript'));
   assert.ok(!flat.includes('"href":"//evil'));
   assert.ok(!flat.includes('"href":"data:'));
@@ -194,7 +209,10 @@ test('kişisel veri gizleme, temsilci algısı, görüşme no ve WhatsApp bağla
   assert.doesNotMatch(r, /0532 123|765 43|ayse@|12345678901|TR12|4111|504 86/);
   assert.match(r, /\[telefon\].*\[telefon\].*\[e-posta\].*\[kimlik no\].*\[IBAN\].*\[kart no\]/);
   assert.match(r, /F20GMHS 1500W 2026/, 'model kodu ve sayılar kalır');
-  for (const t of ['Gerçek biriyle görüşmek istiyorum', 'müşteri temsilcisi lütfen', 'İnsanla görüşebilir miyim', 'yetkiliyle konuşmak istiyorum', 'canlı destek var mı', 'GERÇEK BİR KİŞİ']) assert.equal(T.wantsHuman(t), true, t);
+  assert.equal(T.redactPii('tel 0532.123.45.67'), 'tel [telefon]', 'noktalı yazım');
+  assert.equal(T.redactPii('seri 1234 5678 9012 3456'), 'seri 1234 5678 9012 3456', 'Luhn tutmayan sayı kart sayılmaz');
+  assert.equal(T.redactPii('kart 5500-0000-0000-0004'), 'kart [kart no]');
+  for (const t of ['Gerçek biriyle görüşmek istiyorum', 'müşteri temsilcisi lütfen', 'İnsanla görüşebilir miyim', 'yetkiliyle konuşmak istiyorum', 'canlı destek var mı', 'GERÇEK BİR KİŞİ', 'canlı desteğe bağlanmak istiyorum', 'operatöre bağlar mısınız', 'müşteri hizmetleriyle görüşmek']) assert.equal(T.wantsHuman(t), true, t);
   for (const t of ['Bu motor kaç beygir?', 'insan gücüyle çalışır mı', 'kargo ne zaman gelir']) assert.equal(T.wantsHuman(t), false, t);
   const ref = T.makeRef(randomBytes);
   assert.ok(T.validRef(ref), ref);
@@ -206,7 +224,7 @@ test('kişisel veri gizleme, temsilci algısı, görüşme no ve WhatsApp bağla
   const wa = waHref('+90 (532) 171 48 64', text);
   assert.match(wa, /^https:\/\/wa\.me\/905321714864\?text=/);
   assert.equal(decodeURIComponent(wa.split('?text=')[1]), text);
-  assert.equal(T.handoffText('<x>'), 'Merhaba, sitenizdeki PEKA yapay zekâ asistanıyla görüştüm; bir müşteri temsilcisiyle görüşmek istiyorum.');
+  assert.equal(T.handoffText('<x>'), "Merhaba, pesinkaca.com'daki PEKA yapay zekâ asistanıyla görüştüm; bir müşteri temsilcisiyle görüşmek istiyorum.");
 });
 
 // ---------------------------------------------------------------- Doğrulama
@@ -275,13 +293,15 @@ test('motor: akış metni, araç döngüsü (temsilci), maliyet, gizlenmiş mü�
   assert.equal(r.text, 'Elbette, \n\nTemsilcimize WhatsApp ile ulaşabilirsiniz. [kaynak](https://example.com/a)');
   assert.equal(events.filter(([e]) => e === 'delta').map(([, d]) => d.t).join(''), r.text, 'akan metin = kaydedilen metin');
   assert.deepEqual(r.meta.sources, [{ url: 'https://www.uretici.com/kilavuz', title: 'Kılavuz' }]);
+  assert.deepEqual(r.meta.hosts, ['www.uretici.com']);
+  assert.deepEqual(api.calls[0].body.tools, api.calls[1].body.tools, 'araç tanımları mesaj boyunca sabit (önbellek)');
   assert.ok(events.some(([e]) => e === 'sources'));
   // Maliyet: (200×2 + 40×10 + 3000×2,5)/1e6 + (50×2 + 30×10 + 3000×0,1)/1e6 + 0,01
   assert.equal(spend.added.length, 2);
   assert.equal(r.cost.usd, Math.round(((400 + 400 + 7500) / 1e6 + (100 + 300 + 300) / 1e6 + 0.01) * 1e6) / 1e6);
   assert.equal(r.cost.searches, 1);
   // İkinci istekte kalan arama hakkı 1.
-  assert.equal(api.calls[1].body.tools.find((t) => t.name === 'web_search').max_uses, 2, 'ilk çağrıda arama yoktu');
+  assert.equal(api.calls[1].body.tools.find((t) => t.name === 'web_search').max_uses, 2);
 });
 
 test('motor: destek formu aracı, pause_turn, 400 hatasında web araçsız yeniden deneme', async () => {
@@ -323,6 +343,60 @@ test('motor: bütçe kapısı (API çağrılmaz), hata yanıtı, boş yanıtta h
   await assert.rejects(CH.runTurn({ userText: 'x', spend: spendMock(), fetchImpl: fakeApi([{ body: sse([{ type: 'error', error: { type: 'overloaded_error', message: 'Overloaded' } }]) }]), env: ENV }), /Overloaded/);
 });
 
+test('motor: akış yarıda koparsa o ana kadarki kullanım harcamaya yazılır; yarım metin hataya eklenir', async () => {
+  const enc = new TextEncoder();
+  const head = sse([
+    { type: 'message_start', message: { usage: { input_tokens: 1000, cache_read_input_tokens: 0, output_tokens: 1 } } },
+    { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
+    { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'Yarım yan' } },
+  ]);
+  const fetchImpl = async () =>
+    new Response(new ReadableStream({ start(c) { c.enqueue(enc.encode(head)); setTimeout(() => c.error(new Error('bağlantı koptu')), 5); } }), { status: 200, headers: { 'content-type': 'text/event-stream' } });
+  const spend = spendMock();
+  const err = await CH.runTurn({ userText: 'x', spend, fetchImpl, env: ENV }).catch((e) => e);
+  assert.match(err.message, /bağlantı koptu/);
+  assert.equal(err.partial, 'Yarım yan');
+  assert.equal(spend.added.length, 1);
+  assert.equal(spend.added[0].input, 1000);
+  assert.ok(spend.added[0].usd > 0);
+});
+
+test('motor: 400 sonraki turda da web araçsız yeniden denenir; web hakkı aşılınca döngü durur, dolunca modele bildirilir', async () => {
+  const api = fakeApi([
+    { body: streamOf({ tool: { name: 'show_human_contact' }, stop: 'tool_use' }) },
+    { status: 400, message: 'web' },
+    { body: streamOf({ text: 'Tamam.' }) },
+  ]);
+  const r = await CH.runTurn({ userText: 'x', spend: spendMock(), fetchImpl: api, env: ENV });
+  assert.equal(api.calls.length, 3);
+  assert.ok(api.calls[1].body.tools.some((t) => t.type));
+  assert.equal(api.calls[2].body.tools.some((t) => t.type), false);
+  assert.equal(r.text, 'Tamam.');
+  // Hak aşıldı (3 arama > 2): araç çağrısı olsa da sonraki çağrı yapılmaz.
+  const api2 = fakeApi([{ body: streamOf({ text: 'Buldum.', tool: { name: 'search_products', input: { query: 'x' } }, stop: 'tool_use', usage: { input_tokens: 10, output_tokens: 10, server_tool_use: { web_search_requests: 3 } } }) }]);
+  const r2 = await CH.runTurn({ userText: 'x', spend: spendMock(), fetchImpl: api2, env: ENV });
+  assert.equal(api2.calls.length, 1);
+  assert.equal(r2.text, 'Buldum.');
+  // Hak tam doldu (2 arama): araç sonucunda modele bildirilir.
+  const api3 = fakeApi([
+    { body: streamOf({ tool: { name: 'show_human_contact' }, stop: 'tool_use', usage: { input_tokens: 10, output_tokens: 10, server_tool_use: { web_search_requests: 2 } } }) },
+    { body: streamOf({ text: 'Tamam.' }) },
+  ]);
+  await CH.runTurn({ userText: 'x', spend: spendMock(), fetchImpl: api3, env: ENV });
+  assert.match(api3.calls[1].body.messages.at(-1).content[0].content, /web arama \/ sayfa okuma hakkın doldu/);
+  // Süre sınırları uca uyar.
+  assert.ok(C.LIMITS.toolRounds * C.LIMITS.callTimeoutMs <= 180_000 && C.LIMITS.turnMs < 180_000);
+  assert.match(read('app/api/peka/[action]/route.js'), /export const maxDuration = 180;/);
+});
+
+test('panel: hata olursa yarım metin + hata metni gösterilir (sunucunun kaydıyla aynı); dış bağlantılar web alan adlarıyla', () => {
+  const panel = read('components/PekaPanel.js');
+  assert.match(panel, /const final = failed \? \(acc\.trim\(\) \? `\$\{acc\.trim\(\)\}\\n\\n\$\{failed\}` : failed\) : acc;/);
+  assert.match(read('lib/peka-service.js'), /const text = partial \? `\$\{partial\}\\n\\n\$\{FALLBACK_TEXT\}` : FALLBACK_TEXT;/);
+  assert.match(panel, /<Md text=\{m\.text\} hosts=\{m\.hosts \|\| null\} \/>/);
+  assert.match(panel, /Ad soyadınızla birlikte telefon numaranızı ya da e-posta adresinizi yazmanız yeterli\./);
+});
+
 // ---------------------------------------------------------------- E-postalar: kişisel veri ve yazışma yok
 
 test('e-postalar: destek bildirimi ve günlük özet kişisel veri/yazışma içermez, panel bağlantısı var', () => {
@@ -351,6 +425,11 @@ test('yönetici: /admin/peka requireAdminPage, durum ucu yönetici denetiminden 
   const guard = route.indexOf("if (st.state !== 'ok') return fail(401");
   assert.ok(guard > 0 && guard < route.indexOf("action === 'peka-destek'"));
   assert.match(read('components/AdminNav.js'), /\['peka', '\/admin\/peka', 'PEKA asistan'\]/);
+  const del = route.indexOf("action === 'peka-sil'");
+  assert.ok(guard < del, 'silme yönetici denetiminden sonra');
+  assert.match(route.slice(del, del + 700), /audit\('peka_conversation_delete'/);
+  assert.match(page, /<AdminPekaDelete id=\{detail\.conv\.id\}/);
+  assert.match(read('components/AdminPekaDelete.js'), /window\.confirm\(/);
   assert.match(read('middleware.js'), /pathname\.startsWith\('\/admin'\)/);
   assert.match(read('components/PekaLauncher.js'), /startsWith\('\/admin'\)/);
   // Kullanıcı uçları: Origin denetimi, gövde sınırı; anahtar tarayıcıya gitmez.
@@ -359,7 +438,11 @@ test('yönetici: /admin/peka requireAdminPage, durum ucu yönetici denetiminden 
   assert.match(api, /readJson\(request, 8_000\)/);
   for (const f of ['components/PekaPanel.js', 'components/PekaLauncher.js', 'lib/peka-text.js']) assert.doesNotMatch(read(f), /ANTHROPIC_API_KEY|x-api-key/, f);
   // Düzen: asistan yalnız açıkken eklenir, panel ayrı paket (dinamik içe aktarma).
-  assert.match(read('app/layout.js'), /\{pekaCfg && <PekaLauncher cfg=\{pekaCfg\} \/>\}/);
+  assert.match(read('app/layout.js'), /\{pekaCfg && <PekaSlot cfg=\{pekaCfg\} \/>\}/);
+  assert.doesNotMatch(read('app/layout.js'), /PekaLauncher|PekaPanel/, 'düzen yalnız yükleyiciyi içe aktarır');
+  assert.match(read('components/PekaSlot.js'), /lazy\(\(\) => import\('\.\/PekaLauncher\.js'\)\)/);
+  const tasks = read('lib/peka-tasks.js');
+  assert.match(tasks, /if \(!pekaEnabled\(\) \|\| !mailConfigured\(\)\) return;/);
   assert.match(read('components/PekaLauncher.js'), /import\('\.\/PekaPanel\.js'\)/);
   assert.match(read('scripts/sync.mjs'), /processPekaTasks/);
   // Belgeler
@@ -368,13 +451,19 @@ test('yönetici: /admin/peka requireAdminPage, durum ucu yönetici denetiminden 
   const kvkk = read('app/kvkk/page.js');
   assert.match(kvkk, /const peka = pekaEnabled\(\);/);
   assert.match(kvkk, /\{peka && \(\n\s*<>\n\s*<h2 id="peka">/, 'PEKA bölümü yalnız açıkken');
-  assert.equal((kvkk.match(/Anthropic/g) || []).length, 2, 'Anthropic yalnız koşullu iki yerde');
+  // Anthropic yalnız koşullu bölümlerde geçer: koşulsuz kısımda (peka bloğu dışı) yok.
+  const uncond = kvkk.replace(/\{peka && \(\n[\s\S]*?\n      \)\}/, '').replace(/\{peka \? <>[\s\S]*?<\/> : null\}/g, '').replace(/\{peka && <li>[\s\S]*?<\/li>\}/g, '').replace(/\{peka && <p>[\s\S]*?<\/p>\}/g, '').replace(/^\s*\/\/.*$/gm, '');
+  assert.doesNotMatch(uncond, /Anthropic|PEKA|yapay zekâ/);
+  assert.ok(kvkk.includes("Anthropic PBC'ye yapılan bu aktarım, KVKK'nın 9. maddesinin 4. fıkrası uyarınca Kişisel Verileri Koruma Kurulunca ilan edilen standart sözleşmeye dayanılarak yapılır; standart sözleşme, imzalanmasından itibaren beş iş günü içinde Kurula bildirilir."));
+  assert.ok(kvkk.includes('yalnız kötüye kullanımı önlemek amacıyla mesaj sayısını sınırlamak için en çok iki gün tutulur ve ardından silinir.'));
+  assert.ok(kvkk.includes('yapay zekâ asistanı yazışmalarında ve destek taleplerinde: sorunuzun yanıtlanması ve talebinizin sonuçlandırılması için sözleşmenin kurulmasıyla doğrudan ilgili olması (m. 5/2-c); yanıt kalitesinin denetlenmesi ve kötüye kullanımın önlenmesi için meşru menfaat (m. 5/2-f),'));
+  assert.ok(kvkk.includes('ad soyad, telefon ve/veya e-posta ile kısa notunuz ve onay kutusunu işaretlediğiniz tarih ve saat kaydedilir.'));
+  assert.ok(kvkk.includes('Destek talepleri sonuçlanana kadar ve sonuçlandıktan sonra {pekaDays} gün daha saklanır, ardından silinir.'));
   assert.match(kvkk, /\{peka \? <> yapay zekâ asistanını kullanırsanız/);
   assert.match(kvkk, /\{peka && <li><strong>Yapay zekâ asistanı \(PEKA\)/);
-  assert.match(kvkk, /\{peka && <li>yapay zekâ asistanına/);
+  assert.match(kvkk, /\{peka && <li>yapay zekâ asistanı yazışmalarında/);
   assert.match(read('app/cerez-politikasi/page.js'), /\.\.\.\(peka \? PEKA_STORAGE : \[\]\)/);
   assert.match(kvkk, /Anthropic PBC'nin \(Amerika Birleşik Devletleri\)/);
-  assert.match(kvkk, /KVKK'nın 9\. maddesinde/);
   assert.match(read('app/cerez-politikasi/page.js'), /pk_peka_cid/);
 });
 
@@ -511,7 +600,7 @@ test('veritabanı: şifreli yazışma, araçlar, akış, destek talebi, hız sı
     assert.ok(ev3.some(([e]) => e === 'handoff'));
     assert.ok((await S.findConversation(prep.token)).handoff_at);
     // Hazır metinler (bütçe) modele geçmiş olarak gitmez.
-    assert.doesNotMatch(JSON.stringify(api3.calls[0].body.messages), /çok yoğunum/);
+    assert.doesNotMatch(JSON.stringify(api3.calls[0].body.messages), /yeni sorulara yanıt veremiyor/);
 
     // Kapalıyken uçlar 404.
     for (const off of ['0', '', undefined]) {
@@ -529,6 +618,37 @@ test('veritabanı: şifreli yazışma, araçlar, akış, destek talebi, hız sı
     let last;
     for (let i = 0; i < 21; i++) last = await SV.prepareMessage({ text: 'x', cid: prep.token }, ip2);
     assert.equal(last.status, 429);
+
+    // Görevler: kapalıyken özet/bildirim yok, işaret satırı yazılmaz; IP'li hız sınırı satırları 2 günden eskiyse silinir.
+    const PT2 = await import('../lib/peka-tasks.js');
+    await query("INSERT INTO rate_limits (key, window_start, count) VALUES ('peka-msgday:192.0.2.77', now() - interval '3 days', 1), ('peka-msgday:192.0.2.78', now() - interval '1 day', 1) ON CONFLICT DO NOTHING");
+    await PT2.purgeRateLimits();
+    assert.equal((await one("SELECT count(*)::int AS n FROM rate_limits WHERE key = 'peka-msgday:192.0.2.77'")).n, 0);
+    assert.equal((await one("SELECT count(*)::int AS n FROM rate_limits WHERE key = 'peka-msgday:192.0.2.78'")).n, 1);
+    const markers = (await one('SELECT count(*)::int AS n FROM peka_daily_mail')).n;
+    PT2.resetSummaryMemoryForTests();
+    assert.equal(await PT2.dailySummary(() => {}, new Date('2031-03-02T08:00:00Z')), null, 'boş gün: e-posta yok');
+    assert.equal((await one('SELECT count(*)::int AS n FROM peka_daily_mail')).n, markers, 'boş günde işaret satırı yazılmaz');
+    const savedPeka = process.env.PEKA;
+    Object.assign(process.env, { PEKA: '', SMTP_HOST: '127.0.0.1', SMTP_USER: 'u', SMTP_PASS: 'p' });
+    const before = (await one('SELECT count(*)::int AS n FROM peka_support WHERE notify_tries > 0')).n;
+    await PT2.processPekaTasks(() => {});
+    assert.equal((await one('SELECT count(*)::int AS n FROM peka_support WHERE notify_tries > 0')).n, before, 'kapalıyken bildirim denenmez');
+    assert.equal((await one('SELECT count(*)::int AS n FROM peka_daily_mail')).n, markers);
+    process.env.PEKA = savedPeka;
+    delete process.env.SMTP_HOST;
+
+    // Yönetici silme: konuşma + mesajlar + bağlı destek talepleri.
+    const extra = await S.createConversation('/');
+    await S.addMessage(extra.conv, 'user', 'silinecek 0532 999 88 77');
+    const sx = await S.createSupport(extra.conv, { name: 'Sil Beni', phone: '05329998877', email: '', note: '' });
+    const dr = await S.deleteConversation(Number(extra.conv.id));
+    assert.equal(dr.ref, extra.conv.ref);
+    assert.equal(dr.support, 1);
+    assert.equal(await S.findConversation(extra.token), null);
+    assert.equal((await one('SELECT count(*)::int AS n FROM peka_messages WHERE conversation_id = $1', [extra.conv.id])).n, 0);
+    assert.equal(await one('SELECT 1 FROM peka_support WHERE id = $1', [sx.id]), null);
+    assert.equal(await S.deleteConversation(Number(extra.conv.id)), null);
 
     // Saklama süresi: eski konuşma mesajlarıyla silinir, kapanan destek talebi kapanıştan süre sonra silinir.
     await query("UPDATE peka_conversations SET last_at = now() - interval '91 days' WHERE id = $1", [conv.id]);

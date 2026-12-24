@@ -2,6 +2,7 @@ import { requireAdminPage, ADMIN_META, when } from '@/lib/admin-guard.js';
 import AdminNav from '@/components/AdminNav.js';
 import AdminPager from '@/components/AdminPager.js';
 import AdminPekaSupport from '@/components/AdminPekaSupport.js';
+import AdminPekaDelete from '@/components/AdminPekaDelete.js';
 import { Md } from '@/components/PekaPanel.js';
 import { adminConversations, adminConversation, adminSupport, supportCounts, spendSummary } from '@/lib/peka-store.js';
 import { dailyLimitUsd, retentionDays, pekaEnabled, pekaModel, usdText } from '@/lib/peka-config.js';
@@ -42,6 +43,7 @@ export default async function AdminPekaPage({ searchParams }) {
         <a className={`pk-chip ${section === 'destek' ? 'is-on' : ''}`} href="/admin/peka?bolum=destek">Destek talepleri ({counts.yeni} yeni)</a>
       </nav>
 
+      {sp?.silindi === '1' && !detail && <p className="pk-note" role="status">Yazışma ve bağlı destek talepleri silindi.</p>}
       {detail && (
         <section aria-labelledby="pk-peka-detail">
           <h2 id="pk-peka-detail">Yazışma {detail.conv.ref}</h2>
@@ -56,11 +58,12 @@ export default async function AdminPekaPage({ searchParams }) {
             {detail.messages.map((m) => (
               <li key={m.id} className={`pk-peka-msg ${m.role === 'user' ? 'is-user' : 'is-bot'}`}>
                 <small>{m.role === 'user' ? 'Müşteri' : 'PEKA'} · {when(m.at)}{m.meta?.tools?.length ? ` · araçlar: ${m.meta.tools.join(', ')}` : ''}{m.meta?.canned ? ' · hazır yanıt' : ''}</small>
-                {m.role === 'user' ? <p>{m.text}</p> : <Md text={m.text} />}
+                {m.role === 'user' ? <p>{m.text}</p> : <Md text={m.text} hosts={m.meta?.hosts || null} />}
                 {m.meta?.sources?.length > 0 && <p className="pk-peka-src">Kaynaklar: {m.meta.sources.map((s) => s.url).join(' · ')}</p>}
               </li>
             ))}
           </ol>
+          <AdminPekaDelete id={detail.conv.id} refNo={detail.conv.ref} />
           <p><a href="/admin/peka">← Tüm yazışmalar</a></p>
         </section>
       )}

@@ -5,7 +5,8 @@ import { prepareMessage, streamMessage, history, support, markHuman } from '@/li
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-export const maxDuration = 120;
+// Bir mesaj en çok LIMITS.toolRounds (4) × LIMITS.callTimeoutMs (45 sn) çağrı ve LIMITS.turnMs (170 sn) toplam sürer.
+export const maxDuration = 180;
 
 // PEKA yapay zekâ asistanı uçları (lib/peka-service.js):
 //   POST /api/peka/mesaj   { cid?, text, path? } → text/event-stream (SSE) olaylar; hata akış açılmadan JSON döner.

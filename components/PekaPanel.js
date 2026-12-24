@@ -46,8 +46,8 @@ function Inline({ nodes }) {
   });
 }
 
-export function Md({ text }) {
-  return parseMarkdownLight(text).map((b, i) => {
+export function Md({ text, hosts = null }) {
+  return parseMarkdownLight(text, hosts).map((b, i) => {
     if (b.t === 'p') return <p key={i}><Inline nodes={b.c} /></p>;
     const L = b.t === 'ol' ? 'ol' : 'ul';
     return <L key={i}>{b.items.map((c, j) => <li key={j}><Inline nodes={c} /></li>)}</L>;
@@ -129,7 +129,7 @@ function SupportForm({ note, cid, onDone }) {
   return (
     <form className="pk-peka-card pk-peka-form" onSubmit={submit} aria-labelledby={`${id}-t`}>
       <strong id={`${id}-t`}>Size dönüş yapabilmemiz için bilgilerinizi alabilir miyiz?</strong>
-      <p className="pk-peka-meta">Telefon numaranızı ya da e-posta adresinizi yazmanız yeterli. Bu bilgiler yapay zekâya gönderilmez; yalnız ekibimiz görür.</p>
+      <p className="pk-peka-meta">Ad soyadınızla birlikte telefon numaranızı ya da e-posta adresinizi yazmanız yeterli. Bu bilgiler yapay zekâya gönderilmez; yalnız ekibimiz görür.</p>
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="pk-hp" aria-hidden="true" />
       <label>Ad soyad<input ref={nameRef} name="name" autoComplete="name" required minLength={3} maxLength={120} /></label>
       <label>Telefon<input name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="05XX XXX XX XX" maxLength={20} /></label>
@@ -245,6 +245,7 @@ export default function PekaPanel({ cfg, onClose }) {
     setMsgs((m) => [...m, { role: 'user', text: t }]);
     let acc = '';
     let sources = null;
+    let hosts = null;
     let failed = '';
     setLive({ text: '', status: '' });
     const onEvent = (ev, d) => {
@@ -261,7 +262,10 @@ export default function PekaPanel({ cfg, onClose }) {
       else if (ev === 'form') setForm({ note: d.note || '' });
       else if (ev === 'handoff') setHandoff(true);
       else if (ev === 'budget') setBudget(true);
-      else if (ev === 'sources') sources = d.list || null;
+      else if (ev === 'sources') {
+        sources = d.list?.length ? d.list : null;
+        hosts = d.hosts?.length ? d.hosts : null;
+      }
       else if (ev === 'error') failed = d.message || 'Bir sorun oluştu.';
     };
     try {
@@ -291,7 +295,9 @@ export default function PekaPanel({ cfg, onClose }) {
     } catch {
       failed = 'Bağlantı kurulamadı. Lütfen tekrar deneyin.';
     }
-    setMsgs((m) => [...m, ...(acc ? [{ role: 'assistant', text: acc, ...(sources ? { sources } : {}) }] : []), ...(failed && !acc ? [{ role: 'assistant', text: failed, error: true }] : [])]);
+    // Hata olursa akan metnin ardına hata metni eklenir (sunucunun kaydettiğiyle aynı: yarım yanıt + hazır metin).
+    const final = failed ? (acc.trim() ? `${acc.trim()}\n\n${failed}` : failed) : acc;
+    if (final) setMsgs((m) => [...m, { role: 'assistant', text: final, ...(failed ? { error: true } : {}), ...(sources ? { sources } : {}), ...(hosts ? { hosts } : {}) }]);
     setLive(null);
     setBusy(false);
     setTimeout(() => input.current?.focus(), 0);
@@ -318,7 +324,7 @@ export default function PekaPanel({ cfg, onClose }) {
         {loading && <p className="pk-peka-meta">Konuşmanız yükleniyor…</p>}
         {msgs.map((m, i) => (
           <div key={i} className={`pk-peka-msg ${m.role === 'user' ? 'is-user' : 'is-bot'} ${m.error ? 'is-err' : ''}`}>
-            {m.role === 'user' ? <p>{m.text}</p> : <Md text={m.text} />}
+            {m.role === 'user' ? <p>{m.text}</p> : <Md text={m.text} hosts={m.hosts || null} />}
             {m.sources?.length > 0 && (
               <p className="pk-peka-src">
                 Kaynaklar:{' '}

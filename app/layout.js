@@ -18,7 +18,7 @@ import { shortStamp } from '@/lib/format.js';
 import { sellerInfo } from '@/lib/shop.js';
 import { headers } from 'next/headers';
 import { waHref } from '@/lib/contact.js';
-import PekaLauncher from '@/components/PekaLauncher.js';
+import PekaSlot from '@/components/PekaSlot.js';
 import { widgetConfig } from '@/lib/peka-service.js';
 import { quoteWhatsapp } from '@/lib/quote-only.js';
 import { SITE_NAME, SITE_ALT_NAMES, HOME_TITLE, HOME_DESCRIPTION } from '@/lib/brand.js';
@@ -167,7 +167,8 @@ export default async function RootLayout({ children }) {
         </footer>
         <CompareTray />
         <AddedDialog />
-        {pekaCfg && <PekaLauncher cfg={pekaCfg} />}
+        {/* PEKA düğmesi ayrı paket (components/PekaSlot.js): kapalıyken sayfaya PEKA kodu inmez. */}
+        {pekaCfg && <PekaSlot cfg={pekaCfg} />}
         <CookieConsent tracking={Boolean(ga)} />
         {ga && <Analytics cfg={ga} nonce={nonce} />}
       </body>

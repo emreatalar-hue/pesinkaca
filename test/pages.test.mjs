@@ -67,7 +67,9 @@ test('politika: iade sayfasındaki süreler sözleşme metinleriyle aynı', asyn
   // Sözleşme ve ön bilgilendirme metinlerinin tek kaynağı lib/legal-docs.js.
   const docs = await readFile(new URL('../lib/legal-docs.js', import.meta.url), 'utf8');
   assert.ok(!/\b10 gün\b/.test(docs), 'eski 10 günlük süre kalmamalı');
-  assert.equal((docs.match(/İade kargo ücreti alıcıdan alınmaz/g) || []).length, 2, 'iki metinde de ücretsiz iade kargosu');
+  // İade kargosu cümlesi tek sabittir (returnCarrierRule; PEKA da kullanır): iki metnin çıktısında da bulunur.
+  const LD = await import('../lib/legal-docs.js');
+  for (const html of [LD.preInfoHtml({ seller: {}, payDays: 3 }), LD.contractHtml({ seller: {}, payDays: 3 })]) assert.match(html, /İade kargo ücreti alıcıdan alınmaz/, 'iki metinde de ücretsiz iade kargosu');
   for (const [name, text] of [['sözleşme/ön bilgilendirme', docs]]) {
     assert.ok(text.includes(`teslim aldığı tarihten itibaren ${policy.WITHDRAWAL_DAYS} gün`), `${name}: cayma süresi`);
     assert.ok(text.includes(`${policy.REFUND_DAYS} gün içinde`), `${name}: geri ödeme süresi`);

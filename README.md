@@ -60,19 +60,19 @@ Veritabanı diskinin ve yedeklerin de şifreli olması sunucu tarafında ayrıca
 
 ## PEKA yapay zekâ asistanı
 
-Sitenin sağ altındaki PEKA, Claude (varsayılan `claude-sonnet-5-5`) ile çalışan alışveriş asistanıdır; müşteriye yapay zekâ olduğunu açıkça söyler. Varsayılan **kapalıdır**: yalnız `PEKA=1` ve `ANTHROPIC_API_KEY` tanımlıysa açılır (kapalıyken KVKK metninde PEKA bölümü de görünmez). Açmadan önce yurt dışı aktarım dayanağı (KVKK m. 9, standart sözleşme) sağlanmalıdır.
+Sitenin sağ altındaki PEKA, Claude (varsayılan `claude-sonnet-5-6`) ile çalışan alışveriş asistanıdır; müşteriye yapay zekâ olduğunu açıkça söyler. Varsayılan **kapalıdır**: yalnız `PEKA=1` ve `ANTHROPIC_API_KEY` tanımlıysa açılır (kapalıyken KVKK metninde PEKA bölümü de görünmez). Açmadan önce yurt dışı aktarım dayanağı (KVKK m. 9, standart sözleşme) sağlanmalıdır.
 
 | Değişken | Varsayılan | Anlamı |
 |---|---|---|
 | `PEKA` | (kapalı) | `1` → asistan açık; başka her değer kapalı |
-| `PEKA_MODEL` | `claude-sonnet-5-5` | model kimliği |
+| `PEKA_MODEL` | `claude-sonnet-5-6` | model kimliği |
 | `PEKA_GUNLUK_LIMIT_USD` | `5` | günlük harcama tavanı (USD); dolunca API çağrılmaz, WhatsApp/telefon gösterilir |
 | `PEKA_SAKLAMA_GUN` | `90` | yazışmaların saklama süresi (gün) |
 | `PEKA_FIYAT_GIRDI`, `PEKA_FIYAT_CIKTI`, `PEKA_FIYAT_ONBELLEK_YAZ`, `PEKA_FIYAT_ONBELLEK_OKU` | model tablosu | milyon token başına USD |
 | `PEKA_FIYAT_ARAMA` | `0.01` | web araması başına USD |
 | `PEKA_API_URL` | Anthropic | yalnız test / ekran görüntüsü için sahte API |
 
-Yazışmalar ve destek talepleri: **Yönetim › PEKA asistan** (`/admin/peka`). Satıcıya yeni destek talebinde ve her gün 09:00'da kişisel veri içermeyen özet e-postası gider (`SIPARIS_BILDIRIM_EPOSTA`).
+Yazışmalar ve destek talepleri: **Yönetim › PEKA asistan** (`/admin/peka`; KVKK silme talebinde yazışma ayrıntısındaki "Yazışmayı sil"). Satıcıya yeni destek talebinde ve her gün 09:00'da kişisel veri içermeyen özet e-postası gider (`SIPARIS_BILDIRIM_EPOSTA`).
 
 ## Komutlar
 

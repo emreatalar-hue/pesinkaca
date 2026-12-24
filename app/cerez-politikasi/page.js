@@ -21,7 +21,7 @@ const COOKIES = [
 // PEKA yapay zekâ asistanı (components/PekaPanel.js, components/PekaLauncher.js): yalnız PEKA=1 ile açıkken listelenir; yalnız asistanı
 // kullanırsanız yazılır; izleme/reklam amacı yoktur.
 const PEKA_STORAGE = [
-  ['pk_peka_cid', 'Yalnız PEKA yapay zekâ asistanına mesaj yazdıysanız: konuşmanızın rastgele belirteci. Sayfa değiştirdiğinizde konuşmanın kaldığı yerden sürmesi için sunucuya gönderilir (sunucuda yalnız özeti tutulur). "Yeni konuşma" ile silinir; konuşma sunucuda saklama süresi sonunda silinir.'],
+  ['pk_peka_cid', 'Yalnız PEKA yapay zekâ asistanına mesaj yazdıysanız: konuşmanızın rastgele belirteci. Sayfa değiştirdiğinizde konuşmanın kaldığı yerden sürmesi için sunucuya gönderilir (sunucuda belirtecin kendisi değil, tek yönlü şifrelenmiş karşılığı tutulur). "Yeni konuşma" ile silinir; konuşma sunucuda saklama süresi sonunda silinir.'],
   ['pk_peka_open (oturum deposu)', 'PEKA penceresinin açık olup olmadığı; sekme kapanınca silinir.'],
 ];
 const STORAGE = [
@@ -69,7 +69,7 @@ export default function CookiePolicy() {
           <tbody>{[...STORAGE, ...(peka ? PEKA_STORAGE : []), ...(ga ? [['pk_ga_tx_<sipariş no>', 'Yalnız ölçüme onay verdiyseniz: siparişinizin ölçüm olayının (satın alma) bir kez gönderildiği bilgisi; aynı sipariş iki kez sayılmaz.']] : []), ...(ga?.ads ? [['_gcl_ls', 'Yalnız pazarlama çerezlerine onay verdiyseniz: Google Ads reklam tıklaması bilgisi (dönüşüm ölçümü için). Onayı geri alınca silinir.']] : [])].map(([name, why]) => <tr key={name}><td><code>{name}</code></td><td>{why}</td></tr>)}</tbody>
         </table>
       </div>
-      <p>Bu kayıtlar siz silene kadar tarayıcınızda kalır; tarayıcınızın site verilerini temizleyerek silebilirsiniz. Adınız, e-postanız gibi kişisel verileriniz bu kayıtlarda tutulmaz.</p>
+      <p>Bu kayıtlar{peka ? ' (oturum deposundaki kayıt hariç)' : ''} siz silene kadar tarayıcınızda kalır; tarayıcınızın site verilerini temizleyerek silebilirsiniz. Adınız, e-postanız gibi kişisel verileriniz bu kayıtlarda tutulmaz.</p>
 
       <h2>Analiz ve pazarlama çerezleri</h2>
       <p><strong>Analiz çerezleri</strong> sitenin nasıl kullanıldığını anlamak için ziyaret istatistikleri tutar (Google Analytics 4). <strong>Pazarlama çerezleri</strong> reklamlarımızın sonuçlarını ölçmek için kullanılır (Google Ads dönüşüm ölçümü: reklam tıklamasından sonra sipariş oluşup oluşmadığı). İki kategori de <strong>yalnız açık onayınızla</strong> ve birbirinden bağımsız etkinleştirilir: analiz onayı reklam ölçümü için kullanılmaz. Onay vermezseniz ilgili kod hiç yüklenmez. Bu hizmetler kullanıldığında veriler Google tarafından işlenir (Google LLC; ayrıntılar: Google gizlilik politikası).{ga ? '' : ' Bu hizmetler şu an devrede değildir; devreye alındığında kullanılan çerezler yukarıdaki tabloda listelenir.'}</p>
