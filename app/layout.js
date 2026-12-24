@@ -66,7 +66,7 @@ export default async function RootLayout({ children }) {
     email: seller.email || undefined,
     address: seller.address ? { '@type': 'PostalAddress', streetAddress: seller.address, addressCountry: 'TR' } : undefined,
   };
-  // PEKA yapay zekâ asistanı (PEKA=0 ya da ANTHROPIC_API_KEY yoksa hiç eklenmez). Panel paketi tıklanınca yüklenir.
+  // PEKA yapay zekâ asistanı (yalnız PEKA=1 ve ANTHROPIC_API_KEY varken eklenir; varsayılan kapalı). Panel paketi tıklanınca yüklenir.
   const peka = widgetConfig();
   const pekaCfg = peka.enabled ? { welcome: peka.welcome, maxChars: peka.maxChars, waNumber: quoteWhatsapp(seller), phone: seller.phone || '', hours: seller.hours || '' } : null;
   const firstName = customer ? String(customer.name || customer.email || '').trim().split(/[\s@]/)[0].slice(0, 24) : '';

@@ -76,8 +76,11 @@ const spendMock = (start = 0) => {
 
 test('ayarlar: açık/kapalı, model, tavan, saklama, fiyat tablosu ve maliyet', () => {
   assert.equal(C.pekaEnabled({}), false, 'anahtar yoksa kapalı');
-  assert.equal(C.pekaEnabled({ ANTHROPIC_API_KEY: 'x' }), true);
+  assert.equal(C.pekaEnabled({ ANTHROPIC_API_KEY: 'x' }), false, 'varsayılan kapalı (isteğe bağlı açılır)');
   assert.equal(C.pekaEnabled({ ANTHROPIC_API_KEY: 'x', PEKA: '0' }), false);
+  assert.equal(C.pekaEnabled({ ANTHROPIC_API_KEY: 'x', PEKA: 'acik' }), false);
+  assert.equal(C.pekaEnabled({ ANTHROPIC_API_KEY: 'x', PEKA: '1' }), true);
+  assert.equal(C.pekaEnabled({ PEKA: '1' }), false, 'anahtar yoksa kapalı');
   assert.equal(C.pekaModel({}), 'claude-sonnet-5-5');
   assert.equal(C.pekaModel({ PEKA_MODEL: 'claude-sonnet-5-6' }), 'claude-sonnet-5-6');
   assert.equal(C.pekaModel({ PEKA_MODEL: 'x y;' }), 'claude-sonnet-5-5');
@@ -208,7 +211,7 @@ test('kişisel veri gizleme, temsilci algısı, görüşme no ve WhatsApp bağla
 
 // ---------------------------------------------------------------- Doğrulama
 
-test('doğrulama: mesaj uzunluğu, konuşma belirteci, destek formu KVKK onayı zorunlu', () => {
+test('doğrulama: mesaj uzunluğu, konuşma belirteci, destek formu KVKK onayı zorunlu', async () => {
   assert.ok(R.validateMessage({ text: '  merhaba  ' }).value.text === 'merhaba');
   assert.ok(R.validateMessage({ text: '' }).error);
   assert.ok(R.validateMessage({ text: 'a'.repeat(1001) }).error);
@@ -229,7 +232,17 @@ test('doğrulama: mesaj uzunluğu, konuşma belirteci, destek formu KVKK onayı 
   assert.ok(R.validateSupport({ ...ok, note: 'a'.repeat(1001) }).error);
   // Panelde onay kutusu zorunlu ve metni teklif formuyla aynı biçimde.
   const panel = read('components/PekaPanel.js');
-  assert.match(panel, /<input type="checkbox" name="kvkk" required \/>/);
+  assert.match(panel, /<input type="checkbox" name="kvkk" required onInvalid=\{kvkkInvalid\} onChange=\{kvkkChange\} \/>/);
+  // Tarayıcı uyarısı Türkçe (setCustomValidity), teklif formunda da.
+  const K = await import('../lib/kvkk-check.js');
+  assert.equal(K.KVKK_REQUIRED_MSG, 'Devam etmek için KVKK onayını işaretleyin.');
+  let msg = null;
+  const el = { setCustomValidity: (m) => (msg = m) };
+  K.kvkkInvalid({ currentTarget: el });
+  assert.equal(msg, K.KVKK_REQUIRED_MSG);
+  K.kvkkChange({ currentTarget: el });
+  assert.equal(msg, '');
+  assert.match(read('components/ProductForms.js'), /name="kvkk" required onInvalid=\{kvkkInvalid\} onChange=\{kvkkChange\}/);
   assert.match(panel, /Kişisel verilerimin destek talebimin yanıtlanması amacıyla işlenmesine ilişkin <a href="\/kvkk#peka" target="_blank">KVKK aydınlatma metnini<\/a> okudum ve onaylıyorum\./);
   assert.match(panel, /kvkk: f\.kvkk === 'on'/);
   assert.match(panel, /yapay zekâ asistanı/);
@@ -353,7 +366,13 @@ test('yönetici: /admin/peka requireAdminPage, durum ucu yönetici denetiminden 
   const env = read('.env.example');
   for (const k of ['PEKA=', 'PEKA_MODEL=', 'PEKA_GUNLUK_LIMIT_USD=', 'PEKA_SAKLAMA_GUN=', 'PEKA_FIYAT_GIRDI=', 'PEKA_FIYAT_ARAMA=']) assert.ok(env.split('\n').includes(k), k);
   const kvkk = read('app/kvkk/page.js');
-  assert.match(kvkk, /id="peka"/);
+  assert.match(kvkk, /const peka = pekaEnabled\(\);/);
+  assert.match(kvkk, /\{peka && \(\n\s*<>\n\s*<h2 id="peka">/, 'PEKA bölümü yalnız açıkken');
+  assert.equal((kvkk.match(/Anthropic/g) || []).length, 2, 'Anthropic yalnız koşullu iki yerde');
+  assert.match(kvkk, /\{peka \? <> yapay zekâ asistanını kullanırsanız/);
+  assert.match(kvkk, /\{peka && <li><strong>Yapay zekâ asistanı \(PEKA\)/);
+  assert.match(kvkk, /\{peka && <li>yapay zekâ asistanına/);
+  assert.match(read('app/cerez-politikasi/page.js'), /\.\.\.\(peka \? PEKA_STORAGE : \[\]\)/);
   assert.match(kvkk, /Anthropic PBC'nin \(Amerika Birleşik Devletleri\)/);
   assert.match(kvkk, /KVKK'nın 9\. maddesinde/);
   assert.match(read('app/cerez-politikasi/page.js'), /pk_peka_cid/);
@@ -363,7 +382,7 @@ test('yönetici: /admin/peka requireAdminPage, durum ucu yönetici denetiminden 
 
 const url = process.env.TEST_DATABASE_URL;
 test('veritabanı: şifreli yazışma, araçlar, akış, destek talebi, hız sınırı, bütçe, saklama süresi', { skip: !url && 'TEST_DATABASE_URL yok' }, async () => {
-  Object.assign(process.env, { DATABASE_URL: url, ANTHROPIC_API_KEY: 'test-key', PEKA_API_URL: 'http://stub.invalid/v1/messages', PEKA: '', PEKA_GUNLUK_LIMIT_USD: '5', SATICI_GSM: '+90 (532) 171 48 64' });
+  Object.assign(process.env, { DATABASE_URL: url, ANTHROPIC_API_KEY: 'test-key', PEKA_API_URL: 'http://stub.invalid/v1/messages', PEKA: '1', PEKA_GUNLUK_LIMIT_USD: '5', SATICI_GSM: '+90 (532) 171 48 64' });
   const { query, one, many, pool } = await import('../lib/db.js');
   const { migrate } = await import('../scripts/migrate.mjs');
   await migrate();
@@ -495,9 +514,14 @@ test('veritabanı: şifreli yazışma, araçlar, akış, destek talebi, hız sı
     assert.doesNotMatch(JSON.stringify(api3.calls[0].body.messages), /çok yoğunum/);
 
     // Kapalıyken uçlar 404.
-    process.env.PEKA = '0';
-    assert.equal((await SV.prepareMessage({ text: 'x' }, ip)).status, 404);
-    process.env.PEKA = '';
+    for (const off of ['0', '', undefined]) {
+      if (off === undefined) delete process.env.PEKA;
+      else process.env.PEKA = off;
+      assert.equal((await SV.prepareMessage({ text: 'x' }, ip)).status, 404, `PEKA=${off}`);
+      assert.equal((await SV.history(prep.token, ip)).status, 404);
+      assert.equal((await SV.support({ cid: prep.token, name: 'Ayşe Yılmaz', phone: '05321234567', kvkk: true }, ip)).status, 404);
+    }
+    process.env.PEKA = '1';
 
     // Hız sınırı: 10 dakikada 20 mesaj.
     const ip2 = `203.0.113.${Math.floor(Math.random() * 200) + 1}`;
@@ -518,4 +542,32 @@ test('veritabanı: şifreli yazışma, araçlar, akış, destek talebi, hız sı
     await query("DELETE FROM rate_limits WHERE key LIKE 'peka-%'");
     await pool().end();
   }
+});
+
+// ---------------------------------------------------------------- İsteğe bağlı açma: iki durum
+
+test('PEKA varsayılan kapalı: düğme ayarı yok, uçlar ve KVKK/çerez metni yalnız PEKA=1 ile', async () => {
+  const SV = await import('../lib/peka-service.js');
+  assert.deepEqual(SV.widgetConfig({ ANTHROPIC_API_KEY: 'x' }), { enabled: false });
+  assert.deepEqual(SV.widgetConfig({ ANTHROPIC_API_KEY: 'x', PEKA: '0' }), { enabled: false });
+  assert.deepEqual(SV.widgetConfig({ PEKA: '1' }), { enabled: false });
+  const on = SV.widgetConfig({ ANTHROPIC_API_KEY: 'x', PEKA: '1' });
+  assert.equal(on.enabled, true);
+  assert.match(on.welcome, /yapay zekâ asistanıyım/);
+  // Kapalıyken uçlar veritabanına dokunmadan 404 döner.
+  const saved = process.env.PEKA;
+  delete process.env.PEKA;
+  try {
+    assert.equal((await SV.prepareMessage({ text: 'x' }, '192.0.2.1')).status, 404);
+    assert.equal((await SV.history('a'.repeat(43), '192.0.2.1')).status, 404);
+    assert.equal((await SV.support({ cid: 'a'.repeat(43), name: 'Ayşe', kvkk: true }, '192.0.2.1')).status, 404);
+    assert.equal((await SV.markHuman({ cid: 'a'.repeat(43) }, '192.0.2.1')).status, 404);
+  } finally {
+    if (saved === undefined) delete process.env.PEKA;
+    else process.env.PEKA = saved;
+  }
+  // Belgeler: isteğe bağlı açma.
+  const env = read('.env.example');
+  assert.match(env, /PEKA=1 ile açılır/);
+  assert.match(read('CLAUDE.md'), /yalnız `PEKA=1`/);
 });

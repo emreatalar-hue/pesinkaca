@@ -1,4 +1,5 @@
 'use client';
+import { kvkkInvalid, kvkkChange } from '@/lib/kvkk-check.js';
 import { useEffect, useId, useRef, useState } from 'react';
 
 // Ziyaretçi formları: ürün sorusu, stok/fiyat bildirimi, kurumsal teklif, ürün fiyat teklifi ve bildirim iptali.
@@ -167,7 +168,7 @@ export function QuoteActions({ slug, wa = '', tel = '', phone = '' }) {
             <label>Mesajınız (isteğe bağlı)<textarea name="message" maxLength={1000} rows={3} placeholder="Ör. şaft boyu, marş tipi, teslim yeri" /></label>
             {/* KVKK onay kutusu yalnız bu formda (Emre'nin kararı, 2026-12-23); diğer formlarda aydınlatma notu (PrivacyNote) yeterlidir. */}
             <label className="pk-check pk-quote-kvkk">
-              <input type="checkbox" name="kvkk" required />
+              <input type="checkbox" name="kvkk" required onInvalid={kvkkInvalid} onChange={kvkkChange} />
               <span>Kişisel verilerimin teklif talebimin yanıtlanması amacıyla işlenmesine ilişkin <a href="/kvkk" target="_blank">KVKK aydınlatma metnini</a> okudum ve onaylıyorum.</span>
             </label>
             {state.error && <p className="pk-error" role="alert">{state.error}</p>}

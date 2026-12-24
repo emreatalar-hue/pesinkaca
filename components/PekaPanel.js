@@ -3,6 +3,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { parseMarkdownLight } from '@/lib/peka-text.js';
 import { handoffText } from '@/lib/peka-text.js';
 import { waHref, telHref } from '@/lib/contact.js';
+import { kvkkInvalid, kvkkChange } from '@/lib/kvkk-check.js';
 
 // PEKA sohbet paneli (components/PekaLauncher.js gerektiğinde yükler). Masaüstünde sağ altta ~380×560 pencere, dar ekranda tam ekran.
 // Erişilebilirlik: role="dialog", odak panel içinde döner, Esc kapatır, mesaj listesi aria-live; dokunma hedefleri ≥ 44 px.
@@ -135,7 +136,7 @@ function SupportForm({ note, cid, onDone }) {
       <label>E-posta<input name="email" type="email" autoComplete="email" maxLength={254} /></label>
       <label>Kısa not<textarea name="note" rows={3} maxLength={1000} defaultValue={note || ''} /></label>
       <label className="pk-check pk-peka-kvkk">
-        <input type="checkbox" name="kvkk" required />
+        <input type="checkbox" name="kvkk" required onInvalid={kvkkInvalid} onChange={kvkkChange} />
         <span>Kişisel verilerimin destek talebimin yanıtlanması amacıyla işlenmesine ilişkin <a href="/kvkk#peka" target="_blank">KVKK aydınlatma metnini</a> okudum ve onaylıyorum.</span>
       </label>
       {st.error && <p className="pk-error" role="alert">{st.error}</p>}

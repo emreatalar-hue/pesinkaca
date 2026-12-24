@@ -250,7 +250,7 @@ test('teklif: fiyatsız ürün kuralları (WhatsApp, JSON-LD, feed, vitrin, sepe
   assert.match(forms, /\{wa && \(/, 'WhatsApp numarası yoksa düğme yok');
   assert.match(forms, /\{tel && \(/, 'telefon yoksa düğme yok');
   // KVKK: bu formda onay kutusu zorunlu (Emre'nin kararı; diğer formlarda yok, test/hukuk.test.mjs).
-  assert.match(forms.slice(forms.indexOf('export function QuoteActions')), /<input type="checkbox" name="kvkk" required \/>/);
+  assert.match(forms.slice(forms.indexOf('export function QuoteActions')), /<input type="checkbox" name="kvkk" required onInvalid=\{kvkkInvalid\} onChange=\{kvkkChange\} \/>/);
   // Sepet: teklif ürünü fiyatsız satır (sipariş açılmaz).
   const { guardLines } = await import('../lib/price-guard.js');
   const [l] = guardLines([{ sku: 'YAMAHA-F20GMHS', price: 0, inStock: true, quote: true }]);

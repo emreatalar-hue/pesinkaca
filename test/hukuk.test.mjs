@@ -78,7 +78,7 @@ test('KVKK: formlarda onay kutusu yok, hukuki sebep 5/2-c, Bizimhesap alıcı gr
   const qa = all.slice(all.indexOf('export function QuoteActions'), all.indexOf('/** Bildirim iptali'));
   assert.ok(qa.length > 500);
   assert.equal((all.match(/type="checkbox"/g) || []).length, 1);
-  assert.match(qa, /<input type="checkbox" name="kvkk" required \/>/);
+  assert.match(qa, /<input type="checkbox" name="kvkk" required onInvalid=\{kvkkInvalid\} onChange=\{kvkkChange\} \/>/);
   assert.match(qa, /KVKK aydınlatma metnini<\/a> okudum ve onaylıyorum\./);
   const forms = all.replace(qa, '');
   assert.doesNotMatch(forms, /type="checkbox"/);

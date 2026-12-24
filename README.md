@@ -60,11 +60,11 @@ Veritabanı diskinin ve yedeklerin de şifreli olması sunucu tarafında ayrıca
 
 ## PEKA yapay zekâ asistanı
 
-Sitenin sağ altındaki PEKA, Claude (varsayılan `claude-sonnet-5-5`) ile çalışan alışveriş asistanıdır; müşteriye yapay zekâ olduğunu açıkça söyler. `ANTHROPIC_API_KEY` tanımlıysa açılır, `PEKA=0` kapatır.
+Sitenin sağ altındaki PEKA, Claude (varsayılan `claude-sonnet-5-5`) ile çalışan alışveriş asistanıdır; müşteriye yapay zekâ olduğunu açıkça söyler. Varsayılan **kapalıdır**: yalnız `PEKA=1` ve `ANTHROPIC_API_KEY` tanımlıysa açılır (kapalıyken KVKK metninde PEKA bölümü de görünmez). Açmadan önce yurt dışı aktarım dayanağı (KVKK m. 9, standart sözleşme) sağlanmalıdır.
 
 | Değişken | Varsayılan | Anlamı |
 |---|---|---|
-| `PEKA` | (açık) | `0` → düğme ve uçlar kapalı |
+| `PEKA` | (kapalı) | `1` → asistan açık; başka her değer kapalı |
 | `PEKA_MODEL` | `claude-sonnet-5-5` | model kimliği |
 | `PEKA_GUNLUK_LIMIT_USD` | `5` | günlük harcama tavanı (USD); dolunca API çağrılmaz, WhatsApp/telefon gösterilir |
 | `PEKA_SAKLAMA_GUN` | `90` | yazışmaların saklama süresi (gün) |

@@ -1,3 +1,4 @@
+import { pekaEnabled } from '@/lib/peka-config.js';
 import { sellerInfo } from '@/lib/shop.js';
 import { CONSENT_COOKIE, CONSENT_MAX_AGE } from '@/lib/consent.js';
 import { CookieSettingsLink } from '@/components/CookieConsent.js';
@@ -17,13 +18,16 @@ const COOKIES = [
   ['__Host-pk_a', 'Zorunlu', 'Yönetici oturumu: yalnız site yöneticilerinin paneline giriş için kullanılır; müşterilere yazılmaz.', 'En çok 12 saat; 30 dakika hareketsizlikte sona erer'],
   [CONSENT_COOKIE, 'Zorunlu', 'Çerez tercihiniz (analiz ve pazarlama çerezlerine izin verip vermediğiniz) ve tercihin tarihi.', `${Math.round(CONSENT_MAX_AGE / 86400 / 30.5)} ay`],
 ];
+// PEKA yapay zekâ asistanı (components/PekaPanel.js, components/PekaLauncher.js): yalnız PEKA=1 ile açıkken listelenir; yalnız asistanı
+// kullanırsanız yazılır; izleme/reklam amacı yoktur.
+const PEKA_STORAGE = [
+  ['pk_peka_cid', 'Yalnız PEKA yapay zekâ asistanına mesaj yazdıysanız: konuşmanızın rastgele belirteci. Sayfa değiştirdiğinizde konuşmanın kaldığı yerden sürmesi için sunucuya gönderilir (sunucuda yalnız özeti tutulur). "Yeni konuşma" ile silinir; konuşma sunucuda saklama süresi sonunda silinir.'],
+  ['pk_peka_open (oturum deposu)', 'PEKA penceresinin açık olup olmadığı; sekme kapanınca silinir.'],
+];
 const STORAGE = [
   ['pk_cart_v1', 'Sepetinizdeki ürünlerin kodları ve adetleri. Fiyat ve stok her seferinde sunucudan alınır.'],
   ['pk_compare_v1', 'Karşılaştırma listenize eklediğiniz ürünlerin adresleri.'],
   ['pk_chips_open', 'Ana sayfadaki kategori düğmelerinin açık ya da kapalı görünme tercihi.'],
-  // PEKA yapay zekâ asistanı (components/PekaPanel.js, components/PekaLauncher.js): yalnız asistanı kullanırsanız yazılır; izleme/reklam amacı yoktur.
-  ['pk_peka_cid', 'Yalnız PEKA yapay zekâ asistanına mesaj yazdıysanız: konuşmanızın rastgele belirteci. Sayfa değiştirdiğinizde konuşmanın kaldığı yerden sürmesi için sunucuya gönderilir (sunucuda yalnız özeti tutulur). "Yeni konuşma" ile silinir; konuşma sunucuda saklama süresi sonunda silinir.'],
-  ['pk_peka_open (oturum deposu)', 'PEKA penceresinin açık olup olmadığı; sekme kapanınca silinir.'],
   ['pk_remind_v1', 'Yalnız ödeme sayfasında sepet hatırlatması kutusunu işaretlediyseniz: rastgele bir belirteç ve kaydın tarihi (hatırlatma kaydınızı güncellemek ya da kutuyu kaldırınca silmek için). E-posta adresiniz burada tutulmaz.'],
 ];
 
@@ -36,6 +40,7 @@ const GOOGLE_COOKIES = [
 export default function CookiePolicy() {
   const s = sellerInfo();
   const ga = analyticsConfig();
+  const peka = pekaEnabled();
   const gaCookies = GOOGLE_COOKIES.filter(([, kind]) => (kind.startsWith('Analiz') ? ga?.ga4 : ga?.ads));
   return (
     <div className="pk-wrap pk-mid pk-legal pk-info">
@@ -43,7 +48,7 @@ export default function CookiePolicy() {
       <p>Bu politika, {s.title || 'satıcı'} tarafından işletilen pesinkaca.com'da hangi çerezlerin ve tarayıcı kayıtlarının kullanıldığını açıklar. Kişisel verilerinizin işlenmesine ilişkin ayrıntılar için <a href="/kvkk">KVKK aydınlatma metnine</a> bakabilirsiniz.</p>
 
       <h2>Çerez nedir?</h2>
-      <p>Çerezler, ziyaret ettiğiniz sitenin tarayıcınıza kaydettiği küçük metin dosyalarıdır. Bazı bilgiler ise çerez yerine tarayıcının yerel depolama alanında (localStorage) tutulur; bu kayıtlar (aşağıda belirtilen PEKA konuşma belirteci dışında) sunucumuza gönderilmez, yalnız sizin tarayıcınızda kalır.</p>
+      <p>Çerezler, ziyaret ettiğiniz sitenin tarayıcınıza kaydettiği küçük metin dosyalarıdır. Bazı bilgiler ise çerez yerine tarayıcının yerel depolama alanında (localStorage) tutulur; bu kayıtlar{peka ? ' (aşağıda belirtilen PEKA konuşma belirteci dışında)' : ''} sunucumuza gönderilmez, yalnız sizin tarayıcınızda kalır.</p>
 
       <h2>Şu an kullanılan çerezler</h2>
       {gaCookies.length
@@ -61,7 +66,7 @@ export default function CookiePolicy() {
       <div className="pk-table-scroll">
         <table className="pk-specs pk-cookie-table">
           <thead><tr><th scope="col">Ad</th><th scope="col">Amaç</th></tr></thead>
-          <tbody>{[...STORAGE, ...(ga ? [['pk_ga_tx_<sipariş no>', 'Yalnız ölçüme onay verdiyseniz: siparişinizin ölçüm olayının (satın alma) bir kez gönderildiği bilgisi; aynı sipariş iki kez sayılmaz.']] : []), ...(ga?.ads ? [['_gcl_ls', 'Yalnız pazarlama çerezlerine onay verdiyseniz: Google Ads reklam tıklaması bilgisi (dönüşüm ölçümü için). Onayı geri alınca silinir.']] : [])].map(([name, why]) => <tr key={name}><td><code>{name}</code></td><td>{why}</td></tr>)}</tbody>
+          <tbody>{[...STORAGE, ...(peka ? PEKA_STORAGE : []), ...(ga ? [['pk_ga_tx_<sipariş no>', 'Yalnız ölçüme onay verdiyseniz: siparişinizin ölçüm olayının (satın alma) bir kez gönderildiği bilgisi; aynı sipariş iki kez sayılmaz.']] : []), ...(ga?.ads ? [['_gcl_ls', 'Yalnız pazarlama çerezlerine onay verdiyseniz: Google Ads reklam tıklaması bilgisi (dönüşüm ölçümü için). Onayı geri alınca silinir.']] : [])].map(([name, why]) => <tr key={name}><td><code>{name}</code></td><td>{why}</td></tr>)}</tbody>
         </table>
       </div>
       <p>Bu kayıtlar siz silene kadar tarayıcınızda kalır; tarayıcınızın site verilerini temizleyerek silebilirsiniz. Adınız, e-postanız gibi kişisel verileriniz bu kayıtlarda tutulmaz.</p>
