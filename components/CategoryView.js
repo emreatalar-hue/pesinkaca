@@ -64,12 +64,27 @@ export default function CategoryView({ data }) {
           </MoreText>
         )}
       </section>
+      {data.related ? (
+        // Ürünü kalmamış kategori (app/kategori/[slug]/page.js): boş liste yerine aynı menü başlığındaki dolu kategoriler.
+        <section className="pk-wrap">
+          <div className="pk-empty">
+            <p>Bu kategoride şu anda ürün bulunmuyor.{data.related.length ? ' Aradığınız ürün şu kategorilerde olabilir:' : ''}</p>
+            {data.related.length > 0 && (
+              <nav className="pk-subnav pk-related-cats" aria-label="Önerilen kategoriler">
+                {data.related.map((c) => <a key={c.slug} href={`/kategori/${c.slug}`}>{c.name} <small>{c.n}<span className="sr-only"> {word}</span></small></a>)}
+              </nav>
+            )}
+            {!data.related.length && <p><a href="/">Ana sayfaya dönün</a></p>}
+          </div>
+        </section>
+      ) : (
       <Vitrin
         rows={rows}
         total={data.total ?? rows.length}
         stockCount={data.stockCount ?? rows.filter((r) => r.inStock).length}
         server={{ base, filters, brands: data.brands }}
         labels={{ ...groupLabels, ...allLabels }} showGroups={false} mixedLabel="Önerilen" stockWord={word} />
+      )}
       {pages > 1 && (
         // Taranabilir sayfa bağlantıları: kategorinin tüm ürünleri sayfalar boyunca gösterilir.
         <nav className="pk-wrap pk-pager" aria-label="Sayfalar">

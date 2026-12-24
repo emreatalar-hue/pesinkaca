@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import CategoryView from '@/components/CategoryView.js';
 import { headers } from 'next/headers';
 import { categoryPage, subgroupName } from '@/lib/catalog.js';
@@ -30,6 +30,9 @@ export default async function SubCategoryPage({ params, searchParams }) {
   const page = parsePage(sp.sayfa);
   const data = page && SLUG.test(slug) && SLUG.test(alt) ? await categoryPage(slug, alt, page, parseCatFilters(sp)) : null;
   if (!data) notFound();
+  // Ürünü kalmamış alt kategori (ürünleri başka alt kategoriye ya da kategoriye taşınmış; ör. /kategori/tarim/diger) boş sayfa yerine
+  // kategorinin kendisine geçici olarak yönlenir: alt kategori yeniden dolarsa adres kendiliğinden açılır.
+  if (data.total === 0 && !isFiltered(data.filters)) redirect(`/kategori/${slug}`);
   const nonce = (await headers()).get('x-nonce') || undefined;
   const crumbLd = categoryCrumbLd(process.env.APP_URL || 'https://pesinkaca.com', data.category, data.sub);
   return (

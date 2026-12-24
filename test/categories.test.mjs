@@ -382,3 +382,106 @@ test('Otomotiv Yedek Parça: başlık kuralları bu gruba ürün almaz, bu grupt
   assert.equal(subgroupName('otomotiv-yedek-parca', 'ford-focus-fiesta'), 'Ford Focus, Fiesta ve diğer binek');
   assert.ok(subTexts['otomotiv-yedek-parca'].diger.length > 80);
 });
+
+// Tarım Makineleri › Diğer dağıtımı (Emre'nin isteği, 2026-12-24): ürünler en uygun kategoriye; eşitleme her turda yeniden uygular.
+const place = (name, source = 'tarim') => {
+  const g = groupFromTitle(name, source) || source;
+  return `${g}/${subgroupFor(g, name)}`;
+};
+
+test('tarim/diger: nem ölçüm cihazları Kurutma › Nem ölçüm cihazı', () => {
+  for (const n of [
+    'Pfeuffer HE 50-7 Kırmalı Ceviz - Fındık - Bademe Özel Nem Ölçüm Cihazı',
+    'Kett PM450 MULTİ Fındık, Antep Fıstığı, Tahıl ve Bakliyatlar İçin Nem Ölçüm Cihazı',
+    'Wile 55 Sıkmalı Tahıl Nem Ölçüm Cihazı',
+  ]) assert.equal(place(n), 'kurutma/nem-olcum', n);
+  assert.equal(subgroupName('kurutma', 'nem-olcum'), 'Nem ölçüm cihazı');
+  // Ürün adı (tahıl, kabuklu meyve) geçmeyen ölçerler ve kurutma makineleri taşınmaz / nem ölçere düşmez.
+  assert.equal(groupFromTitle('Dijital Toprak Nem Ölçer', 'bahce'), null);
+  assert.equal(subgroupFor('kurutma', 'Kadıoğlu Ceviz Kurutma Makinesi 1000 Litre'), 'kabuklu');
+  assert.equal(subgroupFor('kurutma', 'Dalle SS-48J Paslanmaz Manuel Kontrol Gıda Kurutma Makinesi'), 'diger');
+});
+
+test('tarim/diger: üzüm makinesi tamamlayıcıları, fermantasyon ve şişeleme Meyve, Zeytin ve Pres', () => {
+  for (const n of [
+    'Grifo Rialzo50 Hazne Büyütme Kasası',
+    'Grifo Rialzo30 Hazne Büyütme Kasası',
+    'Grifo Rialzi20 Hazne Büyütme Kasası',
+    'Kadmec KE1002 Üzüm Çöpü Ayırma İçin Plastik Kasa',
+    'Grifo CAV Bunkerli Üzüm Tahliye Sehpası',
+    'Grifo CAVI Paslanmaz Bunkerli Üzüm Tahliye Sehpası',
+    'Kadmec KSP1 Paslanmaz Bunkerli Üzüm Tahliye Sehpası',
+    'Kadmec MSK110 Şişe Mantarı Takma (Tıpalama) Aleti',
+    'Speidel 21010 Hava Kilidi Seti',
+  ]) assert.equal(place(n), 'meyve-pres/diger', n);
+  // Fermentegg fermantasyon yumurtası (şarap tankı) hayvancılık ürünü değildir; kuluçka ve yumurta ürünleri hayvancılıkta kalır.
+  assert.equal(groupFromTitle('Fermentegg 250 Litre Fermantasyon Yumurtası', 'hayvancilik'), 'meyve-pres');
+  assert.equal(groupFromTitle('Novital Cova 54\'lü Dijital Tam Otomatik Kuluçka Makinesi', 'tarim'), 'hayvancilik');
+  assert.equal(groupFromTitle('Yumurta Viyolü 30\'lu', 'tarim'), 'hayvancilik');
+  // "hava kilidi" / "fermantasyon" geçmeyen tekne ve bahçe ürünleri taşınmaz.
+  assert.equal(groupFromTitle('Osculati Katlanır direk basamağı', 'tarim'), null);
+});
+
+test('tarim/diger: Euromill motoru ve eleği, Novital değirmen kovası Gıda İşleme › Öğütme ve değirmen', () => {
+  for (const n of [
+    'Kadmec Euromill-50 İçin Elektrik Motoru',
+    'Kadmec Euromill-25 İçin Elektrik Motoru',
+    'Euromill Serisi Öğütme Makineleri İçin İnce Elek (0,9 mm)',
+    'Novital 4V Modellerine Uygun Kilitli Kova',
+  ]) assert.equal(place(n), 'gida-isleme/ogutme', n);
+  // Yem kırma olarak satılan Euromill hayvancılıkta, Kadmec değirmenleri öğütmede kalır.
+  assert.equal(groupFromTitle('Atalar Euromill 50 Mısır Unu, Yem Kırma, Şeker, Tuz, Kahve Hububat Öğütme Makinesi', 'tarim'), 'hayvancilik');
+  assert.equal(place('Kadmec Euromill 50 Hububat ve Bakliyat Değirmeni'), 'gida-isleme/ogutme');
+  // Novital kuluçka makinesi ("Cova") kova değildir.
+  assert.notEqual(groupFromTitle('Novital Cova 162\'li Dijital Tam Otomatik Kuluçka Makinesi', 'tarim'), 'gida-isleme');
+});
+
+test('tarim/diger: üfleme, kenar kesme ve "+" ile yazılmış setler Ot ve Toprak İşleme / Budama', () => {
+  assert.equal(place('Husqvarna 120iB + BLi20 Akü + QC80 Şarj Üfleme Toplama Makinesi'), 'ot-toprak/ufleme');
+  assert.equal(place('Husqvarna 115iL + BL10 Akü + CQ80 Şarj Akülü Çalı Tırpanı Seti'), 'ot-toprak/tirpan');
+  assert.equal(place('Suca SC 8611 + 5808 Akülü Budama Makası ve Testere 40 mm'), 'budama/akulu-makas');
+  assert.equal(place('Kadıoğlu B130 2+1 Ceviz Boylama Makinesi', 'kirma'), 'boylama-ayiklama/diger');
+  // Yeni alt kategori: çim kenar kesme makineleri ve düzelticiler.
+  assert.equal(place('Garden Pro ZF-5223 Elektrikli Kenar Kesme Makinası'), 'ot-toprak/kenar-kesme');
+  for (const n of ['Husqvarna 110iL Akülü Çim Kenar Düzeltici', 'Suca SC 6202 Akülü Kenar Kesme Makinası'])
+    assert.equal(subgroupFor('ot-toprak', n), 'kenar-kesme', n);
+  assert.equal(subgroupName('ot-toprak', 'kenar-kesme'), 'Çim kenar kesme makinesi');
+  assert.equal(subgroupFor('ot-toprak', 'Husqvarna 525iB Üfleme Makinesi'), 'ufleme');
+  // "+" sonrası akü, şarj cihazı ya da parça ürünü taşımaz; ilk kısım bir kurala uyuyorsa o kazanır.
+  assert.equal(groupFromTitle('Husqvarna 120iB + BLi20 Akü + QC80 Şarj', 'tarim'), null);
+  assert.equal(groupFromTitle('Suca SC 8605 Akülü Budama Makası + Yedek Akü', 'tarim'), 'budama');
+  assert.equal(groupFromTitle('Echo Benzinli Tırpan + Yedek Misina Seti', 'tarim'), 'ot-toprak');
+  // Kenar aydınlatmalı ışık barı ya da kenar fitili kenar kesme değildir.
+  assert.equal(groupFromTitle('Osculati Kenar fitili - Uygun Panel Kalınlığı (mm) 1.5 - 4.0', 'tarim'), null);
+});
+
+test('tarim/diger: aşı makası, bitki bağlama makası, bandı ve zımba teli Budama › Aşı ve bitki bağlama', () => {
+  for (const n of [
+    'Suca Sc-8101 Bitki Bağlama Makası',
+    'Suca Sc-8901 Bitki Bağlama Zımba Teli-10.000 Adet',
+    'Suca SC-8801-1 Bitki Bağlama Bandı 10 Adet',
+    'Suca SC-8801-2 Bitki Bağlama Bandı 10 Adet',
+    'Suca SC-8801-3 Bitki Bağlama Bandı 10 Adet',
+    'Suca SC-8202 Çantalı Aşı Makası',
+  ]) assert.equal(place(n), 'budama/asi-baglama', n);
+  // Ağ, tekne ve diğer "bağlama" ürünleri budamaya alınmaz.
+  assert.equal(groupFromTitle('Osculati Tele bayrak bağlama kelepçesi', 'tarim'), null);
+  assert.equal(groupFromTitle('Connelly CWB ayak bağlaması - Beden S (34-35)', 'tarim'), null);
+});
+
+test('tarim/diger: bayi puan kalemi satılmaz (data/removed.json); boş kategori ve alt kategori sayfaları', async () => {
+  const { readFileSync } = await import('node:fs');
+  const removed = JSON.parse(readFileSync(new URL('../data/removed.json', import.meta.url), 'utf8'));
+  assert.ok(removed.PRS10000, 'Bayi Kart Çekim Gold Puan gizli');
+  assert.ok(subTexts.kurutma['nem-olcum'].length > 80);
+  assert.ok(subTexts['ot-toprak']['kenar-kesme'].length > 80);
+  // Ürünü kalmamış alt kategori (ör. /kategori/tarim/diger) kategorinin kendisine geçici yönlenir; boş kategori dizine alınmaz ve
+  // aynı menü başlığındaki dolu kategorileri önerir.
+  const alt = readFileSync(new URL('../app/kategori/[slug]/[alt]/page.js', import.meta.url), 'utf8');
+  assert.match(alt, /data\.total === 0 && !isFiltered\(data\.filters\)\) redirect\(`\/kategori\/\$\{slug\}`\)/);
+  const cat = readFileSync(new URL('../app/kategori/[slug]/page.js', import.meta.url), 'utf8');
+  assert.match(cat, /robots: \{ index: false, follow: true \}/);
+  assert.match(cat, /data\.related = await relatedCategories\(slug\)/);
+  const view = readFileSync(new URL('../components/CategoryView.js', import.meta.url), 'utf8');
+  assert.match(view, /Bu kategoride şu anda ürün bulunmuyor\./);
+});
