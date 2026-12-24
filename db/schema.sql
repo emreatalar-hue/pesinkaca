@@ -729,3 +729,10 @@ CREATE TABLE IF NOT EXISTS slug_redirects (
 );
 -- Yerine yeni ürün eklenen eski ürünün kimliği (tarayıcıda kimlikle tutulan misafir favorileri yeni ürüne çözülür; lib/sku-alias.js).
 ALTER TABLE sku_aliases ADD COLUMN IF NOT EXISTS old_product_id uuid;
+-- Kategori yazıları (2026-12-24, Tarım Makineleri › Diğer dağıtımı): Kurutma'ya nem ölçüm cihazları, Meyve, Zeytin ve Pres'e üzüm makinesi
+-- tamamlayıcıları ve fermantasyon/şişeleme ürünleri eklendi (lib/sync/groups.js). Yazı yalnız boşken yazıldığı için mevcut cümlenin ardına
+-- eklenir; yeni cümle zaten varsa değişmez.
+UPDATE categories SET description_html = replace(description_html, 'katlı ve kazan tipi kurutma makineleri farklı litre kapasiteleriyle listelenir.', 'katlı ve kazan tipi kurutma makineleri farklı litre kapasiteleriyle listelenir. Kurutmanın ne zaman bittiğini ve ürünün depolamaya hazır olup olmadığını görmek için ceviz, fındık, badem ve tahıl nem ölçüm cihazları da bu kategoridedir.')
+ WHERE slug = 'kurutma' AND description_html NOT LIKE '%nem ölçüm cihazları da bu kategoridedir%';
+UPDATE categories SET description_html = replace(description_html, 'zeytin kırma ve çizme aletleri bu kategoride bir aradadır.', 'zeytin kırma ve çizme aletleri bu kategoride bir aradadır. Üzüm makinelerinin tahliye sehpaları ve hazne büyütme kasaları ile şarap ve sirke yapımında kullanılan fermantasyon tankları, hava kilitleri ve şişe tıpalama aletleri de burada yer alır.')
+ WHERE slug = 'meyve-pres' AND description_html NOT LIKE '%şişe tıpalama aletleri de burada yer alır%';

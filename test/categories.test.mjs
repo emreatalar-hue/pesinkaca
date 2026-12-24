@@ -485,3 +485,33 @@ test('tarim/diger: bayi puan kalemi satılmaz (data/removed.json); boş kategori
   const view = readFileSync(new URL('../components/CategoryView.js', import.meta.url), 'utf8');
   assert.match(view, /Bu kategoride şu anda ürün bulunmuyor\./);
 });
+
+test('tarim/diger kontrol düzeltmeleri: kategori yazıları, boş sayfa önerileri, Kurutma düğme sırası, dar kurallar', async () => {
+  const { readFileSync } = await import('node:fs');
+  // Kategori yazısı yalnız boşken yazıldığından yeni cümleler db/schema.sql'deki tekrar çalıştırılabilir UPDATE'lerle eklenir.
+  const schema = readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8');
+  const g = Object.fromEntries(groups.map((x) => [x.slug, x.text.join(' ')]));
+  for (const [slug, marker] of [['kurutma', 'nem ölçüm cihazları da bu kategoridedir'], ['meyve-pres', 'şişe tıpalama aletleri de burada yer alır']]) {
+    assert.ok(g[slug].includes(marker), `groups.js ${slug}`);
+    assert.match(schema, new RegExp(`WHERE slug = '${slug}' AND description_html NOT LIKE '%${marker}%'`), `schema.sql ${slug}`);
+  }
+  assert.ok(g.kurutma.includes('katlı ve kazan tipi kurutma makineleri farklı litre kapasiteleriyle listelenir.'));
+  assert.ok(g['meyve-pres'].includes('zeytin kırma ve çizme aletleri bu kategoride bir aradadır.'));
+  // Boş kategoride kategori yazısı gösterilmez; Tarım Makineleri ürünlerinin taşındığı başka başlıktaki kategoriler de önerilir.
+  const view = readFileSync(new URL('../components/CategoryView.js', import.meta.url), 'utf8');
+  assert.match(view, /!sub && page === 1 && !data\.related && category\.description_html/);
+  const cat = readFileSync(new URL('../lib/catalog.js', import.meta.url), 'utf8');
+  assert.match(cat, /const MOVED_TO = \{ tarim: \['kurutma', 'meyve-pres', 'gida-isleme'\] \}/);
+  assert.match(readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8'), /\.pk-empty \.pk-related-cats a\{min-height:44px\}/);
+  // Kurutma'da düğmelerde önce kurutma makineleri, nem ölçüm cihazı sonda; eşleme yine nem ölçerle başlar.
+  const { subgroupsForDisplay } = await import('../lib/sync/subgroups.js');
+  const order = subgroupsForDisplay('kurutma').map((s) => s.slug);
+  assert.equal(order.at(-1), 'nem-olcum');
+  assert.equal(SUBGROUPS.kurutma[0].slug, 'nem-olcum');
+  assert.deepEqual(subgroupsForDisplay('ot-toprak'), SUBGROUPS['ot-toprak']);
+  // Dar kurallar: kahve nem ölçer kurutmaya; bitki dışı bağlama bandı ve çim dışı kenar kesme taşınmaz.
+  assert.equal(groupFromTitle('Dijital Nem Ölçüm Cihazı Kahve Çekirdeği İçin', 'tarim'), 'kurutma');
+  assert.equal(groupFromTitle('Kablo Bağlama Bandı 100 Adet', 'tarim'), null);
+  assert.equal(groupFromTitle('Fayans Kenar Kesme Makinesi', 'tarim'), null);
+  assert.equal(subgroupFor('ot-toprak', 'Fayans Kenar Kesme Makinesi'), 'diger');
+});

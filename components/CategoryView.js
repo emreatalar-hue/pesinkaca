@@ -52,7 +52,8 @@ export default function CategoryView({ data }) {
         )}
         {/* Kategori yazısı yalnızca yönetici ya da eşitleme tarafından yazılır ve kayıt sırasında temizlenir. */}
         {/* Yazı yalnız 1. sayfada: diğer sayfalar aynı metni tekrar etmez. */}
-        {!sub && page === 1 && category.description_html && <MoreText id="pk-catdesc-more"><div className="pk-prose pk-readmore-text" dangerouslySetInnerHTML={{ __html: nbspTL(category.description_html) }} /></MoreText>}
+        {/* Boş kategoride (data.related) yazı gösterilmez: artık burada olmayan ürünleri anlatır. */}
+        {!sub && page === 1 && !data.related && category.description_html && <MoreText id="pk-catdesc-more"><div className="pk-prose pk-readmore-text" dangerouslySetInnerHTML={{ __html: nbspTL(category.description_html) }} /></MoreText>}
         {sub && page === 1 && (
           <MoreText id="pk-catdesc-more">
           <div className="pk-prose pk-readmore-text">
