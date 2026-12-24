@@ -457,7 +457,7 @@ test('anonim mod: Türkçe kişisel veri gizleme (pozitif) ve ürün/teknik değ
   assert.equal(T.redactPii('kart 4111 1111 1111 1111, TC 10000000146.'), 'kart [kart no], TC [kimlik no].');
   assert.equal(T.REDACTED_NOTICE, 'Kişisel bilgi içeren kısımlar yapay zekâya gönderilmeden gizlendi.');
   assert.match(T.PRIVACY_RULE, /^Lütfen kişisel bilgilerinizi \(ad soyad, telefon, e-posta, adres, T\.C\. kimlik no vb\.\) yazmayın; yalnızca ürününüzü ve sorunuzu yazın\. Size dönüş yapmamızı isterseniz bilgilerinizi destek formuyla iletebilirsiniz; form bilgileri yapay zekâya gönderilmez\.$/);
-  assert.ok(read('lib/peka-text.js').includes(String.raw`\(?(?:0[\s.-]?)?5\d{2}`), 'telefon: isteğe bağlı 0 ve ayırıcı');
+  assert.ok(read('lib/peka-text.js').includes(String.raw`\\(?(?:0[\\s.-]?)?5\\d{2}`), 'telefon: isteğe bağlı 0 ve ayırıcı');
 });
 
 test('anonim mod: API isteğinde tanımlayıcı yok; geçmiş, asistan metni ve araç girdileri de gizlenir; model kuralları', async () => {
@@ -553,6 +553,45 @@ test('anonim mod (kontrol 2): kod/numara bağlamı korunur, adres işaretli No/D
   assert.match(panel, />Vazgeç<\/button>/);
   assert.match(panel, /onCancel=\{\(\) => \{\n\s*setForm\(null\);/);
   assert.match(panel, /setBusy\(true\);\n\s*\/\/ Açık destek formu kapanır[^\n]*\n\s*setForm\(null\);/);
+});
+
+test('anonim mod (kontrol 3): marka/il/asistan adı ad sayılmaz, ürün adındaki sokak/cadde korunur, kod numaraları telefon/plaka değildir', async () => {
+  T.setNeverNames(['Kadmec', 'GM Power', 'Oleo-Mac', 'Stihl']);
+  const keep = [
+    'Merhaba Peka, makas var mı?', 'Selam Peka!', 'Merhaba PEKA,', 'Merhaba Kadmec, ceviz makinesi', 'Merhaba Stihl,', 'Merhaba Bosch, matkap',
+    'Ben İzmir, Bornova civarındayım', 'Ben Honda.', 'Bosch Bey', 'Merhaba Oleo, testere',
+    'Solar sokak lambası 100W fiyatı', 'Güneş enerjili sokak lambası', 'LED cadde armatürü', 'Solar cadde aydınlatma direği', 'Park ve bahçe sokak tipi bank', 'Sokak lambası 50W',
+    'Fatura no: 2024000123', 'takip numarası 2324567890', 'kod: 3125048633', '35 AB 123 kodlu bıçak', '34 A 1234 model kesici',
+  ];
+  for (const t of keep) assert.equal(T.redactInfo(t).text, t, t);
+  for (const [t, re] of [
+    ['Merhaba Ayşe, size yardımcı olayım', /Ayşe/], ['Ben Ahmet,', /Ahmet/], ['Ayşe Hanım', /Ayşe/], ['Atatürk Caddesi No 5', /Atatürk|No 5/],
+    ['1203. Sokak No 5', /1203/], ['Gül Sk. No:3', /Gül/], ['Mansuroğlu Mahallesi 288 Sokak No:31A', /288|31A/], ['kargo 0532 123 45 67', /0532/], ['plaka 35 AB 123', /35 AB/],
+  ]) {
+    const r = T.redactInfo(t);
+    assert.equal(r.changed, true, t);
+    assert.doesNotMatch(r.text, re, `${t} → ${r.text}`);
+  }
+  assert.equal(T.neverName('İZMİR'), true);
+  assert.equal(T.neverName('gm power'), true);
+  assert.equal(T.neverName('Ayşe'), false);
+  // Sunucu katalog markalarını yükler (saatte bir).
+  assert.match(read('lib/peka-service.js'), /await ensureBrandNames\(\);\n\s*emit\('meta'/);
+  assert.match(read('lib/peka-store.js'), /SELECT DISTINCT brand FROM products/);
+  // Destek formu alan uyarıları Türkçe.
+  const K = await import('../lib/kvkk-check.js');
+  assert.equal(K.fieldMessage({ valueMissing: true }), 'Lütfen bu alanı doldurun.');
+  assert.equal(K.fieldMessage({ typeMismatch: true }), 'Lütfen geçerli bir e-posta adresi yazın.');
+  assert.equal(K.fieldMessage({ tooShort: true }, 3), 'Lütfen en az 3 karakter yazın.');
+  assert.equal(K.fieldMessage({}), '');
+  let msg = null;
+  const el = { validity: { valueMissing: true }, minLength: 3, setCustomValidity: (m) => (msg = m) };
+  K.fieldInvalid({ currentTarget: el });
+  assert.equal(msg, 'Lütfen bu alanı doldurun.');
+  K.fieldInput({ currentTarget: el });
+  assert.equal(msg, '');
+  const panel = read('components/PekaPanel.js');
+  for (const n of ['name', 'phone', 'email']) assert.match(panel, new RegExp(`<input[^>]*name="${n}"[^>]*onInvalid=\\{fieldInvalid\\} onInput=\\{fieldInput\\}`), n);
 });
 
 // ---------------------------------------------------------------- E-postalar: kişisel veri ve yazışma yok

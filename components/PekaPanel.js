@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { parseMarkdownLight, handoffText, PRIVACY_HINT, REDACTED_NOTICE } from '@/lib/peka-text.js';
 import { waHref, telHref } from '@/lib/contact.js';
-import { kvkkInvalid, kvkkChange } from '@/lib/kvkk-check.js';
+import { kvkkInvalid, kvkkChange, fieldInvalid, fieldInput } from '@/lib/kvkk-check.js';
 
 // PEKA sohbet paneli (components/PekaLauncher.js gerektiğinde yükler). Masaüstünde sağ altta ~380×560 pencere, dar ekranda tam ekran.
 // Erişilebilirlik: role="dialog", odak panel içinde döner, Esc kapatır, mesaj listesi aria-live; dokunma hedefleri ≥ 44 px.
@@ -131,9 +131,9 @@ function SupportForm({ note, cid, onDone, onCid, onCancel }) {
       <strong id={`${id}-t`}>Size dönüş yapabilmemiz için bilgilerinizi alabilir miyiz?</strong>
       <p className="pk-peka-meta">Ad soyadınızla birlikte telefon numaranızı ya da e-posta adresinizi yazmanız yeterli. Bu bilgiler yapay zekâya gönderilmez; yalnız ekibimiz görür.</p>
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="pk-hp" aria-hidden="true" />
-      <label>Ad soyad<input ref={nameRef} name="name" autoComplete="name" required minLength={3} maxLength={120} /></label>
-      <label>Telefon<input name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="05XX XXX XX XX" maxLength={20} /></label>
-      <label>E-posta<input name="email" type="email" autoComplete="email" maxLength={254} /></label>
+      <label>Ad soyad<input ref={nameRef} name="name" autoComplete="name" required minLength={3} maxLength={120} onInvalid={fieldInvalid} onInput={fieldInput} /></label>
+      <label>Telefon<input name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="05XX XXX XX XX" maxLength={20} onInvalid={fieldInvalid} onInput={fieldInput} /></label>
+      <label>E-posta<input name="email" type="email" autoComplete="email" maxLength={254} onInvalid={fieldInvalid} onInput={fieldInput} /></label>
       <label>Kısa not<textarea name="note" rows={3} maxLength={1000} defaultValue={note || ''} /></label>
       <label className="pk-check pk-peka-kvkk">
         <input type="checkbox" name="kvkk" required onInvalid={kvkkInvalid} onChange={kvkkChange} />
