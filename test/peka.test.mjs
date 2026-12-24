@@ -1031,7 +1031,7 @@ test('peka anonim: ad etiketleri ve "adım" sözcüğü soruları bozmaz (kontro
   }
 });
 
-test('peka: düşünme blokları akıştan eksiksiz kurulur, varsayılan düşünme kapalı, reddedilirse ayarsız yeniden denenir', async () => {
+test('peka: düşünme blokları akıştan eksiksiz kurulur, varsayılan düşünme parametresi yok (uyarlamalı), reddedilirse ayarsız yeniden denenir', async () => {
   const C = await import('../lib/peka-chat.js');
   const P = await import('../lib/peka-prompt.js');
   const a = C.messageAssembler();
@@ -1101,7 +1101,7 @@ test('peka: varsayılanda thinking gönderilmez, effort low gider; araç döngü
     ]);
   };
   const spend = { today: async () => 0, add: async () => {} };
-  const out = await C.runTurn({ userText: 'çapa makinesi', spend, fetchImpl, env: { ANTHROPIC_API_KEY: 'k', PEKA: '1' }, runTool: async () => ({ results: [] }) });
+  const out = await C.runTurn({ userText: 'çapa makinesi', spend, fetchImpl, env: { ANTHROPIC_API_KEY: 'k', PEKA: '1' } });
   assert.equal('thinking' in bodies[0], false);
   assert.deepEqual(bodies[0].output_config, { effort: 'low' });
   const asst = bodies[1].messages.at(-2);
