@@ -17,8 +17,8 @@ export default async function AboutPage() {
   // Kategoriler veritabanından (yalnız ürünü olanlar); veritabanına ulaşılamazsa yalnız ana başlıklar gösterilir.
   const menu = await menuGroups().catch(() => []);
   const depts = menu.length ? toDepartments(menu) : DEPARTMENTS.map((d) => ({ key: d.key, name: d.name, items: [] }));
-  const carriers = CARRIERS.map((c) => c.name);
-  const carrierText = `${carriers.slice(0, -1).join(', ')} ve ${carriers.at(-1)}`;
+  const carriers = CARRIERS.filter((c) => c.id !== 'lojistik').map((c) => c.name);
+  const carrierText = `${carriers.join(', ')} ya da bir lojistik firması`;
   return (
     <div className="pk-wrap pk-mid pk-legal pk-info">
       <h1>Hakkımızda</h1>
@@ -32,7 +32,7 @@ export default async function AboutPage() {
         <li><strong>Ödeme yalnızca havale / EFT ile alınır.</strong> Kartla ödeme ve taksit seçeneği yoktur; bu yüzden gösterilen fiyat doğrudan peşin fiyattır.</li>
         <li><strong>Tüm fiyatlara KDV dahildir.</strong> Ödeme adımında vergi ya da gizli ücret çıkmaz; varsa kargo ücreti sepette ayrı gösterilir.</li>
         <li><strong>Kargo:</strong> Birim fiyatı {thresholdText()} ve üzeri olan ürünlerde kargo ücretsizdir. {thresholdText()} altındaki her ürün için (adetten bağımsız) {feeText()} kargo ücreti eklenir ve sepette ayrı satırda gösterilir. {autoRuleSentence()}</li>
-        <li><strong>Gönderim:</strong> Siparişler, ödemeniz hesabımıza geçtikten sonra {SHIP_WITHIN} içinde kargoya verilir. Ürünler, tedarikçisine göre {carrierText} firmalarından biriyle gönderilir; kargo firmasını biz belirleriz.</li>
+        <li><strong>Gönderim:</strong> Siparişler, ödemeniz hesabımıza geçtikten sonra {SHIP_WITHIN} içinde kargoya verilir. Ürünler, tedarikçisine göre {carrierText} ile gönderilir; kargo firmasını biz belirleriz.</li>
         <li><strong>İade:</strong> Teslimden itibaren {WITHDRAWAL_DAYS} gün içinde cayma hakkınızı kullanabilirsiniz. Ayrıntılar: <a href="/iade-ve-cayma">İade ve cayma hakkı</a>.</li>
       </ul>
 

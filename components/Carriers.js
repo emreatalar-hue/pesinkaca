@@ -5,7 +5,7 @@ import { CARRIERS, CARRIER_NOTE } from '@/lib/shipping.js';
 export default function Carriers({ logos = {}, className = '' }) {
   return (
     <div className={`pk-carriers ${className}`.trim()}>
-      <p><strong>Kargo firmaları:</strong> DHL, Yurtiçi Kargo, Aras Kargo. {CARRIER_NOTE}</p>
+      <p><strong>Kargo firmaları:</strong> DHL, Yurtiçi Kargo, Aras Kargo, Lojistik. {CARRIER_NOTE}</p>
       <ul className="pk-carrier-list" aria-label="Kargo firmaları">
         {CARRIERS.map((c) => (
           <li key={c.id}>

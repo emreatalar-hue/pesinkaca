@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 export default function Kvkk() {
   const { rows, complete } = sellerLines();
   const s = sellerInfo();
-  const carriers = CARRIERS.map((c) => c.name).join(', ');
+  const carriers = CARRIERS.map((c) => (c.id === 'lojistik' ? 'lojistik firmaları' : c.name)).join(', ');
   return (
     <div className="pk-wrap pk-mid pk-legal">
       <h1>Kişisel verilerin işlenmesine ilişkin aydınlatma metni</h1>

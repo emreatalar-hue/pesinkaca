@@ -155,7 +155,7 @@ test('sipariş onayı e-postası: içerik, kaçışlama, işlemsel', () => {
     assert.match(body, /Açıklama kısmına sipariş numaranızı/);
     assert.match(body, /13 Aralık 2026 12:00/, 'son ödeme: sipariş + 3 gün, İstanbul saati');
     assert.match(body, /https:\/\/pesinkaca\.com\/siparis\/PK-261210-12345\?k=k{32}/);
-    assert.match(body, /DHL, Yurtiçi Kargo ya da Aras Kargo/);
+    assert.match(body, /DHL, Yurtiçi Kargo, Aras Kargo ya da bir lojistik firmasıyla/);
     assert.match(body, /1–3 iş günü içinde kargoya verilir/);
     assert.match(body, /wa\.me\/905321714864/);
     assert.match(body, /destek@zentra\.com\.tr/);

@@ -1012,7 +1012,7 @@ test('kargo: 1.500 TL altındaki her satıra 300 TL, adet çoğaltmaz, eşik dah
   assert.equal(grandTotal(0.1, 0, 0.2), 0.3);
   assert.equal(priceNote(25000), 'kargo ve KDV dahil');
   assert.equal(priceNote(999), 'KDV dahil, kargo hariç (+300 TL kargo)');
-  assert.deepEqual(CARRIERS.map((c) => c.id), ['dhl', 'yurtici', 'aras']);
+  assert.deepEqual(CARRIERS.map((c) => c.id), ['dhl', 'yurtici', 'aras', 'lojistik']);
 });
 
 test('kargolu sipariş: e-posta ve Bizimhesap kargo satırı, belge toplamı = sipariş toplamı', async () => {
@@ -1237,4 +1237,11 @@ test('eşitleme: nutmec.com okunamazsa yalnız kadmec ve atalarmakina atlanır, 
   assert.match(run, /try \{\s*skus = await fetchNutmecSkus\(\);\s*\} catch/);
   assert.match(run, /needSkus\(\);\s*const items = await fetchKadmec\(skus\)/);
   assert.match(run, /take\('at', async \(\) => \{\s*needSkus\(\);/);
+});
+
+test('kargo: Lojistik firması listede, takip bağlantısı yok', async () => {
+  const { CARRIERS, carrierName, trackingUrl } = await import('../lib/shipping.js');
+  assert.ok(CARRIERS.some((c) => c.id === 'lojistik'));
+  assert.equal(carrierName('lojistik'), 'Lojistik');
+  assert.equal(trackingUrl('lojistik', '123456'), '');
 });
