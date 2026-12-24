@@ -140,7 +140,8 @@ test('sistem metni: yapay zekâ açıklaması, insan değil, temsilci/destek kur
   assert.equal(P.systemPrompt({ hours: 'x' }), P.systemPrompt({ hours: 'x' }));
   assert.match(P.WELCOME, /yapay zekâ asistanıyım/);
   assert.match(P.WELCOME, /gerçek bir kişi değilim/);
-  assert.match(P.WELCOME, /yurt dışındaki yapay zekâ hizmet sağlayıcımıza \(Anthropic\) iletilir/);
+  assert.match(P.WELCOME, /kişisel bilgi içeren kısımlar otomatik gizlendikten sonra yanıt üretilmesi için yapay zekâ hizmet sağlayıcımıza \(Anthropic\) iletilir/);
+  assert.ok(P.WELCOME.includes(T.PRIVACY_RULE));
   assert.equal(CH.BUDGET_TEXT, 'PEKA şu an yeni sorulara yanıt veremiyor. Sorunuz için WhatsApp ya da telefonla temsilcimize ulaşabilirsiniz; size memnuniyetle yardımcı olurlar.');
   assert.match(C.BOT_TITLE, /^PEKA, peşin kaça\? yapay zekâ asistanı$/);
 });
@@ -205,8 +206,8 @@ test('Markdown temizleyici: HTML işlenmez, yalnız güvenli bağlantılar, kal�
 });
 
 test('kişisel veri gizleme, temsilci algısı, görüşme no ve WhatsApp bağlantısı', () => {
-  const r = T.redactPii('Ben Ayşe, tel 0532 123 45 67, +90 (532) 765 43 21, mail ayse@ornek.com, TC 12345678901, IBAN TR12 0006 1000 0000 1234 5678 90, kart 4111 1111 1111 1111, sabit 0232 504 86 33. Model F20GMHS 1500W 2026');
-  assert.doesNotMatch(r, /0532 123|765 43|ayse@|12345678901|TR12|4111|504 86/);
+  const r = T.redactPii('Ben Ayşe, tel 0532 123 45 67, +90 (532) 765 43 21, mail ayse@ornek.com, TC 10000000146, IBAN TR12 0006 1000 0000 1234 5678 90, kart 4111 1111 1111 1111, sabit 0232 504 86 33. Model F20GMHS 1500W 2026');
+  assert.doesNotMatch(r, /0532 123|765 43|ayse@|10000000146|TR12|4111|504 86/);
   assert.match(r, /\[telefon\].*\[telefon\].*\[e-posta\].*\[kimlik no\].*\[IBAN\].*\[kart no\]/);
   assert.match(r, /F20GMHS 1500W 2026/, 'model kodu ve sayılar kalır');
   assert.equal(T.redactPii('tel 0532.123.45.67'), 'tel [telefon]', 'noktalı yazım');
@@ -397,6 +398,111 @@ test('panel: hata olursa yarım metin + hata metni gösterilir (sunucunun kaydı
   assert.match(panel, /Ad soyadınızla birlikte telefon numaranızı ya da e-posta adresinizi yazmanız yeterli\./);
 });
 
+// ---------------------------------------------------------------- Anonim mod: gizleme, istekte tanımlayıcı yok, bildirim
+
+test('anonim mod: Türkçe kişisel veri gizleme (pozitif) ve ürün/teknik değerlerin korunması (negatif)', () => {
+  const pos = [
+    ['Merhaba, adım Ayşe Yılmaz, jeneratör aldım', /Ayşe|Yılmaz/, 'ad'],
+    ['ismim mehmet demir, makasım bozuldu', /mehmet|demir/, 'ad'],
+    ['Ben Ahmet Kaya, siparişim gelmedi', /Ahmet|Kaya/, 'ad'],
+    ['Ben Zeynep (Arslan).', /Zeynep|Arslan/, 'ad'],
+    ['Sayın Ali Veli, Bay Cem Can ve Bayan Ece Ak', /Ali|Veli|Cem|Can |Ece|Ak$/, 'ad'],
+    ['adresim: Atatürk Mah. 1203 Sk. No:5 D:3 Bornova/İzmir', /Atatürk|1203|Bornova/, 'adres'],
+    ['Kazım Dirik Mah. Ankara Cad. No: 12/4 Daire 7 posta kodu 35100', /Kazım|Ankara Cad|12\/4|Daire 7|35100/, 'adres'],
+    ['Mansuroğlu Mahallesi 288 Sokak No:31A', /Mansuroğlu|288 Sokak|31A/, 'adres'],
+    ['Yeşil Vadi Sitesi B Blok', /Yeşil Vadi|B Blok/, 'adres'],
+    ['Cumhuriyet Bulvarı no 140', /Cumhuriyet Bulvarı/, 'adres'],
+    ['plakam 35 ABC 123 ve 34AB1234', /35 ABC 123|34AB1234/, 'plaka'],
+    ['doğum tarihim 12.05.1985', /1985/, 'dogum'],
+    ['doğum yılım 1979', /1979/, 'dogum'],
+    ['05.03.1990 doğumluyum', /1990/, 'dogum'],
+    ['tel 0 532 123 45 67', /532/, 'telefon'],
+    ['(0532) 765 43 21', /765/, 'telefon'],
+    ['0232.504.86.33', /504/, 'telefon'],
+    ['+90 532 171 48 64', /171/, 'telefon'],
+    ['e-posta: ayse.kaya@ornek.com.tr', /ayse/, 'eposta'],
+    ['TC 10000000146', /10000000146/, 'kimlik'],
+    ['IBAN TR33 0006 1005 1978 6457 8413 26', /TR33/, 'iban'],
+    ['kart 5500-0000-0000-0004', /5500/, 'kart'],
+  ];
+  for (const [txt, leak, kind] of pos) {
+    const r = T.redactInfo(txt);
+    assert.equal(r.changed, true, txt);
+    assert.ok(r.kinds.includes(kind), `${txt} → ${r.kinds}`);
+    assert.doesNotMatch(r.text, leak, `${txt} → ${r.text}`);
+  }
+  const neg = [
+    'GM200F20 jeneratör 3 kVA, 220V çıkış',
+    'Yamaha F20GMHS ile Suzuki DF 2.5 S farkı nedir?',
+    'barkod 8690123456789, 5 adet',
+    'Bıçak 2 parmak kalınlığındaki dalı keser mi?',
+    '16 GB 512 GB SSD, 12 V 60 Ah akü',
+    'Ben Honda motor aldım, rölantide stop ediyor',
+    'adım adım kurulumu anlatır mısın? ilk adım nedir',
+    'Fiyat 12.500 TL mi, 1.234,56 TL mi?',
+    'Model kodu 12345678901 olan ürün',
+    'faturadaki tarih 12.11.2026, garanti 2 yıl',
+    'Kesme çapı 25 mm, ağırlık 1,2 kg, 21 V 2 Ah batarya',
+    'Sokakta kullanılabilir mi?',
+    // Sipariş numarası gizlenmez (müşteri yazabilir; Emre'nin kararı).
+    'PK-261224-01234 numaralı siparişim nerede?',
+    'sipariş no 123456 ne durumda',
+  ];
+  for (const txt of neg) {
+    const r = T.redactInfo(txt);
+    assert.equal(r.text, txt, `${txt} → ${r.text}`);
+    assert.equal(r.changed, false, txt);
+  }
+  assert.equal(T.redactPii('kart 4111 1111 1111 1111, TC 10000000146.'), 'kart [kart no], TC [kimlik no].');
+  assert.equal(T.REDACTED_NOTICE, 'Kişisel bilgi içeren kısımlar yapay zekâya gönderilmeden gizlendi.');
+  assert.match(T.PRIVACY_RULE, /^Lütfen kişisel bilgilerinizi \(ad soyad, telefon, e-posta, adres, T\.C\. kimlik no vb\.\) yazmayın; yalnızca ürününüzü ve sorunuzu yazın\. Size dönüş yapmamızı isterseniz bilgilerinizi destek formuyla iletebilirsiniz; form bilgileri yapay zekâya gönderilmez\.$/);
+  assert.ok(read('lib/peka-text.js').includes(String.raw`\(?(?:0[\s.-]?)?5\d{2}`), 'telefon: isteğe bağlı 0 ve ayırıcı');
+});
+
+test('anonim mod: API isteğinde tanımlayıcı yok; geçmiş, asistan metni ve araç girdileri de gizlenir; model kuralları', async () => {
+  const api = fakeApi([
+    { body: streamOf({ tool: { name: 'search_products', input: { query: 'makas 0532 111 22 33' } }, stop: 'tool_use' }) },
+    { body: streamOf({ text: 'Tamam.' }) },
+  ]);
+  const ran = [];
+  const CHm = await import('../lib/peka-chat.js');
+  assert.deepEqual(CHm.redactInput({ query: 'adım Ayşe Kaya makas 0532 111 22 33', in_stock_only: true }), { query: 'adım [ad] makas [telefon]', in_stock_only: true });
+  await CH.runTurn({
+    history: [{ role: 'user', text: 'adresim: Atatürk Mah. 5 Sk. No:1' }, { role: 'assistant', text: 'Sayın Ayşe Kaya, yardımcı olayım' }],
+    userText: 'Ben Ayşe Kaya, sipariş no PK-261224-01234, plakam 35 ABC 123',
+    spend: spendMock(),
+    fetchImpl: api,
+    env: ENV,
+    seller: { title: 'Deneme A.Ş.', hours: 'H.içi' },
+  }).catch(() => {});
+  for (const c of api.calls) {
+    assert.deepEqual(Object.keys(c.body).sort(), ['max_tokens', 'messages', 'model', 'stream', 'system', 'tools']);
+    assert.deepEqual(Object.keys(c.headers).sort(), ['anthropic-version', 'content-type', 'x-api-key']);
+    const j = JSON.stringify(c.body.messages);
+    assert.doesNotMatch(j, /Ayşe|Kaya|Atatürk|35 ABC|0532/, 'mesajlarda kişisel veri yok');
+    assert.match(j, /PK-261224-01234/, 'sipariş no başvuru metni olarak kalır');
+    const ws = c.body.tools.find((t) => t.name === 'web_search');
+    if (ws) assert.deepEqual(ws.user_location, { type: 'approximate', country: 'TR' });
+    assert.doesNotMatch(JSON.stringify(c.body), /metadata|user_id|P-[2-9A-HJKMNP-Z]{6}|198\.51|Mozilla/);
+  }
+  void ran;
+  const sp = P.systemPrompt({});
+  assert.match(sp, /Sohbette müşteriden ASLA kişisel bilgi isteme/);
+  assert.match(sp, /aranmak \/ dönüş almak isterse show_support_form/);
+  assert.match(sp, /Güvenliğiniz için lütfen buraya kişisel bilgi yazmayın/);
+  assert.match(sp, /\[ad\], \[telefon\], \[e-posta\], \[adres\]/);
+  assert.doesNotMatch(sp, /\[sipariş no\]/);
+  assert.match(sp, /Sipariş ayrıntılarını göremiyorum/);
+  assert.match(sp, /uydurma\. "Sipariş ayrıntılarını göremiyorum" de; \/siparis-takip/);
+  assert.match(T.PRIVACY_HINT, /^Kişisel bilgi \(ad, telefon, e-posta, adres vb\.\) yazmayın;/);
+  // Panel: kalıcı not, destek formu düğmesi, gizleme bildirimi.
+  const panel = read('components/PekaPanel.js');
+  assert.match(panel, /\{PRIVACY_HINT\}/);
+  assert.match(panel, /Dönüş için destek formu/);
+  assert.match(panel, /m\.role === 'user' && m\.redacted && <p className="pk-peka-redacted">\{REDACTED_NOTICE\}<\/p>/);
+  assert.match(panel, /ev === 'redacted'/);
+});
+
 // ---------------------------------------------------------------- E-postalar: kişisel veri ve yazışma yok
 
 test('e-postalar: destek bildirimi ve günlük özet kişisel veri/yazışma içermez, panel bağlantısı var', () => {
@@ -454,16 +560,25 @@ test('yönetici: /admin/peka requireAdminPage, durum ucu yönetici denetiminden 
   // Anthropic yalnız koşullu bölümlerde geçer: koşulsuz kısımda (peka bloğu dışı) yok.
   const uncond = kvkk.replace(/\{peka && \(\n[\s\S]*?\n      \)\}/, '').replace(/\{peka \? <>[\s\S]*?<\/> : null\}/g, '').replace(/\{peka && <li>[\s\S]*?<\/li>\}/g, '').replace(/\{peka && <p>[\s\S]*?<\/p>\}/g, '').replace(/^\s*\/\/.*$/gm, '');
   assert.doesNotMatch(uncond, /Anthropic|PEKA|yapay zekâ/);
-  assert.ok(kvkk.includes("Anthropic PBC'ye yapılan bu aktarım, KVKK'nın 9. maddesinin 4. fıkrası uyarınca Kişisel Verileri Koruma Kurulunca ilan edilen standart sözleşmeye dayanılarak yapılır; standart sözleşme, imzalanmasından itibaren beş iş günü içinde Kurula bildirilir."));
+  // Anonim mod: standart sözleşme / yurt dışı aktarım iddiası yok; kişisel veri aktarılmadığı ve gizleme sınırı açıkça yazar.
+  assert.doesNotMatch(kvkk, /standart sözleşme|9\. maddesinin 4\. fıkrası/);
+  assert.match(kvkk, /<strong>Kişisel bilgi yazmayın:<\/strong> \{PRIVACY_RULE\}/);
+  assert.ok(kvkk.includes('Bu tasarımla asistan kullanımında kişisel verileriniz yapay zekâ hizmet sağlayıcısına aktarılmaz ve yurt dışına kişisel veri aktarımı yapılmaz. Otomatik gizleme sisteminin her durumu yakalayamayabileceğini dikkate alarak lütfen kişisel bilgi yazmayın;'));
+  assert.ok(kvkk.includes("Türkiye'deki sunucularımızda şifrelenmiş olarak saklanır"));
+  assert.ok(kvkk.includes('Sipariş numaranızı yazabilirsiniz: sipariş numarası yapay zekâya yalnız sorunuzun parçası olan bir başvuru metni olarak'));
+  assert.doesNotMatch(kvkk, /kart no, sipariş no/);
+  assert.ok(kvkk.includes('destek formu bilgileri yalnız sunucularımızda kalır, yapay zekâya hiçbir zaman gönderilmez'));
+  assert.ok(kvkk.includes('IP adresiniz, tarayıcı bilginiz, görüşme numaranız ya da sizi tanımlayan başka bir bilgi bulunmaz'));
+  assert.match(kvkk, /\(m\. 5\/2-c\)[\s\S]*\(m\. 5\/2-f\)/);
   assert.ok(kvkk.includes('yalnız kötüye kullanımı önlemek amacıyla mesaj sayısını sınırlamak için en çok iki gün tutulur ve ardından silinir.'));
   assert.ok(kvkk.includes('yapay zekâ asistanı yazışmalarında ve destek taleplerinde: sorunuzun yanıtlanması ve talebinizin sonuçlandırılması için sözleşmenin kurulmasıyla doğrudan ilgili olması (m. 5/2-c); yanıt kalitesinin denetlenmesi ve kötüye kullanımın önlenmesi için meşru menfaat (m. 5/2-f),'));
-  assert.ok(kvkk.includes('ad soyad, telefon ve/veya e-posta ile kısa notunuz ve onay kutusunu işaretlediğiniz tarih ve saat kaydedilir.'));
+  assert.ok(kvkk.includes('ad soyad, telefon ve/veya e-posta ile kısa notunuz ve onay kutusunu işaretlediğiniz tarih ve saat kaydedilir;'));
   assert.ok(kvkk.includes('Destek talepleri sonuçlanana kadar ve sonuçlandıktan sonra {pekaDays} gün daha saklanır, ardından silinir.'));
-  assert.match(kvkk, /\{peka \? <> yapay zekâ asistanını kullanırsanız/);
+  assert.match(kvkk, /\{peka \? <> yapay zekâ asistanının yanıt üretmesi için, kişisel bilgiler gizlendikten sonra yalnız yazışma metni/);
   assert.match(kvkk, /\{peka && <li><strong>Yapay zekâ asistanı \(PEKA\)/);
   assert.match(kvkk, /\{peka && <li>yapay zekâ asistanı yazışmalarında/);
   assert.match(read('app/cerez-politikasi/page.js'), /\.\.\.\(peka \? PEKA_STORAGE : \[\]\)/);
-  assert.match(kvkk, /Anthropic PBC'nin \(Amerika Birleşik Devletleri\)/);
+  assert.match(kvkk, /Anthropic PBC'nin \(ABD\)/);
   assert.match(read('app/cerez-politikasi/page.js'), /pk_peka_cid/);
 });
 
@@ -534,6 +649,13 @@ test('veritabanı: şifreli yazışma, araçlar, akış, destek talebi, hız sı
     assert.equal(toolResult.type, 'tool_result');
     assert.match(toolResult.content, /tpeka-akulu-budama-makasi/);
     assert.doesNotMatch(JSON.stringify(api.calls[0].body), /0532 123/);
+    // Anonim mod: gizleme bildirimi, istekte görüşme no / belirteç / IP / sayfa yolu yok.
+    assert.ok(events.some(([e, dd]) => e === 'redacted' && dd.notice === 'Kişisel bilgi içeren kısımlar yapay zekâya gönderilmeden gizlendi.'));
+    const convX = await S.findConversation(prep.token);
+    for (const c of api.calls) {
+      const j = JSON.stringify(c.body);
+      assert.ok(!j.includes(convX.ref) && !j.includes(prep.token) && !j.includes(ip) && !j.includes('/kategori/bahce'), 'istekte tanımlayıcı yok');
+    }
     // Şifreli saklama: ham satırda düz metin yok; bağlam konuşmaya bağlı.
     const conv = await S.findConversation(prep.token);
     assert.equal(conv.page_path, '/kategori/bahce');
@@ -550,6 +672,7 @@ test('veritabanı: şifreli yazışma, araçlar, akış, destek talebi, hız sı
     const h = await SV.history(prep.token, ip);
     assert.equal(h.status, 200);
     assert.equal(h.data.messages.length, 2);
+    assert.equal(h.data.messages[0].redacted, true, 'geçmişte gizleme işareti');
     assert.equal(h.data.ref, conv.ref);
     assert.match(h.data.contacts.wa, /^https:\/\/wa\.me\/905321714864\?text=.*P-/);
     assert.equal((await SV.history('x'.repeat(43), ip)).status, 404);
@@ -569,6 +692,13 @@ test('veritabanı: şifreli yazışma, araçlar, akış, destek talebi, hız sı
     const mail = M.supportMail(srow);
     assert.doesNotMatch(mail.text, /Ayşe|0532|şarj/);
     assert.ok((await S.findConversation(prep.token)).support_at);
+    // Destek formu konuşma başlamadan da gönderilebilir: yeni konuşma açılır, belirteç döner.
+    const sup2 = await SV.support({ name: 'Veli Can', email: 'veli@ornek.com', note: 'Arayın', kvkk: true, path: '/urun/x?k=1' }, ip);
+    assert.equal(sup2.status, 200, JSON.stringify(sup2));
+    assert.ok(R.validConvToken(sup2.data.cid));
+    const c2 = await S.findConversation(sup2.data.cid);
+    assert.equal(c2.page_path, '/urun/x');
+    assert.ok(c2.support_at);
     // Yönetim listesi
     const al = await S.adminConversations({ filter: 'destek', ref: conv.ref });
     assert.equal(al.rows.length, 1);

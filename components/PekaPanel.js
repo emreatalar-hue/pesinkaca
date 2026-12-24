@@ -1,7 +1,6 @@
 'use client';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { parseMarkdownLight } from '@/lib/peka-text.js';
-import { handoffText } from '@/lib/peka-text.js';
+import { parseMarkdownLight, handoffText, PRIVACY_HINT, REDACTED_NOTICE } from '@/lib/peka-text.js';
 import { waHref, telHref } from '@/lib/contact.js';
 import { kvkkInvalid, kvkkChange } from '@/lib/kvkk-check.js';
 
@@ -102,7 +101,7 @@ function Contacts({ c, refNo, intro }) {
   );
 }
 
-function SupportForm({ note, cid, onDone }) {
+function SupportForm({ note, cid, onDone, onCid }) {
   const [st, setSt] = useState({ busy: false, error: '' });
   const nameRef = useRef(null);
   const id = useId();
@@ -117,10 +116,11 @@ function SupportForm({ note, cid, onDone }) {
       const res = await fetch('/api/peka/destek', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ cid, name: f.name, phone: f.phone, email: f.email, note: f.note, kvkk: f.kvkk === 'on', website: f.website || '' }),
+        body: JSON.stringify({ cid: cid || undefined, path: window.location.pathname, name: f.name, phone: f.phone, email: f.email, note: f.note, kvkk: f.kvkk === 'on', website: f.website || '' }),
       });
       const r = await res.json().catch(() => ({}));
       if (!res.ok || !r.ok) return setSt({ busy: false, error: r.error || 'Talebiniz gönderilemedi. Lütfen tekrar deneyin.' });
+      if (r.cid) onCid(r.cid, r.ref);
       onDone(r.text || 'Destek talebiniz alındı.');
     } catch {
       setSt({ busy: false, error: 'Bağlantı kurulamadı. Lütfen tekrar deneyin.' });
@@ -243,6 +243,7 @@ export default function PekaPanel({ cfg, onClose }) {
     setText('');
     setBusy(true);
     setMsgs((m) => [...m, { role: 'user', text: t }]);
+    const userIndex = msgs.length;
     let acc = '';
     let sources = null;
     let hosts = null;
@@ -260,6 +261,8 @@ export default function PekaPanel({ cfg, onClose }) {
         setLive({ text: acc, status: '' });
       } else if (ev === 'status') setLive({ text: acc, status: d.text || '' });
       else if (ev === 'form') setForm({ note: d.note || '' });
+      // Kişisel bilgi gizlendi: müşterinin mesajının altında not.
+      else if (ev === 'redacted') setMsgs((m) => m.map((x, k) => (k === userIndex && x.role === 'user' ? { ...x, redacted: true } : x)));
       else if (ev === 'handoff') setHandoff(true);
       else if (ev === 'budget') setBudget(true);
       else if (ev === 'sources') {
@@ -325,6 +328,7 @@ export default function PekaPanel({ cfg, onClose }) {
         {msgs.map((m, i) => (
           <div key={i} className={`pk-peka-msg ${m.role === 'user' ? 'is-user' : 'is-bot'} ${m.error ? 'is-err' : ''}`}>
             {m.role === 'user' ? <p>{m.text}</p> : <Md text={m.text} hosts={m.hosts || null} />}
+            {m.role === 'user' && m.redacted && <p className="pk-peka-redacted">{REDACTED_NOTICE}</p>}
             {m.sources?.length > 0 && (
               <p className="pk-peka-src">
                 Kaynaklar:{' '}
@@ -349,10 +353,15 @@ export default function PekaPanel({ cfg, onClose }) {
             )}
           </div>
         )}
-        {form && cid && (
+        {form && (
           <SupportForm
             note={form.note}
             cid={cid}
+            onCid={(c, r) => {
+              store.set(c);
+              setCid(c);
+              if (r) setRefNo(r);
+            }}
             onDone={(t) => {
               setForm(null);
               setMsgs((m) => [...m, { role: 'assistant', text: t }]);
@@ -363,6 +372,12 @@ export default function PekaPanel({ cfg, onClose }) {
           <Contacts c={contacts} refNo={refNo} intro={budget ? 'Sorularınız için temsilcimize ulaşabilirsiniz:' : 'Bir müşteri temsilcimizle görüşmek için:'} />
         )}
       </div>
+      <p className="pk-peka-hint" id={`${titleId}-hint`}>
+        {PRIVACY_HINT}{' '}
+        {!form && (
+          <button type="button" className="pk-link" onClick={() => setForm({ note: '' })}>Dönüş için destek formu</button>
+        )}
+      </p>
       <form className="pk-peka-input" onSubmit={send}>
         <label className="pk-sr" htmlFor={`${titleId}-in`}>PEKA'ya mesajınız</label>
         <textarea
@@ -377,6 +392,7 @@ export default function PekaPanel({ cfg, onClose }) {
             if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) send(e);
           }}
           aria-invalid={over}
+          aria-describedby={`${titleId}-hint`}
         />
         <button className="pk-peka-send" disabled={busy || !text.trim() || over} aria-label="Gönder">
           <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M3 20.5 21 12 3 3.5l.01 6.6L15 12 3.01 13.9Z" /></svg>

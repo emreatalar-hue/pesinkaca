@@ -998,3 +998,8 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
 .pk-peka-table td:nth-child(3){max-width:420px}
 /* Sayfa sonundaki bağlantılar sabit PEKA düğmesinin altında kalmasın. */
 body:has(.pk-peka-fab) .pk-footer{padding-bottom:72px}
+/* PEKA anonim mod: giriş kutusunun üstündeki kalıcı gizlilik notu ve gizleme bildirimi. */
+.pk-peka-hint{margin:0;padding:8px 12px 0;background:#fff;border-top:1px solid var(--pk-line);font-size:14px;line-height:1.4;color:var(--pk-mute)}
+.pk-peka-hint .pk-link{font-size:14px;font-weight:700;color:var(--pk-ink);min-height:44px;display:inline-flex;align-items:center;vertical-align:middle}
+.pk-peka-hint+.pk-peka-input{border-top:0;padding-top:6px}
+.pk-peka-msg.is-user .pk-peka-redacted{margin-top:6px;font-size:14px;color:#FFD60A;white-space:normal}

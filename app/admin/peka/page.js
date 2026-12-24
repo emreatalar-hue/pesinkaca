@@ -57,7 +57,7 @@ export default async function AdminPekaPage({ searchParams }) {
           <ol className="pk-peka-admin-log">
             {detail.messages.map((m) => (
               <li key={m.id} className={`pk-peka-msg ${m.role === 'user' ? 'is-user' : 'is-bot'}`}>
-                <small>{m.role === 'user' ? 'Müşteri' : 'PEKA'} · {when(m.at)}{m.meta?.tools?.length ? ` · araçlar: ${m.meta.tools.join(', ')}` : ''}{m.meta?.canned ? ' · hazır yanıt' : ''}</small>
+                <small>{m.role === 'user' ? 'Müşteri' : 'PEKA'} · {when(m.at)}{m.meta?.tools?.length ? ` · araçlar: ${m.meta.tools.join(', ')}` : ''}{m.meta?.canned ? ' · hazır yanıt' : ''}{m.meta?.redacted ? ` · kişisel bilgi gizlendi (yapay zekâya giden kopyada: ${[].concat(m.meta.redacted).join(', ')})` : ''}</small>
                 {m.role === 'user' ? <p>{m.text}</p> : <Md text={m.text} hosts={m.meta?.hosts || null} />}
                 {m.meta?.sources?.length > 0 && <p className="pk-peka-src">Kaynaklar: {m.meta.sources.map((s) => s.url).join(' · ')}</p>}
               </li>
