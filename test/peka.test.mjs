@@ -620,6 +620,34 @@ test('anonim mod (kontrol 4): çok sözcüklü adlarda il/marka ilk sözcük giz
   }
 });
 
+test('anonim mod (kontrol 5): kargo/adres soruları korunur, adres kalıpları gizlenir, hitaplar ad değildir, gizleme hızlı ve önbellekli', () => {
+  for (const t of [
+    'Adres değişikliği mümkün mü?', 'farklı adrese gönderim yapıyor musunuz?', 'teslimat adresini değiştirebilir miyim', 'adresime kargo kaç gün sürer',
+    'fatura adresi farklı olabilir mi?', 'e-posta adresine fatura', 'güneş sokak 2 tane', 'bu cadde 2 şeritli', "güneş enerjili sokak 4'lü set", 'kaç sokak 5 mt',
+    'Merhaba Usta,', 'Sayın Yetkili', 'Ben Müşteri,', 'Merhaba Hocam,', 'Selam Abi!', 'Merhaba Ekip,', 'Değerli Dostlar,',
+  ]) assert.equal(T.redactInfo(t).text, t, t);
+  for (const [t, re] of [
+    ["adresim İzmir'de Karşıyaka", /İzmir|Karşıyaka/], ['adres: Gül sk. 5', /Gül/], ['teslimat adresi: 1203 sk no 5', /1203/],
+    ['lale sk 5', /lale/], ['gül sk no 3 buca', /gül|no 3/], ['Sayın Ayşe Kaya', /Ayşe/],
+  ]) {
+    const r = T.redactInfo(t);
+    assert.equal(r.changed, true, t);
+    assert.doesNotMatch(r.text, re, `${t} → ${r.text}`);
+  }
+  // Uzun ve kötü niyetli girdilerde düzenli ifadeler geri izlemeyle donmaz (her biri < 20 ms).
+  const mixed = 'Atatürk Mah. 12 Sk. No:5 merhaba adım Ayşe tel 0532 123 45 67 sokak lambası 50W 1203 sk no 5 '.repeat(12).slice(0, 1000);
+  for (const t of ['1'.repeat(2000), '1/'.repeat(1000), '1 '.repeat(1000), 'a '.repeat(1000), 'Ab '.repeat(500), mixed, '1.'.repeat(1000), 'a'.repeat(2000), 'sokak 1 '.repeat(250), '1 sk '.repeat(300), 'Ab Cd Sokak '.repeat(150), 'no: 1/'.repeat(300)]) {
+    const u = `${t} ${Math.random()}`;
+    const t0 = performance.now();
+    T.redactInfo(u);
+    const ms = performance.now() - t0;
+    assert.ok(ms < 20, `${JSON.stringify(t.slice(0, 16))}… ${ms.toFixed(1)} ms`);
+  }
+  // Önbellek: aynı metin (her turda yeniden gönderilen geçmiş) yeniden işlenmez.
+  const x = `adım Ayşe Kaya ${Math.random()}`;
+  assert.equal(T.redactInfo(x), T.redactInfo(x));
+});
+
 // ---------------------------------------------------------------- E-postalar: kişisel veri ve yazışma yok
 
 test('e-postalar: destek bildirimi ve günlük özet kişisel veri/yazışma içermez, panel bağlantısı var', () => {
