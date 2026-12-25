@@ -331,6 +331,11 @@ test('marintek katalog: ad, açıklama ve kaynak ürünü (gerçek kod, kategori
   assert.equal(names[0], 'Hella Marine Ledli merdiven lambası - Led Soğuk Beyaz');
   const k = page2('krom-paslanmaz-cilasi');
   assert.equal(M.variantName(k, k.variants[0]), 'Star Brite Krom, paslanmaz cilası', 'marka başta, başlık birebir');
+  // İnç işareti (Emre'nin kararı, 2026-12-25): yalnız ad düzeltilir, açıklama birebir.
+  for (const [x, y] of [['Ø 1/2¨', 'Ø 1/2"'], ['Ø 1¨¼', 'Ø 1¼"'], ['Diş 1 1/2“, Boy 3', 'Diş 1 1/2", Boy 3'], ['1”x30 mm', '1"x30 mm'], ["1.5''", '1.5"'], ['5/16´´', '5/16"'], ['1½¨', '1½"'], ['“Model 2” kapak', '“Model 2” kapak'], ['Tip 2 “Mini” kapak', 'Tip 2 “Mini” kapak'], ['1/2 “ x 20mm', '1/2" x 20mm'], ['8´li paket', '8´li paket'], ['Joystick’li', 'Joystick’li'], ['1/2"', '1/2"']]) assert.equal(M.inchMarks(x), y);
+  const vana = { title: 'Küresel vana', brand: 'Osculati', desc: [], props: [], variants: ['1/2¨', '1¨¼'].map((x, i) => ({ sku: `17368${i}`, attrs: [['Ø', x]] })) };
+  assert.deepEqual(vana.variants.map((v) => M.variantName(vana, v)), ['Osculati Küresel vana - Ø 1/2"', 'Osculati Küresel vana - Ø 1¼"']);
+  assert.match(M.variantDesc(vana, vana.variants[0]), /Ø: 1\/2¨/);
   assert.equal(M.baseName({ title: 'Minnkota E0-24 elektrikli dıştan takma motor', brand: 'Minn Kota' }), 'Minnkota E0-24 elektrikli dıştan takma motor', 'marka zaten başlıkta');
   assert.equal(M.baseName({ title: 'Hella UPL150 çalışma lambası', brand: 'Hella Marine' }), 'Hella UPL150 çalışma lambası', 'marka tekrarı yok');
   assert.equal(M.baseName({ title: 'PIS SU TANKI SEVIYE GÖSTERGESI', brand: 'Osculati' }), 'Osculati Pis Su Tankı Seviye Göstergesi', 'BÜYÜK harfli başlık: Türkçe başlık düzeni');
