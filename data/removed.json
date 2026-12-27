@@ -9,5 +9,6 @@
   "PRS4183443": "Mükerrer: PRS4183442 ile aynı ürün (Suca SC 8604 32 mm)",
   "PRS89690304": "Mükerrer: PRS89690230 ile aynı ürün (Suca SC 8601 3 Akülü)",
   "PRS10000": "Satılık ürün değil: tedarikçi beslemesinden gelen bayi puan kalemi (Bayi Kart Çekim Gold Puan, marka Pars Endüstri); Tarım Makineleri › Diğer düzenlemesinde gizlendi, 2026-12-24",
-  "PRS341000092": "Başlığı (8608 Bıçak Hareket Dişlisi) ile kodu (8614-8635 parçası) çelişiyor; Emre: pasif yapılsın. irhaltarim'deki 8608-8638 ve 8614-8635 dişlileri ayrı ürün olarak eklenir"
+  "PRS341000092": "Başlığı (8608 Bıçak Hareket Dişlisi) ile kodu (8614-8635 parçası) çelişiyor; Emre: pasif yapılsın. irhaltarim'deki 8608-8638 ve 8614-8635 dişlileri ayrı ürün olarak eklenir",
+  "ATALAR-GM16BJBS": "Mükerrer: atalarGM16BJBS ile aynı ürün (GoldMoto GM16BJBS 14,6 kVA; aynı ad, fiyat, motor ve güç). atalarGM16BJBS kalır (metni ve teknik tablosu daha düzenli); eski adres ona yönlenir (Emre'nin isteği, 2026-12-27)"
 }

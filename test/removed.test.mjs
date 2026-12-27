@@ -26,3 +26,13 @@ test('gizleme eşitlemenin sonunda çalışır, yeniden yazım kaldırılanları
   const lib = readFileSync(new URL('../lib/removed.js', import.meta.url), 'utf8');
   assert.match(lib, /SET pending = true, in_stock = false/);
 });
+
+test('mükerrer yönlendirmeleri: kaldırılan kod → sitede kalan kod', async () => {
+  const { removedRedirects, removedSkus } = await import('../lib/removed.js');
+  const pairs = await removedRedirects();
+  const removed = new Set(await removedSkus());
+  const raw = JSON.parse(readFileSync(new URL('../data/removed-redirects.json', import.meta.url), 'utf8'));
+  assert.equal(pairs.length, Object.keys(raw).length, 'her satır geçerli olmalı');
+  assert.ok(pairs.every((x) => removed.has(x.from) && !removed.has(x.to)));
+  assert.ok(pairs.some((x) => x.from === 'ATALAR-GM16BJBS' && x.to === 'ATALARGM16BJBS'));
+});
