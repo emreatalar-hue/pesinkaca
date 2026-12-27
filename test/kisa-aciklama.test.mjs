@@ -55,3 +55,24 @@ test('kısa açıklama: birim, hız çifti, malzeme ve ürün adındaki sözcük
   run('A', '1x'.repeat(20000), '1 '.repeat(20000));
   assert.ok(Date.now() - t0 < 1500);
 });
+
+test('kısa açıklama: bilgi eksikliğinden söz eden metin reddedilir ve yazılmışsa yeniden sıraya girer', async () => {
+  const { REDO_PATTERN } = await import('../lib/rewrite-short.js');
+  const name = 'WhisperPower Piccolo Serisi Marin Jeneratörler (1555015B)';
+  const f = shortPrompt({ name, brand: 'Whisper Power', source: '' });
+  const base = 'Whisper Power Piccolo serisi marin jeneratör, teknede elektrik üretmek için kullanılan bir cihazdır.';
+  assert.equal(shortProblem({ facts: f, source: '', name, text: base }), '');
+  for (const bad of ['Ölçü ve güç ayrıntıları bu sayfada henüz paylaşılmamıştır.', 'Ayrıntılı bilgiyi satıcıdan almanız önerilir.', 'Güç ayrıntıları bu açıklamada yer almamaktadır.', 'Yelken alanı değerleri henüz eklenmemiştir.', 'Ölçüleri belirtilmemiştir.', 'Güç için bilgi verilmemiştir.', 'Ölçü bilgisi mevcut değildir.', 'Gücü bilinmemektedir.', 'Uyum için üreticiye danışın.', 'Ölçü için bizimle iletişime geçin.', 'Ölçüler burada yer almaz.', 'Ölçüsü belirtilmiyor.', 'Bilgi verilmemektedir.', 'Malzemesi bilinmiyor.', 'Teknik bilgi yoktur.', 'Sorularınız için iletişime geçiniz.', 'Üreticiden bilgi alınız.', 'Ölçü bilgisi yer almıyor.', 'Teknik özellikleri verilmemektedir.', 'Detaylı bilgi için bizi arayın.', 'Teknik ayrıntılar bulunmamaktadır.', 'Malzemesi belli değildir.']) {
+    assert.match(shortProblem({ facts: f, source: '', name, text: `${base} ${bad}` }), /yapay ifade/, bad);
+    assert.match(bad, new RegExp(REDO_PATTERN, 'i'), bad);
+  }
+  assert.doesNotMatch(base, new RegExp(REDO_PATTERN, 'i'));
+  const { tidyShort } = await import('../lib/rewrite-short.js');
+  const li = '<p>A</p><h2>Teknik bilgiler</h2><ul><li>Marka: Whisper Power</li></ul>';
+  assert.equal(tidyShort(li), '<p>A</p>');
+  assert.match(li, new RegExp(REDO_PATTERN, 'i'));
+  assert.equal(tidyShort(li.replace('Marka:', '<strong>Marka</strong>:')), '<p>A</p>');
+  const full = li.replace('</ul>', '<li>Güç: 5 kW</li></ul>');
+  assert.equal(tidyShort(full), full);
+  for (const ok of ['Dosya paylaşılmasını kolaylaştırır.', 'Kutuda pil bulunmaz.', 'Üzerinde fan bulunmamaktadır.', 'Mandalı öne çekerek açılır.']) assert.doesNotMatch(ok, new RegExp(REDO_PATTERN, 'i'));
+});
