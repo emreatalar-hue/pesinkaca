@@ -116,7 +116,7 @@ a.pk-band{display:inline-flex;align-items:center;text-decoration:none}
 .pk-card[hidden]{display:none}
 /* Kart görseli: sabit 4:3 kutu; dikey / yatay / kare fotoğraf kutuyu büyütmez, ortalanıp sığdırılır. */
 .pk-img{position:relative;display:block;aspect-ratio:4/3;min-height:0;overflow:hidden;background:#ECEEE8}
-.pk-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.pk-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;color:transparent}
 .pk-stock{position:absolute;top:10px;left:10px;font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px}
 .pk-stock.is-in{background:#DDF3E4;color:#0B5A31}
 .pk-stock.is-out{background:#F3E3DD;color:#8A2B0F}

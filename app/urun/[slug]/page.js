@@ -2,7 +2,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { autoFeeText, feeText, priceNote, priceText, thresholdText } from '@/lib/ui-money.js';
 import { WITHDRAWAL_DAYS } from '@/lib/policy.js';
 import { headers } from 'next/headers';
-import { productBySlug, relatedProducts, subgroupName, slugRedirect } from '@/lib/catalog.js';
+import { productBySlug, relatedProducts, sameNameProducts, subgroupName, slugRedirect } from '@/lib/catalog.js';
 import { sellerInfo } from '@/lib/shop.js';
 import StickyBuy from '@/components/StickyBuy.js';
 import { telHref, waHref } from '@/lib/contact.js';
@@ -22,6 +22,7 @@ import { isShippingExtra, isAutoShippingExtra, isAutoPart, handlingText } from '
 import Carriers from '@/components/Carriers.js';
 import { carrierLogos } from '@/lib/carrier-logos.js';
 import { productTitle, productJsonLd, isPriced } from '@/lib/seo.js';
+import { twinLabel } from '@/lib/twin-title.js';
 import { warrantyLine } from '@/lib/warranty.js';
 import { shipBySentence } from '@/lib/ship-date.js';
 import SafePay from '@/components/SafePay.js';
@@ -44,9 +45,12 @@ export async function generateMetadata({ params }) {
   // Ürün fotoğrafı yoksa sitenin paylaşım görseline düşülür; boş liste görseli tamamen siler.
   const image = p.images?.[0] || { url: '/opengraph-image.png', width: 1200, height: 630, alt: 'peşin kaça? — KDV dahil peşin fiyatlar' };
   const description = productMetaDescription(p);
+  const seoTitle = typeof p.meta?.seoTitle === 'string' ? p.meta.seoTitle : '';
+  // Aynı adlı başka ürün varsa başlığa ayırt edici bilgi eklenir; sorgu hata verirse başlık eskisi gibi kalır.
+  const label = seoTitle ? '' : twinLabel(p, await sameNameProducts(p).catch(() => []), shownCode(p));
   return {
     // Teklif kataloğunda SEO başlığı verilmişse o kullanılır (products.meta.seoTitle).
-    title: productTitle(typeof p.meta?.seoTitle === 'string' && p.meta.seoTitle ? p.meta.seoTitle : p.name, p.price), // uzunsa " | pesinkaca.com" eki atılır (lib/seo.js)
+    title: productTitle(seoTitle || p.name, p.price, label), // uzunsa " | pesinkaca.com" eki atılır (lib/seo.js)
     description,
     alternates: { canonical: `/urun/${p.slug}` },
     openGraph: { type: 'website', siteName: 'peşin kaça?', locale: 'tr_TR', url: `/urun/${p.slug}`, title: p.name, description, images: [image] },

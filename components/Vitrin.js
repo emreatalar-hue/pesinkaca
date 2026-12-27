@@ -22,7 +22,7 @@ export function Card({ p, label, priority, children = null }) {
     <li className="pk-card">
       <FavToggle id={p.id} name={p.name} />
       <a className="pk-img" href={url} tabIndex={-1} aria-hidden="true">
-        <SafeImg src={p.thumb} alt="" width="300" height="225" widths={CARD_WIDTHS} sizes={CARD_SIZES} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority === 'high' ? 'high' : undefined} decoding="async" />
+        <SafeImg src={p.thumb} alt={p.name} width="300" height="225" widths={CARD_WIDTHS} sizes={CARD_SIZES} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority === 'high' ? 'high' : undefined} decoding="async" />
         {p.quote ? (
           <span className="pk-stock is-in">{QUOTE_BADGE}</span>
         ) : (

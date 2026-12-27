@@ -7,6 +7,7 @@ import { pool } from '../lib/db.js';
 export const CONCURRENT_INDEXES = [
   ['orders_guest_email', 'ON orders (email_bidx) WHERE user_id IS NULL'],
   ['orders_bidx_missing', 'ON orders (created_at) WHERE email_bidx IS NULL AND user_id IS NULL'],
+  ['products_name_low', 'ON products (lower(name))'], // aynı adlı ürünler (lib/catalog.js sameNameProducts)
 ];
 
 export async function migrate() {

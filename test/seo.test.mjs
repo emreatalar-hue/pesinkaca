@@ -168,3 +168,25 @@ test('site haritası, canonical ve 404 kaynakta doğru', () => {
   assert.match(nf, /Popüler kategoriler/);
   assert.match(read('app/urun/[slug]/page.js'), /if \(!p\) notFound\(\);/, 'olmayan ürün 404');
 });
+
+test('aynı adlı ürünler: arama başlığına ayırt edici bilgi eklenir', async () => {
+  const { twinLabel } = await import('../lib/twin-title.js');
+  const { productTitle } = await import('../lib/seo.js');
+  const T = (name, ...html) => html.map((description_html, i) => twinLabel({ name, description_html }, html.filter((_, j) => j !== i).map((h) => ({ description_html: h })), `K${i}`));
+  const li = (...x) => `<ul>${x.map((v) => `<li>${v}</li>`).join('')}</ul>`;
+  assert.equal(twinLabel({ name: 'A', description_html: li('Renk: Mavi') }, [], 'K1'), '', 'adaşı olmayan ürünün başlığı değişmez');
+  assert.deepEqual(T('Kulp', li('Boy: 65 cm', 'Renk: Mavi'), li('Boy: 80 cm', 'Renk: Mavi')), ['Boy: 65 cm', 'Boy: 80 cm']);
+  assert.deepEqual(T('Kulp', li('Ebat: 18x60 cm', 'Ağırlık: 1.3 kg'), li('Ebat: 18x60 CM', 'Ağırlık: 1.8 KG')), ['Kod: K0', 'Kod: K1'], 'yazım farkı ayırt edici sayılmaz, ağırlık yazılmaz');
+  assert.deepEqual(T('Kulp', li('Boy: 65 cm'), '<p>Kulp.</p>'), ['Kod: K0', 'Kod: K1'], 'adaşta yazmayan özellik ayırt edici sayılmaz');
+  assert.deepEqual(T('Epifanes tiner', '<p>Epifanes tiner, 5 litre.</p>', '<h2>Ne işe yarar?</h2><p>Boya inceltmek için kullanılır.</p>'), ['5 litre', 'Kod: K1'], 'ara başlık ve cümle başlığa girmez');
+  assert.deepEqual(T('Menteşe', '<p>Menteşe, paslanmaz çelik. 55x37 mm. Ters</p>', '<p>Menteşe, paslanmaz çelik. 47x30 mm. Ters</p>'), ['55x37 mm', '47x30 mm']);
+  assert.deepEqual(T('Fener', '<p>Çekmeli versiyon. Boyu 30 cm.</p>', '<p>Bu fener çekmeli sürümde sunulur.</p>'), ['Boyu 30 cm', 'Kod: K1']);
+  assert.deepEqual(T('Kulp', '<p>Paslanmaz çelik malzeme.</p>', '<p>Kulp paslanmaz çeliktir.</p>'), ['Kod: K0', 'Kod: K1'], 'adaşta da olan özellik fark gibi yazılmaz');
+  assert.deepEqual(T('Fener', '<p>12V DC çalışma.</p>', '<p>Fener 12 V ile çalışır.</p>'), ['Kod: K0', 'Kod: K1'], 'adaşta da yazan voltaj fark sayılmaz');
+  assert.deepEqual(T('Lamba', '<p>Pirinç. 12/24V DC.</p>', '<p>Sarı. 10-30V DC.</p>'), ['Kod: K0', 'Kod: K1'], 'malzeme eş adı ve örtüşen voltaj aralığı fark sayılmaz');
+  assert.deepEqual(T('Hortum', '<p>Yamaha. Komple.</p>', '<p>Mercury (1998 ve sonrası). Komple.</p>'), ['Yamaha', 'Mercury (1998 ve sonrası)']);
+  assert.deepEqual(T('Kamera', li('Çözünürlük: 1MP görüntü çözünürlüğü'), li('Çözünürlük: 2K')), ['Kod: K0', 'Çözünürlük: 2K'], 'özellik adını yineleyen değer yazılmaz');
+  assert.equal(productTitle('Kulp', 100, 'Renk: Mavi'), 'Kulp (Renk: Mavi) fiyatı: 100 TL');
+  assert.deepEqual(productTitle('Hortum', 100, 'Mercury (1998 ve sonrası)'), { absolute: 'Hortum – Mercury (1998 ve sonrası) fiyatı: 100 TL' }, 'iç içe parantez olmaz');
+  assert.equal(productTitle('Kulp', 0, 'Kod: K1'), 'Kulp (Kod: K1)');
+});
