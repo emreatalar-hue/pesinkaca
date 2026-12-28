@@ -16,6 +16,7 @@ Sitedeki ürünler Google'da ücretsiz listelemelerde ve Alışveriş (Shopping)
 - Durum: yeni. Marka: üründe marka varsa yazılır.
 - Barkod (GTIN): veritabanında barkod alanı yok. Ürün özelliklerinde geçerli bir barkod/EAN varsa yazılır, yoksa "tanımlayıcı yok" (`identifier_exists = no`) bildirilir.
 - Ürün türü: sitedeki kategori ve alt kategori adı (ör. "Enerji Sistemleri > Güneş paneli").
+- Görseller (Google'ın 31.01.2027'den itibaren geçerli 500 × 500 px kuralı; `lib/feed-image-rule.js`): iki kenarı en az 500 px olan görsel olduğu gibi kullanılır. Kenarı küçük ana görselin yerine en az 500 px'lik ek görsel geçer; yoksa uzun kenarı en az 250 px ise feed'e özel kare sürüm (`/img/g/<kimlik>`, açık zemin, ürün en çok 2 kat büyütülür) kullanılır. Daha küçük görselli ürünler feed'e girmez (yönetim özetinde sayılır). Ek görsellerde 500 px altı atılır. Sitedeki görseller değişmez. Durum raporu: `node scripts/feed-gorsel-rapor.mjs`.
 - Feed site haritasında yer almaz; robots.txt'te izinlidir.
 
 ## Merchant Center'a kayıt (bir kez yapılır)

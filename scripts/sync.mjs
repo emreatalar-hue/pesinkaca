@@ -15,6 +15,7 @@ import { processPekaTasks } from '../lib/peka-tasks.js';
 import { runMarintekScan, scanDue, cleanupStaleScans } from '../lib/sync/marintek-store.js';
 import { runSacarScan, scanDue as sacarScanDue, cleanupStaleScans as sacarCleanup, resumeDetails as sacarResume, prefetchThumbs as sacarThumbs } from '../lib/sync/sacar-store.js';
 import { sacarCredentials } from '../lib/sync/sacar.js';
+import { prefetchFeedCovers } from '../lib/feed-photos.js';
 
 const once = process.argv.includes('--once');
 const TIMES = String(process.env.SYNC_TIMES || '06:00,12:00,21:00').split(',').map((s) => s.trim()).filter((s) => /^\d{2}:\d{2}$/.test(s));
@@ -257,4 +258,20 @@ if (once) {
   };
   setInterval(pekaTick, 60_000);
   pekaTick();
+  // Google feed'deki ürünlerin inmemiş kapak fotoğrafları (500 × 500 px kuralı için boyutları gerekir; lib/feed-photos.js): 15 dakikada
+  // bir küçük tur; marintek taraması sürerken indirmez, marintek'e 1,2 sn, Saçar'a 30 sn arayla; günde en çok FEED_FOTO_GUNLUK (3.000).
+  let coverBusy = false;
+  const coverTick = async () => {
+    if (coverBusy) return;
+    coverBusy = true;
+    try {
+      await prefetchFeedCovers({ log: (m) => console.log(`[feed ${stamp()}] ${m}`) });
+    } catch (err) {
+      console.error(`[feed ${stamp()}] ${err.message}`);
+    } finally {
+      coverBusy = false;
+    }
+  };
+  setInterval(coverTick, 15 * 60_000);
+  setTimeout(coverTick, 5 * 60_000); // açılışta önce takvim (marintek / Saçar taraması) çalışsın
 }

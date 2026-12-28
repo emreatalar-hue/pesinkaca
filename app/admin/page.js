@@ -8,6 +8,8 @@ import { sellerLines } from '@/lib/legal.js';
 import { mailConfigured, plainAddr } from '@/lib/mailer.js';
 import { pendingWithReceipt } from '@/lib/receipts.js';
 import { PART_GROUPS } from '@/lib/catalog.js';
+import { FEED_WHERE } from '@/lib/merchant-feed.js';
+import { feedImageRule, feedImageExcludedSql } from '@/lib/feed-image-rule.js';
 
 export const metadata = { title: 'Yönetim paneli', ...ADMIN_META };
 
@@ -26,7 +28,9 @@ export default async function AdminPage({ searchParams }) {
       count(*) FILTER (WHERE NOT admin_hidden AND coalesce(hold_pending, pending) AND source = 'teklif' AND meta->>'lowQuality' = 'true')::int AS teklif_low,
       count(*) FILTER (WHERE NOT admin_hidden AND coalesce(hold_pending, pending) AND rewrite_fail >= 3 AND source <> 'teklif')::int AS stuck,
       count(*) FILTER (WHERE admin_hidden)::int AS hidden,
+      count(*) FILTER (WHERE ${FEED_WHERE} AND ${feedImageExcludedSql('products.')})::int AS feed_small,
       count(*) FILTER (WHERE admin_price IS NOT NULL OR admin_stock IS NOT NULL)::int AS manual FROM products WHERE source <> 'replaced'`, [Number(process.env.HOME_MAX_PRICE || 200000), [...PART_GROUPS]]);
+  const imgRule = feedImageRule();
   const sync = await one('SELECT started_at, finished_at, ok FROM sync_runs ORDER BY id DESC LIMIT 1');
   const engage = await one(`SELECT (SELECT count(*)::int FROM product_questions WHERE status = 'bekliyor') AS questions,
       (SELECT count(*)::int FROM quote_requests WHERE status = 'yeni') AS quotes,
@@ -60,6 +64,9 @@ export default async function AdminPage({ searchParams }) {
         <li><a href="/admin/urunler?durum=gizli"><strong>{counts.hidden}</strong> gizli</a></li>
       </ul>
       <p>Özgün açıklama: <strong>{counts.rewritten}</strong> ürün yazıldı, <strong>{counts.total - counts.rewritten}</strong> ürün kaynak açıklamasıyla duruyor.{process.env.ANTHROPIC_API_KEY ? '' : ' Otomatik yazım kapalı (API anahtarı tanımlı değil).'}</p>
+      <p>
+        {imgRule.min} px altı görsel nedeniyle Google beslemesi dışında: <strong>{counts.feed_small}</strong> ürün (Google {imgRule.min} × {imgRule.min} px altındaki görselleri reddeder; kenarı küçük görsel yerine {imgRule.min}+ ek görsel ya da beslemeye özel kare sürüm kullanılır, uzun kenarı {imgRule.minLong} px altındaki görsel büyütülmez). Sitedeki görseller değişmez.
+      </p>
       {counts.pending > 0 && <p>Açıklaması yazılmayı bekleyen ve bu yüzden sitede gösterilmeyen ürün: <a href="/admin/urunler?durum=bekleyen"><strong>{counts.pending}</strong></a>{counts.stuck ? ` (${counts.stuck} tanesi 3 denemede yazılamadı)` : ''}.</p>}
 
       {counts.teklif_photo > 0 && (
