@@ -1033,3 +1033,7 @@ body:has(.pk-peka-fab) .pk-footer{padding-bottom:72px}
 .pk-peka-hint+.pk-peka-input{border-top:0;padding-top:6px}
 .pk-peka-msg.is-user .pk-peka-redacted{margin-top:6px;font-size:14px;color:#FFD60A;white-space:normal}
 .pk-peka-form .pk-btn.is-ghost{border:1.5px solid var(--pk-ink);background:#fff}
+/* Dar telefonlar (320–400 px): iki sütunlu kartta uzun fiyatın "TL"si kart kenarında kesilmesin. */
+@media (max-width:400px){.pk-card .pk-price:not(.pk-price-quote) span{font-size:17px;padding:0 7px}}
+@media (max-width:380px){.pk-card .pk-price:not(.pk-price-quote) span{font-size:15px;padding:0 5px}}
+@media (max-width:345px){.pk-card .pk-price:not(.pk-price-quote) span{font-size:13.5px;padding:0 4px}}
