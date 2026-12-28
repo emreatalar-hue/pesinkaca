@@ -1133,3 +1133,50 @@ test('sistem metni: ürün aramasında en çok 2 search_products kuralı', () =>
   assert.match(sp, /bir yanıtta en çok 2 kez search_products çağır;/);
   assert.match(sp, /karşılaştırmada adı geçen her ürün için bir kez, en çok 5 ürün; bu çağrıları aynı turda birlikte yap/);
 });
+
+test('peka anonim: tamamı büyük harfli adres, aralıklı e-posta ve kimlik no', () => {
+  for (const [t, gizli] of [
+    ['ADRESİM GÜL SOKAK NO 5 BORNOVA', /GÜL|SOKAK|BORNOVA/], ['ATATÜRK CADDESİ NO 12 KARŞIYAKA İZMİR', /ATATÜRK|CADDESİ|12/], ['CUMHURİYET MAH. 1203 SOKAK NO:5 DAİRE 3', /CUMHUR|1203|DAİRE|\d/],
+    ['CUMHURİYET MAHALLESİ 1203 SOKAK', /CUMHUR|1203/], ['BAĞDAT CAD. NO: 450', /BAĞDAT|450/], ['LALE SK 5 BUCA', /LALE|5/], ['PAPATYA SİTESİ B BLOK', /PAPATYA/], ['TESLİMAT ADRESİ: GÜL SK. 3', /GÜL|3/],
+    ['kemal @ ornek.com', /kemal|ornek/], ['kemal[at]ornek.com', /kemal|ornek/], ['TC: 100 000 001 46', /100|146/],
+  ]) assert.doesNotMatch(T.redactPii(t), gizli, `${t} → ${T.redactPii(t)}`);
+  for (const t of ['SOLAR SOKAK LAMBASI 100W', 'LED SOKAK LAMBASI VAR MI?', 'LED CADDE ARMATÜRÜ 50 W', 'ADRESİM DEĞİŞTİ NE YAPMALIYIM', 'ADRES DEĞİŞİKLİĞİ MÜMKÜN MÜ?', 'QUICK IRGAT 1000 W 12 V FİYATI', 'BMW CD ÇALAR', 'YAMAHA F20 MOTOR İÇİN SAC KAPAK', 'SİPARİŞ NO PK-261224-01234', 'OSMOSIS 3 M @ 12 V pompa', 'hız 2 @ 5.5 knot', '316 KALİTE PASLANMAZ ZİNCİR 8 MM', 'VETUS BOW THRUSTER 125 KGF'])
+    assert.equal(T.redactPii(t), t);
+});
+
+test('peka: ölçü ve değerler plaka sayılmaz; karışık harfli adres gizlenir (kontrol, 2026-12-28)', () => {
+  T.setNeverNames(['Protackle']);
+  for (const t of ['12 V 100 Ah lityum akü var mı?', '12 V 100 Ah', '12 V 1000 W ırgat', '24 V 4000 GPH pompa', '55 lbs 12 V motor', '16 A 230 V şarj', '50 m 1000 lm', 'Ø 22 VE 25 MM', 'Lexron 48 V 100 Ah Lityum Akü', 'Soleron 12 V 600 W Tam Sinüs İnvertör', 'Suzuki DF 20 ATL 20 Hp', '16 ile 43 kg arası can yeleği', '38 ila 85 mm', 'Jabsco SK880 Servis kiti', 'IRGAT SOK 8 MM', 'YAT SİTESİ', 'Protackle 23196 Yem Çantası', 'Suzuki DF 60 ATL 2024', 'Tohatsu MFS 20 EL 20', '75 ohm 100 metre', '10 ile 20 arası', 'arabam için 12 V 100 Ah akü', 'aracıma 12 V 1000 W invertör', 'Fiyatı 35000 İzmir teslim'])
+    assert.equal(T.redactPii(t), t);
+  for (const [t, gizli] of [
+    ['Gül SOKAK 5', /Gül|5/], ['Bağdat CADDESİ 450 Kadıköy', /Bağdat|450/], ['Atatürk CADDESİ No 12', /Atatürk|12/], ['ATATÜRK Caddesi NO:12', /ATATÜRK|12/], ['Cumhuriyet MAH. Gül SOKAK No:5', /Cumhuriyet|Gül|5/],
+    ['Aracım 35 ABC 123', /123/], ['35 ABC 123 ve 34 AB 1234 araçlarla geleceğiz', /123/], ['Aracım 35 ABC 123 ve römorkum var', /123/], ['35 AB 123/Bornova', /123/], ['35 ABC 123 no lu araç', /ABC/], ['Taksi 34 T 1234', /1234/], ['35T1234', /1234/], ['arabam 34 F 1234', /1234/],
+    ['Moda 34710 Kadıköy', /34710/], ['100 000 001 46 0532 123 45 67', /100|0532/], ['1203 sk.5', /1203|5/], ['lale sk5', /lale|5/], ['atatürk CADDESİ 12', /atatürk|12/], ['35 K 1234', /1234/], ['Plaka: 34 V 1234', /1234/], ['Bornova 35040 İzmir', /35040/], ['TC 1000 0000 146', /146/],
+  ]) assert.doesNotMatch(T.redactPii(t), gizli, `${t} → ${T.redactPii(t)}`);
+});
+
+test('peka: katalogdaki ürün adları gizleme kurallarına takılmaz', () => {
+  for (const f of ['data/kbk-products.json', 'data/marine-outboards.json']) {
+    const names = [...readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').matchAll(/"(?:name|title|desc)"\s*:\s*"((?:[^"\\]|\\.)*)"/g)].map((m) => JSON.parse(`"${m[1]}"`));
+    assert.ok(names.length > 20, `${f}: ${names.length}`);
+    for (const n of names) assert.equal(T.redactPii(n), T.normalizeSpace(n));
+  }
+});
+
+test('peka: bilgisayar, toner ve makine adları korunur; bitişik yazılan numara yine gizlenir (2026-12-28)', () => {
+  for (const t of ['1TB INTENSO MI500 3836460 GEN 4X4 5300/4500MB/s SSD', 'EliteBook 630 G10 i5-1335U 3.40 GHz 13 8GB 256GB SSD', 'Sarı Toner 16500 Sayfa', 'CLT-K804S Siyah 20000 Sayfa Toner', 'Butik Zeytinyağı Filtreleme Makinesi 20×20 cm 10 Plaka Filtreler dahil', 'Hikvision DS-2CD1021G2-LIUF 2MP 2.8MM Sesli IP Bullet Kamera', 'MS Windows 11 Pro 64 Bit Turkce OEM', 'IP-Com ANT12-5G360 5GHZ 12DBI 360 Derece Anten', 'aracıma 12 V 1000 W invertör', 'araçta 24 V 4000 GPH pompa', 'araç için 12 V 100 Ah akü', 'Honda 20 HP 2019 servis kiti', 'Suzuki 15 HP 2020 bakım servis setiniz var mı', 'Yamaha 40 HP 2005 için servis var mı', '16 GB 512 SSD laptopun servisi var mı', 'Lenovo i5 16GB 512 SSD kurye ile gelir mi', 'Motorum Yamaha 40 HP 2005, hangi pervane uyar?', 'Motorum 50 cc 2020, buji arıyorum', '16 GB 512 SSD laptop kapıda ödeme olur mu', 'Aracım 90 HP 2019 model', 'arabama 16 GB 512 SSD lazım', '64 GB 128 araç kamerası', '16 GB 512 aracım için olur mu', '16 GB 512 ile geliyor mu', 'kamyonuma 20 KG 100 metre halat', 'araç için 24 V 1000 A akü', '16 A 230 V şarj'])
+    assert.equal(T.redactPii(t), t);
+  for (const [t, gizli] of [['TEL5321234567', /532/], ['TELEFONUM5321234567', /532/], ['NUMARA5321234567', /532/], ['CEBİM5321234567', /532/], ['AHMET2325048633', /232/], ['KART4111111111111111', /411/], ['VISA4111 1111 1111 1111', /411/],
+    ['Aracım 34 DE 123', /123/], ['Aracım 34 DA 1234 ile geleceğim', /1234/], ['34 DE 1234', /1234/], ['Aracım 35 AB 123 ay sonunda gelir', /123/], ['Teslim almaya 34 V 1234 ile geleceğim', /1234/], ['34 G 1234 kapıda', /1234/], ['Araç: 34 M 1234', /1234/], ['34 V 1234 araç.', /1234/], ['34 M 1234 (araç)', /1234/], ['34 V 1234 araçtayım', /1234/], ['Araç: 34 KG 123', /123/], ['motorum: 34 V 1234', /1234/], ['TIR 34 V 1234', /1234/], ['ÜRÜNÜ 34 ABC 129 A TESLİM EDİN', /129/], ['MALZEMEYİ 35 KLM 45 A YÜKLEYİN', /KLM/], ['34 ABC 123 a, teşekkürler', /123/], ['35 AB 123 ay sonunda gelir', /123/], ['TLF532 1234567', /532/], ['Kamyonumuz 34 KM 456 yarın gelecek', /456/], ['Kamyonetimiz 34 KG 456 kapıda', /456/], ['Tırımız 34 KM 456 kapıda', /456/], ['Araçla 34 KM 456 geleceğim', /456/], ['Şoförümüz 34 KM 456 ile gelecek', /456/], ['34 KM 456 araç gelecek', /456/], ['Pikap 35 HP 456', /456/], ['34 KM 456 aracımla geleceğim', /456/], ['34 KM 456 kamyonumuz yarın gelecek', /456/], ['35 LB 456 araç yarın gelecek', /456/], ['34 KM 456 araç bugün gelecek', /456/], ['34 KM 456 TIRIMIZ YOLDA', /456/], ['34 KM 456 ile geleceğim', /456/], ['TIRIMIZ 34 V 1234', /1234/], ['KAMYONETİM 34 KG 456 KAPIDA', /456/], ['Otomobilim 34 KM 456', /456/], ['34 V 1234 İLE GELİYORUM', /1234/], ['ÜRÜNÜ 34 V 1234 A TESLİM EDİN', /1234/], ['ÜRÜNÜ 06 DE 345 A TESLİM EDİN', /345/], ['Aracım 34 V 1234 ay sonunda gelir', /1234/], ['Şoförümüz yarın 34 V 1234 ile gelecek', /1234/], ['Depoya 34 V 1234 ile geldim', /1234/], ['Kurye 34 V 1234', /1234/], ['34 V 1234 şoförü alacak', /1234/], ['Ürünü 34 ABC 129 a teslim edin', /129/],
+    ['Şoför "34 ABC 123"', /123/], ['34 ABC 123 M. Kaya', /123/], ['1203 sk125 Bornova', /125/], ['Telefonum05321234567', /532/], ['A05321234567', /532/], ['plaka: 35 A 12', /35 A/], ['aracımın plakası 34 KG 123', /123/], ['1203 sk5 bornova', /1203|sk5/], ['Bornova 35040 İzmir', /35040/]])
+    assert.doesNotMatch(T.redactPii(t), gizli, `${t} → ${T.redactPii(t)}`);
+});
+
+test('peka: 8 KB plaka tekrarında gizleme hızlı kalır', () => {
+  T.redactPii('ısınma 34 ABC 123');
+  for (const w of ['34 ABC 123 ', '34 KM 456 ', '34 V 1234 araç ']) {
+    const t = w.repeat(Math.ceil(8192 / w.length)).slice(0, 8192);
+    const best = Math.min(...[1, 2, 3, 4, 5].map((i) => { const x = t.slice(i); const a = performance.now(); T.redactPii(x); return performance.now() - a; }));
+    assert.ok(best < 20, `${w}: ${best.toFixed(1)} ms`);
+  }
+});
