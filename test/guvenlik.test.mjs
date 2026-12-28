@@ -140,5 +140,10 @@ test('sipariş adım çizelgesi', async () => {
   assert.equal(states('teslim-edildi'), 'done,done,done,current');
   assert.deepEqual(orderSteps('iptal'), { cancelled: true, steps: [] });
   assert.deepEqual(orderSteps('odeme-bekleniyor').steps.map((x) => x.label), ['Sipariş alındı', 'Ödeme alındı', 'Kargoda', 'Teslim edildi']);
-  for (const s of Object.keys(STATUS)) assert.ok(orderSteps(s).cancelled || orderSteps(s).steps.length === 4, `bilinen durum: ${s}`);
+  for (const s of Object.keys(STATUS)) assert.ok(orderSteps(s).cancelled || orderSteps(s).refunded || orderSteps(s).steps.length === 4, `bilinen durum: ${s}`);
+  assert.deepEqual(orderSteps('iade-edildi'), { cancelled: false, refunded: true, steps: [] });
+  assert.equal(states('magazada-hazir'), 'done,done,current,todo');
+  assert.deepEqual(orderSteps('magazadan-teslim').steps.map((x) => x.label), ['Sipariş alındı', 'Ödeme alındı', 'Teslime hazır', 'Teslim edildi']);
+  assert.equal(states('beklemede'), 'current,todo,todo,todo');
+  assert.equal(orderSteps('beklemede', { paid: true }).steps.map((x) => x.state).join(','), 'done,current,todo,todo');
 });

@@ -351,6 +351,32 @@ CREATE INDEX IF NOT EXISTS order_mails_due ON order_mails (created_at) WHERE sta
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS access_key_enc text;
 -- Kargo firması (lib/shipping.js CARRIERS: dhl | yurtici | aras); takip numarası tracking sütunundadır.
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS carrier text;
+-- Sipariş durumları (Emre'nin kararı, 2026-12-28; tek kaynak lib/order-status.js, test/siparis-durum.test.mjs bu listeyi
+-- order-status.js ile karşılaştırır). Eski kayıtlar denetlenmez (NOT VALID); 'bekliyor' eski varsayılandır.
+-- order_mails: 'iade' (İade Edildi e-postası) türü. tracking_url: lojistik firmasının takip bağlantısı (yalnız https, ≤300).
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS tracking_url text;
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'orders_status_check') THEN
+    ALTER TABLE orders ADD CONSTRAINT orders_status_check CHECK (status IN ('bekliyor',
+      'odeme-bekleniyor', 'onay-bekliyor', 'telefon-onayi', 'onaylandi', 'uretimde', 'montajda', 'tedarikte', 'beklemede', 'odeme-alindi',
+      'magazada-hazir', 'kargoda', 'dagitimda', 'sevk-edildi', 'teslim-edildi', 'magazadan-teslim', 'iptal', 'iade-edildi')) NOT VALID;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'order_mails_kind_check2') THEN
+    ALTER TABLE order_mails DROP CONSTRAINT IF EXISTS order_mails_kind_check;
+    ALTER TABLE order_mails ADD CONSTRAINT order_mails_kind_check2 CHECK (kind IN ('onay', 'hatirlatma', 'odeme-alindi', 'kargoda', 'teslim-edildi', 'iptal', 'iade'));
+  END IF;
+END $$;
+-- Operatör notları: yalnız yönetici görür; metin şifreli (bağlam order_notes:<order_id>); eklenir, silinmez. Müşteriye,
+-- e-postalara, satıcı bildirimine ve Bizimhesap'a girmez; audit kaydında metin yoktur.
+CREATE TABLE IF NOT EXISTS order_notes (
+  id          bigserial PRIMARY KEY,
+  order_id    uuid NOT NULL REFERENCES orders (id) ON DELETE CASCADE,
+  admin_id    uuid,
+  body_enc    text NOT NULL,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS order_notes_order ON order_notes (order_id, id);
 -- Müşterinin ödeme adımında onayladığı, siparişe özel doldurulmuş ön bilgilendirme formu ve mesafeli satış sözleşmesi
 -- (lib/legal-docs.js), metinlerin özeti ve onay zamanı. Bir kez yazılır; aşağıdaki tetikleyici sonradan değiştirilmesini engeller.
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS pre_info_html text;

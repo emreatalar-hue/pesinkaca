@@ -97,22 +97,23 @@ test('teslimde tek teşekkür e-postası: değerlendirme ricası ve ?k=…#deger
   assert.doesNotMatch(mu.text, /#degerlendir/);
   assert.match(buildCustomerMail('teslim-edildi', { o, key: null }).text, /“Ürünleri değerlendirin” bölümünden/);
   // Ayrı değerlendirme e-postası yok: tür listesi aynı, eski modüller ve kuyruk kaldırıldı.
-  assert.deepEqual(MAIL_KINDS, ['onay', 'hatirlatma', 'odeme-alindi', 'kargoda', 'teslim-edildi', 'iptal']);
+  assert.deepEqual(MAIL_KINDS, ['onay', 'hatirlatma', 'odeme-alindi', 'kargoda', 'teslim-edildi', 'iptal', 'iade']);
   const { existsSync } = await import('node:fs');
   assert.equal(existsSync(new URL('../lib/review-mail.js', import.meta.url)), false);
   assert.equal(existsSync(new URL('../lib/review-mail-tasks.js', import.meta.url)), false);
   assert.doesNotMatch(read('lib/order-tasks.js'), /review/i);
   assert.doesNotMatch(read('db/schema.sql'), /review_mails/);
-  // Teslim durumu son durumdur (geri alınamaz) ve kuyruk sipariş + tür başına tektir: teşekkür e-postası bir kez gider.
+  // Teslim durumlarından yalnız "İade Edildi"ye geçilir (geri alınamaz) ve kuyruk sipariş + tür başına tektir: teşekkür e-postası bir kez gider.
   const { NEXT } = await import('../lib/order-flow.js');
-  assert.deepEqual(NEXT['teslim-edildi'], []);
+  assert.deepEqual(NEXT['teslim-edildi'], [['iade-edildi', 'İade Edildi']]);
+  assert.deepEqual(NEXT['magazadan-teslim'], [['iade-edildi', 'İade Edildi']]);
   assert.match(read('db/schema.sql'), /UNIQUE \(order_id, kind\)/);
   assert.match(read('CLAUDE.md'), /TEK teşekkür e-postası[\s\S]*Ayrı değerlendirme \/ hatırlatma e-postası gönderilmez \(Emre'nin kararı, 2026-12-17\)/);
 });
 
 test('bağlantılar: sipariş sayfası, ürün sayfası, kart, yönetici, kuyruk, KVKK, şema', () => {
   const order = read('app/siparis/[no]/page.js');
-  assert.match(order, /o\.status === 'teslim-edildi' \? await reviewableItems\(o\.id\)/);
+  assert.match(order, /isDelivered\(o\.status\) \? await reviewableItems\(o\.id\)/);
   assert.match(order, /id="degerlendir"/);
   const route = read('app/api/yorum/route.js');
   assert.match(route, /sameOrigin\(request\)/);
@@ -120,7 +121,7 @@ test('bağlantılar: sipariş sayfası, ürün sayfası, kart, yönetici, kuyruk
   assert.match(route, /body\.website/);
   assert.match(route, /reviewOrder\(v\.value\.orderNo, \{ key: v\.value\.key, userId: me\?\.id \}\)/);
   const lib = read('lib/reviews.js');
-  assert.match(lib, /o\.status = 'teslim-edildi'/);
+  assert.match(lib, /o\.status IN \(\$\{sqlList\(DELIVERED_STATUSES\)\}\)/);
   assert.match(lib, /i\.order_id = \$1 AND i\.product_id = \$2/);
   assert.match(lib, /status = 'yayinda'/);
   assert.doesNotMatch(lib, /\$\{(v|order|body)\./, 'SQL parametreli');

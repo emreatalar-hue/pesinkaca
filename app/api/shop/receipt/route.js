@@ -8,6 +8,7 @@ import { orderAccess, saveReceipt, notifyReceipt } from '@/lib/receipts.js';
 import { currentCustomer } from '@/lib/auth.js';
 import { clientIp } from '@/lib/ip.js';
 import { sameOrigin, rateLimit, audit } from '@/lib/security.js';
+import { acceptsReceipt } from '@/lib/order-status.js';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -81,7 +82,7 @@ export async function POST(request) {
   const order = await orderAccess(orderNo, { key, userId: me?.id });
   if (!order) return reply(404, 'order');
   back = { orderNo, key: key || '' };
-  if (order.status !== 'odeme-bekleniyor') return reply(409, 'closed');
+  if (!acceptsReceipt(order.status) || order.payment_status === 'odendi') return reply(409, 'closed');
   // Sipariş başına ayrıca saatte en çok 5 deneme (anahtarı bilen biri farklı adreslerden doldurmasın).
   if (!(await rateLimit(`receipt-order:${order.id}`, 5, 3600))) return reply(429, 'rate');
 

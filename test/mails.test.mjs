@@ -235,3 +235,48 @@ test('ODEME_HATIRLATMA_SAAT', () => {
   assert.equal(reminderHours({ ODEME_HATIRLATMA_SAAT: 'abc' }), 24);
   assert.equal(reminderHours({ ODEME_HATIRLATMA_SAAT: '-5' }), 24);
 });
+
+test('sipariş durumları (2026-12-28): iade e-postası, mağazadan teslim teşekkürü, lojistik takip bağlantısı, kuyruk geçerliliği', () => {
+  // İade Edildi: konu, refundRule ile aynı kural (14 gün, kargo ücreti dahil, kısmi iade, iade kargosu alıcıdan alınmaz), pazarlama yok.
+  const r = buildCustomerMail('iade', { ...CTX, o: { ...O, status: 'iade-edildi', payment_status: 'iade' } });
+  assert.equal(r.subject, 'Siparişiniz iade edildi – PK-261210-12345');
+  for (const body of [r.text, r.html]) {
+    assert.match(body, /iadesi tamamlandı/);
+    assert.match(body, /14 gün içinde/);
+    assert.match(body, /ödenen kargo ücreti dahil/);
+    assert.match(body, /İade kargo ücreti sizden alınmaz/);
+    assert.doesNotMatch(body, /kampanya|indirim kodu|fırsat|öneri/i);
+  }
+  assert.doesNotMatch(r.html, /<b>Yılmaz/, 'HTML kaçışlı');
+  // Teslimde tek teşekkür: mağazadan teslimde "kargo kayıtlarına göre" yazmaz; tür aynı ('teslim-edildi').
+  const pick = buildCustomerMail('teslim-edildi', { ...CTX, o: { ...O, status: 'magazadan-teslim' } });
+  assert.equal(pick.subject, 'Teşekkür ederiz — siparişiniz teslim edildi (PK-261210-12345)');
+  assert.match(pick.text, /elden teslim edildi/);
+  assert.doesNotMatch(pick.text, /kargo kayıtlarına göre/);
+  assert.match(buildCustomerMail('teslim-edildi', CTX).text, /kargo kayıtlarına göre/);
+  // Lojistik: yöneticinin yazdığı https bağlantısı; http/javascript bağlantısı e-postaya girmez.
+  const lj = buildCustomerMail('kargoda', { ...CTX, o: { ...O, status: 'kargoda', carrier: 'lojistik', tracking: 'LJ-1234', tracking_url: 'https://takip.ornek-lojistik.com/g?no=LJ-1234' } });
+  assert.match(lj.html, /href="https:\/\/takip\.ornek-lojistik\.com\/g\?no=LJ-1234"/);
+  for (const bad of ['http://takip.ornek.com/x', 'javascript:alert(1)']) {
+    const m = buildCustomerMail('kargoda', { ...CTX, o: { ...O, status: 'kargoda', carrier: 'lojistik', tracking: 'LJ-1234', tracking_url: bad } });
+    assert.doesNotMatch(m.html, /Kargonuzu takip edin/);
+    assert.doesNotMatch(m.html, /javascript:|http:\/\/takip/);
+  }
+  // Kuyruktaki e-posta: durum değiştiyse geçerliliği yeniden denetlenir.
+  const h = (x) => new Date(created.getTime() + x * 3600000);
+  const opt = { payDays: 3, hours: 24 };
+  const st = (status, payment_status) => ({ ...O, status, payment_status });
+  assert.equal(mailDecision('kargoda', st('dagitimda', 'odendi'), h(0), h(1), opt), 'send', 'dağıtımda da kargo e-postası geçerli');
+  assert.equal(mailDecision('kargoda', st('sevk-edildi', 'odendi'), h(0), h(1), opt), 'send');
+  assert.equal(mailDecision('teslim-edildi', st('magazadan-teslim', 'odendi'), h(0), h(1), opt), 'send');
+  assert.equal(mailDecision('teslim-edildi', st('iade-edildi', 'iade'), h(0), h(1), opt), 'drop');
+  assert.equal(mailDecision('odeme-alindi', st('beklemede', 'odendi'), h(0), h(1), opt), 'send', 'ödenmiş, beklemeye alınmış');
+  assert.equal(mailDecision('odeme-alindi', st('beklemede', 'bekliyor'), h(0), h(1), opt), 'drop');
+  assert.equal(mailDecision('odeme-alindi', st('uretimde', 'odendi'), h(0), h(1), opt), 'send');
+  assert.equal(mailDecision('iade', st('iade-edildi', 'iade'), h(0), h(1), opt), 'send');
+  assert.equal(mailDecision('iade', st('teslim-edildi', 'odendi'), h(0), h(1), opt), 'drop');
+  assert.equal(mailDecision('onay', st('iade-edildi', 'iade'), h(0), h(1), opt), 'skip');
+  // Hatırlatma: ödemesi alınmamış ve onay bekleyen siparişte de gider; ödenmiş/beklemedeki siparişte gitmez.
+  assert.equal(mailDecision('hatirlatma', st('telefon-onayi', 'bekliyor'), h(24), h(25), opt), 'send');
+  assert.equal(mailDecision('hatirlatma', st('beklemede', 'bekliyor'), h(24), h(25), opt), 'skip');
+});

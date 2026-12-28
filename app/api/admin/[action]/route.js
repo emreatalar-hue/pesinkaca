@@ -4,8 +4,9 @@ import { adminState, adminMfaRequired } from '@/lib/auth.js';
 import { query, one } from '@/lib/db.js';
 import { sameOrigin, readJson, audit } from '@/lib/security.js';
 import { parseRule, ipMatches } from '@/lib/ip.js';
-import { setOrderStatus } from '@/lib/shop.js';
-import { STATUS, ORDER_NO_RE } from '@/lib/shop-rules.js';
+import { setOrderStatus, setOrderTracking, addOrderNote } from '@/lib/shop.js';
+import { isStatus, adminLabel } from '@/lib/order-status.js';
+import { ORDER_NO_RE } from '@/lib/shop-rules.js';
 import { answerQuestion, hideQuestion, markQuoteHandled, setQuoteStatus } from '@/lib/engage.js';
 import { createCoupon, setCouponActive } from '@/lib/coupons.js';
 import { cleanAnswer, validateCouponInput, validQuoteStatus } from '@/lib/engage-rules.js';
@@ -71,12 +72,37 @@ export async function POST(request, { params }) {
   if (action === 'order-status') {
     const orderNo = String(body.orderNo || '');
     const status = String(body.status || '');
-    if (!ORDER_NO_RE.test(orderNo) || !STATUS[status]) return fail(400, 'Geçersiz istek.');
-    const r = await setOrderStatus(orderNo, status, body.tracking, typeof body.carrier === 'string' ? body.carrier : undefined);
+    if (!ORDER_NO_RE.test(orderNo) || !isStatus(status)) return fail(400, 'Geçersiz istek.');
+    const str = (v) => (typeof v === 'string' ? v : undefined);
+    const r = await setOrderStatus(orderNo, status, { tracking: str(body.tracking), carrier: str(body.carrier), trackingUrl: str(body.trackingUrl), notify: body.notify !== false });
     if (!r) return fail(404, 'Sipariş bulunamadı ya da başka bir sekmede güncellendi; sayfayı yenileyin.');
-    if (r.invalid) return fail(409, 'Bu durum değişikliği yapılamaz. Sayfayı yenileyin.');
-    audit('order_status', { kind: 'admin', id: st.admin.id, ip: st.ip, meta: { orderNo, status } });
-    return NextResponse.json({ ok: true, status: r.status, statusLabel: STATUS[r.status] });
+    if (r.invalid) return fail(r.bad ? 400 : 409, r.error || 'Bu durum değişikliği yapılamaz. Sayfayı yenileyin.');
+    audit('order_status', { kind: 'admin', id: st.admin.id, ip: st.ip, meta: { orderNo, status, notify: body.notify !== false } });
+    return NextResponse.json({ ok: true, status: r.status, statusLabel: adminLabel(r.status), paymentStatus: r.payment_status });
+  }
+
+  // Gönderi takip bilgisi (firma, takip no, lojistik için isteğe bağlı https bağlantısı).
+  if (action === 'order-tracking') {
+    const orderNo = String(body.orderNo || '');
+    if (!ORDER_NO_RE.test(orderNo)) return fail(400, 'Geçersiz istek.');
+    const str = (v) => (typeof v === 'string' ? v : undefined);
+    const r = await setOrderTracking(orderNo, { tracking: str(body.tracking), carrier: str(body.carrier), trackingUrl: str(body.trackingUrl) });
+    if (!r) return fail(404, 'Sipariş bulunamadı; sayfayı yenileyin.');
+    if (r.invalid) return fail(r.bad ? 400 : 409, r.error);
+    audit('order_tracking', { kind: 'admin', id: st.admin.id, ip: st.ip, meta: { orderNo, carrier: r.carrier || null } });
+    return NextResponse.json({ ok: true, tracking: r.tracking, carrier: r.carrier, trackingUrl: r.tracking_url });
+  }
+
+  // Operatör notu: yalnız yönetici; metin şifreli saklanır, audit kaydına metin yazılmaz.
+  if (action === 'order-note') {
+    const orderNo = String(body.orderNo || '');
+    if (!ORDER_NO_RE.test(orderNo) || typeof body.note !== 'string') return fail(400, 'Geçersiz istek.');
+    if (!(await rateLimit(`order-note:${st.admin.id}`, 120, 3600))) return fail(429, 'Çok fazla not eklendi; biraz sonra yeniden deneyin.');
+    const r = await addOrderNote(orderNo, body.note, st.admin.id);
+    if (!r) return fail(404, 'Sipariş bulunamadı; sayfayı yenileyin.');
+    if (r.error) return fail(400, r.error);
+    audit('order_note_add', { kind: 'admin', id: st.admin.id, ip: st.ip, meta: { orderNo, note: r.id } });
+    return NextResponse.json({ ok: true, note: r });
   }
 
   // Ürün soruları: cevaplayıp yayınlama ya da gizleme.

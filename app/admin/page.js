@@ -3,7 +3,8 @@ import { requireAdminPage, ADMIN_META, when } from '@/lib/admin-guard.js';
 import AdminNav from '@/components/AdminNav.js';
 import { one } from '@/lib/db.js';
 import { orderCounts } from '@/lib/shop.js';
-import { STATUS, bankStatus } from '@/lib/shop-rules.js';
+import { bankStatus } from '@/lib/shop-rules.js';
+import { STATUS_GROUPS, groupStatuses, adminLabel } from '@/lib/order-status.js';
 import { sellerLines } from '@/lib/legal.js';
 import { mailConfigured, plainAddr } from '@/lib/mailer.js';
 import { pendingWithReceipt } from '@/lib/receipts.js';
@@ -49,11 +50,16 @@ export default async function AdminPage({ searchParams }) {
       {withReceipt > 0 && <p className="pk-note" role="status"><strong>Dekont yüklenmiş, ödemesi bekleyen {withReceipt} sipariş var.</strong> <a href="/admin/siparisler?durum=odeme-bekleniyor">Siparişlere git</a></p>}
 
       <h2>Siparişler</h2>
-      <ul className="pk-admin-stats">
-        {Object.entries(STATUS).map(([k, label]) => (
-          <li key={k}><a href={`/admin/siparisler?durum=${k}`}><strong>{oc[k] || 0}</strong> {label}</a></li>
-        ))}
-      </ul>
+      {STATUS_GROUPS.map((g) => (
+        <div key={g.id}>
+          <h3 className="pk-admin-sub"><a href={`/admin/siparisler?grup=${g.id}`}>{g.label} ({groupStatuses(g.id).reduce((n, k) => n + (oc[k] || 0), 0)})</a></h3>
+          <ul className="pk-admin-stats">
+            {groupStatuses(g.id).filter((k) => oc[k] > 0).map((k) => (
+              <li key={k}><a href={`/admin/siparisler?durum=${k}`}><strong>{oc[k] || 0}</strong> {adminLabel(k)}</a></li>
+            ))}
+          </ul>
+        </div>
+      ))}
 
       <h2>Ürünler</h2>
       <ul className="pk-admin-stats">

@@ -203,9 +203,35 @@ a.pk-chip{display:inline-flex;align-items:center;text-decoration:none}
 .pk-inline input{height:40px;border:1.5px solid #C9CDC3;border-radius:8px;padding:0 10px;font:inherit}
 .pk-st{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:#ECEEE8}
 .pk-st-odeme-bekleniyor{background:#FFF1C2}
-.pk-st-odeme-alindi,.pk-st-kargoda{background:#DDEBFF}
-.pk-st-teslim-edildi{background:#DDF3E4}
-.pk-st-iptal{background:#F3E3DD}
+.pk-st-onay-bekliyor,.pk-st-telefon-onayi{background:#FFE6C7}
+.pk-st-beklemede{background:#E8E3F3}
+.pk-st-onaylandi,.pk-st-uretimde,.pk-st-montajda,.pk-st-tedarikte{background:#E3F0F6}
+.pk-st-odeme-alindi,.pk-st-kargoda,.pk-st-dagitimda,.pk-st-sevk-edildi,.pk-st-magazada-hazir{background:#DDEBFF}
+.pk-st-teslim-edildi,.pk-st-magazadan-teslim{background:#DDF3E4}
+.pk-st-iptal,.pk-st-iade-edildi{background:#F3E3DD}
+/* Sipariş durumları: gruplu süzgeç, durum formu, takip bilgisi, operatör notları (yönetim) */
+.pk-order-filter{display:flex;flex-direction:column;gap:10px;margin:12px 0;min-width:0}
+.pk-order-group{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pk-order-group .pk-chips{min-width:0}
+.pk-chip.is-group{align-self:flex-start;max-width:100%}
+.pk-order-status,.pk-order-track,.pk-order-noteform{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:10px;min-width:0}
+.pk-order-status label,.pk-order-noteform label{flex:1 1 100%;font-weight:600}
+.pk-order-status select,.pk-order-track select,.pk-order-track input{height:40px;border:1.5px solid #C9CDC3;border-radius:8px;padding:0 10px;font:inherit;font-size:16px;max-width:100%;min-width:0;background:#fff}
+.pk-order-status select{flex:1 1 220px}
+.pk-order-track label{display:flex;flex-direction:column;gap:4px;flex:1 1 180px;min-width:0}
+.pk-order-noteform textarea{flex:1 1 100%;width:100%;max-width:100%;box-sizing:border-box;border:1.5px solid #C9CDC3;border-radius:8px;padding:8px 10px;font:inherit;font-size:16px}
+.pk-order-status .pk-btn,.pk-order-track .pk-btn,.pk-order-noteform .pk-btn{border:0;font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:0 16px;min-height:40px}
+.pk-order-track .pk-btn.is-ghost,.pk-order-noteform .pk-btn.is-ghost{border:1.5px solid var(--pk-ink)}
+.pk-order-status .pk-meta,.pk-notify{flex:1 1 100%;margin:0}
+.pk-notify{border:1px solid var(--pk-line);border-radius:8px;padding:6px 10px}
+.pk-notify legend{font-weight:600;padding:0 4px}
+.pk-notify .pk-check{align-items:flex-start;padding-top:10px}
+.pk-notify .pk-check input{flex:0 0 auto}
+.pk-order-sub{margin-top:10px;border-top:1px solid var(--pk-line);padding-top:8px}
+.pk-order-sub summary{cursor:pointer;font-weight:600;min-height:32px;line-height:1.6;overflow-wrap:anywhere}
+.pk-order-notes{margin:8px 0;padding-left:18px}
+.pk-order-notes li{white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:4px}
+.pk-steps-refund{background:#F3E3DD}
 .pk-footer a{color:inherit}
 @media (max-width:800px){.pk-checkout{grid-template-columns:minmax(0,1fr)}.pk-summary-box{position:static;order:-1}.pk-lines li{grid-template-columns:56px 1fr;}.pk-lines img,.pk-thumb{width:56px;height:42px}.pk-line-qty,.pk-line-sum{grid-column:2}}
 /* Üst arama ve kategori menüsü */

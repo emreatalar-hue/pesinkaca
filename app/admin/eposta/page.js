@@ -3,10 +3,12 @@ import AdminNav from '@/components/AdminNav.js';
 import AdminMailTest from '@/components/AdminMail.js';
 import { envStatus, senderInfo, dnsReport, mailQueueSummary } from '@/lib/mail-check.js';
 import { mailConfigured } from '@/lib/mailer.js';
+import { MAIL_KIND_LABEL } from '@/lib/order-status.js';
 
 export const metadata = { title: 'E-posta · Yönetim', ...ADMIN_META };
 
-const KIND = { onay: 'Sipariş onayı', hatirlatma: 'Ödeme hatırlatma', 'odeme-alindi': 'Ödeme alındı', kargoda: 'Kargoya verildi', 'teslim-edildi': 'Teslim edildi', iptal: 'İptal' };
+// E-posta türü adları tek kaynaktan (lib/order-status.js).
+const KIND = MAIL_KIND_LABEL;
 const STATUS = { bekliyor: 'bekliyor', gonderildi: 'gönderildi', hata: 'hata', atlandi: 'atlandı' };
 const mask = (s) => String(s ?? '').replace(/[^\s<>@]+@[^\s<>]+/g, '<adres>').slice(0, 160);
 

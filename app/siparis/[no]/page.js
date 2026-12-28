@@ -16,6 +16,7 @@ import { GaEvent } from '@/components/Analytics.js';
 import { gaItem, purchaseKey, isFreshOrder } from '@/lib/analytics.js';
 import { carrierLogos } from '@/lib/carrier-logos.js';
 import { orderSteps } from '@/lib/order-steps.js';
+import { acceptsReceipt, isDelivered, cleanTrackingUrl } from '@/lib/order-status.js';
 import { ReviewForm } from '@/components/Reviews.js';
 import { reviewableItems } from '@/lib/reviews.js';
 import { defaultDisplayName } from '@/lib/review-rules.js';
@@ -42,10 +43,12 @@ const RECEIPT_FLASH = {
 };
 const when = (d) => (d ? new Date(d).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'long', timeStyle: 'short' }) : '');
 
-// Adım çizelgesi: Sipariş alındı → Ödeme alındı → Kargoda → Teslim edildi (iptalde yalnız "İptal edildi").
-function OrderSteps({ status }) {
-  const { cancelled, steps } = orderSteps(status);
+// Adım çizelgesi: Sipariş alındı → Ödeme alındı → Kargoda (mağazadan teslimde "Teslime hazır") → Teslim edildi
+// (iptalde yalnız "İptal edildi", iadede "İade edildi" kutusu). Durumların tek kaynağı lib/order-status.js.
+function OrderSteps({ status, paid }) {
+  const { cancelled, refunded, steps } = orderSteps(status, { paid });
   if (cancelled) return <p className="pk-steps-cancel" role="status"><strong>İptal edildi</strong></p>;
+  if (refunded) return <p className="pk-steps-cancel pk-steps-refund" role="status"><strong>İade edildi.</strong> Siparişiniz kapatıldı. Geri ödemeyle ilgili sorunuz varsa bizimle iletişime geçin.</p>;
   return (
     <ol className="pk-track-steps" aria-label="Sipariş adımları">
       {steps.map((st) => (
@@ -66,7 +69,8 @@ export default async function OrderPage({ params, searchParams }) {
   const o = await orderForViewer(no, { key: typeof k === 'string' ? k : '', userId: me?.id });
   if (!o) notFound();
   const banks = bankStatus().accounts;
-  const waiting = o.status === 'odeme-bekleniyor';
+  // Ödeme bilgileri ve dekont yükleme: ödemesi alınmamış, ödeme ya da onay bekleyen siparişte.
+  const waiting = acceptsReceipt(o.status) && o.paymentStatus !== 'odendi';
   const payBy = waiting ? payByText(o.createdAt) : '';
   const c = o.customer || {};
   // Kargo dökümü: otomotiv parçalarının tek seferlik ücreti ayrı satırda (kayıtlı tutarla uyuşmazsa tek "Kargo" satırı).
@@ -76,21 +80,24 @@ export default async function OrderPage({ params, searchParams }) {
   const overFast = overFastLimit(o.total, fast);
   // Ölçüm (yalnız çerez onayıyla): yeni siparişin sayfası ilk açıldığında bir kez "purchase" (sipariş no + toplam, TRY).
   // Havale siparişi oluşturmak henüz ödenmiş satış değildir; "ödeme alındı" ölçümü için README'deki nota bakın.
-  const gaPurchase = waiting && isFreshOrder(o.createdAt)
+  const gaPurchase = o.status === 'odeme-bekleniyor' && isFreshOrder(o.createdAt)
     ? { items: o.items.map((i) => gaItem({ sku: i.sku, name: i.name, price: i.price, qty: i.qty })), params: { transaction_id: o.orderNo, value: Number(o.total), currency: 'TRY', shipping: Number(o.shipping || 0) } }
     : null;
   // Doğrulanmış alıcı yorumu: yalnız teslim edilmiş siparişte, siparişteki her ürün için (yazma API'si aynı denetimi yapar).
-  const reviewItems = o.status === 'teslim-edildi' ? await reviewableItems(o.id).catch(() => []) : [];
+  const reviewItems = isDelivered(o.status) ? await reviewableItems(o.id).catch(() => []) : [];
+  // Takip bağlantısı: firmanın adresi takip numarasından üretilir; lojistik firmasında yöneticinin yazdığı https bağlantısı.
+  const trackUrl = trackingUrl(o.carrier, o.tracking) || (o.carrier === 'lojistik' ? cleanTrackingUrl(o.trackingUrl) || '' : '');
   const flash = typeof dekont === 'string' && RECEIPT_FLASH[dekont] ? { ok: dekont === 'ok', text: RECEIPT_FLASH[dekont] } : null;
   return (
     <div className="pk-wrap pk-mid">
-      <h1>{waiting ? 'Siparişiniz alındı' : 'Sipariş durumu'}</h1>
-      <OrderSteps status={o.status} />
+      <h1>{o.status === 'odeme-bekleniyor' ? 'Siparişiniz alındı' : 'Sipariş durumu'}</h1>
+      <OrderSteps status={o.status} paid={o.paymentStatus === 'odendi'} />
       {gaPurchase && <GaEvent name="purchase" items={gaPurchase.items} params={gaPurchase.params} once={purchaseKey(o.orderNo)} />}
       <p className="pk-meta">
         Sipariş no: <strong>{o.orderNo}</strong> · {when(o.createdAt)} · Durum: <strong>{o.statusLabel}</strong>
         {o.carrier && carrierName(o.carrier) ? ` · Kargo: ${carrierName(o.carrier)}` : ''}
-        {o.tracking ? <> · Kargo takip no: {trackingUrl(o.carrier, o.tracking) ? <a href={trackingUrl(o.carrier, o.tracking)} target="_blank" rel="noopener noreferrer">{o.tracking}</a> : o.tracking}</> : ''}
+        {o.tracking ? <> · Kargo takip no: {trackUrl ? <a href={trackUrl} target="_blank" rel="noopener noreferrer">{o.tracking}</a> : o.tracking}</> : ''}
+        {!o.tracking && trackUrl ? <> · <a href={trackUrl} target="_blank" rel="noopener noreferrer">Gönderi takibi</a></> : ''}
       </p>
       {o.hasLegal && (
         <p className="pk-meta">
