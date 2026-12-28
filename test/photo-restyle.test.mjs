@@ -227,3 +227,49 @@ test('restyle: kirli beyaz zemin bizim zeminle iz bırakmadan birleşir', needSh
   for (let k = 0; k < 3; k++) assert.ok(Math.abs(out[k] - inn[k]) <= 3, `kutu izi: ${out} / ${inn}`);
   assert.ok(inn.every((v) => v >= 236), `zemin açık: ${inn}`);
 });
+
+// --- Google feed'ine özel kare sürüm (lib/feed-image-rule.js; Emre'nin kararı, 2026-12-28) -----------------------------------
+const { feedCanvasImage } = await import('../lib/photo-restyle.js');
+const { feedImageRule } = await import('../lib/feed-image-rule.js');
+const FRULE = feedImageRule({});
+
+test('feed sürümü: 300×300 → 600×600 WebP, ürün en çok 2× büyür', needSharp, async () => {
+  const src = await whiteProduct(300, 300, { x: 0, y: 0, w: 300, h: 300 });
+  const r = await feedCanvasImage(sharp, src, FRULE);
+  const m = await sharp(r.buf).metadata();
+  assert.equal(m.format, 'webp');
+  assert.equal(m.width, 600);
+  assert.equal(m.height, 600);
+  assert.ok(r.box.width <= 600 && r.box.height <= 600, `ürün ≤ 2×: ${r.box.width}×${r.box.height}`);
+  assert.ok(r.box.left >= Math.round(600 * 0.08) - 1, '%8 boşluk');
+});
+
+test('feed sürümü: kenar boşluğu kırpılan küçük üründe de büyütme ≤ 2×', needSharp, async () => {
+  const src = await whiteProduct(300, 300, { x: 120, y: 120, w: 60, h: 60 }, 'png');
+  const r = await feedCanvasImage(sharp, src, FRULE);
+  const m = await sharp(r.buf).metadata();
+  assert.equal(m.width, 600);
+  assert.ok(r.box.width <= 120 && r.box.height <= 120, `kırpılan ürün en çok 2×: ${r.box.width}`);
+});
+
+test('feed sürümü: 1200×400 → en az 500 px kare (1200×1200)', needSharp, async () => {
+  const src = await whiteProduct(1200, 400, { x: 100, y: 50, w: 1000, h: 300 });
+  const r = await feedCanvasImage(sharp, src, FRULE);
+  const m = await sharp(r.buf).metadata();
+  assert.equal(m.width, m.height);
+  assert.ok(m.width >= 500);
+  assert.equal(m.width, 1200);
+});
+
+test('feed sürümü: 200×200 ve 800×800 için sürüm üretilmez', needSharp, async () => {
+  await assert.rejects(feedCanvasImage(sharp, await whiteProduct(200, 200, { x: 50, y: 50, w: 100, h: 100 }), FRULE), /gerekmiyor ya da yapılamıyor/);
+  await assert.rejects(feedCanvasImage(sharp, await whiteProduct(800, 800, { x: 50, y: 50, w: 100, h: 100 }), FRULE), /gerekmiyor ya da yapılamıyor/);
+});
+
+test('feed sürümü irhaltarim düzenlemesini değiştirmez (varsayılan 2,5× ve 1200 px)', needSharp, async () => {
+  const src = await whiteProduct(40, 30, { x: 10, y: 5, w: 20, h: 20 }, 'png');
+  const r = await restyleImage(sharp, src);
+  assert.equal(r.width, RESTYLE_SIZE);
+  assert.equal(r.box.width, 50);
+  assert.equal(RESTYLE_VERSION, 1);
+});
