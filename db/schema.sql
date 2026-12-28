@@ -843,3 +843,36 @@ CREATE TABLE IF NOT EXISTS peka_daily_mail (
   day      date PRIMARY KEY,
   sent_at  timestamptz NOT NULL DEFAULT now()
 );
+
+-- karfoshop.com (Karfo Karacasulu, resmi distribütör; Ticimax) taraması (lib/sync/karfo-store.js; Emre'nin kararları, 2026-12-28). Liste
+-- taraması (fiyat/stok) eşitlemede en sık KARFO_INTERVAL_HOURS saatte bir; tamamı okunup doğrulanmadan hiçbir satır yazılmaz (tek işlemde
+-- aktarılır), geçersiz tarama son geçerli durumu bozmaz. status: 'running' | 'done' | 'invalid'.
+CREATE TABLE IF NOT EXISTS karfo_scans (
+  id          bigserial PRIMARY KEY,
+  started_at  timestamptz NOT NULL DEFAULT now(),
+  finished_at timestamptz,
+  status      text NOT NULL DEFAULT 'running',
+  total       integer NOT NULL DEFAULT 0,
+  priced      integer NOT NULL DEFAULT 0,
+  in_stock    integer NOT NULL DEFAULT 0,
+  pages       integer NOT NULL DEFAULT 0,
+  note        text NOT NULL DEFAULT ''
+);
+-- karfoshop ürünü (Ticimax ürün kimliği) başına son geçerli taramadaki liste kaydı. scan_id son taramadan eskiyse ürün artık listelenmiyor
+-- (satıştan kalkar).
+CREATE TABLE IF NOT EXISTS karfo_items (
+  id       bigint PRIMARY KEY,
+  scan_id  bigint NOT NULL,
+  data     jsonb NOT NULL,
+  seen_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS karfo_items_scan ON karfo_items (scan_id);
+-- Ürün sayfaları (barkod, kategori yolu, fotoğraflar, açıklama kaynağı). status: 'ok' | 'gone' | 'failed'; okunamayan sayfada önceki veri kalır.
+CREATE TABLE IF NOT EXISTS karfo_details (
+  id        bigint PRIMARY KEY,
+  url       text NOT NULL,
+  status    text NOT NULL,
+  data      jsonb,
+  fail      integer NOT NULL DEFAULT 0,
+  tried_at  timestamptz NOT NULL DEFAULT now()
+);

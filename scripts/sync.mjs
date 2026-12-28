@@ -1,8 +1,10 @@
 // Eşitleme işçisi. "--once": tek sefer çalışır ("--marintek" ile önce marintek.store tam taraması, "--sacar" ile önce Saçar Makina
-// taraması, "--solarpanelim" ile önce solarpanelim.com fiyat taraması; "--no-details" ürün sayfalarını atlar). Aksi halde SYNC_TIMES saatlerinde
+// taraması, "--solarpanelim" ile önce solarpanelim.com fiyat taraması, "--karfo" ile önce karfoshop.com listesi ve ürün sayfaları;
+// "--no-details" ürün sayfalarını atlar). Aksi halde SYNC_TIMES saatlerinde
 // (İstanbul saati, varsayılan 06:00, 12:00, 21:00) tüm listeler kontrol edilir; yeni ürünler kurallara göre eklenir, fiyat ve stok
 // güncellenir. marintek.store tam taraması Pzt/Çar/Cum 15:00'te (MARINTEK_SCHEDULE; kaçırılan dilim açılışta bir kez) ayrı çalışır,
-// bitince eşitleme sonucu ürünlere uygular (lib/sync/marintek-store.js, lib/sync/marintek-schedule.js).
+// bitince eşitleme sonucu ürünlere uygular (lib/sync/marintek-store.js, lib/sync/marintek-schedule.js). karfoshop.com listesi eşitlemede,
+// ürün sayfaları saatte bir okunur (lib/sync/karfo-store.js).
 import { pool, query } from '../lib/db.js';
 import { syncAll, releaseTeklifPhotos } from '../lib/sync/run.js';
 import { applyManualDescriptions, applyManualImages, rewriteBatch } from '../lib/rewrite.js';
@@ -17,6 +19,7 @@ import { runSacarScan, scanDue as sacarScanDue, cleanupStaleScans as sacarCleanu
 import { sacarCredentials } from '../lib/sync/sacar.js';
 import { prefetchFeedCovers } from '../lib/feed-photos.js';
 import { runSolarpanelimScan, scanDue as spScanDue, cleanupStaleScans as spCleanup } from '../lib/sync/solarpanelim-store.js';
+import { runKarfoDetails, prefetchKarfoCovers } from '../lib/sync/karfo-store.js';
 
 const once = process.argv.includes('--once');
 const TIMES = String(process.env.SYNC_TIMES || '06:00,12:00,21:00').split(',').map((s) => s.trim()).filter((s) => /^\d{2}:\d{2}$/.test(s));
@@ -88,6 +91,12 @@ const spOn = () => process.env.SOLARPANELIM !== '0';
 if (once && process.argv.includes('--solarpanelim') && spOn()) {
   const r = await runSolarpanelimScan({ log: spLog });
   if (r.skipped) spLog(r.skipped);
+}
+// Elle: "--once --karfo" önce karfoshop listesini (eşitleme içinde) ve ürün sayfalarını okur, sonra eşitler (yeni ürünler eklenir).
+if (once && process.argv.includes('--karfo') && process.env.KARFO !== '0') {
+  const kfOnce = (m) => console.log(`[karfo ${stamp()}] ${m}`);
+  await run();
+  await runKarfoDetails({ log: kfOnce, maxMinutes: Number(process.env.KARFO_DETAIL_MINUTES) || 60 });
 }
 await run();
 if (once) {
@@ -210,6 +219,27 @@ if (once) {
     spTick();
   }
   setInterval(spTick, 60_000);
+  // karfoshop.com ürün sayfaları (lib/sync/karfo-store.js): saatte bir (açılıştan 5 dk sonra), yeni ürünler ve 7 günden eski sayfalar, en çok
+  // KARFO_DETAIL_MINUTES (30) dk; yeni sayfa okunduysa eşitleme çalışır (ürünler eklenir), ardından yeni ürünlerin kapak fotoğrafları iner.
+  // Fiyat/stok listesi eşitlemenin içinde taranır (lib/sync/karfo-apply.js).
+  let kfBusy = false;
+  let kfNextAt = Date.now() + 5 * 60_000;
+  const kfLog = (m) => console.log(`[karfo ${stamp()}] ${m}`);
+  const kfTick = async () => {
+    if (kfBusy || process.env.KARFO === '0' || Date.now() < kfNextAt) return;
+    kfBusy = true;
+    kfNextAt = Date.now() + 3600_000;
+    try {
+      const r = await runKarfoDetails({ log: kfLog });
+      if (r.fresh > 0) await syncSoon();
+      await prefetchKarfoCovers({ log: kfLog });
+    } catch (err) {
+      console.error(`[karfo ${stamp()}] ${err.message}`);
+    } finally {
+      kfBusy = false;
+    }
+  };
+  setInterval(kfTick, 60_000);
   // Yönetici panelinden istenen elle eşitleme: dakikada bir bekleyen istek var mı bakılır.
   setInterval(async () => {
     if (running) return;
