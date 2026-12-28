@@ -23,7 +23,8 @@
    "stockCode": "NJMA102DA",
    "barcode": null,
    "inStock": true,
-   "hasVariants": false
+   "hasVariants": false,
+   "kdvIncluded": true
   },
   {
    "productId": 1328,
@@ -48,7 +49,8 @@
    "stockCode": "CS-BM1 (PINK)",
    "barcode": null,
    "inStock": true,
-   "hasVariants": false
+   "hasVariants": false,
+   "kdvIncluded": true
   },
   {
    "productId": 1098,
@@ -73,7 +75,8 @@
    "stockCode": "DJI Matrice 30 Combo",
    "barcode": null,
    "inStock": false,
-   "hasVariants": false
+   "hasVariants": false,
+   "kdvIncluded": true
   },
   {
    "productId": 1467,
@@ -98,7 +101,8 @@
    "stockCode": "DJI MATRICE 350 RTK",
    "barcode": null,
    "inStock": false,
-   "hasVariants": false
+   "hasVariants": false,
+   "kdvIncluded": true
   },
   {
    "productId": 1468,
@@ -123,7 +127,8 @@
    "stockCode": "DJI MATRICE 350 RTK",
    "barcode": null,
    "inStock": false,
-   "hasVariants": false
+   "hasVariants": false,
+   "kdvIncluded": true
   },
   {
    "productId": 2158,
@@ -148,7 +153,8 @@
    "stockCode": "NVOA110K001",
    "barcode": null,
    "inStock": true,
-   "hasVariants": false
+   "hasVariants": false,
+   "kdvIncluded": true
   },
   {
    "productId": 399,
@@ -173,7 +179,8 @@
    "stockCode": "NBAA807SA",
    "barcode": null,
    "inStock": false,
-   "hasVariants": false
+   "hasVariants": false,
+   "kdvIncluded": true
   },
   {
    "productId": 1672,
@@ -198,7 +205,8 @@
    "stockCode": "SDSQXCU-064G-GN6MA",
    "barcode": null,
    "inStock": true,
-   "hasVariants": false
+   "hasVariants": false,
+   "kdvIncluded": true
   },
   {
    "productId": 1190,
@@ -223,10 +231,37 @@
    "stockCode": "NPOL9028",
    "barcode": null,
    "inStock": true,
-   "hasVariants": false
+   "hasVariants": false,
+   "kdvIncluded": true
+  },
+  {
+   "productId": 1235,
+   "variantId": 1314,
+   "name": "DJI Mavic 3 Thermal Plus Combo",
+   "category": "Enterprise",
+   "url": "/dji-mavic-3-thermal-plus-combo",
+   "defaultUrl": "/dji-mavic-3-thermal-plus-combo",
+   "totalStockAmount": 0,
+   "imageThumbPath": "https://static.ticimax.cloud/1545/Uploads/UrunResimleri/thumb/dji-mavic-3-thermal-plus-combo--677f-.jpg",
+   "brand": "DJI",
+   "showPrice": true,
+   "currencyISOCode": "TRY",
+   "productCartPrice": 331033.19999999995,
+   "productCartPriceKDV": 66206.63999999998,
+   "productCartPriceStr": "331.033,20 ₺",
+   "productSellPrice": 331033.19999999995,
+   "productSellPriceKDV": 66206.64,
+   "productSellPriceStr": "331.033,20 ₺",
+   "marketPriceStr": "0,00 ₺",
+   "discountRate": 0,
+   "stockCode": "DJIM3T COMBO",
+   "barcode": null,
+   "inStock": false,
+   "hasVariants": false,
+   "kdvIncluded": false
   }
  ],
- "totalProductCount": 9,
+ "totalProductCount": 10,
  "productCountPerPage": 100,
  "currentPage": 1,
  "isError": false,

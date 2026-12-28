@@ -38,6 +38,18 @@ test('karfo liste: fiyat = gösterilen (indirimli) satış fiyatı, TL; stok yal
   assert.match(by.get('NJMA102DA').image, /^https:\/\/static\.ticimax\.cloud\/1545\/uploads\/urunresimleri\/buyuk\//);
 });
 
+test('karfo liste: "+ KDV" gösterilen ürün (kdvIncluded false) KDV dahil tutarla yazılır', () => {
+  const it = K.parseListPage(LIST).items.find((i) => i.id === 1235); // DJI Mavic 3 Thermal Plus Combo: 331.033,20 ₺ + KDV
+  assert.equal(it.price, 397239.84);
+  const raw = LIST.products.find((p) => p.productId === 1235);
+  assert.equal(raw.kdvIncluded, false);
+  // Gösterilen tutar net fiyatla tutmuyorsa ya da KDV yoksa yazılmaz.
+  assert.equal(K.toListItem({ ...raw, productCartPriceStr: '300.000,00 ₺' }).price, null);
+  assert.equal(K.toListItem({ ...raw, productCartPriceKDV: 0 }).price, null);
+  // KDV dahil gösterilen üründe gösterilen tutar (net + KDV ile ±1 TL) yazılır.
+  assert.equal(K.parseListPage(LIST).items.find((i) => i.id === 855).price, 47996);
+});
+
 test('karfo liste: TRY dışı para birimi, fiyat gösterilmeyen ya da sayısal alanla tutmayan fiyat yazılmaz', () => {
   const base = { ...LIST.products[0] };
   assert.equal(K.toListItem({ ...base, currencyISOCode: 'USD' }).price, null);
@@ -65,13 +77,13 @@ test('karfo liste: yarım ya da bozuk tarama geçersiz (hiçbir şey yazılmaz)'
   await assert.rejects(K.crawlListing({ session: { getJson: async () => ({ isError: true, errorMessage: 'x' }) } }), /tanınmadı/);
   // Tam liste iki sayfada.
   const ok = [
-    { ...LIST, totalProductCount: 9, products: LIST.products.slice(0, 5) },
-    { ...LIST, totalProductCount: 9, products: LIST.products.slice(5) },
+    { ...LIST, totalProductCount: 10, products: LIST.products.slice(0, 5) },
+    { ...LIST, totalProductCount: 10, products: LIST.products.slice(5) },
   ];
   let k = 0;
   const urls = [];
   const r = await K.crawlListing({ session: { getJson: async (u) => (urls.push(u), ok[k++]) }, size: 5 });
-  assert.equal(r.items.length, 9);
+  assert.equal(r.items.length, 10);
   assert.equal(urls.length, 2);
   assert.match(urls[1], /PageNumber%22%3A2/);
 });
@@ -124,13 +136,16 @@ test('karfo ürün sayfası: kod, barkod (GTIN), kategori yolu, fotoğraflar ve 
   assert.ok(imgs.every((u) => u.startsWith('https://cdn.nikoneurope.com/imported/images/')));
   const e = K.parseDetail(EZVIZ);
   assert.equal(e.code, 'CS-BM1 (PINK)');
-  assert.equal(K.descImages(e.descHtml).length, K.MAX_DESC_IMAGES); // 13 görselden en çok 8
+  assert.equal(K.descImages(e.descHtml).length, 13); // açıklamadaki 13 görselin hepsi (en çok 30)
+  assert.equal(K.MAX_DESC_IMAGES, 30);
   assert.equal(K.parseDetail('<html>ürün değil</html>'), null);
 });
 
 test('karfo açıklama görselleri: izinsiz alan adı, robots yasağı ve resim olmayan adres alınmaz', () => {
   const html = '<p><img src="https://evil.example/a.jpg"><img src="/Uploads/languages/x.jpg"><img src="https://www.krcsl.com/richcontents/Polaroid I-2/I-2-01.jpg"><img src="https://www.krcsl.com/richcontents/x.php"><img src="https://static.ticimax.cloud/1545/uploads/editoruploads/adsiz4.png"></p>';
   assert.deepEqual(K.descImages(html), ['https://www.krcsl.com/richcontents/Polaroid%20I-2/I-2-01.jpg', 'https://static.ticimax.cloud/1545/uploads/editoruploads/adsiz4.png']);
+  // Başka kaynakların yerel saklanan adresleri (ör. kadmec.com) karfo açıklamasından alınmaz.
+  assert.deepEqual(K.descImages('<img src="https://kadmec.com/wp-content/uploads/a.jpg">'), []);
 });
 
 // --- Açıklamalar: karfoshop metni yayınlanmaz -----------------------------------------------------------------------------------
@@ -202,7 +217,7 @@ test('karfo ürün kodu: karfoshop stok kodu; katalogda tekrarlanan kodda KARFO-
 });
 
 // --- Kategori -------------------------------------------------------------------------------------------------------------------
-test('karfo kategori: mevcut uyan gruplar ve yeni "Fotoğraf, Kamera ve Drone" bölümü', () => {
+test('karfo kategori: mevcut uyan gruplar ve yeni "Kamera ve Drone" bölümü', () => {
   const P = (title, brand, crumbs = [], category = '') => {
     const r = C.placeKarfo({ title, brand, crumbs, category });
     return `${r.group}/${r.subgroup}`;
@@ -238,6 +253,10 @@ test('karfo kategori: mevcut uyan gruplar ve yeni "Fotoğraf, Kamera ve Drone" b
   assert.equal(P('XGIMI HORIZON S PRO', 'XGIMI', ['xgimi']), 'bilgisayar/projeksiyon');
   assert.equal(P('EZVIZ C6N 4MP', 'EZVIZ', ['ezviz1', 'kameralar']), 'guvenlik-sistemleri/akilli-kamera');
   assert.equal(C.placeKarfo({ title: 'Bilinmeyen ürün', brand: 'Foo' }).by, 'varsayılan');
+  assert.equal(K.brandName('PGYTECH'), 'PGYTECH');
+  assert.equal(P('PGYTECH DJI MINI 4 PRO ND FILTER SET', 'PGYTECH'), 'drone-aksesuarlari/filtre');
+  assert.equal(P('PGYTECH OSMO ACTION 4 HANDLEBAR MOUNT', 'PGYTECH'), 'aksiyon-kamera/aksesuar');
+  assert.equal(P('PGYTECH OneMo Backpack 25L', 'PGYTECH'), 'fotograf-aksesuarlari/diger');
 });
 
 test('karfo kategori: yeni gruplar tanımlı (site grupları, alt kategoriler, menü bölümü), adresler tekil', async () => {
@@ -247,7 +266,7 @@ test('karfo kategori: yeni gruplar tanımlı (site grupları, alt kategoriler, m
   const slugs = groups.map((g) => g.slug);
   assert.equal(new Set(slugs).size, slugs.length, 'grup adresleri tekil');
   const dept = DEPARTMENTS.find((d) => d.key === 'foto');
-  assert.equal(dept.name, 'Fotoğraf, Kamera ve Drone');
+  assert.equal(dept.name, 'Kamera ve Drone');
   for (const g of C.KARFO_GROUPS) {
     assert.ok(slugs.includes(g.slug), g.slug);
     assert.ok(dept.groups.includes(g.slug));
@@ -293,6 +312,8 @@ test('karfo fiyat/stok planı: %50/%200 koruması, 0 fiyat yazılmaz, listeden k
   assert.deepEqual([u.E.price, u.E.inStock], [300, false]);
   assert.deepEqual([u.F.price, u.F.inStock], [1000, false]);
   assert.deepEqual(p.missing, ['E']);
+  // Kaldırılan ürüne (data/removed.json) dokunulmaz.
+  assert.ok(!A.planPrices({ items, ours, removed: new Set(['E']) }).updates.some((x) => x.sku === 'E'));
   assert.equal(p.guarded.length, 2);
   assert.equal(p.held, false);
   // Kod biçimi değişse de karfoshop kimliğiyle eşlenir.
@@ -332,6 +353,8 @@ test('karfo yeni ürün: başka kaynakta karşılığı olan, kaldırılan, fiya
   assert.equal(nikkor.name, 'Nikon Z 35mm f1.8 S');
   assert.equal(nikkor.gtin, '018208200818');
   assert.equal(nikkor.mpn, 'NJMA102DA');
+  // Boşluklu / parantezli stok kodu mpn sayılmaz.
+  assert.equal(A.karfoProduct(items.find((i) => i.id === 1328), K.parseDetail(EZVIZ)).mpn, null);
   assert.equal(nikkor.price, 47996);
   assert.equal(nikkor.group, 'objektifler');
   // Zaten sitede olan karfo ürünü (kimlik ya da kodla) yeniden eklenmez.
@@ -417,7 +440,7 @@ test('karfo: liste taraması + ürün sayfaları + eşitleme (gerçek PostgreSQL
     await query("INSERT INTO products (sku, slug, source, name, brand, group_slug, price, in_stock, gtin) VALUES ('BATI-EZVIZ-1', 't-bati-ezviz-1', 'bati', 'EZVIZ BM1 Bebek Kamerası', 'EZVIZ', 'guvenlik-sistemleri', 5000, true, '6941545611693')");
     // 1. tur: liste taranır; ürün sayfası henüz yok → ürün eklenmez.
     const l1 = await sync();
-    assert.ok(l1.some((l) => /karfo tarama #\d+: 9 ürün/.test(l)), l1.join('\n'));
+    assert.ok(l1.some((l) => /karfo tarama #\d+: 10 ürün/.test(l)), l1.join('\n'));
     assert.ok(l1.some((l) => /ürün sayfası bekleyen/.test(l)), l1.join('\n'));
     assert.equal((await one("SELECT count(*)::int AS n FROM products WHERE source = 'karfo'")).n, 0);
     const apiCalls = requested.filter((u) => u.includes('/api/product/GetProductList')).length;
@@ -470,6 +493,13 @@ test('karfo: liste taraması + ürün sayfaları + eşitleme (gerçek PostgreSQL
     const gone = await row('NJMA102DA');
     assert.equal(gone.in_stock, false);
     assert.equal(gone.price, 49999);
+    // KARFO_MAX_AGE_DAYS (2) gündür geçerli tarama yoksa (karfoshop okunamıyor) karfo ürünleri satıştan kalkar.
+    list = { isError: true, errorMessage: 'bakım' };
+    await query("UPDATE products SET in_stock = true WHERE source = 'karfo'");
+    await query("UPDATE karfo_scans SET started_at = started_at - interval '3 days', finished_at = finished_at - interval '3 days'");
+    const l7 = await sync();
+    assert.ok(l7.some((l) => /UYARI karfo: son geçerli liste taraması .*satıştan kaldırıldı/.test(l)), l7.join('\n'));
+    assert.equal((await one("SELECT count(*)::int AS n FROM products WHERE source = 'karfo' AND in_stock")).n, 0);
     // Kaldırılan ürünler (data/removed.json) eklenmez: planNew testinde; burada KARFO=0 kapatır.
     process.env.KARFO = '0';
     const l6 = await sync();

@@ -278,6 +278,8 @@ a.pk-chip{display:inline-flex;align-items:center;text-decoration:none}
 .pk-dept-panel.is-wide{left:12px;right:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));max-height:min(70vh,560px);overflow-y:auto;overscroll-behavior:contain}
 .pk-dept-panel.is-wide a{white-space:normal}
 @media (max-width:800px){.pk-catnav-in{gap:0}.pk-dept{position:static}.pk-dept-panel{left:16px;right:16px;min-width:0}.pk-dept-panel a{white-space:normal}}
+/* Masaüstünde 8 ana başlık tek satıra sığsın (1280 / 1366 / 1440 px); yazı 13 px'in altına inmez. */
+@media (min-width:761px){.pk-catnav-in{font-size:13px;gap:0 2px}.pk-catnav-in .pk-dept-btn{padding:0 9px}}
 /* Güven bilgileri, iletişim ve mobil sabit satın alma çubuğu */
 .pk-trust{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;font-size:14px}
 .pk-trust li{padding-left:24px;position:relative}
