@@ -5,7 +5,8 @@ import { analyticsConfig, googleCspSources } from './lib/analytics.js';
 // 1) Yönetici yolları: ADMIN_IP_ALLOWLIST tanımlıysa liste dışındaki adreslere 404 döner (panelin varlığı bile görünmez).
 //    Panelden girilen kurallar ayrıca sunucu tarafında denetlenir (lib/auth.js).
 // 2) Her sayfa için tek kullanımlık değerli (nonce) İçerik Güvenlik Politikası: sayfaya dışarıdan betik eklenemez.
-export function middleware(request) {
+// Next.js 16: eski adı middleware.js; proxy her zaman Node.js çalışma ortamında çalışır.
+export function proxy(request) {
   const { pathname } = request.nextUrl;
   if (pathname.startsWith('/admin') || pathname.startsWith('/api/admin')) {
     const rules = parseList(process.env.ADMIN_IP_ALLOWLIST);

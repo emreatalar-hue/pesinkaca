@@ -11,7 +11,7 @@ const securityHeaders = [
 export default {
   poweredByHeader: false,
   reactStrictMode: true,
-  // İçerik Güvenlik Politikası istek başına middleware.js içinde üretilir.
+  // İçerik Güvenlik Politikası istek başına proxy.js içinde üretilir.
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
@@ -38,5 +38,9 @@ export default {
   env: { KARGO_ESIK: process.env.KARGO_ESIK || '', KARGO_UCRETI: process.env.KARGO_UCRETI || '', KARGO_UCRETI_OTOMOTIV: process.env.KARGO_UCRETI_OTOMOTIV || '' },
   serverExternalPackages: ['pg', 'sanitize-html', 'sharp'],
   // Düşük bellekli sunucuda derleme: tek işçi ve webpack bellek iyileştirmeleri.
+  // Next.js 16 varsayılan olarak Turbopack ile derler; burada bilerek webpack kullanılır (`next build --webpack`, package.json):
+  // webpack'in belleği Dockerfile'daki NODE_OPTIONS (--max-old-space-size) ile sınırlanır ve webpackMemoryOptimizations yalnız
+  // webpack'te geçerlidir. Turbopack'in Rust tarafındaki belleği bu sınıra girmez ve çekirdek sayısıyla büyür; 2026-12-28 denemesinde
+  // (2 çekirdek) en yüksek bellek webpack ~635 MB, Turbopack ~675 MB idi. 1024 MB'lık Easypanel servisinde öngörülebilir olan webpack seçildi.
   experimental: { webpackMemoryOptimizations: true, cpus: 1, workerThreads: false },
 };

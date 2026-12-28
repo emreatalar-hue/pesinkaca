@@ -11,7 +11,7 @@ import {
 //   İleride eklenecek analiz kodu YALNIZ izin verildiğinde yüklenmelidir, ör.:
 //     onConsent('analytics', () => { const s = document.createElement('script'); s.src = '...'; document.head.append(s); });
 //   İçerik Güvenlik Politikası 'strict-dynamic' kullandığından, nonce'lu Next.js paketlerinden eklenen betiğe izin verilir;
-//   satır içi (inline) betik eklenmez. Analiz alan adı connect-src/img-src için middleware.js'e o zaman eklenmelidir.
+//   satır içi (inline) betik eklenmez. Analiz alan adı connect-src/img-src için proxy.js'e o zaman eklenmelidir.
 // - React içinde: const consent = useConsent(); allows(consent, 'analytics').
 
 let cache = null;

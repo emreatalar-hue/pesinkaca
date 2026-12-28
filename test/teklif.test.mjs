@@ -302,7 +302,7 @@ test('teklif: yönetici sayfası ve durum ucu korumalı', () => {
   assert.ok(api.indexOf('sameOrigin(request)') < api.indexOf("action === 'quote-status'"));
   assert.match(api, /AND quote_only', \[v\.value\.id\]/, 'teklif ürününe elle fiyat girilmez');
   assert.match(read('components/AdminNav.js'), /'\/admin\/teklifler', 'Teklif talepleri'/);
-  assert.match(read('middleware.js'), /pathname\.startsWith\('\/admin'\)/, 'IP izin listesi /admin altını kapsar');
+  assert.match(read('proxy.js'), /pathname\.startsWith\('\/admin'\)/, 'IP izin listesi /admin altını kapsar');
 });
 
 // --- Gerçek veritabanı -------------------------------------------------------------------------------------------------------

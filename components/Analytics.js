@@ -8,7 +8,7 @@ import { CONSENT_DEFAULT, activeTags, consentState, itemsValue, pageFields, isUn
 // - Onay verilmeden gtag.js yüklenmez ve Google'a hiçbir istek gitmez (Consent Mode v2 varsayılanı "denied" olarak kurulur,
 //   ardından onaylanan kategoriler "granted" yapılır ve betik yüklenir).
 // - Analiz onayı → yalnız GA4; pazarlama onayı → yalnız Google Ads. Onay geri alınırsa "denied" gönderilir ve olay gönderilmez.
-// - Betik nonce ile eklenir (CSP: middleware.js, 'strict-dynamic').
+// - Betik nonce ile eklenir (CSP: proxy.js, 'strict-dynamic').
 // - Google'a giden adres temizlenir (lib/analytics.js cleanPageUrl): sorgu değişkenlerinden yalnız izin listesi kalır (sipariş
 //   anahtarı k, parola belirteci t gitmez), sipariş yolu /siparis/[no] olur; url_passthrough kapalıdır. Hesap, giriş ve parola
 //   sayfalarında (isUntrackedPath) gtag hiç yüklenmez ve olay gönderilmez.

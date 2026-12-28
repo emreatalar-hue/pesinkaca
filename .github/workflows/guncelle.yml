@@ -1,7 +1,8 @@
-# Güvenlik güncellemesi botu (Emre'nin kararı, 2026-12-23): Next.js 15.5 hattı ve React 19 yamalarını 6 saatte bir kontrol eder.
-# Sınır: next@^15.5 (16'ya geçmez; 15.x içinde 15.6 gibi hat yükseltmesi 3 gün bekler), react ve react-dom ^19.
-# Bekleme: next, react ve react-dom'un kilitteki küçük sürüm hattındaki yamalar (ör. 15.5.x,
-# React 19.3.x) beklemeden alınır. Hat yükseltmesi (ör. 15.5 → 15.6) ve diğer bütün bağımlılıklar 3 gün bekletilir (npm --before);
+# Güvenlik güncellemesi botu (Emre'nin kararı, 2026-12-23): Next.js 16.5 hattı (Emre'nin kararı, 2026-12-28; önceki hat 15.x idi)
+# ve React 19 yamalarını 6 saatte bir kontrol eder.
+# Sınır: next@^16.5 (17'ye geçmez; 16.x içinde 16.6 gibi hat yükseltmesi 3 gün bekler), react ve react-dom ^19.
+# Bekleme: next, react ve react-dom'un kilitteki küçük sürüm hattındaki yamalar (ör. 16.5.x,
+# React 19.3.x) beklemeden alınır. Hat yükseltmesi (ör. 16.5 → 16.6) ve diğer bütün bağımlılıklar 3 gün bekletilir (npm --before);
 # mevcut kilit dosyasında bir üretim bağımlılığında high/critical açık varsa (npm audit --omit=dev) bu bekleme de atlanır.
 # Kapı: Peşinkaça'da ayrı bir test/yayın akışı yoktur ve main'e her gönderim Easypanel'de doğrudan yayına çıkar. Bu yüzden
 # değişiklik varsa npm ci → npm test → npm run build hepsi geçmeden hiçbir şey kaydedilmez; biri düşerse iş akışı kırmızı biter
@@ -59,7 +60,7 @@ jobs:
         id: kurulum
         env:
           BEFORE: ${{ steps.karar.outputs.before }}
-          SINIR_NEXT: '15.5'
+          SINIR_NEXT: '16.5'
           SINIR_REACT: '19'
         run: |
           if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; fi

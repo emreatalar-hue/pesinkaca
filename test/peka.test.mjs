@@ -725,7 +725,7 @@ test('yönetici: /admin/peka requireAdminPage, durum ucu yönetici denetiminden 
   assert.match(route.slice(del, del + 700), /audit\('peka_conversation_delete'/);
   assert.match(page, /<AdminPekaDelete id=\{detail\.conv\.id\}/);
   assert.match(read('components/AdminPekaDelete.js'), /window\.confirm\(/);
-  assert.match(read('middleware.js'), /pathname\.startsWith\('\/admin'\)/);
+  assert.match(read('proxy.js'), /pathname\.startsWith\('\/admin'\)/);
   assert.match(read('components/PekaLauncher.js'), /startsWith\('\/admin'\)/);
   // Kullanıcı uçları: Origin denetimi, gövde sınırı; anahtar tarayıcıya gitmez.
   const api = read('app/api/peka/[action]/route.js');

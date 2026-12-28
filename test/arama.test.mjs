@@ -165,7 +165,7 @@ test('ölçüm: değişkenler boşsa hiçbir şey yüklenmez, CSP değişmez', a
   for (const f of ['app/layout.js', 'components/Cart.js', 'components/StickyBuy.js', 'app/urun/[slug]/page.js', 'app/siparis/[no]/page.js']) {
     assert.ok(!/googletagmanager|google-analytics/.test(read(f)), f);
   }
-  const mw = read('middleware.js');
+  const mw = read('proxy.js');
   assert.match(mw, /g\.frame\.length \? `frame-src\$\{add\(g\.frame\)\}` : "frame-src 'none'"/);
 });
 
