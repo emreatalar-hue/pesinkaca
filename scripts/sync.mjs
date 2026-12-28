@@ -1,5 +1,5 @@
 // Eşitleme işçisi. "--once": tek sefer çalışır ("--marintek" ile önce marintek.store tam taraması, "--sacar" ile önce Saçar Makina
-// taraması; "--no-details" ürün sayfalarını atlar). Aksi halde SYNC_TIMES saatlerinde
+// taraması, "--solarpanelim" ile önce solarpanelim.com fiyat taraması; "--no-details" ürün sayfalarını atlar). Aksi halde SYNC_TIMES saatlerinde
 // (İstanbul saati, varsayılan 06:00, 12:00, 21:00) tüm listeler kontrol edilir; yeni ürünler kurallara göre eklenir, fiyat ve stok
 // güncellenir. marintek.store tam taraması Pzt/Çar/Cum 15:00'te (MARINTEK_SCHEDULE; kaçırılan dilim açılışta bir kez) ayrı çalışır,
 // bitince eşitleme sonucu ürünlere uygular (lib/sync/marintek-store.js, lib/sync/marintek-schedule.js).
@@ -16,6 +16,7 @@ import { runMarintekScan, scanDue, cleanupStaleScans } from '../lib/sync/marinte
 import { runSacarScan, scanDue as sacarScanDue, cleanupStaleScans as sacarCleanup, resumeDetails as sacarResume, prefetchThumbs as sacarThumbs } from '../lib/sync/sacar-store.js';
 import { sacarCredentials } from '../lib/sync/sacar.js';
 import { prefetchFeedCovers } from '../lib/feed-photos.js';
+import { runSolarpanelimScan, scanDue as spScanDue, cleanupStaleScans as spCleanup } from '../lib/sync/solarpanelim-store.js';
 
 const once = process.argv.includes('--once');
 const TIMES = String(process.env.SYNC_TIMES || '06:00,12:00,21:00').split(',').map((s) => s.trim()).filter((s) => /^\d{2}:\d{2}$/.test(s));
@@ -79,6 +80,14 @@ if (once && process.argv.includes('--marintek') && process.env.MARINTEK !== '0')
 if (once && process.argv.includes('--sacar') && sacarOn()) {
   const r = await runSacarScan({ log: scLog, details: !process.argv.includes('--no-details') });
   if (r.skipped) scLog(r.skipped);
+}
+// solarpanelim.com fiyat taraması (Lexron/Soleron/Pantec/Chisage/Deye marka liste sayfaları, ~11 sayfa 30 sn arayla ≈ 6 dk). Kendi kilidiyle
+// çalışır; SOLARPANELIM=0 kapatır.
+const spLog = (m) => console.log(`[solarpanelim ${stamp()}] ${m}`);
+const spOn = () => process.env.SOLARPANELIM !== '0';
+if (once && process.argv.includes('--solarpanelim') && spOn()) {
+  const r = await runSolarpanelimScan({ log: spLog });
+  if (r.skipped) spLog(r.skipped);
 }
 await run();
 if (once) {
@@ -177,6 +186,30 @@ if (once) {
     scTick();
   }
   setInterval(scTick, 60_000);
+  // solarpanelim.com: dakikada bir takvime bakılır (her gün 05:40, SOLARPANELIM_SCHEDULE; kaçırılan dilim bir kez). Geçerli tarama bitince
+  // eşitleme hemen çalışır (fiyatlar uygulanır).
+  let spBusy = false;
+  const spTick = async () => {
+    if (spBusy || !spOn()) return;
+    spBusy = true;
+    try {
+      const d = await spScanDue();
+      if (!d.due) return;
+      spLog(`tarama başlıyor (${d.reason}; dilim ${d.slot.toISOString()}).`);
+      const r = await runSolarpanelimScan({ log: spLog });
+      if (r.skipped) spLog(r.skipped);
+      if (r.status === 'done') await syncSoon();
+    } catch (err) {
+      console.error(`[solarpanelim ${stamp()}] ${err.message}`);
+    } finally {
+      spBusy = false;
+    }
+  };
+  if (spOn()) {
+    await spCleanup().then((n) => n && spLog(`yarıda kalmış ${n} tarama geçersiz sayıldı.`)).catch((err) => console.error(`[solarpanelim ${stamp()}] ${err.message}`));
+    spTick();
+  }
+  setInterval(spTick, 60_000);
   // Yönetici panelinden istenen elle eşitleme: dakikada bir bekleyen istek var mı bakılır.
   setInterval(async () => {
     if (running) return;

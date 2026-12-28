@@ -725,6 +725,21 @@ CREATE TABLE IF NOT EXISTS sacar_details (
   fail      integer NOT NULL DEFAULT 0,
   tried_at  timestamptz NOT NULL DEFAULT now()
 );
+-- www.solarpanelim.com taraması (lib/sync/solarpanelim-store.js; her gün 05:40 İstanbul): Lexron / Soleron / Pantec / Chisage / Deye marka liste
+-- sayfalarındaki ürünler (kimlik, stok kodu, ad, marka, gösterilen KDV dahil TL fiyat). Yalnız tamamı okunup doğrulanan tarama 'done' olur
+-- (items yalnız o zaman yazılır); geçersiz tarama son geçerli durumu bozmaz. status: 'running' | 'done' | 'invalid'.
+CREATE TABLE IF NOT EXISTS solarpanelim_scans (
+  id          bigserial PRIMARY KEY,
+  started_at  timestamptz NOT NULL DEFAULT now(),
+  finished_at timestamptz,
+  status      text NOT NULL DEFAULT 'running',
+  total       integer NOT NULL DEFAULT 0,
+  priced      integer NOT NULL DEFAULT 0,
+  pages       integer NOT NULL DEFAULT 0,
+  totals      jsonb NOT NULL DEFAULT '{}'::jsonb,
+  items       jsonb,
+  note        text NOT NULL DEFAULT ''
+);
 -- Süreçler arası istek aralığı kapısı (Saçar robots.txt Crawl-delay 30: tarayıcı ve gösterildikçe inen fotoğraflar aynı kapıdan geçer).
 CREATE TABLE IF NOT EXISTS source_gates (
   host     text PRIMARY KEY,
