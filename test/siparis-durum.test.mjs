@@ -157,6 +157,14 @@ test('panel ve uçlar: yalnız yönetici, gruplu liste + TAMAM, SMS yok, notlar 
   assert.doesNotMatch(ui, /\bSMS\b/i, 'SMS kutusu yok');
   assert.match(ui, /to === 'iade-edildi' && !window\.confirm/);
   assert.match(ui, /to === 'iptal' && !window\.confirm/);
+  // Ödenmemiş siparişi ödemeyi alınmış yazan duruma alırken uyarı ve onay penceresi (e-posta kutusundan bağımsız).
+  assert.match(ui, /Bu durum ödemeyi alınmış olarak kaydeder \(müşteriye 'Ödeme alındı' e-postası gider, muhasebeye aktarılır\)\./);
+  assert.match(ui, /const marksPaid = Boolean\(def && def\.paid === true && state\.paymentStatus !== 'odendi'\)/);
+  assert.match(ui, /marksPaid && !window\.confirm/);
+  assert.match(read('app/globals.css'), /\.pk-order-filter > \.pk-chip\{align-self:flex-start/);
+  // Dekont uyarısı bağlantısı ödemesi beklenen üç durumu kapsayan süzgece gider.
+  assert.match(read('app/admin/page.js'), /siparisler\?grup=\$\{PAY_WAIT_FILTER\.id\}/);
+  assert.doesNotMatch(read('app/admin/page.js'), /durum=odeme-bekleniyor/);
   const list = read('app/admin/siparisler/page.js');
   assert.match(list, /\?grup=\$\{g\.id\}/);
   // Müşteri tarafı: sipariş sayfası, e-posta, satıcı bildirimi ve Bizimhesap operatör notlarına dokunmaz.
@@ -279,6 +287,8 @@ test('veritabanı: durum, ödeme, e-posta kuyruğu, yorum, Bizimhesap, notlar, t
     await query("UPDATE orders SET access_hash = encode(sha256($2::bytea), 'hex') WHERE id = $1", [c.id, key]);
     const view = await shop.orderForViewer(c.no, { key });
     assert.ok(view && !JSON.stringify(view).includes('GIZLI'), 'müşteri görünümünde not yok');
+    const pw = await shop.adminOrders(null, '', 'odeme');
+    assert.ok(pw.some((o) => o.orderNo === d.no) && pw.every((o) => S.RECEIPT_STATUSES.includes(o.status) && o.paymentStatus !== 'odendi'), 'ödemesi beklenenler süzgeci');
     const grp = await shop.adminOrders(null, '', 'iptal');
     assert.ok(grp.some((o) => o.orderNo === a.no) && grp.every((o) => S.groupOf(o.status) === 'iptal'));
     // Eski kayıt: CHECK NOT VALID → eski 'bekliyor' durumu kalabilir; yeni geçersiz durum yazılamaz.

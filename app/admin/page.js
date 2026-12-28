@@ -4,7 +4,7 @@ import AdminNav from '@/components/AdminNav.js';
 import { one } from '@/lib/db.js';
 import { orderCounts } from '@/lib/shop.js';
 import { bankStatus } from '@/lib/shop-rules.js';
-import { STATUS_GROUPS, groupStatuses, adminLabel } from '@/lib/order-status.js';
+import { STATUS_GROUPS, groupStatuses, adminLabel, PAY_WAIT_FILTER } from '@/lib/order-status.js';
 import { sellerLines } from '@/lib/legal.js';
 import { mailConfigured, plainAddr } from '@/lib/mailer.js';
 import { pendingWithReceipt } from '@/lib/receipts.js';
@@ -47,7 +47,7 @@ export default async function AdminPage({ searchParams }) {
       {!bank.missing && bank.dropped > 0 && <p className="pk-error">BANKA_HESAPLARI içinde {bank.dropped} geçersiz satır atıldı; yalnız geçerli {bank.accounts.length} hesap gösteriliyor.</p>}
       {!sellerLines().complete && <p className="pk-error">Satıcı bilgileri eksik: SATICI_UNVAN, SATICI_ADRES, SATICI_TELEFON, SATICI_EPOSTA ortam değişkenlerini ekleyin.</p>}
       {!mailReady && <p className="pk-error">E-posta gönderimi kapalı: SMTP ayarları ya da gönderen adresi (MUSTERI_EPOSTA_GONDEREN) eksik. Kayıtlar saklanıyor; ayar yapılınca gönderilir. Ayrıntı: <a href="/admin/eposta">E-posta</a>.</p>}
-      {withReceipt > 0 && <p className="pk-note" role="status"><strong>Dekont yüklenmiş, ödemesi bekleyen {withReceipt} sipariş var.</strong> <a href="/admin/siparisler?durum=odeme-bekleniyor">Siparişlere git</a></p>}
+      {withReceipt > 0 && <p className="pk-note" role="status"><strong>Dekont yüklenmiş, ödemesi bekleyen {withReceipt} sipariş var.</strong> <a href={`/admin/siparisler?grup=${PAY_WAIT_FILTER.id}`}>Siparişlere git</a></p>}
 
       <h2>Siparişler</h2>
       {STATUS_GROUPS.map((g) => (

@@ -28,6 +28,7 @@ function Receipts({ list, orderNo }) {
   );
 }
 
+const PAID_WARNING = "Bu durum ödemeyi alınmış olarak kaydeder (müşteriye 'Ödeme alındı' e-postası gider, muhasebeye aktarılır).";
 const OPT_GROUPS = STATUS_GROUPS.map((g) => ({ ...g, codes: groupStatuses(g.id) }));
 
 /** Durum değiştir: gruplu açılır liste + bildirim seçenekleri (yalnız e-posta) + TAMAM. */
@@ -38,11 +39,14 @@ function StatusForm({ o, state, busy, onChange }) {
   if (!options.length) return <p className="pk-meta">Bu sipariş son durumundadır; durumu değiştirilemez.</p>;
   const kind = to ? mailKindFor(state.status, to, state.paymentStatus) : null;
   const def = to ? statusDef(to) : null;
+  // Ödenmemiş siparişi ödemeyi alınmış yazan bir duruma almak: açık uyarı + onay penceresi (e-posta kutusu kaldırılsa da).
+  const marksPaid = Boolean(def && def.paid === true && state.paymentStatus !== 'odendi');
   const id = `pk-st-${o.orderNo}`;
   async function submit(e) {
     e.preventDefault();
     if (!to) return;
     if (to === 'iptal' && !window.confirm(`${o.orderNo} siparişi iptal edilsin mi?`)) return;
+    if (marksPaid && !window.confirm(`${o.orderNo}: ${PAID_WARNING} Devam edilsin mi?`)) return;
     if (to === 'iade-edildi' && !window.confirm(`${o.orderNo} siparişi "İade Edildi" olarak kapatılsın mı? Bu son durumdur, geri alınamaz.`)) return;
     if (await onChange(to, kind ? mail : true)) {
       setTo('');
@@ -64,6 +68,7 @@ function StatusForm({ o, state, busy, onChange }) {
         })}
       </select>
       {def?.note && <p className="pk-meta">{adminLabel(to)}: {def.note}.</p>}
+      {marksPaid && <p className="pk-warn pk-paid-warn" role="alert"><strong>Dikkat:</strong> {PAID_WARNING}</p>}
       {kind && (
         <fieldset className="pk-notify">
           <legend>Bildirim seçenekleri</legend>

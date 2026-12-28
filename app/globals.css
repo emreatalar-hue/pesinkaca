@@ -213,7 +213,7 @@ a.pk-chip{display:inline-flex;align-items:center;text-decoration:none}
 .pk-order-filter{display:flex;flex-direction:column;gap:10px;margin:12px 0;min-width:0}
 .pk-order-group{display:flex;flex-direction:column;gap:6px;min-width:0}
 .pk-order-group .pk-chips{min-width:0}
-.pk-chip.is-group{align-self:flex-start;max-width:100%}
+.pk-chip.is-group,.pk-order-filter > .pk-chip{align-self:flex-start;max-width:100%}
 .pk-order-status,.pk-order-track,.pk-order-noteform{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:10px;min-width:0}
 .pk-order-status label,.pk-order-noteform label{flex:1 1 100%;font-weight:600}
 .pk-order-status select,.pk-order-track select,.pk-order-track input{height:40px;border:1.5px solid #C9CDC3;border-radius:8px;padding:0 10px;font:inherit;font-size:16px;max-width:100%;min-width:0;background:#fff}
@@ -225,6 +225,7 @@ a.pk-chip{display:inline-flex;align-items:center;text-decoration:none}
 .pk-order-status .pk-meta,.pk-notify{flex:1 1 100%;margin:0}
 .pk-notify{border:1px solid var(--pk-line);border-radius:8px;padding:6px 10px}
 .pk-notify legend{font-weight:600;padding:0 4px}
+.pk-paid-warn{flex:1 1 100%;margin:0;font-size:14px;background:#FFF1C2;padding:6px 10px;border-radius:8px}
 .pk-notify .pk-check{align-items:flex-start;padding-top:10px}
 .pk-notify .pk-check input{flex:0 0 auto}
 .pk-order-sub{margin-top:10px;border-top:1px solid var(--pk-line);padding-top:8px}

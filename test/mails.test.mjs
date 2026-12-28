@@ -241,7 +241,7 @@ test('sipariş durumları (2026-12-28): iade e-postası, mağazadan teslim teşe
   const r = buildCustomerMail('iade', { ...CTX, o: { ...O, status: 'iade-edildi', payment_status: 'iade' } });
   assert.equal(r.subject, 'Siparişiniz iade edildi – PK-261210-12345');
   for (const body of [r.text, r.html]) {
-    assert.match(body, /iadesi tamamlandı/);
+    assert.match(body, /iadesi kaydedildi/);
     assert.match(body, /14 gün içinde/);
     assert.match(body, /ödenen kargo ücreti dahil/);
     assert.match(body, /İade kargo ücreti sizden alınmaz/);
