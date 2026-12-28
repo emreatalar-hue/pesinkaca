@@ -221,7 +221,7 @@ test('solarpanelim: ad eşlemesi tekil olmalı; belirsizse eşlenmez', () => {
   // solarpanelim'de aynı marka + aynı adlı iki ürün (ep_LXR7 / LXR7, farklı fiyat): belirsiz.
   const b = S.matchSolarpanelim([O('LX-7AH', 'Lexron 7AH 12V AGM Akü', 'Lexron')], theirs, {});
   assert.equal(b.matches.size, 0);
-  assert.match(b.ambiguous[0].why, /ad: birden çok solarpanelim ürünü/);
+  assert.match(b.ambiguous[0].why, /ad: solarpanelim'de aynı kodlu ikiz/);
   // Bizde aynı adlı iki ürün: belirsiz.
   const c = S.matchSolarpanelim([O('Z1', 'Soleron 2000W 12V Modifiye Sinüs İnverter', 'Soleron'), O('Z2', 'SOLERON 2000W-12V Modifiye Sinüs İnverter', 'SOLERON')], theirs, {});
   assert.equal(c.matches.size, 0);
@@ -239,6 +239,42 @@ test('solarpanelim: ad eşlemesi tekil olmalı; belirsizse eşlenmez', () => {
   assert.equal(S.ourBrand({ brand: '', name: 'Soleron 100Ah Akü' }), 'soleron');
   assert.equal(S.ourBrand({ brand: '', name: 'Soleron / Lexron akü' }), '');
   assert.equal(S.ourBrand({ brand: 'DEYE', name: 'x' }), 'deye');
+});
+
+test('solarpanelim: SOLERON markalı Lexron kodlu kopya (ep_LXR12100L) adla eşlenmez; ikizler adla eşlenmez', () => {
+  const real = S.parseListing(SOL1).items.concat(S.parseListing(SOL2).items);
+  const lxr = real.find((i) => i.sku === 'ep_LXR12100L');
+  assert.equal(lxr.brand, 'SOLERON');
+  assert.equal(lxr.title, '100AH-12.8V LİTYUM AKÜ');
+  assert.equal(S.codeFamily('ep_LXR12100L'), 'lexron');
+  assert.equal(S.codeFamily('SLRBAT128100LTY'), 'soleron');
+  assert.equal(S.codeFamily('ep_SUN-3K-G'), '');
+  const m = S.matchSolarpanelim([O('SLRBAT128100LTY', 'Soleron 12.8V 100Ah Lityum Akü', 'Soleron')], real, {});
+  assert.equal(m.matches.size, 0, 'yanlış eşleşme yok (18735.02 yazılmaz)');
+  assert.equal(m.ambiguous.length, 1);
+  assert.match(m.ambiguous[0].why, /ep_LXR12100L kodu lexron önekli ama SOLERON markasıyla/);
+  // Diğer Lexron kodlu Soleron kopyaları da adla eşlenmez.
+  for (const [sku, name] of [['A1', 'Soleron 25.6V 100Ah Lityum Akü'], ['A2', 'Soleron 12.8V 200Ah Lityum Akü'], ['A3', 'Soleron 600W 12V Tam Sinüs UPS İnverter']]) {
+    const r = S.matchSolarpanelim([O(sku, name, 'Soleron')], real, {});
+    assert.ok(![...r.matches.values()].some((f) => /^ep_(LXR|ITS)/.test(f.item.sku)), `${name}: ep_ kopyasına eşlenmez`);
+  }
+  // Kod ikizi (aynı normalleştirilmiş kod, iki listeleme) tek başına kalsa da adla eşlenmez.
+  const tw = [T('ep_LXR9', '9AH-12V AGM AKÜ', 'LEXRON', 1030.88), T('LXR9', '9AH-12V AGM AKÜ SERİ', 'LEXRON', 1094.77)];
+  const r = S.matchSolarpanelim([O('Q9', 'Lexron 9AH 12V AGM Akü', 'Lexron')], tw, {});
+  assert.equal(r.matches.size, 0);
+  assert.match(r.ambiguous[0].why, /ikiz/);
+});
+
+test('solarpanelim: birebir kodla eşlenen üründe farklı fiyatlı ikiz kaydedilir (stats.solarpanelim.twins)', () => {
+  const tw = [T('LXR-HC-160M16BB', '160W 32 CELL 16BB HALF-CUT TOPCON GÜNEŞ PANELİ', 'LEXRON', 5175.34, '14725'), T('ep_LXR-HC-160M16BB', '160W 32 CELL 16BB HALF-CUT TOPCON GÜNEŞ PANELİ', 'LEXRON', 4991.97, '15782')];
+  const m = S.matchSolarpanelim([O('LXR-HC-160M16BB', 'Lexron 160W panel', 'Lexron')], tw, {});
+  assert.equal(m.matches.get('LXR-HC-160M16BB')?.item.price, 5175.34);
+  assert.deepEqual(m.twins, [{ sku: 'LXR-HC-160M16BB', used: 'LXR-HC-160M16BB', other: 'ep_LXR-HC-160M16BB', prices: [5175.34, 4991.97] }]);
+  const d = A.decideSolarpanelim({ scan: { id: 3, finished_at: new Date().toISOString(), items: tw }, ours: [O('LXR-HC-160M16BB', 'Lexron 160W panel', 'Lexron')], existing: ex({ 'LXR-HC-160M16BB': 5000 }) });
+  assert.deepEqual(d.report.twins, m.twins);
+  assert.ok(d.lines.some((l) => /ikiz listelemesi .*LXR-HC-160M16BB 5175.34 \(diğeri ep_LXR-HC-160M16BB 4991.97\)/.test(l)), d.lines.join('\n'));
+  // Aynı fiyatlı ikiz kaydedilmez.
+  assert.deepEqual(S.matchSolarpanelim([O('LXR-HC-160M16BB', 'x', 'Lexron')], [tw[0], { ...tw[1], price: 5175.34 }], {}).twins, []);
 });
 
 test('solarpanelim: kod iki ürünümüzde ya da solarpanelim\'de iki kez → belirsiz; elle eşleme', () => {
@@ -308,6 +344,14 @@ test('solarpanelim: uygulama kararı (tarama yok / eski / biçim bozuldu / liste
   assert.deepEqual(ok.owned.get('SLRMS200012'), { price: 5807.3, listPrice: null });
   assert.ok(ok.owned.has('SLRTS200012'));
   assert.deepEqual(ok.report.delisted, ['ESKI1']);
+  assert.deepEqual(ok.report.nowUnsure, []);
+  // Önceki turda eşlenip bu turda belirsizleşen ürün "listeden kalktı" sayılmaz, ayrı yazılır.
+  const ours2 = [...ours, O('SLRBAT128100LTY', 'Soleron 12.8V 100Ah Lityum Akü', 'Soleron')];
+  const un = A.decideSolarpanelim({ scan, ours: ours2, existing: ex({ SLRMS200012: 5500, SLRTS200012: 9000, SLRBAT128100LTY: 18000 }), now, prevMatched: { SLRBAT128100LTY: 'ep_LXR12100L' } });
+  assert.deepEqual(un.report.delisted, []);
+  assert.deepEqual(un.report.nowUnsure, ['SLRBAT128100LTY']);
+  assert.ok(un.lines.some((l) => /eşleşmesi belirsizleşen 1 ürün/.test(l)));
+  assert.ok(!un.owned.has('SLRBAT128100LTY'));
   assert.ok(ok.lines.some((l) => /kendi kaynak fiyatına döndü: ESKI1/.test(l)));
   assert.equal(ok.report.matched, 2);
   // Eşleşme önceki turun yarısının altına düştü → uygulanmaz, önceki eşlemenin fiyatları sabitlenir.
@@ -341,6 +385,12 @@ test('solarpanelim: solardepo dahil tüm kaynakların önünde (eşitleme sıras
   const reassert2 = run.lastIndexOf('reassertSolarpanelim();', finalLoop);
   assert.ok(reassert2 > takeAt && reassert2 < finalLoop, 'son fiyat yazımından hemen önce yeniden konur');
   assert.match(run, /process\.env\.SOLARPANELIM !== '0'/, 'SOLARPANELIM=0 kapatır');
+  // marintek kendi ürünlerinde de solarpanelim fiyatını ezmez (priceOwned).
+  assert.match(run, /applyMarintek\(\{[^}]*priceOwned: spOwned/);
+  const mt = readFileSync(new URL('../lib/sync/marintek-apply.js', import.meta.url), 'utf8');
+  assert.match(mt, /!own\.has\(k\) && !priceOwned\.has\(k\)/);
+  assert.match(mt, /priceOwned\.get\(k\)\?\.price \?\?/);
+  assert.match(mt, /if \(priceOwned\.has\(x\.sku\)\) it\.price = priceOwned\.get\(x\.sku\)\.price/);
   // Yalnız fiyat: solarpanelim stok haritası yok.
   assert.doesNotMatch(readFileSync(new URL('../lib/sync/solarpanelim-apply.js', import.meta.url), 'utf8'), /in_stock\s*=|Stock\.set/);
 });
