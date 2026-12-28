@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { priceText } from '@/lib/format.js';
-import { STATUS_GROUPS, groupStatuses, nextStatuses, mailKindFor, statusDef, adminLabel, canEditTracking, isShipped, isDelivered, MAIL_KIND_LABEL, TRACKING_URL_MAX, NOTE_MAX } from '@/lib/order-status.js';
+import { STATUS_GROUPS, groupStatuses, nextStatuses, mailKindFor, statusDef, adminLabel, canEditTracking, isShipped, isDelivered, MAIL_KIND_LABEL, TRACKING_URL_MAX, NOTE_MAX, paidWarning } from '@/lib/order-status.js';
 import { CARRIERS, carrierName } from '@/lib/shipping.js';
 
 const MAIL_STATE = { bekliyor: 'bekliyor', gonderildi: 'gönderildi', hata: 'gönderilemedi', atlandi: 'gönderilmedi (gerek kalmadı)' };
@@ -28,7 +28,6 @@ function Receipts({ list, orderNo }) {
   );
 }
 
-const PAID_WARNING = "Bu durum ödemeyi alınmış olarak kaydeder (müşteriye 'Ödeme alındı' e-postası gider, muhasebeye aktarılır).";
 const OPT_GROUPS = STATUS_GROUPS.map((g) => ({ ...g, codes: groupStatuses(g.id) }));
 
 /** Durum değiştir: gruplu açılır liste + bildirim seçenekleri (yalnız e-posta) + TAMAM. */
@@ -46,7 +45,7 @@ function StatusForm({ o, state, busy, onChange }) {
     e.preventDefault();
     if (!to) return;
     if (to === 'iptal' && !window.confirm(`${o.orderNo} siparişi iptal edilsin mi?`)) return;
-    if (marksPaid && !window.confirm(`${o.orderNo}: ${PAID_WARNING} Devam edilsin mi?`)) return;
+    if (marksPaid && !window.confirm(`${o.orderNo}: ${paidWarning(kind ? mail : false)} Devam edilsin mi?`)) return;
     if (to === 'iade-edildi' && !window.confirm(`${o.orderNo} siparişi "İade Edildi" olarak kapatılsın mı? Bu son durumdur, geri alınamaz.`)) return;
     if (await onChange(to, kind ? mail : true)) {
       setTo('');
@@ -68,7 +67,7 @@ function StatusForm({ o, state, busy, onChange }) {
         })}
       </select>
       {def?.note && <p className="pk-meta">{adminLabel(to)}: {def.note}.</p>}
-      {marksPaid && <p className="pk-warn pk-paid-warn" role="alert"><strong>Dikkat:</strong> {PAID_WARNING}</p>}
+      {marksPaid && <p className="pk-warn pk-paid-warn" role="alert"><strong>Dikkat:</strong> {paidWarning(kind ? mail : false)}</p>}
       {kind && (
         <fieldset className="pk-notify">
           <legend>Bildirim seçenekleri</legend>

@@ -158,7 +158,14 @@ test('panel ve uçlar: yalnız yönetici, gruplu liste + TAMAM, SMS yok, notlar 
   assert.match(ui, /to === 'iade-edildi' && !window\.confirm/);
   assert.match(ui, /to === 'iptal' && !window\.confirm/);
   // Ödenmemiş siparişi ödemeyi alınmış yazan duruma alırken uyarı ve onay penceresi (e-posta kutusundan bağımsız).
-  assert.match(ui, /Bu durum ödemeyi alınmış olarak kaydeder \(müşteriye 'Ödeme alındı' e-postası gider, muhasebeye aktarılır\)\./);
+  assert.equal(S.paidWarning(true), 'Bu durum ödemeyi alınmış olarak kaydeder (müşteriye "Ödeme alındı" e-postası gider, muhasebeye aktarılır).');
+  assert.equal(S.paidWarning(false), 'Bu durum ödemeyi alınmış olarak kaydeder (müşteriye e-posta gönderilmez, muhasebeye aktarılır).');
+  assert.equal((ui.match(/paidWarning\(kind \? mail : false\)/g) || []).length, 2, 'uyarı ve onay penceresi kutunun durumuna göre');
+  assert.doesNotMatch(ui, /'Ödeme alındı'/, 'e-posta adı tek tırnakla yazılmaz');
+  assert.equal(S.statusListText(S.RECEIPT_STATUSES), 'Ödeme Bekleniyor, Onay Bekliyor, Telefon Onayı Alınacak');
+  assert.match(read('app/admin/siparisler/page.js'), /statusListText\(RECEIPT_STATUSES\)/);
+  assert.doesNotMatch(read('app/admin/siparisler/page.js'), /Telefon Onayı Alınacak/, 'durum adları elle yazılmaz');
+  assert.match(read('app/siparis/[no]/page.js'), /!statusDef\(o\.status\)\?\.pickup && <Carriers/);
   assert.match(ui, /const marksPaid = Boolean\(def && def\.paid === true && state\.paymentStatus !== 'odendi'\)/);
   assert.match(ui, /marksPaid && !window\.confirm/);
   assert.match(read('app/globals.css'), /\.pk-order-filter > \.pk-chip\{align-self:flex-start/);

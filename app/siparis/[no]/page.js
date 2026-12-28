@@ -16,7 +16,7 @@ import { GaEvent } from '@/components/Analytics.js';
 import { gaItem, purchaseKey, isFreshOrder } from '@/lib/analytics.js';
 import { carrierLogos } from '@/lib/carrier-logos.js';
 import { orderSteps } from '@/lib/order-steps.js';
-import { acceptsReceipt, isDelivered, cleanTrackingUrl } from '@/lib/order-status.js';
+import { acceptsReceipt, isDelivered, cleanTrackingUrl, statusDef } from '@/lib/order-status.js';
 import { ReviewForm } from '@/components/Reviews.js';
 import { reviewableItems } from '@/lib/reviews.js';
 import { defaultDisplayName } from '@/lib/review-rules.js';
@@ -176,7 +176,8 @@ export default async function OrderPage({ params, searchParams }) {
         : <div className="pk-subtotal pk-shipline"><span>Kargo</span><span>{priceText(o.shipping)}</span></div>)}
       {/* Eski siparişlerde (shipping 0) kargo fiyatlara dahildi; yeni siparişlerde 0 ise tüm ürünler kargo ücretsizdir. */}
       <div className="pk-total"><span>{o.shipping > 0 ? 'Toplam (KDV ve kargo\u00a0dahil)' : 'Toplam (kargo ve KDV\u00a0dahil)'}</span><strong>{priceText(o.total)}</strong></div>
-      <Carriers logos={carrierLogos()} />
+      {/* Mağazadan (elden) teslimde kargo firmaları kutusu gösterilmez. */}
+      {!statusDef(o.status)?.pickup && <Carriers logos={carrierLogos()} />}
 
       {reviewItems.length > 0 && (
         <section id="degerlendir" className="pk-rv-order" aria-labelledby="pk-rv-title">
