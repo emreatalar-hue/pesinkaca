@@ -1,9 +1,11 @@
 import { notFound, redirect } from 'next/navigation';
 import CategoryView from '@/components/CategoryView.js';
 import { headers } from 'next/headers';
-import { categoryPage, subgroupName } from '@/lib/catalog.js';
-import { categoryDescription, categoryCrumbLd } from '@/lib/seo.js';
+import { categoryPage, subgroupName, subgroupStats } from '@/lib/catalog.js';
+import { categoryDescription, categoryCrumbLd, subCategoryDescription, subCategoryTitle } from '@/lib/seo.js';
 import groups from '@/lib/sync/groups.js';
+import { hasTwinName } from '@/lib/sync/subgroups.js';
+import { isMarineGroup } from '@/lib/sync/marintek-cats.js';
 import subTexts from '@/data/subgroup-texts.json';
 import { parsePage, pageHref, parseCatFilters, isFiltered } from '@/lib/rows.js';
 
@@ -19,9 +21,17 @@ export async function generateMetadata({ params, searchParams }) {
   const group = Object.hasOwn(allLabels, slug) ? allLabels[slug] : null;
   const name = SLUG.test(alt) ? subgroupName(slug, alt) : null;
   if (!group || !name) return {};
+  const twin = hasTwinName(slug, alt);
   // Süzülmüş adresler dizine alınmaz; canonical yalın alt kategori sayfasıdır.
-  if (isFiltered(parseCatFilters(sp))) return { title: `${name} fiyatları · ${group}`, robots: { index: false, follow: true }, alternates: { canonical: `/kategori/${slug}/${alt}` } };
-  return { title: `${name} fiyatları · ${group}${suffix}`, description: categoryDescription(page === 1 && Object.hasOwn(subTexts, slug) && Object.hasOwn(subTexts[slug], alt) ? subTexts[slug][alt] : '', `${group} / ${name}: KDV dahil güncel peşin fiyatlar.${page > 1 ? ` Sayfa ${page}.` : ''}`), alternates: { canonical: pageHref(`/kategori/${slug}/${alt}`, page) } };
+  if (isFiltered(parseCatFilters(sp))) return { title: subCategoryTitle(name, group, { twin }), robots: { index: false, follow: true }, alternates: { canonical: `/kategori/${slug}/${alt}` } };
+  // Meta açıklama: alt kategorinin kendi yazısı (yalnız 1. sayfa); yoksa canlı veriden (stok, marka, en düşük fiyat). Veri okunamazsa eksik parça atlanır.
+  const text = page === 1 && Object.hasOwn(subTexts, slug) && Object.hasOwn(subTexts[slug], alt) ? subTexts[slug][alt] : '';
+  const stats = text ? null : await subgroupStats(slug, alt).catch(() => null);
+  return {
+    title: subCategoryTitle(name, group, { twin, suffix }),
+    description: categoryDescription(text, subCategoryDescription({ name, group, marine: isMarineGroup(slug), stats, page })),
+    alternates: { canonical: pageHref(`/kategori/${slug}/${alt}`, page) },
+  };
 }
 
 export default async function SubCategoryPage({ params, searchParams }) {

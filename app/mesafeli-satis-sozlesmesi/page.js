@@ -2,7 +2,7 @@ import { sellerInfo } from '@/lib/shop.js';
 import { PAY_DAYS } from '@/lib/shop-rules.js';
 import { contractHtml } from '@/lib/legal-docs.js';
 
-export const metadata = { title: 'Mesafeli satış sözleşmesi', alternates: { canonical: '/mesafeli-satis-sozlesmesi' } };
+export const metadata = { title: 'Mesafeli satış sözleşmesi', description: 'pesinkaca.com mesafeli satış sözleşmesi: tarafların hak ve yükümlülükleri, havale/EFT ile ödeme, teslimat, cayma hakkı ve iade koşulları.', alternates: { canonical: '/mesafeli-satis-sozlesmesi' } };
 export const dynamic = 'force-dynamic';
 
 // Metnin tek kaynağı lib/legal-docs.js: ödeme adımında aynı metin siparişin bilgileriyle doldurulur.

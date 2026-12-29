@@ -1,0 +1,93 @@
+{
+  "slug": "kac-kva-jenerator-almaliyim",
+  "title": "Kaç kVA jeneratör almalıyım?",
+  "seoTitle": "Kaç kVA jeneratör almalıyım? Hesap tablosu",
+  "description": "Cihaz güçlerini toplayıp kalkış akımını ekleyerek gereken jeneratör gücünü bulun: kVA ve kW farkı, ev ve atölye için örnek hesap tabloları.",
+  "topic": "Jeneratör",
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "Aynı anda çalışacak cihazların güçlerini toplayın, en büyük motorlu cihazı kalkış gücüyle hesaba katın, yaklaşık %20 pay ekleyin ve sonucu 0,8'e bölerek kVA'ya çevirin. Hidroforlu bir evde sonuç çoğu zaman 4–6 kVA, kompresörlü küçük bir atölyede 10 kVA üzeri çıkar. Kesin değer cihaz etiketlerinden okunur.",
+  "sections": [
+    {
+      "h2": "Hesabı dört adımda yapın",
+      "html": "<ol><li><strong>Listeyi daraltın.</strong> Yalnız kesinti sırasında aynı anda çalışacak cihazları yazın. Fırın ile çamaşır makinesini sırayla kullanacaksanız ikisini birden eklemeyin.</li><li><strong>Çalışma gücünü etiketten okuyun.</strong> Etikette watt yoksa gerilimle akımı çarpın: 230 V × 4 A = 920 VA. Güç faktörünü bilmiyorsanız bu değeri watt gibi toplayın; sonuç güvenli tarafta kalır.</li><li><strong>Kalkış gücünü ekleyin.</strong> En büyük motorlu cihazı kalkış değeriyle, geri kalanları çalışma değeriyle toplayın. Bütün motorların aynı saniyede kalkacağını varsaymak gereksiz büyük bir makineye götürür.</li><li><strong>Pay bırakıp kVA'ya çevirin.</strong> Sonuca yaklaşık %20 ekleyin, kW değerini 0,8'e bölün.</li></ol><p>İki sonucu ayrı ayrı karşılaştırın: normal çalışma toplamı jeneratörün <strong>sürekli</strong> gücünün, kalkış toplamı ise <strong>en yüksek</strong> gücünün altında kalmalı.</p>"
+    },
+    {
+      "h2": "kVA ile kW arasındaki fark",
+      "html": "<p>kVA jeneratörün verebildiği görünür gücü, kW cihazın işe çevirdiği gücü anlatır. Aradaki oran güç faktörüdür (cos φ) ve jeneratör etiketlerinde genellikle 0,8 alınır: <strong>kW = kVA × 0,8</strong>. Yani 10 kVA'lık bir jeneratörden 0,8 güç faktöründe 8 kW beklenir.</p><p>Karşılaştırma yaparken iki modelin de aynı birimle yazıldığından emin olun. Örneğin <a href=\"/urun/goldmoto-gm7bje-6-6kva-monofaze-marsli-benzinli-jenerator-atalargm7bje\">GoldMoto GM7BJE</a> cos φ 0,8'de en yüksek 6,6, sürekli 5,6 kVA verir; kW karşılığı sırasıyla 5,3 ve 4,5'tir. Adında yalnız en büyük sayı yazan bir jeneratörü saatlerce o güçte çalıştıramazsınız; seçim sürekli değerle yapılır.</p>"
+    },
+    {
+      "h2": "Kalkış akımı neden sonucu değiştirir?",
+      "html": "<p>Buzdolabı, hidrofor, kompresör ve dalgıç pompa gibi motorlu cihazlar ilk anda etiketindeki gücün birkaç katını çeker. Küçük cihazlarda 3–5 kat iyi bir ön kabuldür; doğrudan şebekeye kalkan büyük motorlarda 6 kata yaklaşabilir. Jeneratör bu anı karşılayamazsa gerilim düşer, motor kalkamaz ya da sigorta atar.</p><p>Isıtıcı, su ısıtıcısı ve ampul gibi dirençli yüklerde böyle bir sıçrama yoktur. Etikette kalkış akımı (LRA ya da “kalkış akımı”) yazıyorsa kat varsayımı yerine o değeri kullanın.</p>"
+    },
+    {
+      "h2": "Örnek 1: hidroforlu ev",
+      "html": "<p>Aşağıdaki güçler yaklaşıktır; kendi cihazlarınızın etiketini esas alın.</p><table><thead><tr><th>Cihaz</th><th>Çalışma (W)</th><th>Kalkış hesabında (W)</th></tr></thead><tbody><tr><td>Hidrofor</td><td>750</td><td>2.250 (3 kat)</td></tr><tr><td>Buzdolabı</td><td>150</td><td>150</td></tr><tr><td>Derin dondurucu</td><td>150</td><td>150</td></tr><tr><td>Televizyon ve modem</td><td>150</td><td>150</td></tr><tr><td>Kombi</td><td>120</td><td>120</td></tr><tr><td>Aydınlatma</td><td>100</td><td>100</td></tr><tr><td><strong>Toplam</strong></td><td><strong>1.420</strong></td><td><strong>2.920</strong></td></tr></tbody></table><p>Kalkış toplamına %20 pay eklendiğinde 2.920 × 1,2 ≈ 3.500 W, kVA karşılığı 3.500 ÷ 0,8 ≈ 4,4 olur. <a href=\"/urun/dakkin-lt3900eb-3-kw-marsli-monofaze-benzinli-jenerator-lt3900eb\">Dakkin LT3900EB</a> 2,8 kW sürekli, 3,0 kW en yüksek güçle bu listede sınırda kalır; hidrofor devreden çıkarılırsa rahatlar. Hidrofor kalacaksa <a href=\"/urun/dakkin-lt8000en-6-kw-marsli-monofaze-benzinli-jenerator-lt8000en\">Dakkin LT8000EN</a> (6,0 kW sürekli, 6,5 kW en yüksek) gibi bir üst sınıf daha doğrudur.</p>"
+    },
+    {
+      "h2": "Örnek 2: küçük atölye",
+      "html": "<table><thead><tr><th>Cihaz</th><th>Çalışma (W)</th><th>Kalkış hesabında (W)</th></tr></thead><tbody><tr><td>Kompresör</td><td>2.200</td><td>6.600 (3 kat)</td></tr><tr><td>Taşlama</td><td>1.000</td><td>1.000</td></tr><tr><td>Aydınlatma</td><td>200</td><td>200</td></tr><tr><td><strong>Toplam</strong></td><td><strong>3.400</strong></td><td><strong>7.800</strong></td></tr></tbody></table><p>Pay ile birlikte 7.800 × 1,2 = 9.360 W, yani 9.360 ÷ 0,8 = 11,7 kVA gerekir. Çalışma toplamı yalnız 3,4 kW olsa da sınıfı kompresörün kalkışı belirler. Monofaze <a href=\"/urun/goldmoto-gm15bjg-benzinli-jenerator-13-9-kva-monofaze-marsli-atalargm15bjg\">GoldMoto GM15BJG</a> en yüksek 13,9 kVA (11,1 kW) ile bu hesabı karşılar. Kompresörünüz kalkışta 3 kattan fazla çekiyorsa bir üst sınıf gerekir. Kompresör trifaze ise önce <a href=\"/rehber/monofaze-mi-trifaze-mi-jenerator\">monofaze–trifaze seçimini</a> yapın.</p>"
+    },
+    {
+      "h2": "Gücü bulduktan sonra neye bakılır?",
+      "html": "<ul><li><strong>Yakıt:</strong> Ara sıra yaşanan kesintiler için <a href=\"/kategori/guc-urunleri/benzinli-jenerator\">benzinli jeneratörler</a> daha hafiftir. Her gün uzun süre çalışacaksa <a href=\"/kategori/guc-urunleri/dizel-jenerator\">dizel modelleri</a> de değerlendirin.</li><li><strong>Elektronik cihazlar:</strong> Bilgisayar ve benzeri yükler için invertörlü model tercih edilir. <a href=\"/urun/goldmoto-gm2000i-benzinli-2-5-kva-invertor-monofaze-jenerator-atalargm2000\">GoldMoto GM2000İ</a> bu türdendir; 2 kW en yüksek gücüyle hidrofor ya da kompresör için değil, küçük yükler içindir.</li><li><strong>Çok büyük almak:</strong> Fazla güç; daha fazla ağırlık, gürültü ve yakıt demektir. %20–25 pay çoğu kullanım için yeterlidir.</li></ul>"
+    },
+    {
+      "h2": "Sonuç sınırda çıkarsa ne yapmalı?",
+      "html": "<p>Hesap iki sınıfın arasına düştüğünde hemen büyük modele geçmek yerine yükü gözden geçirin:</p><ul><li><strong>Sırayla kalkış:</strong> Önce hidroforu ya da kompresörü çalıştırın, devrini alınca diğer cihazları açın. Kalkış anındaki toplam düşer.</li><li><strong>Kalkışı yumuşatma:</strong> Sürücülü pompa ve invertörlü cihazlar daha düşük akımla kalkar. Eski bir motoru değiştirmek, jeneratörü büyütmekten daha mantıklı olabilir.</li><li><strong>Yükü ayırma:</strong> Elektrikli ısıtıcı, fırın ve su ısıtıcısı küçük bir jeneratörün gücünü tek başına tüketir. Kesinti listesinden çıkarın ya da gazlı seçenek kullanın.</li><li><strong>Ölçüm:</strong> Etiketi okunmayan cihazın akımını elektrikçiye pens ampermetreyle, kalkış anı dahil ölçtürün.</li></ul><p>Bu adımlardan sonra kalkış toplamı hâlâ en yüksek gücün üzerindeyse bir üst sınıfı seçin. İleride alacağınız belirli bir cihaz varsa onu da listeye şimdiden yazın; “belki lazım olur” diye tahminî yük eklemeyin.</p>"
+    },
+    {
+      "h2": "Güvenli kullanım",
+      "html": "<p>Jeneratörü ev, garaj, bodrum ya da depo içinde çalıştırmayın; kapı ve pencere açık olsa bile egzozundaki karbonmonoksit öldürücüdür. Makineyi dışarıda, pencere ve havalandırmalardan uzağa koyun, egzozu binadan ters yöne çevirin. Ev tesisatına fişle besleme yapmayın: bağlantıyı yalnız yetkili elektrikçi, şebekeyi ayıran bir transfer anahtarıyla kurar. Yakıtı motor durup soğuduktan sonra ekleyin.</p>"
+    }
+  ],
+  "faq": [
+    {
+      "q": "5 kVA jeneratör kaç kW eder?",
+      "a": "Cos φ 0,8 kabulüyle 5 × 0,8 = 4 kW eder. Bu değerin sürekli mi en yüksek güç mü olduğunu ürün bilgisinden kontrol edin."
+    },
+    {
+      "q": "Klima jeneratörle çalışır mı?",
+      "a": "Çalışır, ancak kompresörünün kalkış akımı hesaba katılmalıdır. İnvertörlü klimalar daha yumuşak kalktığı için genellikle daha az pay ister; etiketteki en yüksek akımı esas alın."
+    },
+    {
+      "q": "Jeneratörü sürekli tam yükte çalıştırabilir miyim?",
+      "a": "En yüksek güç yalnız kısa süreli kalkışlar içindir. Uzun çalışmada toplam yükü sürekli güç değerinin altında tutun."
+    },
+    {
+      "q": "Buzdolabı için kaç kVA gerekir?",
+      "a": "150 W çalışan bir buzdolabı 5 kat kalkışla yaklaşık 750 W ister; tek başına 1–2 kVA yeter. Listeye başka cihaz ekledikçe hesabı yenileyin."
+    }
+  ],
+  "related": [
+    {
+      "group": "guc-urunleri",
+      "sub": "benzinli-jenerator",
+      "label": "Benzinli jeneratörler"
+    },
+    {
+      "group": "guc-urunleri",
+      "sub": "dizel-jenerator",
+      "label": "Dizel jeneratörler"
+    },
+    {
+      "group": "enerji-sistemleri",
+      "sub": "guc-istasyonu",
+      "label": "Güç istasyonları"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Cummins – What size portable generator do you need?",
+      "url": "https://www.cummins.com/en-eu/news/2025/06/24/what-size-portable-generator-do-you-need-heres-how-decide"
+    },
+    {
+      "title": "Atlas Copco – What size generator do I need?",
+      "url": "https://www.atlascopco.com/en-ae/construction-equipment/resources/generators-guide/what-size-generator-do-i-need"
+    },
+    {
+      "title": "CPSC – Portable Generators Safety Alert (5123)",
+      "url": "https://www.cpsc.gov/s3fs-public/5123_SafetyAlert_PortableGenerators_102021.pdf"
+    }
+  ]
+}

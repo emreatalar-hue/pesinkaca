@@ -1,0 +1,89 @@
+{
+  "slug": "sisme-bot-icin-motor-secimi",
+  "title": "Şişme bot için motor nasıl seçilir?",
+  "seoTitle": "Şişme bot motoru seçimi: kaç HP, hangi şaft?",
+  "description": "Şişme bota kaç HP motor takılır? Üretici etiketindeki en yüksek güç, ayna yüksekliğine göre şaft boyu, benzinli ve elektrikli seçenekler.",
+  "topic": "Tekne ve bot",
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "Önce botun etiketindeki en yüksek motor gücüne ve ağırlık sınırına bakın; bu değer aşılmaz. Ardından kıç aynanın yüksekliğini ölçüp şaft boyunu seçin. Kısa mesafe ve sessiz kullanım için elektrikli, uzun menzil ve daha ağır yük için benzinli motor uygundur.",
+  "sections": [
+    {
+      "h2": "Üst sınırı botun etiketi koyar",
+      "html": "<p>Kıç aynadaki üretici levhasında ya da kılavuzda en yüksek motor gücü, taşıma kapasitesi ve kişi sayısı yazar. Aynı boydaki iki botun sınırı farklı olabilir; yalnız uzunluğa bakarak motor alınmaz. Sınırın üzerindeki motor aynayı zorlar, kıçı batırır ve ani gazda botu devirebilir. Daha güçlü motoru “az gazla kullanırım” düşüncesiyle takmayın.</p><table><thead><tr><th>Bot</th><th>Boy</th><th>Üreticinin güç bilgisi</th><th>Taşıma</th></tr></thead><tbody><tr><td><a href=\"/urun/x-cape-ahsap-tabanli-230-cm-sisme-bot-2250511b\">X-Cape 230 ahşap tabanlı</a></td><td>230 cm</td><td>en fazla 4 HP</td><td>350 kg</td></tr><tr><td><a href=\"/urun/x-cape-ahsap-tabanli-250-cm-sisme-bot-2250513b\">X-Cape 250 ahşap tabanlı</a></td><td>250 cm</td><td>en fazla 6 HP</td><td>450 kg</td></tr><tr><td><a href=\"/urun/x-cape-ahsap-tabanli-270-cm-sisme-bot-2250515b\">X-Cape 270 ahşap tabanlı</a></td><td>270 cm</td><td>en fazla 8 HP</td><td>484 kg</td></tr><tr><td><a href=\"/urun/highfield-ultralite-310-cm-aluminyum-taban-sisme-bot-ultralite310\">Highfield Ultralite 310</a></td><td>313 cm</td><td>önerilen 10, en fazla 15 HP</td><td>585 kg</td></tr><tr><td><a href=\"/urun/tomking-tk-rib-330-aluminyum-tabanli-sisme-bot-5-1-prs21525\">Tomking TK RIB-330 alüminyum taban</a></td><td>330 cm</td><td>6–10 HP</td><td>480 kg</td></tr></tbody></table>"
+    },
+    {
+      "h2": "Kaç HP yeterli?",
+      "html": "<p>Sınırın içinde kalan güç, kullanım amacına göre seçilir. Demirdeki tekneden kıyıya gidip gelmek için küçük motor yeterlidir. İki üç kişi ve malzemeyle kızağa kalkmak isteyen, sınırın üst bölümüne yaklaşır.</p><p>Taşıma kapasitesine yalnız yolcular değil; motor, akü, yakıt ve malzeme de girer. X-Cape 270 örneğinde üç kişi 80 kg'dan 240 kg, motor 25 kg, yakıt ve eşya 40 kg alınırsa toplam 305 kg olur ve 484 kg sınırının altında kalır. Deniz durumu kötüleştiğinde bu payı korumak gerekir.</p><ul><li><a href=\"/urun/tomking-tk250-su-sogutmali-4-zamanli-vitesli-deniz-motoru-2-5-hp-atalar-tk250\">Tomking TK250</a> 2,5 HP'dir; üretici 2,5–3 m bot ve tekneler için önerir. İleri, boş ve geri vitesi vardır.</li><li><a href=\"/urun/tomking-tk060-4-zamanli-vitesli-deniz-motoru-6-hp-atalartk060\">Tomking TK060</a> 6 HP ve 24,5 kg'dır; 3,3–3,6 m tekneler için verilir. TK RIB-330'un güç aralığına uyar.</li></ul><p>Tomking motorların liman kaydı yapılmaz. Kayıt, belge ve seyir bölgesi koşullarını satın almadan önce bağlı olduğunuz liman başkanlığından öğrenin.</p>"
+    },
+    {
+      "h2": "Şaft boyunu ölçerek seçin",
+      "html": "<p>Bot düz zemindeyken aynanın üst kenarından, motorun takılacağı orta noktadan, bot tabanının alt hizasına kadar dikey ölçün. Benzinli dıştan takmalarda yaygın eşleşme şöyledir:</p><table><thead><tr><th>Ayna yüksekliği</th><th>Şaft sınıfı</th></tr></thead><tbody><tr><td>yaklaşık 38–43 cm (15–17 inç)</td><td>Kısa şaft</td></tr><tr><td>yaklaşık 51–56 cm (20–22 inç)</td><td>Uzun şaft</td></tr></tbody></table><p>Doğru takılan motorda pervanenin üstündeki yatay plaka bot tabanıyla yaklaşık aynı hizaya gelir. Şaft kısa kalırsa pervane hava çeker, motor bağırır ama bot itilmez. Fazla uzun şaft sürtünmeyi artırır ve sığ suda dibe değer.</p><p>Ürün bilgilerindeki şaft ölçüsünün nereden nereye alındığına dikkat edin. <a href=\"/urun/tomking-tk139fd-r-distan-takma-vitesli-bot-tekne-motoru-7hp-tk139fd-r\">Tomking TK139FD-R</a> için yazan 70 cm, bağlantı noktasından pervane ucuna kadardır; tablodaki plaka ölçüsüyle doğrudan karşılaştırılamaz. Ayna ölçünüz iki sınıfın arasındaysa satıcıya ölçüyü ve bot modelini birlikte iletin.</p>"
+    },
+    {
+      "h2": "Benzinli mi, elektrikli mi?",
+      "html": "<table><thead><tr><th>Konu</th><th>Benzinli</th><th>Elektrikli</th></tr></thead><tbody><tr><td>Menzil</td><td>Yedek yakıtla uzar</td><td>Batarya kapasitesiyle sınırlı</td></tr><tr><td>Ses</td><td>Yüksek</td><td>Düşük</td></tr><tr><td>Bakım</td><td>Yağ, buji, yakıt sistemi</td><td>Daha az; batarya bakımı önemli</td></tr><tr><td>Uygun kullanım</td><td>Uzun yol, daha ağır yük</td><td>Koy içi, kısa gidiş geliş, balık avı</td></tr></tbody></table><p><a href=\"/urun/epropulsion-spirit-1-0-plus-kisa-saft-elektrikli-distan-takma-motor-sacspiritk08\">ePropulsion Spirit 1.0 Plus kısa şaft</a> 1 kW gücündedir ve üretici bunu 3 HP eşdeğeri sayar. 1.276 Wh batarya, 1.000 W çekişte kuramsal olarak 1.276 ÷ 1.000 ≈ 1,3 saat; yarım güçte yaklaşık 2,5 saat eder. <a href=\"/urun/epropulsion-spirit-2-uzun-saft-elektrikli-distan-takma-motor-2-kw-sasspirit2uzun\">Spirit 2 uzun şaft</a> 2 kW ve 1.539 Wh ile, 2 kW nominal güçte yaklaşık 45 dakikaya karşılık gelir. Rüzgâr, akıntı ve yük süreyi kısaltır; bataryanın en az üçte birini dönüşe ayırın.</p><p>Uzun şaftlı modeli yalnız menzili beğendiğiniz için almayın; önce aynayı ölçün.</p>"
+    },
+    {
+      "h2": "Hava ve su soğutma, vites",
+      "html": "<p>Hava soğutmalı küçük motorlar basit ve hafiftir, buna karşılık daha gürültülüdür. Bazılarında kesintisiz çalışma sınırı vardır: TK139FD-R için bir seferde en fazla 45 dakika, ardından en az 15 dakika dinlenme belirtilir. Uzun yol planlıyorsanız bu bilgi güçten önce gelir. Su soğutmalı motorlar susuz çalıştırılmaz. Geri vitesi olmayan motorda geri gitmek için motor çevrilir; dar iskelede vitesli model daha rahattır.</p>"
+    },
+    {
+      "h2": "Bot ile motoru eşleştirme örneği",
+      "html": "<p>250 cm'lik, en fazla 6 HP sınırlı bir X-Cape alacağınızı ve demirdeki tekneye iki kişi gidip geleceğinizi düşünün. 2,5 HP'lik hafif bir motor bu işi görür, taşıması da kolaydır. Aynı botla rüzgâra açık koyda üç kişi dolaşacaksanız 4–6 HP daha uygun olur; 8 HP ise botun sınırını aştığı için seçenek değildir.</p><p>330 cm'lik TK RIB-330'da sınıf değişir. 6 HP alt uçtadır ve sakin kullanıma yeter. Üretici aralığı 10 HP'de bittiği için aynı boydaki başka botun 15 HP taşıyabilmesi sizin botunuz için ölçü olmaz.</p><p>Son kontrol ağırlıktır. Motoru her çıkışta söküp takacaksanız <a href=\"/urun/tohatsu-m2-5a2-2-5-hp-distan-takma-deniz-motoru-2-zamanli-kisa-uzun-saft-secenekli-ipli-yekeli\">Tohatsu M2.5A2</a> gibi 12,5 kg'lık bir motorla 24,5 kg'lık TK060 arasındaki fark kolunuzda belirgin biçimde hissedilir.</p>"
+    },
+    {
+      "h2": "Takma ve ilk kullanım",
+      "html": "<ol><li>Motoru aynanın ortasına oturtun, kelepçeleri sıkın ve emniyet halatıyla bota bağlayın.</li><li>Plaka hizasını ve trim açısını kontrol edin; yüksek devirde pervane hava çekiyorsa yüksekliği yeniden ölçün.</li><li>Acil durdurma kordonunu bileğinize ya da yeleğinize takın, herkese can yeleği giydirin.</li><li>Yakıtı açık havada ve motor soğukken doldurun. Motoru kapalı yerde çalıştırmayın; egzozu karbonmonoksit içerir.</li><li>Deniz dönüşünde motoru kılavuza göre tatlı suyla yıkayın.</li></ol><p>Botunuzu henüz seçmediyseniz <a href=\"/kategori/sisme-bot\">şişme botları</a> güç sınırı ve ağırlığa göre, ardından <a href=\"/kategori/deniz-motoru/benzinli\">benzinli</a> ve <a href=\"/kategori/deniz-motoru/elektrikli\">elektrikli motorları</a> inceleyin.</p>"
+    }
+  ],
+  "faq": [
+    {
+      "q": "3 metrelik şişme bota kaç HP motor takılır?",
+      "a": "Kesin cevap botun etiketindedir. Örneğin 270 cm X-Cape 8 HP ile, 313 cm Highfield Ultralite 310 ise 15 HP ile sınırlıdır."
+    },
+    {
+      "q": "Kısa şaft yerine uzun şaft takılabilir mi?",
+      "a": "Ayna yüksekliği uygun değilse önerilmez. Uzun şaft kısa aynada fazla derine iner, sürtünmeyi artırır ve sığlıkta zarar görebilir."
+    },
+    {
+      "q": "Etiketteki sınırdan küçük motor almak sakıncalı mı?",
+      "a": "Hayır. Bot daha yavaş gider ve yüklüyken kızağa kalkmayabilir. Akıntılı ya da rüzgârlı bölgede geri dönüşe yetecek güç bırakın."
+    },
+    {
+      "q": "Elektrikli motorun kaç HP olduğunu nasıl anlarım?",
+      "a": "1 kW yaklaşık 1,36 HP'dir. Üreticiler pervane verimini de sayarak daha yüksek “eşdeğer HP” yazabilir; karşılaştırmada hem kW hem eşdeğer değere bakın."
+    }
+  ],
+  "related": [
+    {
+      "group": "sisme-bot",
+      "label": "Şişme botlar"
+    },
+    {
+      "group": "deniz-motoru",
+      "sub": "benzinli",
+      "label": "Benzinli dıştan takma motorlar"
+    },
+    {
+      "group": "deniz-motoru",
+      "sub": "elektrikli",
+      "label": "Elektrikli tekne motorları"
+    },
+    {
+      "group": "deniz-motoru",
+      "sub": "batarya-aksesuar",
+      "label": "Batarya ve aksesuar"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Newport Vessels – Measuring and selecting motor shaft lengths",
+      "url": "https://newportvessels.com/blog/choosing-motor-shaft-length-inflatable-boats/"
+    },
+    {
+      "title": "CPSC – Portable Generators Safety Alert (5123)",
+      "url": "https://www.cpsc.gov/s3fs-public/5123_SafetyAlert_PortableGenerators_102021.pdf"
+    }
+  ]
+}

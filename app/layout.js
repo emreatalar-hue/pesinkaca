@@ -21,7 +21,9 @@ import { waHref } from '@/lib/contact.js';
 import PekaSlot from '@/components/PekaSlot.js';
 import { widgetConfig } from '@/lib/peka-service.js';
 import { quoteWhatsapp } from '@/lib/quote-only.js';
-import { SITE_NAME, SITE_ALT_NAMES, HOME_TITLE, HOME_DESCRIPTION } from '@/lib/brand.js';
+import { SITE_NAME, HOME_TITLE, HOME_DESCRIPTION } from '@/lib/brand.js';
+import { organizationLd } from '@/lib/seo.js';
+import { allGuides } from '@/lib/guides.js';
 
 export const metadata = {
   metadataBase: new URL(process.env.APP_URL || 'https://pesinkaca.com'),
@@ -46,6 +48,7 @@ export default async function RootLayout({ children }) {
   ]);
   const favCount = customer ? await favoriteCount(customer.id).catch(() => 0) : 0;
   const depts = toDepartments(menu);
+  const hasGuides = allGuides().length > 0;
   const seller = sellerInfo();
   const tel = seller.phone.replace(/[^\d+]/g, '');
   const nonce = (await headers()).get('x-nonce') || undefined;
@@ -53,19 +56,7 @@ export default async function RootLayout({ children }) {
   const ga = analyticsConfig();
   const base = process.env.APP_URL || 'https://pesinkaca.com';
   // Mağaza bilgisi (arama motorları için): şirket unvanı, adres, telefon ve e-posta.
-  const orgLd = {
-    '@context': 'https://schema.org',
-    '@type': 'OnlineStore',
-    name: SITE_NAME,
-    alternateName: [...SITE_ALT_NAMES],
-    url: base,
-    logo: `${base}/logo.png`,
-    image: `${base}/icon-512.png`,
-    legalName: seller.title || undefined,
-    telephone: seller.phone || seller.mobile || undefined,
-    email: seller.email || undefined,
-    address: seller.address ? { '@type': 'PostalAddress', streetAddress: seller.address, addressCountry: 'TR' } : undefined,
-  };
+  const orgLd = organizationLd(seller, base);
   // PEKA yapay zekâ asistanı (yalnız PEKA=1 ve ANTHROPIC_API_KEY varken eklenir; varsayılan kapalı). Panel paketi tıklanınca yüklenir.
   const peka = widgetConfig();
   const pekaCfg = peka.enabled ? { welcome: peka.welcome, maxChars: peka.maxChars, waNumber: quoteWhatsapp(seller), phone: seller.phone || '', hours: seller.hours || '' } : null;
@@ -108,7 +99,7 @@ export default async function RootLayout({ children }) {
         </div>
         <header className="pk-header">
           <div className="pk-wrap pk-header-in">
-            {depts.length > 0 && <MobileMenu depts={depts} />}
+            {depts.length > 0 && <MobileMenu depts={depts} guides={hasGuides} />}
             <a className="pk-logo" href="/">peşin<span>kaça?</span></a>
             <SearchBox />
             <nav aria-label="Ana menü">
@@ -152,6 +143,7 @@ export default async function RootLayout({ children }) {
               <ul>
                 <li><a href="/hakkimizda">Hakkımızda</a></li>
                 <li><a href="/iletisim">İletişim</a></li>
+                {hasGuides && <li><a href="/rehber">Rehberler</a></li>}
                 <li><a href="/iade-ve-cayma">İade ve cayma</a></li>
                 <li><a href="/siparis-takip">Sipariş takibi</a></li>
               </ul>

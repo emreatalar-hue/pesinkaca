@@ -4,6 +4,7 @@ import { groupLabels } from '@/lib/catalog.js';
 import groups from '@/lib/sync/groups.js';
 import subTexts from '@/data/subgroup-texts.json';
 import { pageHref, pageWindow } from '@/lib/rows.js';
+import { allGuides, guidesFor } from '@/lib/guides.js';
 import { AUTO_GROUP } from '@/lib/sync/title-groups.js';
 
 const allLabels = Object.fromEntries(groups.map((g) => [g.slug, g.name]));
@@ -64,6 +65,9 @@ export default function CategoryView({ data }) {
           </div>
           </MoreText>
         )}
+        {page === 1 && guidesFor(allGuides(), category.slug, sub?.slug).map((g) => (
+          <p key={g.slug} className="pk-guide-ref">Seçim rehberi: <a href={`/rehber/${g.slug}`}>{g.title}</a></p>
+        ))}
       </section>
       {data.related ? (
         // Ürünü kalmamış kategori (app/kategori/[slug]/page.js): boş liste yerine aynı menü başlığındaki dolu kategoriler.

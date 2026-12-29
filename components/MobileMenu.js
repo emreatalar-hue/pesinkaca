@@ -9,7 +9,7 @@ import { FavCount } from './Favorites.js';
  * JavaScript varsa soldan kayan tam boy çekmeceye dönüşür: role=dialog, odak içeri alınır ve içeride tutulur,
  * Esc / arka plan / kapat düğmesi / bağlantı kapatır, odak düğmeye döner, sayfa kaydırması kilitlenir.
  */
-export default function MobileMenu({ depts }) {
+export default function MobileMenu({ depts, guides = false }) {
   const [open, setOpen] = useState(false);
   const [js, setJs] = useState(false);
   const box = useRef(null);
@@ -151,7 +151,8 @@ export default function MobileMenu({ depts }) {
               </details>
             );
           })}
-          <ul className="pk-mnav-extra" aria-label="Hesap ve sipariş">
+          <ul className="pk-mnav-extra" aria-label={guides ? 'Rehberler, hesap ve sipariş' : 'Hesap ve sipariş'}>
+            {guides && <li><a href="/rehber">Rehberler</a></li>}
             <li><a href="/siparis-takip">Sipariş takibi</a></li>
             <li><a href="/favoriler"><span>Favoriler</span><FavCount /></a></li>
             <li><a href="/hesap">Hesabım</a></li>

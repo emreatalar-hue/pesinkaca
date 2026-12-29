@@ -1,6 +1,7 @@
 import { many } from '@/lib/db.js';
 import { SUBGROUPS } from '@/lib/sync/subgroups.js';
 import { lastMod } from '@/lib/seo.js';
+import { allGuides } from '@/lib/guides.js';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,9 +31,13 @@ export default async function sitemap() {
   // Yalnız tanımlı alt kategoriler (tanımsız adres 404 verir).
   const known = (g, s) => (SUBGROUPS[g] || []).some((d) => d.slug === s);
   const newest = cats.reduce((m, c) => (lastMod(c.mod) && (!m || lastMod(c.mod) > m) ? lastMod(c.mod) : m), undefined);
+  const guides = allGuides();
+  const newestGuide = guides.reduce((m, g) => (g.updated > m ? g.updated : m), '');
   return [
     { url: base, lastModified: newest, changeFrequency: 'hourly', priority: 1 },
     ...INFO_PAGES.map((path) => ({ url: `${base}${path}`, changeFrequency: 'monthly', priority: 0.3 })),
+    ...(guides.length ? [{ url: `${base}/rehber`, lastModified: newestGuide, changeFrequency: 'weekly', priority: 0.5 }] : []),
+    ...guides.map((g) => ({ url: `${base}/rehber/${g.slug}`, lastModified: g.updated, changeFrequency: 'monthly', priority: 0.6 })),
     ...cats.map((c) => ({ url: `${base}/kategori/${c.slug}`, lastModified: lastMod(c.mod), changeFrequency: 'daily', priority: 0.8 })),
     ...subs.filter((s) => known(s.group_slug, s.subgroup)).map((s) => ({ url: `${base}/kategori/${s.group_slug}/${s.subgroup}`, lastModified: lastMod(s.mod), changeFrequency: 'daily', priority: 0.7 })),
     ...products.map((p) => ({ url: `${base}/urun/${p.slug}`, lastModified: lastMod(p.updated_at), changeFrequency: 'daily', priority: 0.6 })),

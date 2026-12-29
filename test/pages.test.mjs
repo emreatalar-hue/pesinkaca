@@ -102,7 +102,7 @@ test('mobil menü: bölümler, kısa tarih ve CSP uyumlu işaretleme', async () 
   assert.match(menu, /pk-noscroll/);
   assert.doesNotMatch(menu, /dangerouslySetInnerHTML|<script/, 'satır içi betik yok');
   const layout = await readFile(new URL('../app/layout.js', import.meta.url), 'utf8');
-  assert.match(layout, /<MobileMenu depts=\{depts\} \/>/);
+  assert.match(layout, /<MobileMenu depts=\{depts\} guides=\{hasGuides\} \/>/);
   assert.match(layout, /<DeptMenu depts=\{depts\} \/>/, 'masaüstü menüsü yerinde');
   const css = await readFile(new URL('../app/globals.css', import.meta.url), 'utf8');
   const z = (re) => Number(css.match(re)?.[1]);

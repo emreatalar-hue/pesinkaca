@@ -1,0 +1,88 @@
+{
+  "slug": "ceviz-soyma-ve-kurutma-makinesi-secimi",
+  "title": "Ceviz soyma ve kurutma makinesi seçimi",
+  "seoTitle": "Ceviz soyma ve kurutma makinesi seçimi",
+  "description": "Ceviz soyma, yıkama ve kurutma hattını günlük hasada göre kurun: saatlik kapasite tablosu, kurutucu sayısı hesabı, sıcaklık ve nem sınırları.",
+  "topic": "Ceviz işleme",
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "Soyma makinesini günlük hasadınızı 4–6 saatte bitirecek kapasitede, toplam kurutucu hacmini ise kurutma süresince (çoğunlukla 2 gün) soyulan cevizin tamamını alacak şekilde seçin. Darboğaz çoğunlukla kurutmadır: soyma dakikalar, kurutma 20–50 saat sürer. Hedef nem yaklaşık %8, hava sıcaklığı ise makinenin izin verdiği sınırın altında kalmalıdır.",
+  "sections": [
+    {
+      "h2": "Hattı kurutucudan geriye doğru planlayın",
+      "html": "<p>Üretici önce soyma makinesini seçip sonra kurutma yeri aradığında soyulmuş ıslak ceviz yığılır. Doğru sıra terstir: günde kaç kilo ceviz hasat ediyorsunuz, bunun ne kadarı aynı gün kurutucuya girebiliyor? Hasat hızı bu cevaba göre ayarlanır.</p><p>Kapasiteleri karşılaştırırken ağırlığın yeşil kabuklu mu, soyulmuş yaş ceviz mi olduğunu sorun. Yeşil kabuk ayrıldığında ağırlık düşer; iki değeri karıştırmak hesabı bozar.</p>"
+    },
+    {
+      "h2": "Soyma makinesinde kapasite",
+      "html": "<p>Aşağıdaki saatlik ortalamalar üreticinin doldurma ve boşaltma dahil verdiği değerlerdir. Yeşil kabuğun olgunluğu süreyi değiştirir; çatlamış kabuk çok daha çabuk soyulur.</p><table><thead><tr><th>Model</th><th>Kazan</th><th>Saatte ortalama</th><th>Kimin için</th></tr></thead><tbody><tr><td><a href=\"/urun/kadioglu-cks40-40-litre-rendeli-tip-hobi-ceviz-soyma-makinesi-pratiko-40-cks40\">Kadıoğlu CKS40</a></td><td>40 litre</td><td>150 kg</td><td>Hobi, birkaç ağaç</td></tr><tr><td><a href=\"/urun/kadioglu-cks80d-80-litre-hassas-devir-ayarli-rendeli-tip-ceviz-soyma-makinesi-cks80d\">Kadıoğlu CKS80D</a></td><td>80 litre</td><td>350 kg</td><td>Küçük bahçe</td></tr><tr><td><a href=\"/urun/kadioglu-cks100-100-litre-mikserli-rendeli-tip-ceviz-soyma-makinesi-cks100\">Kadıoğlu CKS100</a></td><td>100 litre</td><td>550 kg</td><td>Küçük–orta bahçe</td></tr><tr><td><a href=\"/urun/kadioglu-cks90161d-180-litre-hassas-devir-ayarli-bicakli-tip-sehpali-ceviz-soyma-makinesi-cks90161d\">Kadıoğlu CKS90161D</a></td><td>180 litre</td><td>850 kg</td><td>Orta ölçek</td></tr><tr><td><a href=\"/urun/kadioglu-nutmec180ed-190-litre-2-kat-hizli-ceviz-soyma-makinesi-nutmec180ed\">Nutmec180ED</a></td><td>190 litre</td><td>1.150 kg</td><td>Orta–büyük bahçe</td></tr><tr><td><a href=\"/urun/kadioglu-nutmec280ed3-280-litre-mikserli-ve-bicakli-tip-2-kat-hizli-ceviz-soyma-makinesi-380v-nutmec280ed3\">Nutmec280ED3 (380 V)</a></td><td>280 litre</td><td>2.100 kg</td><td>İşleme tesisi</td></tr></tbody></table><p>Günde 3.000 kg soyacaksanız 850 kg/saatlik makine 3.000 ÷ 850 ≈ 3,5 saat çalışır. 350 kg/saatlik makinede süre 8,5 saati geçer ve hasat ekibini bekletir.</p>"
+    },
+    {
+      "h2": "Rendeli mi, bıçaklı mı?",
+      "html": "<p>Rendeli kazanda yeşil kabuk, iç yüzeye döşenmiş rendelere sürtünerek ayrılır. Bıçaklı modellerde çelik aşındırıcılar kullanılır. Seçimi belirleyen asıl özellik devir ayarıdır: Şebin ve Bilecik gibi ince kabuklu cevizlerde düşük, Chandler ve Fernor'da daha yüksek devir kullanılır. Karışık çeşit yetiştiriyorsanız sürücülü modele öncelik verin. Kazandaki mikser ürünü hareketli tutar; eleme sehpası ise kötü soyulanı kurutmadan önce ayırmayı kolaylaştırır.</p><p>Elektriği de kontrol edin. CKS90161D 220 V ile çalışırken Nutmec280ED3 380 V ister. Bahçede jeneratör kullanacaksanız <a href=\"/rehber/monofaze-mi-trifaze-mi-jenerator\">monofaze ve trifaze seçimi</a> makineyle birlikte yapılmalıdır.</p>"
+    },
+    {
+      "h2": "Yıkama: ayrı makine gerekir mi?",
+      "html": "<p>Bu makineler suyla çalışır; su, sökülen yeşil kabuğu kazandan atar. Küçük ve orta ölçekte ayrı yıkama makinesi yerine soymanın sonunda temiz suyla kısa bir durulama ve sehpada gözle ayıklama planlanabilir. Büyük hatta durulama ayrı bir istasyona alınır.</p><ul><li>Yeterli debide temiz su hattı ve kabuklu suyu taşıyacak eğimli bir gider hazırlayın.</li><li>Kabuk ve atık suyu dereye ya da kanala bırakmayın; bertaraf yolunu belediyenize veya tarım müdürlüğüne sorun.</li><li>Durulanan cevizi yığın hâlinde bekletmeden süzdürüp kurutucuya alın.</li></ul>"
+    },
+    {
+      "h2": "Kurutucu kapasitesini hesaplayın",
+      "html": "<p><a href=\"/urun/kadioglu-1300eg-elektrik-isitmali-ceviz-findik-badem-kurutma-makinesi-galvanizli-model-1300-litre-1300eg\">Kadıoğlu 1300EG</a> bir seferde 600–800 kg yaş ceviz alır ve ortalama 30–50 saatte kurutur. Günde 1.400 kg soyulmuş yaş ceviz çıktığını, kurutma ile dolum-boşaltmanın toplam 48 saat sürdüğünü varsayalım. Kasa başına 700 kg ile her gün 2 kasa dolar; ilk kasalar ancak iki gün sonra boşalır. Kesintisiz çalışma için 2 × 2 = <strong>4 kasa</strong> gerekir.</p><ul><li><strong>Dar alan, küçük parti:</strong> <a href=\"/urun/kadioglu-k500-katli-ceviz-badem-findik-kurutma-kasasi-500-litre-k500\">Kadıoğlu K500</a> katlı kasa, tek seferde 200–300 kg nemli ürün alır; ısıtıcısı ayrıca seçilir.</li><li><strong>Büyük parti:</strong> <a href=\"/urun/kadioglu-5200e-elektrik-isitmali-programlanabilir-ceviz-findik-badem-kurutma-makinesi-5200-litre-5200e\">Kadıoğlu 5200E</a> 5.200 litrelik, karıştırmalı ve 380 V'luk bir makinedir; ceviz için 20–45 saat verilir.</li><li><strong>Elektrik altyapısı:</strong> 1300EG 220 V kullanır, fakat 3 × 6 mm² besleme kablosu ve 40 A sigorta ister. Hattı elektrikçiye çektirin.</li></ul>"
+    },
+    {
+      "h2": "Sıcaklık ve nem: kaliteyi belirleyen iki sayı",
+      "html": "<p>Kaliforniya Üniversitesi'nin yayınında ceviz için kurutma havasının üst sınırı 43 °C, hedef nem %8 olarak verilir. Sıcaklık yükseldikçe iç kararır ve saklama ömrü kısalır. Bazı üreticiler daha düşük sınır koyar: K500 için bu değer 38 °C'dir. Makinenin kılavuzundaki sınır her zaman önce gelir.</p><p>Nem düşerken ağırlık da azalır. %30 nemli 1.000 kg cevizde 700 kg kuru madde vardır; %8 neme indiğinde ürün 700 ÷ 0,92 ≈ 761 kg kalır. Yaklaşık 239 kg su uzaklaştırılmıştır. Gereğinden fazla kurutmak hem enerji hem satılabilir ağırlık kaybıdır.</p><p>Bitişi saate göre değil ölçümle belirleyin. <a href=\"/urun/pfeuffer-he-50-7-kirmali-ceviz-findik-bademe-ozel-nem-olcum-cihazi-he507\">Pfeuffer HE 50-7</a> cevizde %3–19 aralığını ölçer; kasanın üstünden, ortasından ve altından numune alın.</p>"
+    },
+    {
+      "h2": "Üç ölçek için örnek hat",
+      "html": "<ul><li><strong>Hobi:</strong> 40–80 litrelik soyma makinesi, süzdürme için delikli kasalar ve katlı küçük kurutma kasası. Soyma miktarını kasanın aldığı 200–300 kg belirler.</li><li><strong>Orta bahçe:</strong> 180–190 litrelik devir ayarlı soyma makinesi, eleme sehpası, yan yana birkaç 1.300 litrelik kurutucu ve bir nem ölçer. Hasat büyürse önce kurutucu eklenir.</li><li><strong>Tesis:</strong> 380 V soyma makinesi, ayrı durulama, konveyörle doldurulan büyük kurutucu, ardından boş ceviz ayırma ve boylama.</li></ul><p>Her ölçekte ıslak ve kuru bölümü birbirinden ayırın. Soyma alanında zemin eğimli, elektrik panosu sudan uzak ve kaçak akım korumalı olmalıdır. Kurutma alanında ise nemli havanın dışarı atılması gerekir; kapalı odada dönen aynı hava süreyi uzatır.</p>"
+    },
+    {
+      "h2": "Kurutmadan sonra",
+      "html": "<p>Satış ebada göre yapılıyorsa hatta <a href=\"/kategori/boylama-ayiklama\">boylama ve ayıklama</a> eklenir. İç ceviz satanlar için sonraki adım <a href=\"/kategori/kirma\">kırma makineleridir</a>. Bu makineleri ilk yıl almak zorunda değilsiniz; yerleşim planında yerlerini ayırmanız yeterlidir.</p>"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Soyulan ceviz ne kadar bekleyebilir?",
+      "a": "Bekletmemek en doğrusudur. Islak ürün yığında ısınır ve küflenme riski artar; soyma miktarını o gün boş olan kurutucu hacmine göre sınırlayın."
+    },
+    {
+      "q": "Meyve kurutma makinesinde ceviz kurutulur mu?",
+      "a": "Az miktar için tepsili makine kullanılabilir. Sıcaklığı düşük tutun ve ürünü tek kat yayın. Büyük partide kabuklu ürüne göre yapılmış kasalı kurutucu daha elverişlidir."
+    },
+    {
+      "q": "Kurutma neden 20 saatte ya da 50 saatte bitiyor?",
+      "a": "Başlangıç nemi, dış havanın nemi, katman kalınlığı ve karıştırma süreyi değiştirir. Erken hasat edilen ceviz daha nemlidir ve daha uzun kurur."
+    },
+    {
+      "q": "Tek makineyle hem soyma hem kurutma yapılır mı?",
+      "a": "Sitedeki makinelerde bu işler ayrıdır. Soyma suyla, kurutma kontrollü sıcak havayla yapılır; arada durulama ve ayıklama yer alır."
+    }
+  ],
+  "related": [
+    {
+      "group": "ceviz-soyma",
+      "label": "Ceviz soyma makineleri"
+    },
+    {
+      "group": "kurutma",
+      "sub": "kabuklu",
+      "label": "Ceviz, fındık, badem kurutma"
+    },
+    {
+      "group": "kurutma",
+      "sub": "nem-olcum",
+      "label": "Nem ölçüm cihazları"
+    },
+    {
+      "group": "boylama-ayiklama",
+      "label": "Boylama ve ayıklama"
+    }
+  ],
+  "sources": [
+    {
+      "title": "University of California – Dehydration (Thompson, Rumsey, Grant)",
+      "url": "https://class.ucanr.edu/sites/default/files/2010-06/19005.pdf"
+    }
+  ]
+}

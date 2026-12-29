@@ -1,0 +1,89 @@
+{
+  "slug": "su-motoru-nasil-secilir",
+  "title": "Su motoru nasıl seçilir?",
+  "seoTitle": "Su motoru nasıl seçilir? Debi ve basma hesabı",
+  "description": "Su motoru seçerken debi, toplam basma yüksekliği, hortum çapı ve suyun temizliği birlikte değerlendirilir. 2, 3 ve 4 inç için örnek hesap.",
+  "topic": "Su motoru",
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "Önce saatte kaç metreküp suya ihtiyacınız olduğunu, sonra suyun toplam kaç metre yüksekliğe karşı basılacağını hesaplayın. Bu iki değer aynı anda sağlanmalıdır. Düz arazide bol su için 2 ya da 3 inç standart pompa, yokuş ve yağmurlama için yüksek basınçlı pompa, çamurlu su için kirli su pompası seçilir.",
+  "sections": [
+    {
+      "h2": "Gereken debiyi hesaplayın",
+      "html": "<p>Sulamada kaba hesap şöyledir: alan (m²) × verilecek su (mm) ÷ 1.000 = m³. 5 dönüm (5.000 m²) araziye 30 mm su vermek için 5.000 × 30 ÷ 1.000 = 150 m³ gerekir. Bunu 10 saatte bitirmek isterseniz ihtiyacınız saatte 15 m³, 5 saatte bitirmek isterseniz 30 m³'tür. Ürün ve toprağa göre verilecek su miktarını ziraat danışmanınızdan öğrenin.</p><p>Kaynağın verimini de ölçün. Kuyu saatte 8 m³ topluyorsa 30 m³'lük pompa birkaç dakikada suyu bitirir ve kuru çalışır.</p>"
+    },
+    {
+      "h2": "Toplam basma yüksekliğini bulun",
+      "html": "<p>Pompanın yendiği yükseklik yalnız arazinin eğimi değildir. Dört kalemi toplayın:</p><ul><li>su yüzeyinden pompaya kadar emme yüksekliği,</li><li>pompadan suyun çıktığı noktaya kadar dikey yükseklik,</li><li>hortum ve bağlantılardaki sürtünme kaybı,</li><li>çıkışta istenen basınç (1 bar yaklaşık 10 metre).</li></ul><p>Örnek: emme 3 m, dikey basma 12 m ve 100 m hortum. Saatte 15 m³ akışta 50 mm iç çaplı düz hortumun kaybı yaklaşık 10 m, 80 mm hortumunki yaklaşık 1 m'dir. Salma sulamada toplam 2 inç hortumla 25 m, 3 inçle 16 m olur. Çıkışta 2,5 bar isteyen yağmurlama sisteminde 25 m daha eklenir ve 2 inç hatta 50 m'ye ulaşılır. Uzun hatta hortumu büyütmek, motoru büyütmekten daha etkili olabilir.</p>"
+    },
+    {
+      "h2": "Etiketteki iki değer aynı anda alınmaz",
+      "html": "<p>Katalogdaki en yüksek debi, basma yüksekliği sıfıra yakınken; en yüksek basma ise su neredeyse akmıyorken ölçülür. Kullanacağınız nokta ikisinin arasındadır ve pompa eğrisinden okunur. <a href=\"/urun/goldmoto-gm2bp-benzinli-su-motoru-gm2bp\">GoldMoto GM2BP</a> için yazan 36 ton/saat ve 26 m bu yüzden birlikte beklenemez; 25 m'lik örneğimizde pompa sınırına dayanır. Eğri yoksa hesapladığınız yüksekliğin, etikettekinin yaklaşık üçte ikisini geçmemesi güvenli bir ön elemedir.</p>"
+    },
+    {
+      "h2": "2, 3 ve 4 inç: hangi çap ne zaman?",
+      "html": "<table><thead><tr><th>Örnek model</th><th>Ağız</th><th>En yüksek debi</th><th>En yüksek basma</th><th>Uygun iş</th></tr></thead><tbody><tr><td><a href=\"/urun/goldmoto-gm1-5bp-benzinli-su-motoru-gm1-5bp\">GoldMoto GM1.5BP</a></td><td>1,5 inç</td><td>15 ton/saat</td><td>35 m</td><td>Küçük bahçe, depo doldurma</td></tr><tr><td><a href=\"/urun/dakkin-fp20-6-5-hp-benzinli-su-motoru-2-inc-saatte-30-m-fp20\">Dakkin FP20</a></td><td>2 inç</td><td>30 m³/saat</td><td>32 m</td><td>Bahçe, orta boy tarla</td></tr><tr><td><a href=\"/urun/dakkin-fp30-6-5-hp-benzinli-su-motoru-3-inc-saatte-50-m-fp30\">Dakkin FP30</a></td><td>3 inç</td><td>50 m³/saat</td><td>30 m</td><td>Salma sulama, tahliye</td></tr><tr><td><a href=\"/urun/goldmoto-gm4bp-benzinli-su-pompasi-gm4bp\">GoldMoto GM4BP</a></td><td>4 inç</td><td>96 ton/saat</td><td>25 m</td><td>Kısa mesafede çok su</td></tr><tr><td><a href=\"/urun/goldmoto-gm2bpy-benzinli-yuksek-basincli-su-motoru-gm2bpy\">GoldMoto GM2BPY</a></td><td>2 inç giriş</td><td>18 ton/saat</td><td>75 m</td><td>Yokuş, yağmurlama</td></tr></tbody></table><p>Çap büyüdükçe debi artar, basma yüksekliği artmaz. Yüksek basınçlı modellerde durum terstir: su daha az, fakat daha yükseğe gider. 100 metreyi aşan basmalar için <a href=\"/urun/dakkin-fp20h2-7-hp-yuksek-basincli-benzinli-su-motoru-2-inc-110-m-basma-yuksekligi-fp20h2\">Dakkin FP20H2</a> (110 m, 22 m³/saat) gibi kademeli pompalara bakılır.</p>"
+    },
+    {
+      "h2": "Hortum ve yerleşim, pompa kadar önemlidir",
+      "html": "<ul><li><strong>Emiş kısa olsun:</strong> Kayıpları emiş tarafında değil basma tarafında bırakın. Pompayı kaynağa yaklaştırıp basma hortumunu uzatın.</li><li><strong>Dirsek ve rekor sayısını azaltın:</strong> Her keskin dönüş ve daralma akışı keser. Pompa ağzından küçük rekor, büyük pompayı küçük pompaya çevirir.</li><li><strong>Süzgeci askıda tutun:</strong> Emiş ucu tabana oturursa kum, yüzeye yakın kalırsa hava çeker.</li><li><strong>Çıkışı sahada ölçün:</strong> 200 litrelik bir varil 40 saniyede doluyorsa gerçek debi 200 ÷ 40 = 5 litre/saniye, yani saatte 18 m³'tür. Katalogla aradaki fark, hattaki kaybı gösterir.</li></ul><p>Birden çok parseli sulayacaksanız hesabı en uzak ve en yüksek parsele göre yapın; yakındaki parselde debiyi gazı kısarak azaltabilirsiniz.</p>"
+    },
+    {
+      "h2": "Emme derinliği aşılamaz",
+      "html": "<p>Yüzeyde duran pompa suyu çekerken atmosfer basıncından yararlanır. Kuramsal sınır deniz seviyesinde yaklaşık 10 m'dir; sürtünme ve pompa yapısı nedeniyle uygulamada 7–8 metreye iner, rakım yükseldikçe her 1.000 m'de yaklaşık 1,1 m daha azalır. Su seviyesi bundan derindeyse daha güçlü motor çözmez, dalgıç pompa gerekir. Pompayı suya yakın yerleştirin ve emiş hortumunu ezilmeyen spiral tipte, hava almayacak biçimde bağlayın.</p>"
+    },
+    {
+      "h2": "Temiz su, kirli su ve deniz suyu",
+      "html": "<ul><li><strong>Temiz su:</strong> <a href=\"/urun/garden-pro-wp-20-benzinli-su-motoru-2-parmak-wp-20\">Garden Pro WP-20</a> gibi modeller temiz su içindir. Kum ve çakıl, fan ile salmastrayı aşındırır; emiş ucuna süzgeç takın.</li><li><strong>Çamurlu su:</strong> Temel çukuru ya da taşkın tahliyesinde 4 inçlik, klapeli ve döküm gövdeli <a href=\"/urun/goldmoto-gm4detp-dizel-kirli-su-motoru-gm4detp\">GoldMoto GM4DETP</a> gibi kirli su için yapılmış pompa seçin. İçinden geçebilen en büyük parça boyunu satıcıya sorun.</li><li><strong>Deniz suyu ve kimyasal:</strong> Plastik pompalı <a href=\"/urun/goldmoto-gm2depp-dizel-su-motoru-gm2depp\">GoldMoto GM2DEPP</a> bu amaçla üretilmiştir. Kullanacağınız kimyasalın uygunluğunu ayrıca doğrulatın.</li></ul>"
+    },
+    {
+      "h2": "Benzinli mi, dizel mi, elektrikli mi?",
+      "html": "<p>Günde birkaç saatlik, yer değiştiren işlerde benzinli motopomp hafifliğiyle öne çıkar. Uzun süreli sulamada ve zaten mazot kullanılan işletmede dizel düşünülür; ilk maliyeti ve ağırlığı daha yüksektir. Kaynağın yanında elektrik varsa elektrikli pompa yakıt taşımayı ortadan kaldırır. Şebeke olmayan yerde pompayı jeneratörle besleyecekseniz kalkış akımı için <a href=\"/rehber/kac-kva-jenerator-almaliyim\">jeneratör gücü rehberine</a> bakın.</p><p>İçten yanmalı su motorunu kapalı pompa odasında çalıştırmayın; egzozundaki karbonmonoksit zehirler. İlk çalıştırmadan önce yağı kontrol edin, pompa gövdesini suyla doldurun ve susuz çalıştırmayın. Bütün seçenekler <a href=\"/kategori/guc-urunleri/su-motoru\">su motoru ve motopomp</a> sayfasındadır.</p>"
+    }
+  ],
+  "faq": [
+    {
+      "q": "2 inç su motoru kaç metreye su basar?",
+      "a": "Standart 2 inç modellerde katalog değeri çoğunlukla 26–32 metredir; yüksek basınçlı 2 inç modellerde 75 metre ve üzeri görülür. Bu değerler üst sınırdır, o yükseklikte debi çok düşer."
+    },
+    {
+      "q": "Su motoru 10 metre derinden su çeker mi?",
+      "a": "Hayır. Yüzey tipi pompalarda uygulamadaki sınır yaklaşık 7–8 metredir. Daha derindeki su için dalgıç pompa gerekir."
+    },
+    {
+      "q": "Damla sulama için hangi pompa uygundur?",
+      "a": "Sistemin istediği basıncı ve toplam debiyi üreticisinden alın, basıncı metreye çevirip toplam yüksekliğe ekleyin. Kirli kaynakta damlatıcılar tıkanmasın diye filtre de gerekir."
+    },
+    {
+      "q": "3 inç pompaya 2 inç hortum takılır mı?",
+      "a": "Redüksiyonla takılabilir, ancak sürtünme kaybı büyür ve debi düşer. Özellikle emiş tarafında pompa ağzından küçük çap kullanmayın."
+    }
+  ],
+  "related": [
+    {
+      "group": "guc-urunleri",
+      "sub": "su-motoru",
+      "label": "Su motoru ve motopomplar"
+    },
+    {
+      "group": "enerji-sistemleri",
+      "sub": "pompa-surucu",
+      "label": "Pompa sürücüleri"
+    },
+    {
+      "group": "guc-urunleri",
+      "sub": "benzinli-jenerator",
+      "label": "Benzinli jeneratörler"
+    }
+  ],
+  "sources": [
+    {
+      "title": "NSW DPIRD – Selecting an irrigation pump",
+      "url": "https://www.dpird.nsw.gov.au/agriculture/water/irrigation/systems/selecting"
+    },
+    {
+      "title": "CPSC – Portable Generators Safety Alert (5123)",
+      "url": "https://www.cpsc.gov/s3fs-public/5123_SafetyAlert_PortableGenerators_102021.pdf"
+    }
+  ]
+}

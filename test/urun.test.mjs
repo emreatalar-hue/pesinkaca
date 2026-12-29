@@ -112,7 +112,8 @@ test('marka adı ve ana sayfa SEO: tek biçim, uzunluk sınırları, WebSite + S
   const layout = read('app/layout.js');
   assert.doesNotMatch(layout, /peşinkaça\?'|'Peşin Kaça\?/, 'tutarsız marka yazımı kalmadı');
   assert.match(layout, /siteName: SITE_NAME/);
-  assert.match(layout, /name: SITE_NAME,\n\s+alternateName: \[\.\.\.SITE_ALT_NAMES\]/);
+  assert.match(layout, /organizationLd\(seller, base\)/);
+  assert.match(read('lib/seo.js'), /name: SITE_NAME,\n\s+alternateName: \[\.\.\.SITE_ALT_NAMES\]/);
   const home = read('app/page.js');
   assert.match(home, /title: \{ absolute: HOME_TITLE \}/);
   assert.match(home, /<script type="application\/ld\+json" nonce=\{nonce\} dangerouslySetInnerHTML=\{\{ __html: JSON\.stringify\(siteLd\)\.replace\(\/<\/g, '\\\\u003c'\) \}\} \/>/);

@@ -1,0 +1,89 @@
+{
+  "slug": "monofaze-mi-trifaze-mi-jenerator",
+  "title": "Monofaze mi trifaze mi jeneratör almalı?",
+  "seoTitle": "Monofaze mi trifaze mi jeneratör? Seçim rehberi",
+  "description": "Trifaze makineniz yoksa monofaze, varsa trifaze jeneratör gerekir. Faz başına güç, dengesiz yük ve monofaze çıkış sınırını örneklerle görün.",
+  "topic": "Jeneratör",
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "Besleyeceğiniz bütün cihazlar 220–230 V ise monofaze jeneratör alın. Gücün tamamını tek fazdan kullanırsınız; her prizin akım sınırı ayrıca geçerlidir. En az bir 380–400 V makineniz varsa trifaze gerekir, fakat bu durumda monofaze çıkışın gücünü ayrıca kontrol edin: çoğu modelde trifaze gücün oldukça altındadır.",
+  "sections": [
+    {
+      "h2": "Önce makinelerin etiketine bakın",
+      "html": "<p>Karar jeneratörden değil, bağlanacak cihazlardan başlar. Etikette şu işaretleri arayın:</p><ul><li><strong>1~, 220 V ya da 230 V:</strong> monofaze cihaz. Ev aletleri, küçük hidroforlar ve elektrikli el aletlerinin çoğu bu gruptadır.</li><li><strong>3~, 380 V ya da 400 V:</strong> trifaze cihaz. Sanayi tipi kompresör, büyük pompa ve işleme makinelerinde görülür.</li><li><strong>230/400 V, Δ/Y:</strong> üç fazlı motor. Bağlantı şekline elektrikçi karar verir; 230 yazması prize takılabileceği anlamına gelmez.</li></ul><p>Örneğin <a href=\"/urun/kadioglu-nutmec280ed3-280-litre-mikserli-ve-bicakli-tip-2-kat-hizli-ceviz-soyma-makinesi-380v-nutmec280ed3\">280 litrelik Nutmec280ED3 ceviz soyma makinesi</a> 380 V ile çalışır; <a href=\"/urun/kadioglu-cks90161d-180-litre-hassas-devir-ayarli-bicakli-tip-sehpali-ceviz-soyma-makinesi-cks90161d\">180 litrelik CKS90161D</a> ise 220 V'a bağlanır. Aynı işi yapan iki makine, jeneratör seçimini tamamen değiştirebilir.</p>"
+    },
+    {
+      "h2": "Karar tablosu",
+      "html": "<table><thead><tr><th>Durum</th><th>Seçim</th></tr></thead><tbody><tr><td>Ev, yazlık, büro; yalnız 220 V cihaz</td><td>Monofaze</td></tr><tr><td>Evde trifaze abonelik var, cihazların hepsi 220 V</td><td>Çoğunlukla monofaze; hangi hatların besleneceğini elektrikçi ayırır</td></tr><tr><td>Bir trifaze makine ve birkaç küçük 220 V cihaz</td><td>Trifaze; monofaze çıkış gücü kontrol edilir</td></tr><tr><td>Birden çok trifaze motor</td><td>Trifaze; en büyük motorun kalkışı esas alınır</td></tr><tr><td>Ağır yüklerin tamamı 220 V</td><td>Yüksek güçlü monofaze</td></tr></tbody></table>"
+    },
+    {
+      "h2": "Trifaze jeneratörde monofaze gücü ayrı okuyun",
+      "html": "<p>En sık yapılan hata, 10 kVA trifaze jeneratörün tek prizinden 10 kVA alınabileceğini düşünmektir. Üç fazlı makinede güç üç sargıya bölünür; dengeli yükte her faza toplamın üçte biri düşer. 9 kVA sürekli gücü olan bir trifaze jeneratörde bu pay faz başına 3 kVA'dır.</p><p>Üreticiler monofaze çıkışı ayrıca belirtir. <a href=\"/urun/goldmoto-gm16tbjbs-benzinli-jenerator-14-kva-trifaze-marsli-gm16tbjbs\">GoldMoto GM16TBJBS</a> trifaze 14 kVA verirken monofaze çıkışta 8 kW ile sınırlıdır. <a href=\"/urun/goldmoto-gm16tbjh-marsli-trifaze-14-kva-benzinli-jenerator-atalar-gm16tbjh\">GoldMoto GM16TBJH</a> modelinde trifaze değer yine 14 kVA, monofaze değer 7 kW'tır. Ürün bilgisinde monofaze güç yazmıyorsa satın almadan önce sorun.</p><p>Buna karşılık monofaze <a href=\"/urun/goldmoto-gm22bjg-benzinli-jenerator-monofaze-22kva-atalar-gm22bjg\">GoldMoto GM22BJG</a> 22 kVA'lık en yüksek gücünü tek fazda verir. Bütün yükünüz 220 V ise trifaze makineye gitmek kullanılabilir gücü azaltır.</p>"
+    },
+    {
+      "h2": "Akım hesabı: kablo ve sigorta neden değişir?",
+      "html": "<p>Aynı güç üç faza yayıldığında hat başına akım düşer:</p><ul><li>Monofaze: <strong>I = S ÷ U</strong>. 5,6 kVA için 5.600 ÷ 230 ≈ 24 A.</li><li>Trifaze: <strong>I = S ÷ (1,73 × U)</strong>. 9 kVA için 9.000 ÷ (1,73 × 400) ≈ 13 A.</li></ul><p>Burada S volt-amper cinsinden görünür güç, U ise fazlar arası (monofazede faz–nötr) gerilimdir. Yüksek güçlü monofaze jeneratörde akım hızla büyüdüğü için kablo kesiti ve priz tipi önem kazanır. Kesiti ve sigortayı elektrikçi, hattın uzunluğuna göre belirler.</p>"
+    },
+    {
+      "h2": "Yükü fazlara dengeli dağıtın",
+      "html": "<p>Trifaze jeneratöre bağlı 220 V cihazların tamamını tek faza toplamak o sargıyı zorlar ve fazlar arasında gerilim farkı oluşturur. Üç fazlı motorlar bu dengesizlikten etkilenir. Küçük yükleri fazlara bölün. Örnek: 9 kVA'lık jeneratörde ısıtıcıyı birinci, aydınlatma ile bilgisayarları ikinci, pompayı üçüncü faza verip her fazı 3 kVA'nın altında tutun.</p><p>Dağılımı panoda elektrikçinin yapması gerekir. Ölçülen faz akımları birbirine yakın değilse yükler yeniden paylaştırılır.</p>"
+    },
+    {
+      "h2": "Trifaze motor için güç payı",
+      "html": "<p>Üç fazlı motorlar da kalkarken anma akımının birkaç katını çeker; doğrudan kalkışta 6 kata yaklaşan değerler görülür. Yıldız-üçgen yol verme, yumuşak yol verici ya da sürücü bu sıçramayı azaltır. Toplam güç hesabını <a href=\"/rehber/kac-kva-jenerator-almaliyim\">kaç kVA jeneratör almalıyım</a> rehberindeki adımlarla yapın, motorun yol verme şeklini satıcıya söyleyin.</p><p>Küçük ve orta yüklerde <a href=\"/urun/goldmoto-gm10tbj-marsli-trifaze-10-kva-benzinli-jenerator-s64480c94dd080\">GoldMoto GM10TBJ</a> (trifaze, sürekli 9 kVA / 7,2 kW) örnek alınabilir. Dizel isteyenler için <a href=\"/urun/goldmoto-gm12tdj-10kva-trifaze-marsli-dizel-jenerator-atalargm12tdj\">GoldMoto GM12TDJ</a> ile kabinli <a href=\"/urun/goldmoto-gm12ktdj-10kva-trifaze-marsli-kabinli-dizel-jenerator-atalargm12ktdj\">GM12KTDJ</a> 10 kVA sınıfındadır; ikisinde de otomatik pano için ATS soketi bulunur.</p>"
+    },
+    {
+      "h2": "Tek trifaze makine için jeneratörü büyütmeli misiniz?",
+      "html": "<p>Trifaze ihtiyacınız yılda birkaç gün çalışan tek bir makineden geliyorsa üç seçeneği karşılaştırın:</p><ol><li>Makinenin 220 V'luk sürümünü almak. Birçok küçük pompa ve işleme makinesinde iki seçenek de bulunur; böylece monofaze jeneratörün tüm gücünü kullanırsınız.</li><li>Makineyi uygun bir sürücüyle 220 V hattan beslemek. Motorun etiketi, sürücünün giriş gerilimi ve jeneratörün gücü birlikte uygun olmalıdır.</li><li>Hem trifaze hem monofaze çıkışı olan jeneratör almak. <a href=\"/urun/dakkin-fg13700le-1-10-kw-marsli-trifaze-ve-monofaze-benzinli-jenerator-fg13700le-1\">Dakkin FG13700LE-1</a> 380 V ve 220 V çıkışı birlikte sunar; sürekli gücü 10 kW'tır. Bu gücün monofaze prizden ne kadarının alınabildiğini siparişten önce öğrenin.</li></ol><p>Trifaze makineniz her gün çalışıyorsa ya da ileride ikinci bir üç fazlı makine alınacaksa doğrudan trifaze jeneratör daha sade bir çözümdür. Evdeki 220 V yükler ağır basıyorsa hesabı monofaze çıkışa göre yapın.</p>"
+    },
+    {
+      "h2": "Bağlantı ve güvenlik",
+      "html": "<ul><li>Bina tesisatına bağlantıyı yalnız yetkili elektrikçi yapar. Faz sayısına uygun bir transfer anahtarı, jeneratör ile şebekenin aynı anda hatta kalmasını önler.</li><li>Trifaze motor bağlanacaksa faz sırası ölçülür; ters sırada pompa ya da konveyör geriye döner.</li><li>Jeneratör kapalı alanda çalıştırılmaz. Egzozdaki karbonmonoksit kokusuzdur; makine dışarıda, kapı ve pencerelerden uzakta durmalıdır.</li><li>Uzatma kablosu dış ortama uygun ve toplam yükün üzerinde değerde olmalıdır.</li></ul>"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Trifaze jeneratör evde kullanılır mı?",
+      "a": "Kullanılabilir, ancak bütün cihazlarınız 220 V ise avantaj sağlamaz. Yükler fazlara dağıtılmalı ve faz başına güç sınırı aşılmamalıdır."
+    },
+    {
+      "q": "Monofaze jeneratörle trifaze motor çalışır mı?",
+      "a": "Doğrudan çalışmaz. Bazı motorlar 220 V girişli bir sürücüyle beslenebilir; motorun bağlantısı ve jeneratörün gücü uygun mu, elektrikçiye baktırın."
+    },
+    {
+      "q": "Aynı kVA'da hangisi daha güçlü?",
+      "a": "Toplam görünür güç aynıdır. Fark dağılımdadır: monofaze jeneratör gücü tek hatta, trifaze jeneratör üç hatta verir."
+    },
+    {
+      "q": "Trifaze aboneliğim var, trifaze jeneratör şart mı?",
+      "a": "Şart değildir. Belirleyici olan cihazlardır. Elektrikçi, kesintide beslenecek 220 V hatları ayırarak monofaze jeneratöre uygun bir düzen kurabilir."
+    }
+  ],
+  "related": [
+    {
+      "group": "guc-urunleri",
+      "sub": "benzinli-jenerator",
+      "label": "Benzinli jeneratörler"
+    },
+    {
+      "group": "guc-urunleri",
+      "sub": "dizel-jenerator",
+      "label": "Dizel jeneratörler"
+    },
+    {
+      "group": "guc-urunleri",
+      "sub": "alternator",
+      "label": "Alternatörler"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Atlas Copco – What size generator do I need?",
+      "url": "https://www.atlascopco.com/en-ae/construction-equipment/resources/generators-guide/what-size-generator-do-i-need"
+    },
+    {
+      "title": "CPSC – Portable Generators Safety Alert (5123)",
+      "url": "https://www.cpsc.gov/s3fs-public/5123_SafetyAlert_PortableGenerators_102021.pdf"
+    }
+  ]
+}
