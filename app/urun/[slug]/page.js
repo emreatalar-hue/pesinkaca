@@ -228,7 +228,7 @@ export default async function ProductPage({ params }) {
             {!quote && <AlertForm slug={p.slug} inStock={p.in_stock && priced} />}
             <FavToggle id={p.id} name={p.name} inline />
             {!quote && <CompareToggle slug={p.slug} name={p.name} inline />}
-            {!quote && <p className="pk-meta pk-b2b"><a className="pk-b2b-link" href={`/teklif?urun=${encodeURIComponent(p.slug)}`}>Kurumsal / toplu alım için teklif isteyin</a></p>}
+            {!quote && <p className="pk-meta pk-b2b"><a className="pk-b2b-link" rel="nofollow" href={`/teklif?urun=${encodeURIComponent(p.slug)}`}>Kurumsal / toplu alım için teklif isteyin</a></p>}
           </div>
           {/* Açıklamalar eşitleme sırasında sanitize-html ile temizlenerek kaydedilir. */}
           {p.short_html && <div className="pk-prose pk-lead" dangerouslySetInnerHTML={{ __html: p.short_html }} />}

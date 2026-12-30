@@ -30,6 +30,8 @@ export default {
     return [
       // www.pesinkaca.com → pesinkaca.com (kalıcı): Google'da tek adres, oturum ve sepet tek alan adında kalır. Sorgu dizesi korunur.
       { source: '/:path*', has: [{ type: 'host', value: 'www.pesinkaca.com' }], destination: 'https://pesinkaca.com/:path*', permanent: true },
+      // Eski arama adresi (Search Console 404): /arama?q=… → /ara?q=… (sorgu korunur).
+      { source: '/arama', destination: '/ara', permanent: true },
       { source: '/kategori/yedek-parca/otomotiv', destination: '/kategori/otomotiv-yedek-parca', permanent: true },
     ];
   },
