@@ -465,7 +465,7 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
 .pk-lead p{margin:0 0 8px}
 @media (max-width:600px){.pk-pb-trust{grid-template-columns:1fr}.pk-pb-trust li{flex-direction:row;align-items:center}.pk-pricebox{padding:18px}}
 /* Ürün açıklaması kutunun tüm genişliğini kullanır */
-.pk-desc .pk-prose{max-width:none}
+.pk-desc .pk-prose{max-width:none;overflow-wrap:anywhere}.pk-desc .pk-prose table{overflow-wrap:break-word}
 .pk-prose table{display:block;max-width:100%;overflow-x:auto}.pk-prose iframe{max-width:100%}
 /* Kargo: sepet/sipariş kargo satırı, açıklama ve kargo firmaları (müşteri seçmez) */
 .pk-shipnote{font-size:13px;color:var(--pk-mute);margin:0 0 4px}
