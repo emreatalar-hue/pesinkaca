@@ -876,3 +876,33 @@ CREATE TABLE IF NOT EXISTS karfo_details (
   fail      integer NOT NULL DEFAULT 0,
   tried_at  timestamptz NOT NULL DEFAULT now()
 );
+
+-- dekamarine.com (Deka Marine; Ticimax) taraması (lib/sync/deka-store.js; Emre'nin kararı, 2026-12-30: tüm ürünler, fiyat %5 indirimli,
+-- stok marintek gibi). Tablolar karfo_* ile aynı biçimde: liste taraması ayrı iş (DEKA_INTERVAL_HOURS), tamamı okunup doğrulanmadan hiçbir
+-- satır yazılmaz; ürün sayfaları yeni ürünler ve eski sayfalar için. status: 'running' | 'done' | 'invalid'.
+CREATE TABLE IF NOT EXISTS deka_scans (
+  id          bigserial PRIMARY KEY,
+  started_at  timestamptz NOT NULL DEFAULT now(),
+  finished_at timestamptz,
+  status      text NOT NULL DEFAULT 'running',
+  total       integer NOT NULL DEFAULT 0,
+  priced      integer NOT NULL DEFAULT 0,
+  in_stock    integer NOT NULL DEFAULT 0,
+  pages       integer NOT NULL DEFAULT 0,
+  note        text NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS deka_items (
+  id       bigint PRIMARY KEY,
+  scan_id  bigint NOT NULL,
+  data     jsonb NOT NULL,
+  seen_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS deka_items_scan ON deka_items (scan_id);
+CREATE TABLE IF NOT EXISTS deka_details (
+  id        bigint PRIMARY KEY,
+  url       text NOT NULL,
+  status    text NOT NULL,
+  data      jsonb,
+  fail      integer NOT NULL DEFAULT 0,
+  tried_at  timestamptz NOT NULL DEFAULT now()
+);

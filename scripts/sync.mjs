@@ -4,7 +4,8 @@
 // (İstanbul saati, varsayılan 06:00, 12:00, 21:00) tüm listeler kontrol edilir; yeni ürünler kurallara göre eklenir, fiyat ve stok
 // güncellenir. marintek.store tam taraması Pzt/Çar/Cum 15:00'te (MARINTEK_SCHEDULE; kaçırılan dilim açılışta bir kez) ayrı çalışır,
 // bitince eşitleme sonucu ürünlere uygular (lib/sync/marintek-store.js, lib/sync/marintek-schedule.js). karfoshop.com listesi eşitlemede,
-// ürün sayfaları saatte bir okunur (lib/sync/karfo-store.js).
+// ürün sayfaları saatte bir okunur (lib/sync/karfo-store.js). dekamarine.com listesi en sık 2 saatte bir (saatin 23. dakikasından sonra),
+// ürün sayfaları saatte bir ayrı iş olarak okunur ("--deka" ile elle; lib/sync/deka-store.js).
 import { pool, query } from '../lib/db.js';
 import { syncAll, releaseTeklifPhotos } from '../lib/sync/run.js';
 import { probeNutmec } from '../lib/sync/sources.js';
@@ -22,6 +23,7 @@ import { sacarCredentials } from '../lib/sync/sacar.js';
 import { prefetchFeedCovers } from '../lib/feed-photos.js';
 import { runSolarpanelimScan, scanDue as spScanDue, cleanupStaleScans as spCleanup } from '../lib/sync/solarpanelim-store.js';
 import { runKarfoDetails, prefetchKarfoCovers } from '../lib/sync/karfo-store.js';
+import { runDekaScan, runDekaDetails, prefetchDekaCovers, scanDue as dekaScanDue, cleanupStaleScans as dekaCleanup } from '../lib/sync/deka-store.js';
 
 const once = process.argv.includes('--once');
 const TIMES = String(process.env.SYNC_TIMES || '06:00,12:00,21:00').split(',').map((s) => s.trim()).filter((s) => /^\d{2}:\d{2}$/.test(s));
@@ -118,6 +120,15 @@ if (once && process.argv.includes('--karfo') && process.env.KARFO !== '0') {
   const kfOnce = (m) => console.log(`[karfo ${stamp()}] ${m}`);
   await run();
   await runKarfoDetails({ log: kfOnce, maxMinutes: Number(process.env.KARFO_DETAIL_MINUTES) || 60 });
+}
+// dekamarine.com: "--once --deka" önce liste taramasını ve ürün sayfalarını (en çok DEKA_DETAIL_MINUTES, elle varsayılan 60 dk) okur, sonra
+// eşitler (fiyat/stok yazılır, sayfası okunan yeni ürünler eklenir). DEKA=0 kapatır.
+const dkLog = (m) => console.log(`[deka ${stamp()}] ${m}`);
+const dkOn = () => process.env.DEKA !== '0';
+if (once && process.argv.includes('--deka') && dkOn()) {
+  const r = await runDekaScan({ log: dkLog });
+  if (r.skipped) dkLog(r.skipped);
+  if (!process.argv.includes('--no-details')) await runDekaDetails({ log: dkLog, maxMinutes: Number(process.env.DEKA_DETAIL_MINUTES) || 60 });
 }
 await run();
 if (once) {
@@ -249,6 +260,39 @@ if (once) {
     }
   };
   setInterval(kfTick, 60_000);
+  // dekamarine.com (lib/sync/deka-store.js; marintek gibi ayrı iş): dakikada bir bakılır. Liste taraması (~67 istek, ≥ 4 sn arayla ≈ 5 dk)
+  // en sık DEKA_INTERVAL_HOURS (2) saatte bir, saatin DEKA_SCAN_MINUTE (23). dakikasından sonra; geçerli tarama bitince eşitleme çalışır
+  // (fiyat/stok). Ürün sayfaları (yeni ürünler, stoktakiler önce; DEKA_DETAIL_DAYS günden eskiler) saatte bir en çok DEKA_DETAIL_MINUTES (45)
+  // dk; liste taramasının zamanı gelirse sayfa turu durur. Yeni sayfa okunduysa eşitleme çalışır (ürünler kademeli eklenir), ardından yeni
+  // ürünlerin kapak fotoğrafları iner.
+  let dkBusy = false;
+  let dkDetailAt = Date.now() + 7 * 60_000;
+  const dkTick = async () => {
+    if (dkBusy || !dkOn()) return;
+    dkBusy = true;
+    try {
+      if (await dekaScanDue()) {
+        dkLog('liste taraması başlıyor.');
+        const r = await runDekaScan({ log: dkLog });
+        if (r.skipped) dkLog(r.skipped);
+        if (r.status === 'done') await syncSoon();
+      }
+      if (Date.now() >= dkDetailAt) {
+        dkDetailAt = Date.now() + 3600_000;
+        const r = await runDekaDetails({ log: dkLog, shouldStop: () => dekaScanDue() });
+        // Liste taraması için durduysa sayfa turu taramadan hemen sonra (sonraki dakika) sürer.
+        if (r.stopped && (await dekaScanDue())) dkDetailAt = Date.now();
+        if (r.fresh > 0) await syncSoon();
+        await prefetchDekaCovers({ log: dkLog });
+      }
+    } catch (err) {
+      console.error(`[deka ${stamp()}] ${err.message}`);
+    } finally {
+      dkBusy = false;
+    }
+  };
+  if (dkOn()) await dekaCleanup().then((n) => n && dkLog(`yarıda kalmış ${n} tarama geçersiz sayıldı.`)).catch((err) => console.error(`[deka ${stamp()}] ${err.message}`));
+  setInterval(dkTick, 60_000);
   // Yönetici panelinden istenen elle eşitleme: dakikada bir bekleyen istek var mı bakılır.
   setInterval(async () => {
     if (running) return;
