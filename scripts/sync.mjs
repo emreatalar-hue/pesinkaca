@@ -7,6 +7,8 @@
 // ürün sayfaları saatte bir okunur (lib/sync/karfo-store.js).
 import { pool, query } from '../lib/db.js';
 import { syncAll, releaseTeklifPhotos } from '../lib/sync/run.js';
+import { probeNutmec } from '../lib/sync/sources.js';
+import { nutmecRetry } from '../lib/sync/nutmec.js';
 import { applyManualDescriptions, applyManualImages, rewriteBatch } from '../lib/rewrite.js';
 import { warmImages } from '../lib/image-cache.js';
 import { applyRemovedProducts } from '../lib/removed.js';
@@ -27,9 +29,13 @@ const istanbulHHMM = () => new Date().toLocaleTimeString('en-GB', { timeZone: 'E
 const istanbulDay = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' });
 const stamp = () => new Date().toISOString();
 
+let running = false;
+const nutmec = nutmecRetry({ probe: probeNutmec, sync: () => syncSoon(), isRunning: () => running, log: (m) => console.log(`[nutmec ${stamp()}] ${m}`) });
+
 async function run() {
   try {
     const r = await syncAll((m) => console.log(`[sync ${stamp()}] ${m}`));
+    nutmec.note(r);
     if (r?.skipped) console.log(`[sync ${stamp()}] ${r.skipped}`);
   } catch (err) {
     console.error(`[sync ${stamp()}] ${err.message}`);
@@ -65,6 +71,21 @@ async function run() {
     console.error(`[sync ${stamp()}] teklif fotoğraf kapısı: ${err.message}`);
   }
 }
+
+// Aynı süreçte tek eşitleme: sürüyorsa guarded atlar, syncSoon bitmesini bekler.
+const guarded = async () => {
+  if (running) return;
+  running = true;
+  try {
+    await run();
+  } finally {
+    running = false;
+  }
+};
+const syncSoon = async () => {
+  while (running) await new Promise((ok) => setTimeout(ok, 30_000));
+  await guarded();
+};
 
 // marintek.store tam taraması (~90 dk, sırayla ve aralıklı); eşitlemeden bağımsız kendi kilidiyle çalışır, bitince eşitleme çağrılır.
 const mtLog = (m) => console.log(`[marintek ${stamp()}] ${m}`);
@@ -102,16 +123,6 @@ await run();
 if (once) {
   await pool().end();
 } else {
-  let running = false;
-  const guarded = async () => {
-    if (running) return;
-    running = true;
-    try {
-      await run();
-    } finally {
-      running = false;
-    }
-  };
   // Dakikada bir saat kontrol edilir; her zaman dilimi günde bir kez çalışır.
   const done = new Set();
   setInterval(() => {
@@ -124,6 +135,8 @@ if (once) {
       guarded();
     }
   }, 30_000);
+  // nutmec.com listesi okunamadıysa NUTMEC_RETRY_HOURS (3) saat sonra tek isteklik yoklama; yanıt gelirse tam eşitleme çalışır.
+  setInterval(() => nutmec.tick(), 60_000);
   // marintek.store taraması: dakikada bir takvime bakılır (Pzt/Çar/Cum 15:00 İstanbul; kaçırılan dilim açılışta bir kez). Tarama
   // bitince sonucu ürünlere uygulamak için eşitleme çalışır (başka eşitleme sürüyorsa bitmesi beklenir).
   let mtBusy = false;
@@ -155,10 +168,6 @@ if (once) {
   // saatte bir sürdürülür.
   let scBusy = false;
   let scResumeAt = 0;
-  const syncSoon = async () => {
-    while (running) await new Promise((ok) => setTimeout(ok, 30_000));
-    await guarded();
-  };
   const scTick = async () => {
     if (scBusy || !sacarOn()) return;
     scBusy = true;

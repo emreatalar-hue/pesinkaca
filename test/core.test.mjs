@@ -1230,11 +1230,13 @@ test('suca: elle eşleme — SC 8638A 38 mm (akü kapasitesi yazmıyor) irhaltar
   assert.ok(!r.blockedTheirs.has(theirs[0]), '2Ah sürümü engellenmez (ayrı ürün)');
 });
 
-test('eşitleme: nutmec.com okunamazsa yalnız kadmec ve atalarmakina atlanır, diğer kaynaklar sürer', async () => {
+test('eşitleme: nutmec.com okunamazsa kadmec ve atalarmakina kayıtlı gruplarla eşitlenir, kayıt da yoksa yalnız bu ikisi atlanır', async () => {
   const { readFileSync } = await import('node:fs');
   const run = readFileSync(new URL('../lib/sync/run.js', import.meta.url), 'utf8');
   assert.doesNotMatch(run, /const skus = await fetchNutmecSkus\(\)/, 'nutmec hatası tüm eşitlemeyi durdurmamalı');
-  assert.match(run, /try \{\s*skus = await fetchNutmecSkus\(\);\s*\} catch/);
+  assert.match(run, /try \{\s*skus = await fetchNutmecSkus\(\);[^}]*\};\s*\} catch/);
+  assert.match(run, /skus = savedKadmecGroups\(existing\.values\(\)\);/);
+  assert.match(run, /fetchAtalar\(nutmecOk \? skus : null, saved\)/, 'yedek listede Atalar fotoğrafı eşleştirilmez');
   assert.match(run, /needSkus\(\);\s*const items = await fetchKadmec\(skus\)/);
   assert.match(run, /take\('at', async \(\) => \{\s*needSkus\(\);/);
 });
