@@ -544,7 +544,7 @@ test('marintek katalog: ana sayfa payı — bölüm ürünleri havuzun en çok %
   assert.deepEqual(limitCapped([{ m: 1 }, { m: 0 }, { m: 1 }, { m: 1 }], (p) => p.m, 2).length, 3);
   const cat = readFileSync(new URL('../lib/catalog.js', import.meta.url), 'utf8');
   const { MARINE_PARTS_SQL } = await import('../lib/catalog.js');
-  assert.equal(MARINE_PARTS_SQL('$4'), "NOT ((group_slug = ANY($4) AND subgroup = 'yedek-parca') OR (source = 'marintek' AND (lower(name) LIKE '%yedek par%' OR lower(subcategories::text) LIKE '%yedek par%')))");
+  assert.equal(MARINE_PARTS_SQL('$4'), "NOT ((group_slug = ANY($4) AND subgroup = 'yedek-parca') OR (source IN ('marintek', 'deka') AND (lower(name) LIKE '%yedek par%' OR lower(subcategories::text) LIKE '%yedek par%')))");
   assert.match(cat, /AND \$\{MARINE_PARTS_SQL\('\$4'\)\}/, 'ana sayfa havuzu');
   assert.match(cat, /AND \$\{MARINE_PARTS_SQL\('\$3'\)\}/, 'yeni eklenenler');
   assert.match(cat, /WHERE NOT marine OR rn <= 2/, 'yeni eklenenlerde bölümden en çok 2');

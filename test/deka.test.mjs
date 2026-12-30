@@ -184,6 +184,10 @@ test('deka kategori: "Tekne ve Yat Malzemeleri" gruplarına (marintek alt grupla
   assert.deepEqual(p(['Hırdavat', 'Menteşe']), { group: 'tekne-guverte', subgroup: 'mentese', by: 'kategori' });
   assert.deepEqual(p(['Şişme Bot', 'Römork', 'Römork Ekipmanı']), { group: 'tekne-romork', subgroup: 'romork-ekipmani', by: 'kategori' });
   assert.equal(p(['Şişme Bot', 'Bot pompası']).group, 'sisme-bot');
+  // Su sporu: "ip" yalnız tam kelime ("Dalış Ekipmanı" ringo değil).
+  assert.equal(p(['Su Sporu/Dalış Malz.', 'Dalış Ekipmanı']).subgroup, 'yuzme-dalis-malzemesi');
+  assert.equal(p(['Su Sporu/Dalış Malz.', 'Kayak-Ringo-Wakeboard İpleri']).subgroup, 'ringo');
+  assert.equal(p(['Su Sporu/Dalış Malz.', 'Ekipman']).subgroup, 'diger');
   // Torqeedo: var olan Deniz Motorları grubu (alt kategori başlıktan).
   assert.deepEqual(p(['Torqeedo Elektrikli Motor', 'Travel'], 'Torqeedo Travel 1103C Elektrikli Dıştan Takma Motor'), { group: 'deniz-motoru', subgroup: 'elektrikli', by: 'kategori' });
   assert.equal(p(['Torqeedo Elektrikli Motor', 'Torqeedo aksesuar - yedek parça'], 'Torqeedo Power 24-3500 Batarya').subgroup, 'batarya-aksesuar');
@@ -222,7 +226,7 @@ test('deka açıklama: yeniden yazılana kadar dekamarine metninden cümle yok; 
   assert.deepEqual(p.path, ['Demirleme&Bağlama', 'Usturmaça ve Ekipmanı', 'Sosis Usturmaça', 'Polyform']);
 });
 
-test('deka yeniden yazım: kaynağa döndürülmez, birebir cümle kaydedilmez, istemde pesinkaca\'ya özgü yapı notu (atalarmarine\'den farklı)', () => {
+test('deka yeniden yazım: kaynağa döndürülmez, birebir cümle kaydedilmez, gövde düzeni pesinkaca\'ya özgü iskeletle değişir (atalarmarine\'den farklı)', async () => {
   const src = readFileSync(new URL('../lib/rewrite.js', import.meta.url), 'utf8');
   assert.match(src, /source NOT IN \('kbk', 'replaced', 'teklif', 'karfo'\) AND source <> 'deka'/);
   assert.match(src, /p\.source === 'deka' && copiesSource/);
@@ -231,11 +235,22 @@ test('deka yeniden yazım: kaynağa döndürülmez, birebir cümle kaydedilmez, 
   assert.equal(D.dekaRewriteNote({ source: 'marintek' }, 'X'), 'X', 'diğer kaynakların istemi değişmez');
   const note = D.dekaRewriteNote({ source: 'deka' }, 'X');
   assert.match(note, /^X\n\n/);
-  assert.match(note, /teknede ne işe yaradığını/);
-  assert.match(note, /Öne çıkan özellikler/);
-  assert.match(note, /Seçerken dikkat/);
+  // Sistem istemindeki gövde düzeninin YERİNE geçer; atalarmarine'deki ("Seçerken", "Öne çıkan") ve sitenin genel iskeletinden farklı.
+  assert.match(note, /yukarıdaki HTML gövde düzeni yerine şunu kullan/);
+  for (const h of D.DEKA_HEADINGS) assert.match(note, new RegExp(`<h2>${h}</h2>`));
+  assert.match(note, /Başlıksız bir giriş paragrafı/);
+  assert.match(note, /Yalnız kaynakta montaj/);
+  assert.match(note, /"Seçerken", "Öne çıkan özellikler", "Teknik bilgiler", "Ne işe yarar" başlıklarını yazma/);
+  assert.doesNotMatch(note.replace(/Bunların dışında başlık kullanma;[^\n]*/, ''), /Seçerken|Öne çıkan/);
   assert.match(note, /Cümle başlarını çeşitlendir/);
-  assert.match(D.dekaRewriteNote({ source: 'deka' }, 'Y', true), /teknede ne işe yaradığıyla başla/);
+  const short = D.dekaRewriteNote({ source: 'deka' }, 'Y', true);
+  assert.match(short, /yukarıdaki gövde düzeni yerine şunu kullan/);
+  assert.match(short, /<h2>Teknik özet<\/h2>/);
+  // Bu düzende yazılmış metin denetim ve yeniden sıraya alma desenlerine takılmaz.
+  const RS = await import('../lib/rewrite-short.js');
+  const sample = '<p>Gece demirde beklerken güverteyi aydınlatır.</p><h2>Teknede kullanımı</h2><p>Direğe takılır.</p><h2>Teknik özet</h2><ul><li>Gerilim: 12 V</li></ul><h2>Montaj ve uyumluluk</h2><p>Vidayla sabitlenir.</p>';
+  assert.doesNotMatch(sample, new RegExp(RS.REDO_PATTERN, 'i'));
+  assert.equal(RS.tidyShort(sample), sample);
   // Görünen açıklamayı kaynak metne çeviren tek sorgu (rewrite.js "redo") deka'yı dışarıda bırakır.
   const redo = src.split('\n').filter((l) => /description_html = source_desc_html/.test(l));
   assert.equal(redo.length, 1);
@@ -272,6 +287,12 @@ test('deka fiyat/stok planı: × 0,95, %50/%200 koruması, 0 fiyat yazılmaz, li
   assert.equal(u.get('G'), undefined);
   assert.deepEqual(plan.missing, ['E']);
   assert.equal(plan.held, false);
+  // Ticimax bildirdiğinden az ürün okunduysa (±%2 içinde geçerli tarama) listede görünmeyen ürün kalkmaz (stok açılıp kapanmasın).
+  const part = A.planPrices({ items: list, ours, details: new Map([[6, { active: false }]]), removed: new Set(['G']), indirim: 5, reported: list.length + 1 });
+  assert.deepEqual(part.kept, ['E']);
+  assert.equal(part.updates.find((x) => x.sku === 'E'), undefined);
+  assert.deepEqual(part.missing, []);
+  assert.equal(A.planPrices({ items: list, ours, removed: new Set(['G']), indirim: 5, reported: list.length }).missing[0], 'E');
   // DEKA-<kimlik> kodlu ürün kimlikten bulunur.
   assert.equal(A.planPrices({ items: [{ id: 9, code: '', price: 100, inStock: true }], ours: [{ id: 'x', sku: 'DEKA-9', price: 95, in_stock: false }], indirim: 5 }).updates[0].inStock, true);
   // Toplu kapatma koruması (marintek kuralı): stoktakilerin en az 50'si ve %20'den fazlası kapanacaksa hiçbiri kapanmaz.
@@ -404,6 +425,8 @@ test('deka: liste taraması + ürün sayfaları + eşitleme (gerçek PostgreSQL)
     const s1 = await scan();
     assert.equal(s1.status, 'done');
     assert.equal((await S.scanDue()), false, 'tarama hemen tekrarlanmaz');
+    const sc = await one('SELECT total, listed FROM deka_scans WHERE id = $1', [s1.id]);
+    assert.deepEqual([sc.total, sc.listed], [11, 11], "total: Ticimax'ın bildirdiği, listed: okunan");
     // 1. tur: ürün sayfası henüz yok → ürün eklenmez.
     const l1 = await sync();
     assert.ok(l1.some((l) => /deka: tarama #\d+ \(11 ürün; indirim %5\).*ürün sayfası bekleyen 10/.test(l)), l1.join('\n'));
