@@ -893,6 +893,7 @@ CREATE TABLE IF NOT EXISTS deka_scans (
   listed      integer NOT NULL DEFAULT 0,
   note        text NOT NULL DEFAULT ''
 );
+ALTER TABLE deka_scans ADD COLUMN IF NOT EXISTS listed integer NOT NULL DEFAULT 0;
 CREATE TABLE IF NOT EXISTS deka_items (
   id       bigint PRIMARY KEY,
   scan_id  bigint NOT NULL,

@@ -230,27 +230,47 @@ test('deka yeniden yazım: kaynağa döndürülmez, birebir cümle kaydedilmez, 
   const src = readFileSync(new URL('../lib/rewrite.js', import.meta.url), 'utf8');
   assert.match(src, /source NOT IN \('kbk', 'replaced', 'teklif', 'karfo'\) AND source <> 'deka'/);
   assert.match(src, /p\.source === 'deka' && copiesSource/);
-  assert.match(src, /callModel\(dekaRewriteNote\(p, facts, true\), SHORT_SYSTEM\)/);
-  assert.match(src, /callModel\(dekaRewriteNote\(p, user\)\)/);
-  assert.equal(D.dekaRewriteNote({ source: 'marintek' }, 'X'), 'X', 'diğer kaynakların istemi değişmez');
-  const note = D.dekaRewriteNote({ source: 'deka' }, 'X');
-  assert.match(note, /^X\n\n/);
-  // Sistem istemindeki gövde düzeninin YERİNE geçer; atalarmarine'deki ("Seçerken", "Öne çıkan") ve sitenin genel iskeletinden farklı.
-  assert.match(note, /yukarıdaki HTML gövde düzeni yerine şunu kullan/);
-  for (const h of D.DEKA_HEADINGS) assert.match(note, new RegExp(`<h2>${h}</h2>`));
-  assert.match(note, /Başlıksız bir giriş paragrafı/);
-  assert.match(note, /Yalnız kaynakta montaj/);
-  assert.match(note, /"Seçerken", "Öne çıkan özellikler", "Teknik bilgiler", "Ne işe yarar" başlıklarını yazma/);
-  assert.doesNotMatch(note.replace(/Bunların dışında başlık kullanma;[^\n]*/, ''), /Seçerken|Öne çıkan/);
-  assert.match(note, /Cümle başlarını çeşitlendir/);
-  const short = D.dekaRewriteNote({ source: 'deka' }, 'Y', true);
-  assert.match(short, /yukarıdaki gövde düzeni yerine şunu kullan/);
-  assert.match(short, /<h2>Teknik özet<\/h2>/);
-  // Bu düzende yazılmış metin denetim ve yeniden sıraya alma desenlerine takılmaz.
+  assert.match(src, /callModel\(dekaRewriteNote\(p, facts, true\), dekaSystem\(p, SHORT_SYSTEM, true\)\)/);
+  assert.match(src, /callModel\(dekaRewriteNote\(p, user\), dekaSystem\(p, SYSTEM\)\)/);
+  assert.match(src, /if \(dekaLayoutProblem\(p, html\)\) throw new Error\(`Denetimden geçmedi: \$\{dekaLayoutProblem\(p, html\)\}`\)/);
+  // Diğer kaynakların istemi ve mesajı değişmez.
+  assert.equal(D.dekaRewriteNote({ source: 'marintek' }, 'X'), 'X');
+  assert.equal(D.dekaSystem({ source: 'karfo' }, 'S'), 'S');
+  // Uzun kaynak: genel sistem istemindeki "HTML gövde:" satırı deka iskeletiyle DEĞİŞİR (çakışan düzen satırı kalmaz).
+  const SYSTEM = /const SYSTEM = `([\s\S]*?)`;/.exec(src)[1];
+  assert.match(SYSTEM, /^HTML gövde: .*öne çıkan özellikler/m, 'genel istem bu satırı taşır');
+  const sys = D.dekaSystem({ source: 'deka' }, SYSTEM);
+  assert.doesNotMatch(sys, /öne çıkan özellikler|Teknik bilgiler|ne işe yarar,|Seçerken/i);
+  assert.equal((sys.match(/^HTML gövde/gm) || []).length, 1);
+  assert.match(sys, /KISA: /, 'çıktı biçimi (KISA / ---) korunur');
+  assert.match(sys, /\n---\nHTML gövde \(pesinkaca\.com düzeni\)/);
+  for (const h of D.DEKA_HEADINGS) assert.ok(sys.includes(`<h2>${h}</h2>`), h);
+  assert.match(sys, /kendi cümlelerinle anlat\. Kaynakta kullanım yeri yoksa kullanım senaryosu uydurma/);
+  assert.match(sys, /Söylemiyorsa bu bölümü yazma/);
+  assert.match(sys, /Yalnızca mevcut açıklamaya sadık kal|kaynakta bulunan bilgileri kullan/, 'genel kurallar korunur');
+  assert.doesNotMatch(sys, /[Tt]ekne(de|deki) /, 'kullanım yeri dayatılmaz (su sporu, dalış ürünleri de var)');
+  // Kısa kaynak: SHORT_SYSTEM'in gövde biçimi ve örneği deka iskeletiyle değişir; "Teknik bilgiler" hiç kalmaz.
   const RS = await import('../lib/rewrite-short.js');
-  const sample = '<p>Gece demirde beklerken güverteyi aydınlatır.</p><h2>Teknede kullanımı</h2><p>Direğe takılır.</p><h2>Teknik özet</h2><ul><li>Gerilim: 12 V</li></ul><h2>Montaj ve uyumluluk</h2><p>Vidayla sabitlenir.</p>';
+  assert.match(RS.SHORT_SYSTEM, /Teknik bilgiler/);
+  const ss = D.dekaSystem({ source: 'deka' }, RS.SHORT_SYSTEM, true);
+  assert.doesNotMatch(ss, /Teknik bilgiler|öne çıkan özellikler/i);
+  assert.match(ss, /<h2>Teknik özet<\/h2>/);
+  assert.match(ss, /Çıktı biçimi[\s\S]*KISA: [\s\S]*\n---\n<p>ürünün ne olduğunu/);
+  assert.equal((ss.match(/Örnek \(bilgi/g) || []).length, 1);
+  assert.ok(ss.startsWith(RS.SHORT_SYSTEM.slice(0, 200)), 'kurallar korunur');
+  // Kullanıcı mesajında yalnız kısa hatırlatma.
+  assert.match(D.dekaRewriteNote({ source: 'deka' }, 'X'), /^X\n\nHatırlatma: /);
+  assert.doesNotMatch(D.dekaRewriteNote({ source: 'deka' }, 'Y', true), /teknede/i);
+  // Ortak düzen denetimi: "Seçerken / Öne çıkan / Teknik bilgiler / Ne işe yarar" başlıklı deka metni kaydedilmez.
+  for (const h of ['Seçerken dikkat', 'Öne çıkan özellikler', 'Teknik bilgiler', 'Ne işe yarar?']) assert.equal(D.dekaLayoutProblem({ source: 'deka' }, `<p>x</p><h2>${h}</h2>`), 'ortak düzen', h);
+  assert.equal(D.dekaLayoutProblem({ source: 'marintek' }, '<h2>Teknik bilgiler</h2>'), '');
+  const sample = '<p>Gece demirde güverteyi aydınlatan bir projektör.</p><h2>Kullanımı</h2><p>Direğe takılır.</p><h2>Teknik özet</h2><ul><li>Gerilim: 12 V</li></ul><h2>Montaj ve uyumluluk</h2><p>Vidayla sabitlenir.</p>';
+  assert.equal(D.dekaLayoutProblem({ source: 'deka' }, sample), '');
+  // Bu düzende yazılmış metin denetim ve yeniden sıraya alma desenlerine takılmaz; yalnız marka yazan "Teknik özet" listesi atılır.
   assert.doesNotMatch(sample, new RegExp(RS.REDO_PATTERN, 'i'));
   assert.equal(RS.tidyShort(sample), sample);
+  assert.equal(RS.tidyShort('<p>a</p><h2>Teknik özet</h2><ul><li>Marka: Trem</li></ul>'), '<p>a</p>');
+  assert.match('<h2>Teknik özet</h2><ul><li>Marka: Trem</li></ul>', new RegExp(RS.REDO_PATTERN, 'i'));
   // Görünen açıklamayı kaynak metne çeviren tek sorgu (rewrite.js "redo") deka'yı dışarıda bırakır.
   const redo = src.split('\n').filter((l) => /description_html = source_desc_html/.test(l));
   assert.equal(redo.length, 1);
@@ -288,10 +308,16 @@ test('deka fiyat/stok planı: × 0,95, %50/%200 koruması, 0 fiyat yazılmaz, li
   assert.deepEqual(plan.missing, ['E']);
   assert.equal(plan.held, false);
   // Ticimax bildirdiğinden az ürün okunduysa (±%2 içinde geçerli tarama) listede görünmeyen ürün kalkmaz (stok açılıp kapanmasın).
-  const part = A.planPrices({ items: list, ours, details: new Map([[6, { active: false }]]), removed: new Set(['G']), indirim: 5, reported: list.length + 1 });
+  // Yalnız bir önceki geçerli taramada görülmüşse (seen ≥ keepSince); daha önce de görünmemişse kalkar.
+  const part = A.planPrices({ items: list, ours, details: new Map([[6, { active: false }]]), removed: new Set(['G']), indirim: 5, reported: list.length + 1, seen: new Map([[5, 2000]]), keepSince: 1000 });
   assert.deepEqual(part.kept, ['E']);
   assert.equal(part.updates.find((x) => x.sku === 'E'), undefined);
   assert.deepEqual(part.missing, []);
+  const old = A.planPrices({ items: list, ours, removed: new Set(['G']), indirim: 5, reported: list.length + 1, seen: new Map([[5, 500]]), keepSince: 1000 });
+  assert.deepEqual([old.kept, old.missing], [[], ['E']]);
+  assert.equal(old.updates.find((x) => x.sku === 'E').inStock, false);
+  const never = A.planPrices({ items: list, ours, removed: new Set(['G']), indirim: 5, reported: list.length + 1 });
+  assert.deepEqual(never.missing, ['E'], 'hiç görülmemiş ürün korunmaz');
   assert.equal(A.planPrices({ items: list, ours, removed: new Set(['G']), indirim: 5, reported: list.length }).missing[0], 'E');
   // DEKA-<kimlik> kodlu ürün kimlikten bulunur.
   assert.equal(A.planPrices({ items: [{ id: 9, code: '', price: 100, inStock: true }], ours: [{ id: 'x', sku: 'DEKA-9', price: 95, in_stock: false }], indirim: 5 }).updates[0].inStock, true);
