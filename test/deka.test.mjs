@@ -230,8 +230,9 @@ test('deka yeniden yazım: kaynağa döndürülmez, birebir cümle kaydedilmez, 
   const src = readFileSync(new URL('../lib/rewrite.js', import.meta.url), 'utf8');
   assert.match(src, /source NOT IN \('kbk', 'replaced', 'teklif', 'karfo'\) AND source <> 'deka'/);
   assert.match(src, /p\.source === 'deka' && copiesSource/);
-  assert.match(src, /callModel\(dekaRewriteNote\(p, facts, true\), dekaSystem\(p, SHORT_SYSTEM, true\)\)/);
-  assert.match(src, /callModel\(dekaRewriteNote\(p, user\), dekaSystem\(p, SYSTEM\)\)/);
+  // Kısa istem: deka ürününde zenginleştirmesiz kısa istem (SHORT_SYSTEM_BRIEF) + deka düzeni; red nedeni notu (shortRequest) da gider.
+  assert.match(src, /call\(dekaRewriteNote\(p, shortRequest\(facts, p\.rewrite_error\), true\), dekaSystem\(p, p\.source === 'deka' \? SHORT_SYSTEM_BRIEF : SHORT_SYSTEM, true\)\)/);
+  assert.match(src, /call\(dekaRewriteNote\(p, user\), dekaSystem\(p, SYSTEM\)\)/);
   assert.match(src, /if \(dekaLayoutProblem\(p, html\)\) throw new Error\(`Denetimden geçmedi: \$\{dekaLayoutProblem\(p, html\)\}`\)/);
   // Diğer kaynakların istemi ve mesajı değişmez.
   assert.equal(D.dekaRewriteNote({ source: 'marintek' }, 'X'), 'X');
