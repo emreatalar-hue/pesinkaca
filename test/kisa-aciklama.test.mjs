@@ -26,15 +26,15 @@ test('kısa açıklama: uydurma sayı, nitelik, eksik ölçü ve yasak konu redd
 
 test('kısa açıklama: EAN ve garanti süresi zorunlu sayılmaz; binlik ayırıcı aynı sayıdır', () => {
   const f = shortPrompt({ name: 'No 953 Sarı Kartuş 2.600 Sayfa', brand: 'HP', category: 'Yazıcı', source: 'Satış Garanti Süresi (ay)24EAN725184104039' });
-  const t = 'HP No 953 sarı kartuş, uyumlu HP mürekkep püskürtmeli yazıcılarda sarı renk baskı için kullanılan bir mürekkep kartuşudur. Siparişten önce yazıcınızın 953 numaralı kartuşla çalıştığını kontrol edin. Teknik bilgiler Marka: HP Renk: Sarı Kapasite: 2600 sayfa';
+  const t = 'HP No 953 sarı kartuş, HP mürekkep püskürtmeli yazıcılarda sarı renk baskı için kullanılan bir mürekkep kartuşudur. Siparişten önce yazıcınızın 953 numaralı kartuşla çalıştığını kontrol edin. Teknik bilgiler Marka: HP Renk: Sarı Kapasite: 2600 sayfa';
   assert.equal(shortProblem({ facts: f, source: 'Satış Garanti Süresi (ay)24EAN725184104039', name: 'No 953 Sarı Kartuş 2.600 Sayfa', text: t.replace('Siparişten', 'Almadan') }), '');
 });
 
 test('yazım kuyruğu: kısa kaynaklılar ayrı seçilir, denetimden geçmeyen kaydedilmez, gizli ürün açılmaz', () => {
   const s = readFileSync(new URL('../lib/rewrite.js', import.meta.url), 'utf8');
-  assert.match(s, /length\(source_desc_html\) <= \$\{SHORT_MAX\} AND NOT pending AND price > 0/);
-  assert.ok(s.indexOf('shortProblem({') < s.indexOf('UPDATE products SET description_html = $2, short_html = $3, rewritten = true, rewrite_hash = NULL, rewrite_fail = 0'));
-  assert.match(s, /isShort \? '' : 'pending = false, '/);
+  assert.match(s, /\$\{PLAIN_LEN\('source_desc_html'\)\} <= \$\{SHORT_MAX\} AND NOT pending AND price > 0/);
+  assert.ok(s.indexOf('shortProblem({') < s.indexOf('UPDATE products SET description_html = $2, short_html = $3, rewritten = true, rewrite_hash = NULL, rewrite_fail = 0, rewrite_error = NULL, enriched_at = now()'));
+  assert.match(s, /rewrite_error = NULL, enriched_at = now\(\), \$\{p\.from_rows \? 'pending = false, ' : ''\}/);
 });
 
 test('kısa açıklama: birim, hız çifti, malzeme ve ürün adındaki sözcükler', () => {

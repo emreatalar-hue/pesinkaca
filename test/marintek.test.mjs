@@ -555,7 +555,7 @@ test('marintek katalog: fotoğraflar gösterildikçe iner (toplu indirme / hafta
   assert.match(ic, /export const LAZY_SQL = "url NOT LIKE 'https:\/\/marintek\.store\/%'"/);
   assert.equal((ic.match(/\$\{LAZY_SQL\}/g) || []).length, 2, 'yeni indirme ve haftalık kontrol sorgularında');
   const rw = readFileSync(new URL('../lib/rewrite.js', import.meta.url), 'utf8');
-  assert.match(rw, /ORDER BY coalesce\(hold_pending, pending\) DESC, \(source = 'marintek'\), \(source = 'bati'\)/);
+  assert.match(rw, /ORDER BY coalesce\(hold_pending, pending\) DESC, \(rewrite_retries > 0\), \(source = 'marintek'\), \(source = 'bati'\)/);
   const run = readFileSync(new URL('../lib/sync/run.js', import.meta.url), 'utf8');
   assert.match(run, /if \(process\.env\.MARINTEK_HOLD === '1'\) HOLD\.add\('marintek'\);\nelse HOLD\.delete\('marintek'\);/);
   const sync = readFileSync(new URL('../scripts/sync.mjs', import.meta.url), 'utf8');

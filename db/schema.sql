@@ -161,6 +161,14 @@ CREATE TABLE IF NOT EXISTS sync_runs (
 -- Özgün açıklamalar: elle yazılmış metnin özeti ve yeniden yazım hata sayacı.
 ALTER TABLE products ADD COLUMN IF NOT EXISTS rewrite_hash text;
 ALTER TABLE products ADD COLUMN IF NOT EXISTS rewrite_fail integer NOT NULL DEFAULT 0;
+-- Yeniden deneme ve zenginleştirme (Emre'nin onayı, 2026-12-30; lib/rewrite.js): son red nedeni (sonraki denemede modele söylenir),
+-- son başarısız deneme zamanı ve 3'lük deneme turu sayısı (REWRITE_RETRY_DAYS gün sonra, en çok REWRITE_RETRY_MAX kez yeniden denenir);
+-- kısa metnin zenginleştirme sırasına alındığı (bir kez) ve zenginleştirildiği/bırakıldığı zaman.
+ALTER TABLE products ADD COLUMN IF NOT EXISTS rewrite_error text;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS rewrite_failed_at timestamptz;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS rewrite_retries integer NOT NULL DEFAULT 0;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS enrich_queued_at timestamptz;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS enriched_at timestamptz;
 
 -- Havale ile sipariş: sipariş sayfasına erişim anahtarı (özeti), kargo takip ve yönetici notu.
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS access_hash text;
