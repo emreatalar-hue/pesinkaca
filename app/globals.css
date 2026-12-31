@@ -191,7 +191,7 @@ a.pk-band{display:inline-flex;align-items:center;text-decoration:none}
 .pk-legal h2{font-size:18px;margin-top:24px}
 .pk-legal p{line-height:1.6}
 a.pk-chip{display:inline-flex;align-items:center;text-decoration:none}
-.pk-chip.is-on{background:var(--pk-accent)}
+.pk-chip.is-on{background:var(--pk-accent);color:var(--pk-ink)}
 .pk-orders{display:flex;flex-direction:column;gap:8px;margin:12px 0 24px}
 .pk-order{background:#fff;border:1px solid var(--pk-line);border-radius:10px;padding:10px 14px}
 .pk-order summary{cursor:pointer;min-height:32px;line-height:1.6}
