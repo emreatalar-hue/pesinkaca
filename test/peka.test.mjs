@@ -226,7 +226,7 @@ test('kişisel veri gizleme, temsilci algısı, görüşme no ve WhatsApp bağla
   const wa = waHref('+90 (532) 171 48 64', text);
   assert.match(wa, /^https:\/\/wa\.me\/905321714864\?text=/);
   assert.equal(decodeURIComponent(wa.split('?text=')[1]), text);
-  assert.equal(T.handoffText('<x>'), "Merhaba Pesinkaça! PEKA yapay zekâ asistanıyla görüştüm; bir müşteri temsilcisiyle görüşmek istiyorum.");
+  assert.equal(T.handoffText('<x>'), "Merhaba Peşinkaça! PEKA yapay zekâ asistanıyla görüştüm; bir müşteri temsilcisiyle görüşmek istiyorum.");
 });
 
 // ---------------------------------------------------------------- Doğrulama

@@ -73,7 +73,7 @@ export default function ReturnsPage() {
       <h2 id="iletisim">Bize ulaşın</h2>
       <p>
         {s.email && <>E-posta: <a href={`mailto:${s.email}`}>{s.email}</a><br /></>}
-        {s.mobile && <>WhatsApp: <a href={waHref(s.mobile, 'Merhaba Pesinkaça! İade / cayma hakkında bilgi alabilir miyim?')} target="_blank" rel="noopener noreferrer">{s.mobile}</a><br /></>}
+        {s.mobile && <>WhatsApp: <a href={waHref(s.mobile, 'Merhaba Peşinkaça! İade / cayma hakkında bilgi alabilir miyim?')} target="_blank" rel="noopener noreferrer">{s.mobile}</a><br /></>}
         {s.phone && <>Telefon: <a href={telHref(s.phone)}>{s.phone}</a>{s.hours ? ` (${s.hours})` : ''}<br /></>}
         Tüm iletişim bilgileri: <a href="/iletisim">İletişim</a> · Ayrıntılı koşullar: <a href="/on-bilgilendirme">Ön bilgilendirme formu</a>, <a href="/mesafeli-satis-sozlesmesi">Mesafeli satış sözleşmesi</a>
       </p>
