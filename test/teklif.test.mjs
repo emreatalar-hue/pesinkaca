@@ -178,7 +178,7 @@ test('teklif: fiyatsız ürün kuralları (WhatsApp, JSON-LD, feed, vitrin, sepe
   assert.equal(Q.quoteWhatsapp({ mobile: '+90 (532) 111 22 33' }, { WHATSAPP_NUMARA: '90 555 000 11 22' }), '905550001122');
   assert.equal(Q.quoteWhatsapp({ mobile: '+90 (532) 111 22 33' }, {}), '+90 (532) 111 22 33');
   assert.equal(Q.quoteWhatsapp({}, { WHATSAPP_NUMARA: '12' }), '');
-  assert.equal(Q.quoteWhatsappText({ name: 'Yamaha F20', mpn: 'F20GMHS', sku: 'YAMAHA-F20GMHS', source: 'teklif' }, 'https://x.co/urun/a'), 'Merhaba, Yamaha F20 (Kod: Yamaha F20GMHS) için fiyat teklifi almak istiyorum. https://x.co/urun/a');
+  assert.equal(Q.quoteWhatsappText({ name: 'Yamaha F20', mpn: 'F20GMHS', sku: 'YAMAHA-F20GMHS', source: 'teklif' }, 'https://x.co/urun/a'), 'Merhaba Pesinkaça! Yamaha F20 hakkında bilgi alabilir miyim? https://x.co/urun/a');
   const { waHref } = await import('../lib/contact.js');
   assert.match(waHref('905550001122', 'a b'), /^https:\/\/wa\.me\/905550001122\?text=a%20b$/);
   // Müşteriye gösterilen kod: iç SKU biçimi (YAMAHA-F20GMHS) değil, marka + model kodu.

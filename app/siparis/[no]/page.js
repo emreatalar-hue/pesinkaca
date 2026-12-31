@@ -141,7 +141,7 @@ export default async function OrderPage({ params, searchParams }) {
               <p><strong>Havaleyi yaptınız mı?</strong> Dilerseniz WhatsApp&apos;tan da haber verin; sipariş numaranız mesaja otomatik eklenir, dekontu da aynı mesaja ekleyebilirsiniz.</p>
               <a
                 className="pk-btn pk-btn-wa"
-                href={waHref(sellerInfo().mobile, `Merhaba, ${o.orderNo} numaralı siparişimin havalesini yaptım. Tutar: ${priceText(o.total)}${o.shipping > 0 ? ` (${priceText(o.shipping)} kargo dahil)` : ''}.`)}
+                href={waHref(sellerInfo().mobile, `Merhaba Pesinkaça! ${o.orderNo} numaralı siparişimin havalesini yaptım. Tutar: ${priceText(o.total)}${o.shipping > 0 ? ` (${priceText(o.shipping)} kargo dahil)` : ''}.`)}
                 target="_blank"
                 rel="noopener noreferrer"
               >

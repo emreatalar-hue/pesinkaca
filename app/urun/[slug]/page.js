@@ -5,7 +5,7 @@ import { headers } from 'next/headers';
 import { productBySlug, relatedProducts, sameNameProducts, subgroupName, slugRedirect } from '@/lib/catalog.js';
 import { sellerInfo } from '@/lib/shop.js';
 import StickyBuy from '@/components/StickyBuy.js';
-import { telHref, waHref } from '@/lib/contact.js';
+import { telHref, waHref, waProductText } from '@/lib/contact.js';
 import { Card } from '@/components/Vitrin.js';
 import { AddToCart } from '@/components/Cart.js';
 import { GaEvent } from '@/components/Analytics.js';
@@ -210,7 +210,7 @@ export default async function ProductPage({ params }) {
                 <span>Sorunuz mu var? Hemen yanıtlayalım.</span>
                 <div className="pk-pb-help-btns">
                   {seller.mobile && (
-                    <a className="pk-pb-wa" href={waHref(seller.mobile, `Merhaba, ${p.name} (Kod: ${shownCode(p)}) hakkında bilgi almak istiyorum.`)} target="_blank" rel="noopener noreferrer">
+                    <a className="pk-pb-wa" href={waHref(seller.mobile, waProductText(p))} target="_blank" rel="noopener noreferrer">
                       <Icon d={ICONS.chat} />WhatsApp'tan sorun
                     </a>
                   )}
