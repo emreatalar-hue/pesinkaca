@@ -54,7 +54,7 @@ export default async function AdminPage({ searchParams }) {
 
       <section className="pk-gb-home" aria-labelledby="gb-home">
         <h2 id="gb-home">Bugün</h2>
-        {today ? <p><strong>{today.orders}</strong> sipariş · <strong>{priceText(today.revenue)}</strong> ciro (iptal ve iade hariç, KDV dahil)</p> : <p>Bugünün sayıları okunamadı.</p>}
+        {today ? <p><strong>{today.orders}</strong> sipariş · <strong>{priceText(today.revenue)}</strong> ciro (iptal ve iade hariç; KDV ve kargo dahil)</p> : <p>Bugünün sayıları okunamadı.</p>}
         <p><a className="pk-btn" href="/admin/genel-bakis">Genel bakış: satış, yapılacak işler, çok satanlar, eşitleme</a></p>
       </section>
 

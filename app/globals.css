@@ -690,7 +690,7 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
 .pk-admin-table code{word-break:break-all}
 @media (max-width:600px){.pk-admin-nav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.pk-admin-nav .pk-chip{white-space:nowrap}}
 /* Yönetim: Genel bakış (components/GenelBakis.js) */
-.pk-gb-home{background:#fff;border:1px solid var(--pk-line);border-left:6px solid var(--pk-accent);border-radius:10px;padding:4px 16px 12px;margin:0 0 8px}
+.pk-gb-home{background:#fff;border:1px solid var(--pk-line);border-left:6px solid var(--pk-accent);border-radius:10px;padding:4px 16px 12px;margin:16px 0 8px}
 .pk-gb-home h2{margin:12px 0 4px}
 .pk-gb-home .pk-btn{display:inline-flex;padding:0 16px;text-align:center}
 .pk-gb-periods{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0 8px;padding:0;list-style:none}
@@ -703,7 +703,7 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
 .pk-gb-date{font-size:16px!important}
 .pk-gb-bad{color:#B42318;font-weight:700}
 .pk-gb-list{margin:8px 0 12px;padding:0;list-style:none;background:#fff;border:1px solid var(--pk-line);border-radius:10px}
-.pk-gb-list > li{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-top:1px solid var(--pk-line);font-size:15px}
+.pk-gb-list > li{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:6px 14px 10px;border-top:1px solid var(--pk-line);font-size:15px}
 .pk-gb-list > li:first-child{border-top:0}
 .pk-gb-name{font-weight:600;overflow-wrap:anywhere}
 .pk-gb-list .pk-meta{font-size:14px;margin:0;overflow-wrap:anywhere}
@@ -715,6 +715,11 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
 .pk-gb-axis{stroke:var(--pk-line);stroke-width:1}
 .pk-gb-chart figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:14px;color:var(--pk-mute);margin-top:6px}
 .pk-gb-chart .pk-meta{margin:6px 0 0}
+.pk-gb-label{margin:6px 0 0!important;font-size:14px!important;color:var(--pk-mute)}
+.pk-gb-big{margin-top:0!important}
+.pk-gb-link{display:inline-flex;align-items:center;min-height:44px}
+.pk-gb-more{display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+.pk-gb-actions a{display:flex;flex-direction:column;justify-content:center;min-height:44px}
 
 /* Sepete ekleme penceresi (components/AddedDialog.js) */
 .pk-added-dlg{border:0;padding:0;border-radius:16px;width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;background:#fff;color:var(--pk-ink);box-shadow:0 18px 50px rgba(20,24,26,.28);overscroll-behavior:contain}
