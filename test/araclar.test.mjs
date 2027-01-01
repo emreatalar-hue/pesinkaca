@@ -81,7 +81,7 @@ test('dalgıç pompa ve hidrofor formülleri', () => {
   // Hidrofor: 2 çıkış × 6 L/dk, 3 m yükseklik, 1,5 bar
   const h = H.hidroforHesap({ n: 2, lpm: 6, yuk: 3, bar: 1.5 });
   assert.equal(h.Q, 12);
-  near(h.Qneed, 14.4, 1e-9);
+  assert.equal(h.Qneed, undefined, 'ayrı akış payı yok: eğri denetimi');
   near(h.P, (1.5 + 3 / 10.2) * 1.15, 1e-9);
   const tooflo = { lpm: 11.3, bar: 3.1, prime: 1.8 };
   assert.equal(H.hydFits(tooflo, h, 0.5), false, 'akış yetmez');
@@ -90,6 +90,23 @@ test('dalgıç pompa ve hidrofor formülleri', () => {
   assert.equal(H.hydFits(tooflo, one, 2), false, 'kendinden emiş 1,8 m');
   assert.equal(H.hydFits({ lpm: 11.3, bar: 1.7 }, H.hidroforHesap({ n: 1, lpm: 6, yuk: 3, bar: 2 }), 0), false, 'basınç yetmez');
   assert.equal(H.hydSuction({ lpm: 10, bar: 2 }), 1.5, 'yazmıyorsa 1,5 m');
+  // Eğri: P(Q) = bar · (1 − (Q / lpm)²); gerçek pompalar (açıklamalardan okunan değerler)
+  const parMax3 = { lpm: 11, bar: 25 / 14.5, prime: 2 };
+  const vetus20 = { lpm: 20, bar: 4.2 };
+  near(H.hydPressureAt(tooflo, 6), 3.1 * (1 - (6 / 11.3) ** 2), 1e-9);
+  near(H.hydPressureAt(vetus20, 12), 4.2 * 0.64, 1e-9);
+  // 2 çıkış × 6 L/dk, 1,5 bar + 3 m → 2,06 bar gerekir: yalnız Vetus WP 20 (12 L/dk'da ~2,69 bar)
+  assert.equal(H.hydFits(vetus20, h, 0), true);
+  assert.equal(H.hydFits(parMax3, h, 0), false, 'en yüksek akışın üstünde');
+  // Tek çıkış: Tooflo 6 L/dk'da ~2,23 bar ≥ 2,06 → yeter; PAR-Max 3 ~1,21 bar → yetmez
+  assert.equal(H.hydFits(parMax3, one, 0), false);
+  // Sınırda pompa: akışı ve basıncı ayrı ayrı yetse de eğride yetmez (eski ayrı denetim "yeter" derdi)
+  const edge = { lpm: 13, bar: 2.2 };
+  const need = H.hidroforHesap({ n: 2, lpm: 5, yuk: 0, bar: 1.8 }); // 10 L/dk, 2,07 bar
+  assert.ok(edge.lpm >= need.Q * 1.2 && edge.bar >= need.P, 'eski kurala göre yeterdi');
+  assert.equal(H.hydFits(edge, need, 0), false);
+  // Düşük basınçlı tekne kullanımı: 1 bar, 0 m → PAR-Max 3 yeter
+  assert.equal(H.hydFits(parMax3, H.hidroforHesap({ n: 1, lpm: 6, yuk: 0, bar: 1 }), 0), true);
 });
 
 test('jeneratör: örnek 750 W hidrofor + 150 buzdolabı + 100 lamba + 150 TV ≈ 4 kVA', () => {
@@ -212,12 +229,20 @@ test('ürün → araç eşlemesi', () => {
   assert.equal(f('Tooflo Hidrofor', 'tekne-tatli-su', 'hidrofor'), 'su');
   assert.equal(f('Jabsco 52520-1000 12V Tanklı hidrofor', 'tekne-tatli-su', 'hidrofor'), 'su');
   assert.equal(f('TMC Dalgıç Karavan Pompası 12V 100GPH 1,9M Kablolu', 'tekne-tatli-su', 'hidrofor'), 'su');
+  // Karavan / tank içi 12–24 V dalgıç pompa derin kuyu pompası değil: hidrofor gibi hesaplanır
+  for (const n of ['TMC dalgıç - karavan pompası', 'TMC dalgıç - karavan pompası 12V100GPH', 'TMC Dalgıç-Karavan Pompası 100GPH 24V 1,9M Kablolu', 'Tank İçi Dalgıç Pompa 12 V']) assert.equal(U.pumpKind(n), 'hidrofor', n);
+  assert.equal(U.pumpKind('Dalgıç Pompa 1,5 HP 20 Kademe'), 'dalgic');
+  assert.equal(f('Jabsco Membranlı Tanklı Hidrofor 12V', 'tekne-tatli-su', 'hidrofor'), 'su', 'membranlı hidrofor seti');
+  assert.equal(f('Hidrofor Membranı', 'tekne-tatli-su', 'hidrofor'), null, 'yedek membran');
+  assert.equal(f('Genleşme Tankı 2 L', 'tekne-tatli-su', 'hidrofor'), null);
+  assert.equal(f('Tooflo Hidrofor', 'tekne-tatli-su', 'musluk'), null, 'tatlı su grubunda yalnız hidrofor, pompa ve plastik tank alt kategorileri');
+  assert.equal(f('Osculati Hidrofor 12V', 'tekne-tatli-su', 'plastik-su-tanklari'), 'su');
   assert.equal(f('Nuova Rade Hidrofor Switch Max. 40psi', 'tekne-tatli-su', 'hidrofor'), null, 'basınç anahtarı');
   assert.equal(f('TMC marin hidrofor için basınç otomatiği', 'tekne-tatli-su', 'hidrofor'), null);
   assert.equal(f('Tatlı Su Tankı 60 L', 'tekne-tatli-su', 'tank'), null);
   assert.equal(f('Dalgıç Pompa 1,5 HP 20 Kademe', 'bahce', 'pompa'), 'su');
   assert.equal(U.pumpKind('Tooflo Hidrofor'), 'hidrofor');
-  assert.equal(U.pumpKind('TMC dalgıç - karavan pompası'), 'dalgic');
+  assert.equal(U.pumpKind('Derin Kuyu Dalgıç Pompası 2 HP'), 'dalgic');
   assert.equal(U.pumpKind('Garden Pro WP-20 Benzinli Su Motoru'), 'yuzey');
   assert.equal(f('Tomking EA52P Toprak Burgu Makinası 200 mm', 'ot-toprak', 'toprak-burgu'), 'fidan');
   assert.equal(f('Garden Pro Çift Helezonlu Toprak Burgu Ucu 300 mm', 'ot-toprak', 'toprak-burgu'), 'fidan');
@@ -268,11 +293,15 @@ test('hidrofor ve dalgıç değerleri', () => {
   assert.equal(par.prime, 2, 'aralıkta küçük değer');
   assert.deepEqual(Y('Vetus WP hidrofor - Volt 12V, Kapasite (L/Dakika) 20', 'Kapasite: 20 L/dakika Basınç: 4.2 bar'), { tip: 'hidrofor', lpm: 20, bar: 4.2, prime: null });
   assert.deepEqual(Y('Nuova Rade Hidrofor 12V. 12,5 L/Dak.', 'Gerilim: 12 V'), { tip: 'hidrofor', lpm: 12.5, bar: null, prime: null });
-  assert.equal(Y('TMC Dalgıç Karavan Pompası 12V', 'ayrıntılı tanıtımı hazırlanıyor'), null, 'okunamayan dalgıç');
+  assert.equal(Y('X Hidrofor', 'Akış: 10 L/dk. Basınç (bar): 2.1').bar, 2.1);
+  assert.equal(Y('X Hidrofor', "Akış: 10 L/dk. Pompa 2,8 bar (40 psi) değerinde devreden çıkar.").bar, 2.8);
+  near(Y('X Hidrofor', 'Akış: 10 L/dk. Basınç anahtarı 15-25 psi').bar, 25 / 14.5, 1e-9);
+  assert.equal(Y('X Hidrofor', 'Akış: 10 L/dk. Basınç anahtarı: 1,4-2,8 bar devreden çıkar').bar, 2.8);
+  assert.equal(Y('TMC Dalgıç Karavan Pompası 12V', 'ayrıntılı tanıtımı hazırlanıyor'), null, 'okunamayan karavan pompası');
   assert.equal(U.suggestable('su', { tip: 'hidrofor', lpm: 12.5, bar: null }), false, 'basıncı okunmayan hidrofor önerilmez');
   assert.equal(U.suggestable('su', { tip: 'hidrofor', lpm: 11.3, bar: 3.1 }), true);
   // Dalgıç: GPH ve basma yüksekliği
-  const d = Y('X Dalgıç Pompa 12V 1100 GPH', 'Maksimum basma yüksekliği: 5 m');
+  const d = Y('X Dalgıç Pompa 0,5 HP', 'Debi: 1100 GPH. Maksimum basma yüksekliği: 5 m');
   assert.equal(d.tip, 'dalgic');
   near(d.q, (1100 * 3.785) / 1000, 0.001);
   assert.equal(d.h, 5);
@@ -353,6 +382,26 @@ test('öneri listesi: yalnız araca uyan ve değerleri okunan ürünler, fiyata 
   assert.equal(out[0].inStock, true);
 });
 
+test('katalog: önce ad ve kategori, sonra yalnız uyanların açıklaması (fiyat sırasıyla kesilmez)', async () => {
+  const calls = [];
+  const many = [{ id: 'a', name: 'Garden Pro WP-20 Benzinli Su Motoru', group_slug: 'guc-urunleri', subgroup: 'su-motoru' }];
+  for (let i = 0; i < 900; i++) many.push({ id: `x${i}`, name: 'Pirinç Fitting 1/2"', group_slug: 'tekne-tatli-su', subgroup: 'hidrofor' });
+  many.push({ id: 'b', name: 'Vetus WP hidrofor 20 L/dk', group_slug: 'tekne-tatli-su', subgroup: 'hidrofor' });
+  const query = async (sql, params) => {
+    calls.push({ sql, params });
+    if (calls.length === 1) return many;
+    return [
+      { id: 'a', sku: 'A', slug: 'a', name: 'Garden Pro WP-20 Benzinli Su Motoru', price: '9000', group_slug: 'guc-urunleri', subgroup: 'su-motoru', d: 'saatte 32 m3, basma yüksekliği 30 m' },
+      { id: 'b', sku: 'B', slug: 'b', name: 'Vetus WP hidrofor 20 L/dk', price: '950000', group_slug: 'tekne-tatli-su', subgroup: 'hidrofor', d: 'Kapasite: 20 L/dakika Basınç: 4.2 bar' },
+    ];
+  };
+  const out = await K.loadToolRows('su', query);
+  assert.deepEqual(out.map((r) => r.id), ['a', 'b'], 'pahalı ürün düşmez');
+  assert.doesNotMatch(calls[0].sql, /description_html|LIMIT/);
+  assert.deepEqual(calls[1].params[2], ['a', 'b'], 'yalnız adı uyanların açıklaması okunur');
+  assert.deepEqual(U.TOOL_SCOPES.su.filter(([g]) => g === 'tekne-tatli-su').map(([, s]) => s), ['hidrofor', 'pompa', 'plastik-su-tanklari']);
+});
+
 test('araç sayfaları, site haritası, alt bilgi ve ürün sayfası bağlantıları', () => {
   assert.deepEqual(T.TOOLS.map((t) => t.slug), ['su-motoru-secici', 'jenerator-gucu-hesaplama', 'fidan-sayisi-hesaplama', 'ilaclama-ayari', 'zeytin-hasat-kazanc-hesabi']);
   assert.equal(T.toolBySlug('ilaclama-ayari').key, 'ilac');
@@ -380,6 +429,9 @@ test('araç sayfaları, site haritası, alt bilgi ve ürün sayfası bağlantıl
   const su = read('components/araclar/SuMotoru.js');
   assert.match(su, /wantDal \? x\.spec\.tip === 'dalgic' && dalgicFits\(x\.spec, r\) : x\.spec\.tip === 'yuzey' && pumpFits/);
   assert.match(su, /x\.spec\.tip === 'hidrofor' && hydFits/);
+  assert.match(su, /ownKind === 'hidrofor' && !\(own\.spec\?\.lpm >= 14\.4\) \? '1' : '2'/);
+  assert.match(su, /own && ownKind === tip && def\.debi && form\.vals\.debi/);
+  assert.match(hasat, /“Bu ürün”ü ya da “Başka bir makine”yi/);
   assert.match(read('next.config.mjs'), /\(\?!oneri\$\|araclar\/\(\?:su\|jen\|fidan\|ilac\|hasat\)\$\)/);
   assert.match(page, /toolFor\(p\)/);
   assert.match(page, /<ToolSlot /);

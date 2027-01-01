@@ -48,7 +48,7 @@ export default function Hasat({ products = [], own = null, wa = '', all = null }
     const man = manual ? { name: sec === 'bu' ? own.name : 'Yazdığınız makine', a: sec === 'bu' && own.spec?.a, ...hasatHesap(inp, { ks: form.read('mkap'), f: form.read('mfiyat') }) } : null;
     const s = man || (sec ? hes.find((p) => `p${p.id}` === sec) : hes[0]);
     const waText = `${WA_GREETING} Yaklaşık ${tr(inp.kg / 1000, 1)} ton zeytin için hasat makinesi hakkında bilgi alabilir miyim?`;
-    if (!s) body = <Result big="–" sub={sec ? 'Karşılaştırma için makinenin fiyatını ve saatlik kapasitesini yazın.' : 'Listede uygun makine yok; “Başka bir makine”yi seçip fiyatını ve saatlik kapasitesini yazın.'} />;
+    if (!s) body = <Result big="–" sub={sec ? 'Karşılaştırma için makinenin fiyatını ve saatlik kapasitesini yazın.' : own ? 'Listede uygun makine yok; “Bu ürün”ü ya da “Başka bir makine”yi seçip fiyatını ve saatlik kapasitesini yazın.' : 'Listede uygun makine yok; “Başka bir makine”yi seçip fiyatını ve saatlik kapasitesini yazın.'} />;
     else {
       const kazanir = s.kaz > 0;
       const notes = [];

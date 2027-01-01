@@ -8,7 +8,7 @@ export const FAQ = {
     ['Su motoru kaç metre derinlikten su çeker?', 'Etiketlerde 7-8 metre yazar; güvenli çalışma için 7 metreyi aşmayın. Bu sınırı motorun gücü değil, hava basıncı belirler. Su daha derindeyse dalgıç pompa gerekir.'],
     ['Damla sulama için kaç bar gerekir?', 'Çoğu damla hattı 1 bar civarında çalışır. Filtre ve hat kaybı için araçta 1,5 bar hazır gelir. Kendi hattınızın etiketindeki değeri yazarsanız sonuç daha doğru olur.'],
     ['Boru çapını büyütmek işe yarar mı?', 'Evet. Aynı debide çap büyüyünce sürtünme hızla düşer. Uzun hatlarda bir büyük boru, bir büyük motordan daha ucuza gelebilir. Araçta iki çapı deneyip farkı görebilirsiniz.'],
-    ['Hidrofor seçerken neye bakmalıyım?', 'Aynı anda açık kalacak musluk ve duşların toplam akışına (litre/dakika) ve pompanın kapanma basıncına. Kapanma basıncı, çıkışta istediğiniz basınçla en yüksek musluğa kadar olan yüksekliğin toplamını karşılamalı; her 10 metre yükseklik yaklaşık 1 bar eder.'],
+    ['Hidrofor seçerken neye bakmalıyım?', 'Aynı anda açık kalacak musluk ve duşların toplam akışına (litre/dakika) ve pompanın bu akışta verdiği basınca. Bu basınç, çıkışta istediğiniz basınçla en yüksek musluğa kadar olan yüksekliğin toplamını karşılamalı; her 10 metre yükseklik yaklaşık 1 bar eder. En yüksek akışın sınırında çalışan pompa basınç veremez; biraz büyük seçin.'],
   ],
   jen: [
     ['kVA ile kW aynı şey mi?', 'Değil. Jeneratörlerde kW çoğunlukla kVA değerinin 0,8 katıdır. 10 kVA jeneratör yaklaşık 8 kW verir. Etikette hangisinin yazdığına bakın.'],
@@ -45,7 +45,7 @@ const HOW = {
       <p className="pk-tool-example"><strong>Örnek:</strong> 5 dönümün her birine 20 ton suyu 6 saatte vermek için saatte 16,7 ton gerekir. Su 4 metre aşağıda, tarla 8 metre yukarıda, boru 75 mm ve 100 metreyse toplam yük yaklaşık 18 metre çıkar.</p>
       <p>Etiketteki en yüksek debi ve en yüksek basma yüksekliği aynı anda elde edilmez. Bu yüzden araç, her motorun sizin debinizde kaç metre basacağını iki etiket değerinden tahmin eder. Sonuç ön seçim içindir; üreticinin pompa eğrisi varsa onu esas alın. Önerilerde yalnız debisi ve basma yüksekliği ürün bilgisinde yazan stoktaki modeller çıkar; diğerleri kategori sayfasındadır.</p>
       <p><strong>Dalgıç pompa:</strong> Aynı hesap yapılır, ama emiş sınırı yoktur; yük, pompa çalışırken ölçülen (dinamik) su seviyesinden çıkış yerine kadar sayılır. Boru uzunluğuna kuyunun içindeki boru da girer.</p>
-      <p><strong>Hidrofor:</strong> Aynı anda açık çıkışların akışı toplanır; pompanın katalog akışı bunun en az %20 fazlası olmalı, çünkü akış basınç arttıkça düşer. Gereken kapanma basıncı = (çıkışta istenen basınç + yükseklik ÷ 10,2) × 1,15. Su deposu pompanın altındaysa pompanın kendinden emiş yüksekliği de yetmeli (yazmıyorsa 1,5 metre sayılır).</p>
+      <p><strong>Hidrofor:</strong> Aynı anda açık çıkışların akışı toplanır. Pompanın bu akışta vermesi gereken basınç = (çıkışta istenen basınç + yükseklik ÷ 10,2) × 1,15. Katalogdaki en yüksek akış ile kapanma basıncı aynı anda elde edilmez; araç, pompanın sizin akışınızdaki basıncını bu iki değerden tahmin eder (basınç = kapanma basıncı × (1 − (akış ÷ en yüksek akış)²)). Su deposu pompanın altındaysa pompanın kendinden emiş yüksekliği de yetmeli (yazmıyorsa 1,5 metre sayılır).</p>
     </>
   ),
   jen: (
