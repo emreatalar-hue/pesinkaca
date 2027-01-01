@@ -319,3 +319,10 @@ test('araç sayfaları, site haritası, alt bilgi ve ürün sayfası bağlantıl
     assert.equal(src.match(/`\$\{WA_GREETING\} /g).length, src.match(/hakkında bilgi alabilir miyim\?`/g).length, f);
   }
 });
+
+test('ilaçlama: ürün deposu notu yalnız depo değişmemişken', async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../components/araclar/Ilaclama.js', import.meta.url), 'utf8');
+  assert.match(src, /Math\.abs\(depo - s\.depo\) < 1e-6/);
+  assert.match(src, /Hesap, yazdığınız depo hacmiyle yapıldı\./);
+});

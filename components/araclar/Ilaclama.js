@@ -60,7 +60,11 @@ export default function Ilaclama({ products = [], own = null, wa = '', all = nul
       rows.push(['Toplam ilaç', m(r.topDoz)]);
     } else notes.push('İlaç miktarını görmek için etiketteki dozu yazın. Bu araç doz önermez.');
     notes.push('Etiketteki dozu aşmayın. Son ilaçlama ile hasat arasında en az etikette yazan süre kadar bekleyin. Eldiven, gözlük, maske ve kapalı giysi kullanın; rüzgârda ilaçlamayın.');
-    const verdict = own && s.depo ? { ok: null, title: `Bu ürünün ${tr(s.depo, 1)} litrelik deposuyla hesaplandı.`, text: 'Başka bir depo hacmiyle denemek için “Depo hacmi” alanını değiştirin.' } : null;
+    const verdict = own && s.depo
+      ? (Math.abs(depo - s.depo) < 1e-6
+        ? { ok: null, title: `Bu ürünün ${tr(s.depo, 1)} litrelik deposuyla hesaplandı.`, text: 'Başka bir depo hacmiyle denemek için “Depo hacmi” alanını değiştirin.' }
+        : { ok: null, title: 'Hesap, yazdığınız depo hacmiyle yapıldı.', text: `Bu ürünün deposu ${tr(s.depo, 1)} litredir.` })
+      : null;
     const want = trk === 'var' ? (agac ? ['ta'] : ['to']) : agac ? ['mo', ...(su <= 150 ? ['ak'] : []), ...(su <= 50 ? ['el'] : [])] : ['ot'];
     const fit = products.filter((x) => x.id !== own?.id && want.includes(x.spec.cls)).slice(0, 4);
     const waText = `${WA_GREETING} ${agac ? `${tr(form.read('agac'))} ağaç` : `${tr(alan, 1)} dönüm`} için ${trk === 'var' ? 'traktörle kullanılacak' : 'traktörsüz'} ilaçlama makinesi hakkında bilgi alabilir miyim?`;
