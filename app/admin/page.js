@@ -11,6 +11,8 @@ import { pendingWithReceipt } from '@/lib/receipts.js';
 import { PART_GROUPS } from '@/lib/catalog.js';
 import { FEED_WHERE } from '@/lib/merchant-feed.js';
 import { feedImageRule, feedImageExcludedSql } from '@/lib/feed-image-rule.js';
+import { periods } from '@/lib/genel-bakis.js';
+import { priceText } from '@/lib/ui-money.js';
 
 export const metadata = { title: 'Yönetim paneli', ...ADMIN_META };
 
@@ -31,6 +33,7 @@ export default async function AdminPage({ searchParams }) {
       count(*) FILTER (WHERE admin_hidden)::int AS hidden,
       count(*) FILTER (WHERE ${FEED_WHERE} AND ${feedImageExcludedSql('products.')})::int AS feed_small,
       count(*) FILTER (WHERE admin_price IS NOT NULL OR admin_stock IS NOT NULL)::int AS manual FROM products WHERE source <> 'replaced'`, [Number(process.env.HOME_MAX_PRICE || 200000), [...PART_GROUPS]]);
+  const today = await periods(new Date()).then((p) => p.today).catch(() => null);
   const imgRule = feedImageRule();
   const sync = await one('SELECT started_at, finished_at, ok FROM sync_runs ORDER BY id DESC LIMIT 1');
   const engage = await one(`SELECT (SELECT count(*)::int FROM product_questions WHERE status = 'bekliyor') AS questions,
@@ -48,6 +51,12 @@ export default async function AdminPage({ searchParams }) {
       {!sellerLines().complete && <p className="pk-error">Satıcı bilgileri eksik: SATICI_UNVAN, SATICI_ADRES, SATICI_TELEFON, SATICI_EPOSTA ortam değişkenlerini ekleyin.</p>}
       {!mailReady && <p className="pk-error">E-posta gönderimi kapalı: SMTP ayarları ya da gönderen adresi (MUSTERI_EPOSTA_GONDEREN) eksik. Kayıtlar saklanıyor; ayar yapılınca gönderilir. Ayrıntı: <a href="/admin/eposta">E-posta</a>.</p>}
       {withReceipt > 0 && <p className="pk-note" role="status"><strong>Dekont yüklenmiş, ödemesi bekleyen {withReceipt} sipariş var.</strong> <a href={`/admin/siparisler?grup=${PAY_WAIT_FILTER.id}`}>Siparişlere git</a></p>}
+
+      <section className="pk-gb-home" aria-labelledby="gb-home">
+        <h2 id="gb-home">Bugün</h2>
+        {today ? <p><strong>{today.orders}</strong> sipariş · <strong>{priceText(today.revenue)}</strong> ciro (iptal ve iade hariç, KDV dahil)</p> : <p>Bugünün sayıları okunamadı.</p>}
+        <p><a className="pk-btn" href="/admin/genel-bakis">Genel bakış: satış, yapılacak işler, çok satanlar, eşitleme</a></p>
+      </section>
 
       <h2>Siparişler</h2>
       {STATUS_GROUPS.map((g) => (

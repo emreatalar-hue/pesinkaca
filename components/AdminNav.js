@@ -2,6 +2,7 @@ import { LogoutButton } from '@/components/AccountForms.js';
 
 export const ADMIN_SECTIONS = [
   ['ozet', '/admin', 'Özet'],
+  ['genel', '/admin/genel-bakis', 'Genel bakış'],
   ['siparisler', '/admin/siparisler', 'Siparişler'],
   ['urunler', '/admin/urunler', 'Ürünler'],
   ['musteriler', '/admin/musteriler', 'Müşteriler'],
