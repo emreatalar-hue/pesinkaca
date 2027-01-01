@@ -99,11 +99,11 @@ export default function SuMotoru({ products = [], own = null, wa = '', all = nul
         verdict = pAt >= r.P - 1e-9
           ? { ok: true, title: 'Bu hidrofor bu işe yeter.', text: txt }
           : pAt >= r.P * (1 - HYD_MARGIN)
-            ? { ok: null, title: 'Sınırda: üreticinin akış-basınç tablosuna bakın.', text: `${txt} Daha az çıkışı aynı anda açarsanız ya da çıkışta daha düşük basınçla yetinirseniz yeter.` }
+            ? { ok: null, title: 'Sınırda: üreticinin akış-basınç tablosuna bakın.', text: `${txt} Daha az çıkışı aynı anda açarsanız ya da çıkışta daha düşük basınçla yetinirseniz yetebilir.` }
             : { ok: false, title: 'Bu hidrofor bu işe yetmez.', text: txt };
       }
     }
-    const fit = others.filter((x) => x.spec.tip === 'hidrofor' && hydFits(x.spec, r, emis)).slice(0, 4).map((x) => ({ ...x, fit: `En çok dakikada ${tr(x.spec.lpm, 1)} litre ve ${tr(x.spec.bar, 1)} bar; sizin akışınızda tahmini ${tr(hydPressureAt(x.spec, r.Q), 1)} bar` }));
+    const fit = others.filter((x) => x.spec.tip === 'hidrofor' && hydFits(x.spec, r, emis)).slice(0, 4).map((x) => ({ ...x, fit: `En çok dakikada ${tr(x.spec.lpm, 1)} litre ve ${tr(x.spec.bar, 1)} bar; sizin akışınızda tahmini ${tr(hydPressureAt(x.spec, r.Q), 1)} bar${x.spec.dc ? '; 12/24 V (akü ile çalışır)' : ''}` }));
     const waText = `${WA_GREETING} Dakikada ${tr(r.Q, 1)} litrede ${tr(r.P, 1)} bar verecek hidrofor hakkında bilgi alabilir miyim?`;
     body = (
       <Result
@@ -122,7 +122,7 @@ export default function SuMotoru({ products = [], own = null, wa = '', all = nul
     more = (
       <Suggest
         title={own ? 'Bu işe yeten diğer hidroforlar' : 'Bu işe yeten hidroforlar'}
-        note="Stokta olanlar, fiyatı düşük olandan başlayarak. Yalnız akışı ve basıncı açıklamasında yazan modeller listelenir."
+        note={`Stokta olanlar, fiyatı düşük olandan başlayarak. Yalnız akışı ve basıncı açıklamasında yazan modeller listelenir.${fit.some((x) => x.spec.dc) ? ' 12/24 V pompalar tekne ve karavan içindir; akü ya da adaptörle çalışır.' : ''}`}
         rows={fit}
         empty={<>Akışı ve basıncı açıklamasında yazan stoktaki hidroforlar arasında bu işe yeten yok. Bize danışın{wa ? <>: <WaLink wa={wa} text={waText} />.</> : '.'}</>}
         all={null}
