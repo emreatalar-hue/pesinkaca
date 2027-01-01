@@ -32,7 +32,7 @@ import { reviewJsonLd, ratingText, REVIEW_PAGE } from '@/lib/review-rules.js';
 import Stars from '@/components/Stars.js';
 import { ReviewList } from '@/components/Reviews.js';
 import ToolSlot from '@/components/araclar/ToolSlot.js';
-import { toolFor, specsFor } from '@/lib/araclar/urun.js';
+import { toolFor, specsFor, suggestable } from '@/lib/araclar/urun.js';
 import { toolByKey, toolPath } from '@/lib/araclar/tools.js';
 
 export const dynamic = 'force-dynamic';
@@ -260,7 +260,7 @@ export default async function ProductPage({ params }) {
             <img src={tool.icon} alt="" width="64" height="64" loading="lazy" decoding="async" />
             <div>
               <h2 id="hesaplama-araci">Hesaplama aracı: {tool.name}</h2>
-              <p>{tool.short}{toolOwn.spec && toolKey !== 'ilac' ? ' Sonuçta bu ürünün işinize yetip yetmediğini de görürsünüz.' : ''}</p>
+              <p>{tool.short}{toolOwn.spec && suggestable(toolKey, toolOwn.spec) && toolKey !== 'ilac' ? ' Sonuçta bu ürünün işinize yetip yetmediğini de görürsünüz.' : ''}</p>
             </div>
           </div>
           <ToolSlot tool={toolKey} own={toolOwn} wa={seller.mobile || ''} all={tool.all} page={toolPath(tool)} />

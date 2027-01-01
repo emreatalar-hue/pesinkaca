@@ -16,8 +16,8 @@ const DEFS = {
   oran: { min: 10, max: 100 },
   gider: { min: 0, max: 50000 },
   ek: { min: 0, max: 10000000 },
-  mfiyat: { min: 1, max: 10000000 },
-  mkap: { min: 10, max: 2000 },
+  mfiyat: { min: 1, max: 10000000, optional: true },
+  mkap: { min: 10, max: 2000, optional: true },
 };
 const BASE = ['agac', 'kg', 'yev', 'eekip', 'ekg', 'mekip', 'saat', 'oran', 'gider', 'ek'];
 const money = (n) => (Number.isFinite(n) ? tr(n, 2) : '');
@@ -27,7 +27,8 @@ const cap = (s) => (s?.ks ? s.ks : s?.kg ? s.kg / 8 : null);
 export default function Hasat({ products = [], own = null, wa = '', all = null }) {
   const ownCap = cap(own?.spec);
   const form = useForm(DEFS, { agac: '200', kg: '25', yev: '2.000', eekip: '4', ekg: '160', mekip: '3', saat: '8', oran: '50', gider: '300', ek: '0', mfiyat: own ? money(own.price) : '', mkap: ownCap ? tr(ownCap, 1) : '' });
-  const [sec, setSec] = useState(own ? 'bu' : '');
+  // Kapasitesi okunan üründe "Bu ürün" seçili açılır; okunamayanda nötr başlar (kırmızı uyarı yok, ziyaretçi isterse seçer).
+  const [sec, setSec] = useState(own && ownCap ? 'bu' : '');
   const manual = sec === 'bu' || sec === 'elle';
   const bad = form.bad([...BASE, ...(manual ? ['mfiyat', 'mkap'] : [])]);
   const options = [
@@ -38,7 +39,9 @@ export default function Hasat({ products = [], own = null, wa = '', all = null }
   ];
   let body;
   let more = null;
+  const empty = manual && (form.read('mfiyat') === null || form.read('mkap') === null);
   if (bad) body = <WrongResult />;
+  else if (empty) body = <Result big="–" sub="Karşılaştırma için makinenin fiyatını ve saatlik kapasitesini yazın." />;
   else {
     const inp = { kg: form.read('agac') * form.read('kg'), yev: form.read('yev'), eEkip: form.read('eekip'), eKg: form.read('ekg'), mEkip: form.read('mekip'), saat: form.read('saat'), oran: form.read('oran') / 100, gider: form.read('gider'), ek: form.read('ek') };
     const hes = products.filter((p) => p.id !== own?.id).map((p) => ({ ...p, a: p.spec.a, ...hasatHesap(inp, { ks: p.spec.ks, kg: p.spec.kg, f: p.price }) })).sort(hasatSira);
@@ -55,7 +58,8 @@ export default function Hasat({ products = [], own = null, wa = '', all = null }
       if (s.sezon > 5) notes.push('Makine kendini ancak 5 hasattan sonra çıkarıyor. Almadan önce kiralama veya ortak kullanım seçeneğine de bakın.');
       if (s.a) notes.push('Bu makine aküyle çalışır. Akü ve şarj cihazı pakette yoksa fiyatlarını “Akü, yaygı ve ek donanım” alanına yazın.');
       notes.push('Sonuç yaklaşık değerdir; yalnız işçiliği karşılaştırır. Zeytinin değeri, makinenin ömrü ve ikinci el fiyatı hesaba girmez.');
-      const verdict = sec === 'bu' ? { ok: kazanir, title: kazanir ? `Bu makine ${s.sezon === 1 ? 'ilk hasatta' : `${tr(s.sezon)} hasatta`} kendini çıkarır.` : 'Bu ürün miktarında bu makine işçilikten kazandırmıyor.', text: ownCap ? `Saatlik kapasite açıklamasından: yaklaşık ${tr(ownCap, 1)} kg.` : 'Bu ürünün kapasitesi açıklamasında net okunamadı; saatlik kapasiteyi yazdığınız değerle hesapladık.' } : null;
+      const fromText = ownCap && Math.abs(form.read('mkap') - ownCap) < 1e-6;
+      const verdict = sec === 'bu' ? { ok: kazanir, title: kazanir ? `Bu makine ${s.sezon === 1 ? 'ilk hasatta' : `${tr(s.sezon)} hasatta`} kendini çıkarır.` : 'Bu ürün miktarında bu makine işçilikten kazandırmıyor.', text: fromText ? `Saatlik kapasite açıklamasından: yaklaşık ${tr(ownCap, 1)} kg.` : 'Hesap, yazdığınız saatlik kapasiteyle yapıldı.' } : null;
       body = <Result big={kazanir ? tl(s.kaz) : s.kaz ? `${tl(-s.kaz)} ek gider` : 'Fark yok'} sub={`${kazanir ? 'hasat başına işçilik kazancı' : 'hasat başına'}, ${s.name} ile`} verdict={verdict} rows={rows} notes={notes} />;
     }
     const fit = hes.filter((p) => p.kaz > 0).slice(0, 4).map((p) => ({ ...p, fit: `${tr(p.gun)} günde biter; hasat başına yaklaşık ${tl(p.kaz)} işçilik kazancı` }));
@@ -86,7 +90,7 @@ export default function Hasat({ products = [], own = null, wa = '', all = null }
           {manual && (
             <>
               <Num form={form} id="mfiyat" label="Makinenin fiyatı" unit="TL" />
-              <Num form={form} id="mkap" label="Saatlik kapasitesi" unit="kg" hint={sec === 'bu' && ownCap ? 'Ürün açıklamasından; aralık verilmişse ortası.' : 'Üreticinin verdiği değer; aralık verilmişse ortasını yazın.'} />
+              <Num form={form} id="mkap" label="Saatlik kapasitesi" unit="kg" hint={sec === 'bu' && ownCap && Math.abs(form.read('mkap') - ownCap) < 1e-6 ? 'Ürün açıklamasından; aralık verilmişse ortası.' : 'Üreticinin verdiği değer; aralık verilmişse ortasını yazın.'} />
             </>
           )}
           <Num form={form} id="mekip" label="Ekipteki kişi" unit="kişi" hint="Makineyi kullanan ve yaygı taşıyanlar." />

@@ -54,6 +54,22 @@ test('su motoru: örnek 5 dönüm × 20 ton / 6 saat, 4 + 8 m, 75 mm × 100 m �
   assert.equal(H.pumpFits({ q: 20, h: 30 }, r, 4), false, 'bu debide 9 m basar');
 });
 
+test('su motoru: ürün sayfası başlangıç değerleri (debinin yarısı, uygun boru)', () => {
+  const d = H.pumpDefaults({ q: 32, h: 30, e: 8, inc: 2 });
+  assert.equal(d.debi, 16);
+  assert.ok(H.PIPES[d.pipe].ic >= 55.4, 'en az 2 inç ağız');
+  assert.ok(H.pipeSpeed(d.debi, H.PIPES[d.pipe].ic) <= 1.5);
+  // Varsayılan yük (4 + 8 m, 100 m boru) ile küçük motor hemen "yetmez" demez
+  const r = H.suHesap({ Q: d.debi, emis: 4, cik: 8, boy: 100, ic: H.PIPES[d.pipe].ic, bar: 0 });
+  assert.equal(H.pumpFits({ q: 32, h: 30, e: 8 }, r, 4), true);
+  // Büyük ihtiyaçta dürüst sonuç
+  assert.equal(H.pumpFits({ q: 32, h: 30, e: 8 }, H.suHesap({ Q: 30, emis: 4, cik: 8, boy: 100, ic: 66, bar: 0 }), 4), false);
+  assert.deepEqual(H.pumpDefaults(null), { debi: null, pipe: 4 });
+  assert.equal(H.pumpDefaults({ q: 96, h: 25, inc: 4 }).pipe, 6);
+  assert.equal(H.pipeFor(500), H.PIPES.length - 1);
+  assert.equal(H.FIDAN_URUN.at(-1).label, 'Kendi aralığım');
+});
+
 test('jeneratör: örnek 750 W hidrofor + 150 buzdolabı + 100 lamba + 150 TV ≈ 4 kVA', () => {
   const r = H.jenHesap([
     { ad: 'hidrofor', a: 1, w: 750, motor: true },
@@ -161,6 +177,9 @@ test('ürün → araç eşlemesi', () => {
   assert.equal(f('Jeneratör Yakıt Tankı', 'guc-urunleri', 'jenerator'), null, 'yedek parça sözcüğü yoksa da');
   assert.equal(f('Jeneratör Karbüratörü', 'guc-urunleri', 'jenerator'), null);
   assert.equal(f('Çift Yataklı Alternatör 10 kVA', 'guc-urunleri', 'alternator'), null);
+  assert.equal(f('Çift Yataklı Alternatör 10 kVA', 'guc-urunleri', 'jenerator'), null);
+  assert.equal(f('GoldMoto GM10BJ Jeneratör Alternatörü', 'guc-urunleri', 'jenerator'), null);
+  assert.equal(f('GoldMoto 7 kVA NSM Alternatörlü Monofaze Benzinli Jeneratör', 'guc-urunleri', 'benzinli-jenerator'), 'jen');
   assert.equal(f('Tomking EA52P Toprak Burgu Makinası 200 mm', 'ot-toprak', 'toprak-burgu'), 'fidan');
   assert.equal(f('Garden Pro Çift Helezonlu Toprak Burgu Ucu 300 mm', 'ot-toprak', 'toprak-burgu'), 'fidan');
   assert.equal(f('Galvaniz Toprak Burgusu Uzatmalı Sondaj Aleti Çap 15 cm', 'ot-toprak', 'toprak-burgu'), null);
@@ -201,6 +220,8 @@ test('su motoru değerleri: açıklamadan debi, basma, emiş, ağız', () => {
 
 test('jeneratör değerleri: sürekli güç, faz, yakıt', () => {
   const G = (name, description_html = '') => U.genSpecs({ name, description_html });
+  assert.equal(G('X 5 kVA Jeneratör', 'Sanayi tipi mekanik kumanda. 3 kVA').s, null, '"anma" kelime içinde aranmaz');
+  assert.equal(G('X 5 kVA Jeneratör', 'Anma gücü: 4,5 kVA').s, 4.5);
   assert.deepEqual(G('Goldmoto GM10BJ Benzinli Marşlı Monofaze Jeneratör 10 Kva', "Cos φ 0,8'de en yüksek 10 kVA, sürekli 9 kVA Cos φ 1'de en yüksek 8 kW, sürekli 7,2 kW Monofaze"), { s: 9, max: 10, t: 1, y: 'Benzinli' });
   assert.deepEqual(G('GoldMoto GM17KTDJ Dizel Jeneratör 17 Kva Trifaze Marşlı Kabinli', "Kosinüs 0.8'e göre sürekli çıkış gücü: 15 kVA Kosinüs 1'e göre sürekli çıkış gücü: 12.5 kW"), { s: 15, max: 17, t: 3, y: 'Dizel' });
   // Yalnız kW: güvenli tarafta kW = kVA
@@ -234,6 +255,8 @@ test('burgu, ilaçlama ve hasat değerleri', () => {
   assert.equal(Sp('Volpi Micronizer M3000 Tasarruflu Ot İlaçlama Makinesi').cls, 'ot');
   assert.equal(Sp('Başar 18 Litre Mekanik Kollu Sırt Tipi İlaçlama Pompası').cls, 'el');
   assert.equal(Sp('Gardenpro Tetikli İlaçlama Tabancası Uzun Tip').cls, null);
+  for (const n of ['Gardenpro GP-D22 Elektrikli Yüksek Basınçlı İlaçlama Pompası', 'Gardenpro GP-768 Elektrikli Yüksek Basınçlı İlaçlama Pompası', 'Baco / Gardenpro 768E Elektrikli İlaçlama Makina Pompası', 'Volpi Dinamica Sırt Tipi Akülü Kükürt ve Toz İlaçlama Makinesi']) assert.equal(Sp(n).cls, null, n);
+  assert.equal(Sp('Dakkin HY16L Akülü Sırt İlaçlama Pompası 16 Litre').cls, 'ak');
   const Hv = (name, description_html = '') => U.harvestSpecs({ name, description_html });
   assert.deepEqual(Hv('Atrax V4 Pro Zeytin Hasat Makinesi', 'Toplama kapasitesi: Saatte 130-200 kg'), { ks: 165, kg: null, a: false });
   assert.deepEqual(Hv('Baseh Teleskopik Şanzımanlı Zeytin Hasat Makinası 3.1 Hp', 'Günde ortalama 3 ton hasat yapılabilir'), { ks: null, kg: 3000, a: false });
@@ -251,8 +274,9 @@ test('öneri listesi: yalnız araca uyan ve değerleri okunan ürünler, fiyata 
     { id: 3, sku: 'C', slug: 'c', name: 'Honda WH20 Su Motoru', price: '5000', group_slug: 'guc-urunleri', subgroup: 'su-motoru', d: 'Debi: 500 m³/h' },
     { id: 4, sku: 'D', slug: 'd', name: 'Pompa Çarkı', price: '100', group_slug: 'guc-urunleri', subgroup: 'su-motoru', d: '' },
   ];
+  rows.push({ ...rows[0], id: 5, sku: 'E', slug: 'e', price: '12500', name: 'GoldMoto GM3BP Benzinli Su Pompası' });
   const out = K.pickToolRows('su', rows);
-  assert.deepEqual(out.map((r) => r.id), [2, 1]);
+  assert.deepEqual(out.map((r) => r.id), [2, 1], 'aynı ad bir kez, ucuzu');
   assert.deepEqual(out[0].spec, { q: 36, h: 26, e: null, inc: null });
   assert.equal(out[0].price, 9000);
   assert.equal(out[0].gl, 'Motor, Jeneratör ve Güç Ürünleri');
@@ -273,6 +297,13 @@ test('araç sayfaları, site haritası, alt bilgi ve ürün sayfası bağlantıl
   assert.match(read('app/layout.js'), /href="\/araclar">Hesaplama araçları/);
   assert.match(read('components/MobileMenu.js'), /href="\/araclar">Hesaplama araçları/);
   const page = read('app/urun/[slug]/page.js');
+  assert.match(page, /toolOwn\.spec && suggestable\(toolKey, toolOwn\.spec\) && toolKey !== 'ilac'/, 'söz yalnız değer okunduysa');
+  // Hasat: kapasitesi okunmayan üründe araç hata durumunda açılmaz
+  const hasat = read('components/araclar/Hasat.js');
+  assert.match(hasat, /useState\(own && ownCap \? 'bu' : ''\)/);
+  assert.match(hasat, /mkap: \{ min: 10, max: 2000, optional: true \}/);
+  assert.match(hasat, /const fromText = ownCap && Math\.abs\(form\.read\('mkap'\) - ownCap\) < 1e-6/);
+  assert.match(read('next.config.mjs'), /\(\?!oneri\$\|araclar\/\(\?:su\|jen\|fidan\|ilac\|hasat\)\$\)/);
   assert.match(page, /toolFor\(p\)/);
   assert.match(page, /<ToolSlot /);
   // Ürün sayfasına araç kodu doğrudan girmez: yalnız React.lazy yükleyicisi.

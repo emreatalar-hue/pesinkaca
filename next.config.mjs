@@ -20,8 +20,9 @@ export default {
       { source: '/:dir(kbk|banka|kargo)/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }] },
       { source: '/:file(logo\\.png|icon-192\\.png|icon-512\\.png|icon-maskable-512\\.png)', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }] },
       { source: '/:section(admin|hesap|giris|kayit|sepet|odeme|siparis|bildirim)/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
-      // API yanıtları önbelleklenmez; yazarken öneri (/api/oneri) kendi kısa önbellek başlığını verir (hata yanıtları no-store).
-      { source: '/api/:path((?!oneri$).*)', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
+      // API yanıtları önbelleklenmez; yazarken öneri (/api/oneri) ve hesaplama araçlarının ürün listesi (/api/araclar/<araç>, herkese açık
+      // vitrin bilgisi) kendi kısa önbellek başlığını verir (hata yanıtları no-store).
+      { source: '/api/:path((?!oneri$|araclar/(?:su|jen|fidan|ilac|hasat)$).*)', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
     ];
   },
   // Kalıcı yönlendirmeler (308). Otomotiv parçaları 2026-12-14'te Yedek Parça > Otomotiv alt kategorisinden kendi ana kategorisine

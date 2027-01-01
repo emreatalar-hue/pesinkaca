@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { Choice, Group, Num, Result, Sel, Suggest, WaLink, WrongResult, useForm } from './ui.js';
-import { PIPES, SUCTION_MAX, pumpFits, pumpHeadAt, pumpSuction, suDebi, suHesap } from '@/lib/araclar/hesap.js';
+import { PIPES, SUCTION_MAX, pumpDefaults, pumpFits, pumpHeadAt, pumpSuction, suDebi, suHesap } from '@/lib/araclar/hesap.js';
 import { asagi, tr, yukari } from '@/lib/araclar/sayi.js';
 import { WA_GREETING } from '@/lib/contact.js';
 
@@ -20,18 +20,18 @@ const USE = [
   { v: '1,5', label: 'Damla sulama' },
   { v: '3', label: 'Yağmurlama' },
 ];
-// Pompa ağzı (inç) → aynı çaptaki PE boru.
-const PIPE_FOR_INCH = { 1: 0, 1.5: 2, 2: 3, 3: 5, 4: 6 };
 
 /**
  * Su motoru seçici. products: öneri listesi (lib/araclar/katalog.js; spec { q, h, e }), own: ürün sayfasındaki ürün
  * { id, name, spec } (spec okunamadıysa null), wa: WhatsApp numarası, all: kategori bağlantısı.
  */
 export default function SuMotoru({ products = [], own = null, wa = '', all = null }) {
-  const form = useForm(DEFS, { donum: '5', ton: '20', saat: '6', debi: '20', emis: '4', cik: '8', boy: '100', bar: '0' });
-  const [mod, setMod] = useState('alan');
-  const byInch = own?.spec?.inc && PIPE_FOR_INCH[own.spec.inc] !== undefined ? PIPE_FOR_INCH[own.spec.inc] : null;
-  const [pipe, setPipe] = useState(String(byInch ?? 4));
+  // Ürün sayfasında debisi okunan motorda "Debiyi biliyorum" ile başlanır: gereken debi motorun en yüksek debisinin yarısı, boru bu
+  // debide suyu 1,5 m/sn ile taşıyan (en az motorun ağzı kadar) çap. Ziyaretçi kendi değerlerini yazınca sonuç ona göre değişir.
+  const def = own ? pumpDefaults(own.spec) : { debi: null, pipe: 4 };
+  const form = useForm(DEFS, { donum: '5', ton: '20', saat: '6', debi: def.debi ? tr(def.debi, 1) : '20', emis: '4', cik: '8', boy: '100', bar: '0' });
+  const [mod, setMod] = useState(def.debi ? 'debi' : 'alan');
+  const [pipe, setPipe] = useState(String(def.pipe));
   const [use, setUse] = useState('0');
   const ids = [...(mod === 'alan' ? ['donum', 'ton', 'saat'] : ['debi']), 'emis', 'cik', 'boy', 'bar'];
   const bad = form.bad(ids);
@@ -106,14 +106,14 @@ export default function SuMotoru({ products = [], own = null, wa = '', all = nul
               <Num form={form} id="saat" label="Günlük çalışma süresi" unit="saat" />
             </>
           ) : (
-            <Num form={form} id="debi" label="Gereken debi" unit="ton/saat" hint="1 ton/saat, 1 m³/saat ile aynıdır." />
+            <Num form={form} id="debi" label="Gereken debi" unit="ton/saat" hint={own && def.debi && form.vals.debi === tr(def.debi, 1) ? `Örnek: bu motorun en yüksek debisinin yarısı. Kendi ihtiyacınızı yazın; 1 ton/saat, 1 m³/saat ile aynıdır.` : '1 ton/saat, 1 m³/saat ile aynıdır.'} />
           )}
         </Group>
         <Group legend="Su nereden nereye gidecek?">
           <Num form={form} id="emis" label="Su yüzeyi pompadan kaç metre aşağıda?" unit="m" hint="Kuyuda, su seviyesi en düşükken ölçün." />
           <Num form={form} id="cik" label="Suyun çıktığı yer pompadan kaç metre yüksekte?" unit="m" hint="Düz arazide 0 yazın." />
           <Num form={form} id="boy" label="Borunun toplam uzunluğu" unit="m" />
-          <Sel label="Boru çapı" value={pipe} onChange={setPipe} options={PIPES.map((x, i) => ({ v: String(i), label: x.label }))} hint={byInch !== null && pipe === String(byInch) ? `Polietilen (PE) boru için dış çap; bu motorun ${String(own.spec.inc).replace('.', ',')} inç ağzına göre seçildi.` : 'Polietilen (PE) boru için dış çap.'} />
+          <Sel label="Boru çapı" value={pipe} onChange={setPipe} options={PIPES.map((x, i) => ({ v: String(i), label: x.label }))} hint={own && pipe === String(def.pipe) ? 'Polietilen (PE) boru için dış çap; bu motorun debisine ve ağzına göre seçildi.' : 'Polietilen (PE) boru için dış çap.'} />
         </Group>
         <Group legend="Suyu nasıl vereceksiniz?">
           <Sel label="Sulama şekli" value={use} onChange={(v) => { setUse(v); form.set('bar', v); }} options={USE} />
