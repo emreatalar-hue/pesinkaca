@@ -48,7 +48,7 @@ export default function Hasat({ products = [], own = null, wa = '', all = null }
     const man = manual ? { name: sec === 'bu' ? own.name : 'Yazdığınız makine', a: sec === 'bu' && own.spec?.a, ...hasatHesap(inp, { ks: form.read('mkap'), f: form.read('mfiyat') }) } : null;
     const s = man || (sec ? hes.find((p) => `p${p.id}` === sec) : hes[0]);
     const waText = `${WA_GREETING} Yaklaşık ${tr(inp.kg / 1000, 1)} ton zeytin için hasat makinesi hakkında bilgi alabilir miyim?`;
-    if (!s) body = <Result big="–" sub="Karşılaştırma için makinenin fiyatını ve saatlik kapasitesini yazın." />;
+    if (!s) body = <Result big="–" sub={sec ? 'Karşılaştırma için makinenin fiyatını ve saatlik kapasitesini yazın.' : 'Listede uygun makine yok; “Başka bir makine”yi seçip fiyatını ve saatlik kapasitesini yazın.'} />;
     else {
       const kazanir = s.kaz > 0;
       const notes = [];
@@ -58,8 +58,13 @@ export default function Hasat({ products = [], own = null, wa = '', all = null }
       if (s.sezon > 5) notes.push('Makine kendini ancak 5 hasattan sonra çıkarıyor. Almadan önce kiralama veya ortak kullanım seçeneğine de bakın.');
       if (s.a) notes.push('Bu makine aküyle çalışır. Akü ve şarj cihazı pakette yoksa fiyatlarını “Akü, yaygı ve ek donanım” alanına yazın.');
       notes.push('Sonuç yaklaşık değerdir; yalnız işçiliği karşılaştırır. Zeytinin değeri, makinenin ömrü ve ikinci el fiyatı hesaba girmez.');
+      // Not: kapasite açıklamadan mı, fiyat ürünün fiyatı mı; ziyaretçi değiştirdiyse hesap yazdığı değerle yapılır.
       const fromText = ownCap && Math.abs(form.read('mkap') - ownCap) < 1e-6;
-      const verdict = sec === 'bu' ? { ok: kazanir, title: kazanir ? `Bu makine ${s.sezon === 1 ? 'ilk hasatta' : `${tr(s.sezon)} hasatta`} kendini çıkarır.` : 'Bu ürün miktarında bu makine işçilikten kazandırmıyor.', text: fromText ? `Saatlik kapasite açıklamasından: yaklaşık ${tr(ownCap, 1)} kg.` : 'Hesap, yazdığınız saatlik kapasiteyle yapıldı.' } : null;
+      const ownPrice = own && Math.abs(form.read('mfiyat') - Number(own.price)) < 0.005;
+      const basis = sec === 'bu'
+        ? [fromText ? `Saatlik kapasite açıklamasından: yaklaşık ${tr(ownCap, 1)} kg.` : null, !fromText && !ownPrice ? 'Hesap, yazdığınız fiyat ve saatlik kapasiteyle yapıldı.' : !fromText ? 'Hesap, yazdığınız saatlik kapasiteyle yapıldı.' : !ownPrice ? 'Hesap, yazdığınız fiyatla yapıldı.' : null].filter(Boolean).join(' ')
+        : '';
+      const verdict = sec === 'bu' ? { ok: kazanir, title: kazanir ? `Bu makine ${s.sezon === 1 ? 'ilk hasatta' : `${tr(s.sezon)} hasatta`} kendini çıkarır.` : 'Bu ürün miktarında bu makine işçilikten kazandırmıyor.', text: basis } : null;
       body = <Result big={kazanir ? tl(s.kaz) : s.kaz ? `${tl(-s.kaz)} ek gider` : 'Fark yok'} sub={`${kazanir ? 'hasat başına işçilik kazancı' : 'hasat başına'}, ${s.name} ile`} verdict={verdict} rows={rows} notes={notes} />;
     }
     const fit = hes.filter((p) => p.kaz > 0).slice(0, 4).map((p) => ({ ...p, fit: `${tr(p.gun)} günde biter; hasat başına yaklaşık ${tl(p.kaz)} işçilik kazancı` }));

@@ -32,7 +32,7 @@ import { reviewJsonLd, ratingText, REVIEW_PAGE } from '@/lib/review-rules.js';
 import Stars from '@/components/Stars.js';
 import { ReviewList } from '@/components/Reviews.js';
 import ToolSlot from '@/components/araclar/ToolSlot.js';
-import { toolFor, specsFor, suggestable } from '@/lib/araclar/urun.js';
+import { toolFor, specsFor, suggestable, pumpKind } from '@/lib/araclar/urun.js';
 import { toolByKey, toolPath } from '@/lib/araclar/tools.js';
 
 export const dynamic = 'force-dynamic';
@@ -140,7 +140,7 @@ export default async function ProductPage({ params }) {
   // değerleriyle (ad + açıklama) "bu ürün yeter mi" sonucu verir. Araç kodu yalnız ziyaretçi açınca iner (components/araclar/ToolSlot.js).
   const toolKey = quote ? null : toolFor(p);
   const tool = toolKey ? toolByKey(toolKey) : null;
-  const toolOwn = tool ? { id: p.id, name: p.name, price, spec: specsFor(toolKey, p) } : null;
+  const toolOwn = tool ? { id: p.id, name: p.name, price, spec: specsFor(toolKey, p), ...(toolKey === 'su' ? { kind: pumpKind(p.name) || 'yuzey' } : {}) } : null;
   const jsonLd = productJsonLd(p, base, plain(p.short_html) || plain(p.description_html).slice(0, 500), reviewJsonLd(reviewStats, reviews));
   return (
     <div className="pk-wrap pk-product">
