@@ -1,9 +1,10 @@
 'use client';
 import { useState } from 'react';
 import { Choice, Group, Num, Result, Sel, Suggest, WaLink, WrongResult, useForm } from './ui.js';
-import { BAR_M, PIPES, SUCTION_MAX, dalgicFits, hidroforHesap, hydFits, hydPressureAt, hydSuction, pumpDefaults, pumpFits, pumpHeadAt, pumpSuction, suDebi, suHesap } from '@/lib/araclar/hesap.js';
+import { BAR_M, HYD_MARGIN, PIPES, SUCTION_MAX, dalgicFits, hidroforHesap, hydDefaults, hydFits, hydPressureAt, hydSuction, pumpDefaults, pumpFits, pumpHeadAt, pumpSuction, suDebi, suHesap } from '@/lib/araclar/hesap.js';
 import { asagi, tr, yukari } from '@/lib/araclar/sayi.js';
 import { WA_GREETING } from '@/lib/contact.js';
+import { sade } from '@/lib/araclar/urun.js';
 
 const DEFS = {
   donum: { min: 0.1, max: 1000 },
@@ -50,11 +51,16 @@ export default function SuMotoru({ products = [], own = null, wa = '', all = nul
   // Ürün sayfasında debisi okunan motorda "Debiyi biliyorum" ile başlanır: gereken debi motorun en yüksek debisinin yarısı, boru bu
   // debide suyu 1,5 m/sn ile taşıyan (en az motorun ağzı kadar) çap. Ziyaretçi kendi değerlerini yazınca sonuç ona göre değişir.
   const def = own && ownKind !== 'hidrofor' ? pumpDefaults(own.spec) : { debi: null, pipe: 4 };
+  // Tekne / karavan (12–24 V, tatlı su grubu) hidroforunda: çıkışta ~1 bar, 1 m yükseklik, çıkış başına en çok 4 L/dk ve
+  // pompanın en yüksek akışının %80'ine sığan çıkış sayısıyla başlanır (hydDefaults). Ev tipi varsayılanlar: 2 × 6 L/dk, 1,5 bar, 3 m.
+  const boat = Boolean(own && ownKind === 'hidrofor' && (own.boat || own.spec?.dc));
+  const hd = boat ? hydDefaults(own.spec) : null;
+  // Kirli su / drenaj dalgıç pompası: su seviyesi genelde birkaç metre (bodrum, çukur, depo).
+  const drain = Boolean(own && /kirli su|drenaj|pis su|camur/.test(sade(own.name)));
   const form = useForm(DEFS, {
-    donum: '5', ton: '20', saat: '6', debi: def.debi ? tr(def.debi, 1) : '20', emis: '4', derin: '30',
-    cik: ownKind === 'dalgic' ? '2' : '8', boy: ownKind === 'dalgic' ? '60' : '100', bar: '0',
-    // Küçük hidroforda (dakikada 14,4 litreden az ya da akışı okunamayan) tek çıkışla başlanır.
-    n: ownKind === 'hidrofor' && !(own.spec?.lpm >= 14.4) ? '1' : '2', lpm: '6', yuk: '3', hbar: '1,5', hemis: '0,5',
+    donum: '5', ton: '20', saat: '6', debi: def.debi ? tr(def.debi, 1) : '20', emis: '4', derin: drain ? '3' : '30',
+    cik: ownKind === 'dalgic' ? '2' : '8', boy: ownKind === 'dalgic' ? (drain ? '20' : '60') : '100', bar: '0',
+    n: boat ? String(hd.n) : '2', lpm: boat ? tr(hd.lpm, 1) : '6', yuk: boat ? '1' : '3', hbar: boat ? '1' : '1,5', hemis: '0,5',
   });
   const [mod, setMod] = useState(def.debi ? 'debi' : 'alan');
   const [pipe, setPipe] = useState(String(def.pipe));
@@ -74,7 +80,7 @@ export default function SuMotoru({ products = [], own = null, wa = '', all = nul
     const r = hidroforHesap({ n: form.read('n'), lpm: form.read('lpm'), yuk: form.read('yuk'), bar: form.read('hbar') });
     const emis = form.read('hemis');
     const notes = [
-      'Hidroforda iki değere bakın: en yüksek akış (L/dk) ve kapanma basıncı (bar ya da psi; 14,5 psi = 1 bar). İkisi aynı anda elde edilmez: akış arttıkça basınç düşer. Araç, pompanın sizin akışınızda vereceği basıncı bu iki değerden tahmin eder.',
+      'Hidroforda iki değere bakın: en yüksek akış (L/dk) ve kapanma basıncı (bar ya da psi; 14,5 psi = 1 bar). İkisi aynı anda elde edilmez. Araç, pompanın sizin akışınızda vereceği basıncı tahmin eder: 12/24 V diyaframlı (tekne, karavan) pompada basınç en yüksek akışın %60\'ına kadar kapanma basıncına yakın kalır, sonra yarısına kadar düşer; 220 V santrifüj hidroforda akışla hızla düşer.',
       'Küçük bir basınç (akümülatör) tankı pompanın sık çalışıp durmasını önler ve akışı düzgünleştirir.',
     ];
     if (emis > 1.5) notes.push('Su deposu pompanın epey altında. Kendinden emişli modellerde bile emiş hortumunu kısa tutun; kuyudan çekmek için dalgıç pompa seçin.');
@@ -88,9 +94,13 @@ export default function SuMotoru({ products = [], own = null, wa = '', all = nul
       else if (!s.bar) verdict = { ok: null, title: 'Kapanma basıncı açıklamasında net okunamadı.', text: `En yüksek akışı dakikada ${tr(s.lpm, 1)} litre. Dakikada ${tr(r.Q, 1)} litrede en az ${tr(r.P, 1)} bar vermesi gerekir; etiketteki akış-basınç tablosuyla karşılaştırın.` };
       else {
         const pAt = hydPressureAt(s, r.Q);
+        const txt = `Dakikada ${tr(r.Q, 1)} litrede tahmini ${tr(Math.max(0, pAt), 1)} bar verir; gereken ${tr(r.P, 1)} bar.`;
+        // Basınç açığı %30'un içindeyse kesin "yetmez" denmez: tahmin yaklaşık, üreticinin akış-basınç tablosu esas.
         verdict = pAt >= r.P - 1e-9
-          ? { ok: true, title: 'Bu hidrofor bu işe yeter.', text: `Dakikada ${tr(r.Q, 1)} litrede tahmini ${tr(pAt, 1)} bar verir; gereken ${tr(r.P, 1)} bar.` }
-          : { ok: false, title: 'Bu hidrofor bu işe yetmez.', text: `Dakikada ${tr(r.Q, 1)} litrede tahmini ${tr(Math.max(0, pAt), 1)} bar verir; gereken ${tr(r.P, 1)} bar.` };
+          ? { ok: true, title: 'Bu hidrofor bu işe yeter.', text: txt }
+          : pAt >= r.P * (1 - HYD_MARGIN)
+            ? { ok: null, title: 'Sınırda: üreticinin akış-basınç tablosuna bakın.', text: `${txt} Daha az çıkışı aynı anda açarsanız ya da çıkışta daha düşük basınçla yetinirseniz yeter.` }
+            : { ok: false, title: 'Bu hidrofor bu işe yetmez.', text: txt };
       }
     }
     const fit = others.filter((x) => x.spec.tip === 'hidrofor' && hydFits(x.spec, r, emis)).slice(0, 4).map((x) => ({ ...x, fit: `En çok dakikada ${tr(x.spec.lpm, 1)} litre ve ${tr(x.spec.bar, 1)} bar; sizin akışınızda tahmini ${tr(hydPressureAt(x.spec, r.Q), 1)} bar` }));
@@ -194,10 +204,10 @@ export default function SuMotoru({ products = [], own = null, wa = '', all = nul
           <>
             <Group legend="Aynı anda kaç çıkış açık olacak?">
               <Num form={form} id="n" label="Aynı anda açık musluk ve duş" unit="adet" />
-              <Num form={form} id="lpm" label="Bir çıkışın akışı" unit="L/dk" hint="Musluk 4–6, duş 6–9 litre; teknede ve karavanda daha az." />
+              <Num form={form} id="lpm" label="Bir çıkışın akışı" unit="L/dk" hint={boat ? 'Teknede ve karavanda musluk ve duş 3–4 litre; evde musluk 4–6, duş 6–9 litre.' : 'Evde musluk 4–6, duş 6–9 litre; teknede ve karavanda 3–4 litre.'} />
             </Group>
             <Group legend="Basınç ve yükseklik">
-              <Num form={form} id="hbar" label="Çıkışta istenen basınç" unit="bar" hint="Rahat akış için evde 1,5–2,5, teknede 1–2 bar." />
+              <Num form={form} id="hbar" label="Çıkışta istenen basınç" unit="bar" hint="Teknede ve karavanda yaklaşık 1 bar yeter; evde rahat akış için 1,5–2,5 bar." />
               <Num form={form} id="yuk" label="Pompadan en yüksek çıkışa yükseklik" unit="m" hint="Aynı seviyedeyse 0 yazın." />
               <Num form={form} id="hemis" label="Su deposu pompadan kaç metre aşağıda?" unit="m" hint="Depo pompayla aynı seviyede ya da yukarıdaysa 0 yazın." />
             </Group>

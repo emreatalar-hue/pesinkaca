@@ -1086,7 +1086,8 @@ body:has(.pk-peka-fab) .pk-footer{padding-bottom:72px}
 .pk-tool-products .pk-meta{margin:0 0 14px}
 @media (min-width:900px){.pk-tool{grid-template-columns:minmax(0,3fr) minmax(300px,2fr);gap:24px}.pk-tool-out{position:sticky;top:16px}}
 .pk-tool-set{margin:0;padding:16px;border:1px solid var(--pk-line);border-radius:14px;background:#fff;min-width:0}
-.pk-tool-set legend{font-weight:700;font-size:17px;padding:0 6px;margin-left:-6px}
+.pk-tool-set legend{font-weight:700;font-size:17px;line-height:1.3;float:left;width:100%;padding:0;margin:0 0 12px}
+.pk-tool-set legend+*{clear:both}
 .pk-tool-help{margin:0 0 12px;font-size:15px;color:var(--pk-mute)}
 .pk-tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px 16px}
 .pk-tool-field{display:flex;flex-direction:column;gap:6px;min-width:0}
