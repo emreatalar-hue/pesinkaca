@@ -9,6 +9,7 @@ export const ADMIN_SECTIONS = [
   ['etkilesim', '/admin/etkilesim', 'Soru, yorum, kupon'],
   ['peka', '/admin/peka', 'PEKA asistan'],
   ['esitleme', '/admin/esitleme', 'Eşitleme'],
+  ['tarayicilar', '/admin/tarayicilar', 'Tarayıcılar'],
   ['eposta', '/admin/eposta', 'E-posta'],
   ['guvenlik', '/admin/guvenlik', 'Güvenlik'],
 ];

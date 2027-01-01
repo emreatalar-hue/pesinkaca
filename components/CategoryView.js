@@ -1,9 +1,8 @@
 import Vitrin from '@/components/Vitrin.js';
 import { autoRuleSentence, feeText, nbspTL, thresholdText } from '@/lib/ui-money.js';
-import { groupLabels } from '@/lib/catalog.js';
 import groups from '@/lib/sync/groups.js';
 import subTexts from '@/data/subgroup-texts.json';
-import { pageHref, pageWindow } from '@/lib/rows.js';
+import { packRows, pageHref, pageWindow } from '@/lib/rows.js';
 import { allGuides, guidesFor } from '@/lib/guides.js';
 import { AUTO_GROUP } from '@/lib/sync/title-groups.js';
 
@@ -84,11 +83,11 @@ export default function CategoryView({ data }) {
         </section>
       ) : (
       <Vitrin
-        rows={rows}
+        packed={packRows(rows)} heading="h2"
         total={data.total ?? rows.length}
         stockCount={data.stockCount ?? rows.filter((r) => r.inStock).length}
         server={{ base, filters, brands: data.brands }}
-        labels={{ ...groupLabels, ...allLabels }} showGroups={false} mixedLabel="Önerilen" stockWord={word} />
+        labels={{ [category.slug]: allLabels[category.slug] || category.name }} showGroups={false} mixedLabel="Önerilen" stockWord={word} />
       )}
       {pages > 1 && (
         // Taranabilir sayfa bağlantıları: kategorinin tüm ürünleri sayfalar boyunca gösterilir.

@@ -1,3 +1,5 @@
+import InfoCrumbs from '@/components/InfoCrumbs.js';
+import { pageOpenGraph } from '@/lib/seo.js';
 import { sellerInfo } from '@/lib/shop.js';
 import { sellerLines } from '@/lib/legal.js';
 import { mapsHref, telHref, waHref, waGeneralText } from '@/lib/contact.js';
@@ -7,6 +9,7 @@ export const metadata = {
   title: 'İletişim',
   description: 'peşin kaça? müşteri hizmetleri: WhatsApp, telefon, e-posta, adres ve çalışma saatleri; şirket ve vergi bilgileri.',
   alternates: { canonical: '/iletisim' },
+  openGraph: pageOpenGraph('/iletisim'),
 };
 export const dynamic = 'force-dynamic';
 
@@ -16,6 +19,7 @@ export default function ContactPage() {
   const map = mapsHref(s.address);
   return (
     <div className="pk-wrap pk-mid pk-legal pk-info">
+      <InfoCrumbs name="İletişim" path="/iletisim" />
       <h1>İletişim</h1>
       <p>Ürün, sipariş, ödeme, kargo ya da iade ile ilgili tüm sorularınız için bize aşağıdaki kanallardan ulaşabilirsiniz.{s.hours ? <> Çalışma saatlerimiz: <strong>{s.hours}</strong>.</> : ''}</p>
 

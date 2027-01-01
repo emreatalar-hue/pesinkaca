@@ -56,6 +56,14 @@ test('rehber: denetim hataları ve uyarıları', () => {
   }
 });
 
+test('rehber: 2027’den sonra yayınlanan rehberde 40–60 kelimelik kısa cevap ve en az bir kaynak', () => {
+  for (const g of G.loadGuides(new URL('../data/guides', import.meta.url).pathname).guides.filter((x) => x.published > '2027-01-01')) {
+    const words = g.answer.trim().split(/\s+/).length;
+    assert.ok(words >= 40 && words <= 60, `${g.slug}: kısa cevap ${words} kelime`);
+    assert.ok(g.sources.length >= 1, `${g.slug}: kaynak yok`);
+  }
+});
+
 test('rehber: HTML temizliği', () => {
   assert.equal(G.guideHtml('<p onclick="x()">a<script>alert(1)</script><img src=x onerror=y> <em>b</em></p>'), '<p>a <em>b</em></p>'.replace(/<\/?em>/g, ''));
   for (const href of ['https://x.com', '//x.com', '/\\x.com', 'javascript:alert(1)']) assert.equal(G.guideHtml(`<a href="${href}">x</a>`), '<a>x</a>', href);

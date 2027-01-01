@@ -3,6 +3,7 @@ import { autoFeeText, feeText, thresholdText } from '@/lib/ui-money.js';
 import { lastSyncTime, menuGroups } from '@/lib/catalog.js';
 import { currentCustomer } from '@/lib/auth.js';
 import { CartLink } from '@/components/Cart.js';
+import HeartSymbol from '@/components/HeartSymbol.js';
 import { FavLink } from '@/components/Favorites.js';
 import { favoriteCount } from '@/lib/favorites.js';
 import { CompareTray } from '@/components/Compare.js';
@@ -119,6 +120,7 @@ export default async function RootLayout({ children }) {
           )}
         </header>
         <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd).replace(/</g, '\\u003c') }} />
+        <HeartSymbol />
         <main>{children}</main>
         <footer className="pk-footer">
           <div className="pk-wrap">

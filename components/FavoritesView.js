@@ -59,7 +59,7 @@ export default function FavoritesView({ member }) {
       <p className="pk-meta"><strong>{list.length}</strong> ürün{hidden > 0 ? ` · ${hidden} ürün şu an satışta olmadığı için gösterilmiyor` : ''}</p>
       <ul className="pk-grid pk-fav-grid">
         {list.map((p) => (
-          <Card key={p.id} p={p} label={p.groupName}>
+          <Card key={p.id} p={p} heading="h2" label={p.groupName}>
             {p.quote ? (
               <a className="pk-btn" href={`/urun/${p.slug}#teklif`}>Fiyat teklifi al</a>
             ) : (

@@ -2,7 +2,7 @@ import { notFound, redirect } from 'next/navigation';
 import CategoryView from '@/components/CategoryView.js';
 import { headers } from 'next/headers';
 import { categoryPage, subgroupName, subgroupStats } from '@/lib/catalog.js';
-import { categoryDescription, categoryCrumbLd, subCategoryDescription, subCategoryTitle } from '@/lib/seo.js';
+import { categoryDescription, categoryCrumbLd, pageOpenGraph, subCategoryDescription, subCategoryTitle } from '@/lib/seo.js';
 import groups from '@/lib/sync/groups.js';
 import { hasTwinName } from '@/lib/sync/subgroups.js';
 import { isMarineGroup } from '@/lib/sync/marintek-cats.js';
@@ -23,7 +23,7 @@ export async function generateMetadata({ params, searchParams }) {
   if (!group || !name) return {};
   const twin = hasTwinName(slug, alt);
   // Süzülmüş adresler dizine alınmaz; canonical yalın alt kategori sayfasıdır.
-  if (isFiltered(parseCatFilters(sp))) return { title: subCategoryTitle(name, group, { twin }), robots: { index: false, follow: true }, alternates: { canonical: `/kategori/${slug}/${alt}` } };
+  if (isFiltered(parseCatFilters(sp))) return { title: subCategoryTitle(name, group, { twin }), robots: { index: false, follow: true }, alternates: { canonical: `/kategori/${slug}/${alt}` }, openGraph: pageOpenGraph(`/kategori/${slug}/${alt}`) };
   // Meta açıklama: alt kategorinin kendi yazısı (yalnız 1. sayfa); yoksa canlı veriden (stok, marka, en düşük fiyat). Veri okunamazsa eksik parça atlanır.
   const text = page === 1 && Object.hasOwn(subTexts, slug) && Object.hasOwn(subTexts[slug], alt) ? subTexts[slug][alt] : '';
   const stats = text ? null : await subgroupStats(slug, alt).catch(() => null);
@@ -31,6 +31,7 @@ export async function generateMetadata({ params, searchParams }) {
     title: subCategoryTitle(name, group, { twin, suffix }),
     description: categoryDescription(text, subCategoryDescription({ name, group, marine: isMarineGroup(slug), stats, page })),
     alternates: { canonical: pageHref(`/kategori/${slug}/${alt}`, page) },
+    openGraph: pageOpenGraph(pageHref(`/kategori/${slug}/${alt}`, page)),
   };
 }
 

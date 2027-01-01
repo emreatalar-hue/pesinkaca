@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import CategoryView from '@/components/CategoryView.js';
 import { headers } from 'next/headers';
 import { categoryPage, categoryMeta, categoryListedCount, relatedCategories } from '@/lib/catalog.js';
-import { categoryDescription, categoryCrumbLd } from '@/lib/seo.js';
+import { categoryDescription, categoryCrumbLd, pageOpenGraph } from '@/lib/seo.js';
 import groups from '@/lib/sync/groups.js';
 import { parsePage, pageHref, parseCatFilters, isFiltered } from '@/lib/rows.js';
 
@@ -16,7 +16,7 @@ export async function generateMetadata({ params, searchParams }) {
   const name = Object.hasOwn(allLabels, slug) ? allLabels[slug] : null;
   if (!name) return {};
   // Süzülmüş adresler dizine alınmaz; canonical yalın kategori sayfasıdır.
-  if (isFiltered(parseCatFilters(sp))) return { title: `${name} fiyatları`, robots: { index: false, follow: true }, alternates: { canonical: `/kategori/${slug}` } };
+  if (isFiltered(parseCatFilters(sp))) return { title: `${name} fiyatları`, robots: { index: false, follow: true }, alternates: { canonical: `/kategori/${slug}` }, openGraph: pageOpenGraph(`/kategori/${slug}`) };
   // Her sayfa kendi adresini canonical gösterir (1. sayfa yalın adres); başlıkta sayfa numarası yer alır.
   const suffix = page > 1 ? ` – Sayfa ${page}` : '';
   // Meta açıklama kategori yazısından (düz metin, ≤155 karakter); yazı yoksa ya da okunamazsa genel şablon. 2. sayfadan sonra şablon
@@ -25,8 +25,8 @@ export async function generateMetadata({ params, searchParams }) {
   const cat = page === 1 ? await categoryMeta(slug).catch(() => null) : null;
   // Ürünü kalmamış (ürünleri başka kategorilere taşınmış) kategori sayfası açık kalır ama dizine alınmaz.
   const empty = page === 1 && (await categoryListedCount(slug).catch(() => 1)) === 0;
-  if (empty) return { title: `${name} fiyatları`, robots: { index: false, follow: true }, alternates: { canonical: `/kategori/${slug}` } };
-  return { title: `${name} fiyatları${suffix}`, description: categoryDescription(cat?.description_html, fallback), alternates: { canonical: pageHref(`/kategori/${slug}`, page) } };
+  if (empty) return { title: `${name} fiyatları`, robots: { index: false, follow: true }, alternates: { canonical: `/kategori/${slug}` }, openGraph: pageOpenGraph(`/kategori/${slug}`) };
+  return { title: `${name} fiyatları${suffix}`, description: categoryDescription(cat?.description_html, fallback), alternates: { canonical: pageHref(`/kategori/${slug}`, page) }, openGraph: pageOpenGraph(pageHref(`/kategori/${slug}`, page)) };
 }
 
 export default async function CategoryPage({ params, searchParams }) {

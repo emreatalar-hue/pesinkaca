@@ -128,10 +128,9 @@ export function useFavorites(member) {
   return { ...s, toggle };
 }
 
+// Simgenin çizimi sayfada bir kez (HeartSymbol, app/layout.js) yazılır; kalp düğmeleri onu kullanır (240 ürünlü kategoride ~50 KB HTML).
 const Heart = ({ on }) => (
-  <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" className="pk-fav-ico">
-    <path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8.2 3.4 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.6 0 5.5 3.7 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2Z" fill={on ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
-  </svg>
+  <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" className="pk-fav-ico"><use href="#pk-heart" fill={on ? 'currentColor' : 'none'} /></svg>
 );
 
 /**

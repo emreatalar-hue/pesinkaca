@@ -6,7 +6,7 @@ import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { clientIp } from '@/lib/ip.js';
 import { rateLimit } from '@/lib/security.js';
-import { parsePage, parseCatFilters, pageHref, pageWindow } from '@/lib/rows.js';
+import { parsePage, parseCatFilters, pageHref, pageWindow, packRows } from '@/lib/rows.js';
 
 export const dynamic = 'force-dynamic';
 const allLabels = Object.fromEntries(groups.map((g) => [g.slug, g.name]));
@@ -98,7 +98,7 @@ export default async function SearchPage({ searchParams }) {
       )}
       {res && (total > 0 || narrowed) && (
         <Vitrin
-          rows={res.rows}
+          packed={packRows(res.rows)} heading="h2"
           total={total}
           stockCount={res.stockCount}
           server={{ base, filters, searchLabel: 'Aramayı değiştir', searchPlaceholder: 'Ürün, marka ya da kod ara', qMax: 120 }}

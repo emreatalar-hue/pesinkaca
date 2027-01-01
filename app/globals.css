@@ -644,7 +644,7 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
   .pk-mnav-btn:focus-visible{outline:3px solid #1A6DFF;outline-offset:-3px}
   .pk-mnav[open]>.pk-mnav-btn{background:var(--pk-ink);color:#fff}
   .pk-mnav-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 8px 16px}
-  .pk-mnav-head h2{margin:0;font-size:19px}
+  .pk-mnav-title{margin:0;font-size:19px;font-weight:700}
   .pk-mnav-close{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--pk-line);border-radius:10px;background:#fff;color:var(--pk-ink);cursor:pointer;padding:0}
   .pk-mnav-body{padding:0 8px 16px}
   .pk-mnav-all{display:flex;align-items:center;min-height:48px;padding:0 12px;margin-bottom:4px;border-radius:10px;background:var(--pk-accent);font-weight:700;text-decoration:none;color:var(--pk-ink)}
@@ -683,6 +683,7 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
 .pk-admin-stats > *{background:#fff;border:1px solid var(--pk-line);border-radius:10px;padding:12px 14px;font-size:14px}
 .pk-admin-stats strong{display:block;font-size:22px}
 .pk-table-wrap{overflow-x:auto;margin:8px 0 16px}
+.pk-crawl-table th{width:auto;white-space:nowrap}
 .pk-admin-table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
 .pk-admin-table th,.pk-admin-table td{border-bottom:1px solid var(--pk-line);padding:8px 10px;text-align:left;vertical-align:top}
 .pk-admin-table th{font-weight:700;background:#F6F7F3}
@@ -1039,7 +1040,7 @@ body:has(.pk-peka-fab) .pk-footer{padding-bottom:72px}
 @media (max-width:345px){.pk-card .pk-price:not(.pk-price-quote) span{font-size:13.5px;padding:0 4px}}
 /* Seçim rehberleri (/rehber) ve kategori sayfasındaki "Seçim rehberi" bağlantısı */
 .pk-guide article,.pk-guide-list{overflow-wrap:break-word}
-.pk-guide .pk-crumbs{padding-top:0}
+.pk-guide .pk-crumbs,.pk-legal>.pk-crumbs{padding-top:0}
 .pk-guide-intro{font-size:17px;line-height:1.6;color:var(--pk-mute);margin:0 0 20px}
 .pk-guide h2[id]{scroll-margin-top:16px}
 .pk-guide .pk-prose{max-width:none}

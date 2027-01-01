@@ -917,3 +917,13 @@ CREATE TABLE IF NOT EXISTS deka_details (
   fail      integer NOT NULL DEFAULT 0,
   tried_at  timestamptz NOT NULL DEFAULT now()
 );
+
+-- Arama motoru ve yapay zekâ tarayıcılarının günlük ziyaret sayısı (lib/crawlers.js, lib/crawler-store.js; /admin/tarayicilar). Yalnız sayı:
+-- IP, adres ya da tarayıcı kimliği metni tutulmaz. 90 günden eski satırlar silinir. kind: 'urun' | 'kategori' | 'rehber' | 'diger'.
+CREATE TABLE IF NOT EXISTS crawler_hits (
+  day   date NOT NULL,
+  bot   text NOT NULL,
+  kind  text NOT NULL,
+  hits  integer NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, bot, kind)
+);

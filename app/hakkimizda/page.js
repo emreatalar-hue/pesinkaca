@@ -1,3 +1,5 @@
+import InfoCrumbs from '@/components/InfoCrumbs.js';
+import { pageOpenGraph } from '@/lib/seo.js';
 import { menuGroups } from '@/lib/catalog.js';
 import { autoRuleSentence, feeText, thresholdText } from '@/lib/ui-money.js';
 import { DEPARTMENTS, toDepartments } from '@/lib/departments.js';
@@ -7,8 +9,9 @@ import { SHIP_WITHIN, WITHDRAWAL_DAYS } from '@/lib/policy.js';
 
 export const metadata = {
   title: 'Hakkımızda',
-  description: 'peşin kaça? fiyat sormadan alışveriş için kuruldu: KDV dahil peşin fiyatlar, havale / EFT ile ödeme, tarım, gıda işleme, enerji, deniz ve elektronik ürünleri.',
+  description: 'peşin kaça? fiyat sormadan alışveriş için kuruldu: KDV dahil peşin fiyat, havale/EFT ile ödeme, tarım, gıda işleme, enerji, deniz ve elektronik ürünleri.',
   alternates: { canonical: '/hakkimizda' },
+  openGraph: pageOpenGraph('/hakkimizda'),
 };
 export const dynamic = 'force-dynamic';
 
@@ -21,6 +24,7 @@ export default async function AboutPage() {
   const carrierText = `${carriers.join(', ')} ya da bir lojistik firması`;
   return (
     <div className="pk-wrap pk-mid pk-legal pk-info">
+      <InfoCrumbs name="Hakkımızda" path="/hakkimizda" />
       <h1>Hakkımızda</h1>
       <p className="pk-lead">Bir ürünün fiyatını sorduğunuzda çoğu zaman önce liste fiyatı, sonra “peşin olursa ne kadar?” sorusunun cevabı gelir. <strong>peşin kaça?</strong> bu soruyu ortadan kaldırmak için kuruldu: sitede gördüğünüz fiyat, o ürünün KDV dahil güncel peşin fiyatıdır.</p>
 

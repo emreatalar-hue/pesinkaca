@@ -1,3 +1,5 @@
+import InfoCrumbs from '@/components/InfoCrumbs.js';
+import { pageOpenGraph } from '@/lib/seo.js';
 import { sellerLines } from '@/lib/legal.js';
 import { sellerInfo } from '@/lib/shop.js';
 import { CARRIERS } from '@/lib/shipping.js';
@@ -8,6 +10,7 @@ export const metadata = {
   title: 'KVKK aydınlatma metni',
   description: 'Kişisel verilerinizin hangi amaçlarla ve hangi hukuki sebeplerle işlendiği, kimlere aktarıldığı, çerezler ve KVKK 11. madde kapsamındaki haklarınız.',
   alternates: { canonical: '/kvkk' },
+  openGraph: pageOpenGraph('/kvkk'),
 };
 export const dynamic = 'force-dynamic';
 
@@ -20,6 +23,7 @@ export default function Kvkk() {
   const carriers = CARRIERS.map((c) => (c.id === 'lojistik' ? 'lojistik firmaları' : c.name)).join(', ');
   return (
     <div className="pk-wrap pk-mid pk-legal">
+      <InfoCrumbs name="KVKK aydınlatma metni" path="/kvkk" />
       <h1>Kişisel verilerin işlenmesine ilişkin aydınlatma metni</h1>
       <p>6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) uyarınca, veri sorumlusu sıfatıyla aşağıda bilgileri yer alan şirket tarafından, pesinkaca.com üzerinden elde edilen kişisel verileriniz bu metinde açıklanan şekilde işlenir.</p>
 

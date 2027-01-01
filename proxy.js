@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { clientIp, inAllowlist, parseList } from './lib/ip.js';
+import { countCrawl } from './lib/crawlers.js';
 import { analyticsConfig, googleCspSources } from './lib/analytics.js';
 
 // 1) Yönetici yolları: ADMIN_IP_ALLOWLIST tanımlıysa liste dışındaki adreslere 404 döner (panelin varlığı bile görünmez).
@@ -15,6 +16,9 @@ export function proxy(request) {
       if (!ip || !inAllowlist(ip, rules)) return new NextResponse('Not Found', { status: 404 });
     }
   }
+
+  // Arama ve yapay zekâ tarayıcılarının sayısı: yalnız bellekteki sayaç artar (veritabanına dakikada bir yazılır, lib/crawlers.js).
+  countCrawl(request.headers.get('user-agent'), pathname, request.method);
 
   const nonce = btoa(crypto.randomUUID());
   const dev = process.env.NODE_ENV !== 'production';

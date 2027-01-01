@@ -16,7 +16,8 @@ const CARD_WIDTHS = [240, 400, 800];
 
 /** priority: 'high' (sayfanın en büyük görseli olabilecek ilk kart: hemen ve öncelikli), 'eager' (ilk satırlar), yoksa tembel. */
 // children: kartın altına eklenecek ek düğmeler (ör. favoriler sayfasında "Sepete ekle" ve fiyat bildirimi).
-export function Card({ p, label, priority, children = null }) {
+// heading: ürün adının başlık düzeyi; üstünde ara başlık (h2) olmayan listelerde (kategori, arama, favoriler) 'h2' verilir, görünüm aynıdır.
+export function Card({ p, label, priority, children = null, heading: Heading = 'h3' }) {
   const url = `/urun/${p.slug}`;
   return (
     <li className="pk-card">
@@ -32,8 +33,8 @@ export function Card({ p, label, priority, children = null }) {
       <div className="pk-body">
         {/* Karşılaştırma fiyat ister: teklif ürününde düğme yok. */}
         {!p.quote && <CompareToggle slug={p.slug} name={p.name} />}
-        <div className="pk-sku">{label} · Kod: {shownCode(p)}</div>
-        <h3 className="pk-title"><a href={url}>{p.name}</a></h3>
+        <div className="pk-sku">{`${label} · Kod: ${shownCode(p)}`}</div>
+        <Heading className="pk-title"><a href={url}>{p.name}</a></Heading>
         {p.rc > 0 && ratingText(p.ra) && (
           <p className="pk-card-rating"><span aria-hidden="true"><span className="pk-card-star">★</span> {ratingText(p.ra)} <span className="pk-card-rc">({p.rc})</span></span><span className="pk-sr">{`${ratingLabel(p.ra)} puan, ${p.rc} değerlendirme`}</span></p>
         )}
@@ -41,7 +42,7 @@ export function Card({ p, label, priority, children = null }) {
         {p.quote ? (
           <div className="pk-price pk-price-quote"><span>{QUOTE_LABEL}</span></div>
         ) : (
-          <div className="pk-price"><span>{priceText(p.price)}</span> <small>{p.label ? `${p.label} · ` : ''}{priceNote(p.price, { auto: p.auto === true })}</small></div>
+          <div className="pk-price"><span>{priceText(p.price)}</span> <small>{`${p.label ? `${p.label} · ` : ''}${priceNote(p.price, { auto: p.auto === true })}`}</small></div>
         )}
         {children || <a className="pk-btn" href={url}>Ürünü incele</a>}
       </div>
@@ -51,9 +52,11 @@ export function Card({ p, label, priority, children = null }) {
 
 /** Ürün ızgarası: kategori ve fiyat filtresi, arama, sıralama; kaydırdıkça devamı yüklenir. Gelen sıra "karışık" sıradır. */
 // eager: ilk kaç kart hemen yüklenir (sayfanın ilk ekranı; React bunlar için önyükleme bağlantısı da üretir), ilki öncelikli. Ana sayfada vitrin rayların altındadır: 0.
-export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, groupCounts = null, labels, step = 60, mixedLabel = 'Karışık', showGroups = true, stockCount = null, server = null, eager = 4, stockWord = 'stokta' }) {
+// packed: lib/rows.js packRows çıktısı (rows yerine): sayfanın veri kopyasında alan adları her üründe tekrar etmez.
+export default function Vitrin({ rows: plainRows = null, packed = null, heading = 'h3', moreUrl = null, total = null, groupCounts = null, labels, step = 60, mixedLabel = 'Karışık', showGroups = true, stockCount = null, server = null, eager = 4, stockWord = 'stokta' }) {
   // server: { base, filters } verilirse (sayfalı kategoriler) fiyat aralığı, arama ve sıralama sunucuda tüm kategoriye
   // uygulanır: araçlar adres parametreleriyle (?fiyat=&sirala=&q=) çalışır, liste istemcide yeniden süzülmez.
+  const firstRows = useMemo(() => (packed ? unpackRows(packed) : plainRows || []), [packed, plainRows]);
   const sf = server ? { ...DEFAULT_FILTERS, ...(server.filters || {}) } : null;
   // Sayfa ilk ürünlerle açılır; moreUrl verilmişse kalan ürünler arka planda yüklenip listenin sonuna eklenir.
   // Yükleme bitene kadar sayılar sunucunun verdiği toplamlardan gösterilir; böylece sayılar sonradan zıplamaz.
@@ -262,7 +265,7 @@ export default function Vitrin({ rows: firstRows, moreUrl = null, total = null, 
       {cat !== 'all' && showGroups && <p className="pk-catlink">Bu kategorinin tüm ürünleri için: <a href={`/kategori/${cat}`}>Kategori sayfasını aç</a></p>}
       <ul className="pk-grid">
         {/* Sayfalı kategoriler (server): sayfanın tüm ürünleri HTML'de (JS'siz de görünür, taranır); diğerleri kaydırdıkça açılır. */}
-        {(server ? list : list.slice(0, shown)).map((p, i) => <Card key={p.id} p={p} label={labels[p.group] || ''} priority={i < eager ? (i === 0 ? 'high' : 'eager') : undefined} />)}
+        {(server ? list : list.slice(0, shown)).map((p, i) => <Card key={p.id} p={p} heading={heading} label={labels[p.group] || ''} priority={i < eager ? (i === 0 ? 'high' : 'eager') : undefined} />)}
       </ul>
       {list.length === 0 && <p className="pk-empty">Bu filtrelerle ürün bulunamadı.</p>}
       {!server && <div ref={more} aria-hidden="true" />}

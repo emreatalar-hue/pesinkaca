@@ -74,6 +74,14 @@ Sitenin sağ altındaki PEKA, Claude (varsayılan `claude-sonnet-5-6`) ile çal�
 
 Yazışmalar ve destek talepleri: **Yönetim › PEKA asistan** (`/admin/peka`; KVKK silme talebinde yazışma ayrıntısındaki "Yazışmayı sil"). Satıcıya yeni destek talebinde ve her gün 09:00'da kişisel veri içermeyen özet e-postası gider (`SIPARIS_BILDIRIM_EPOSTA`).
 
+## Tarayıcı izleme
+
+`/admin/tarayicilar`: Googlebot, Bingbot, OAI-SearchBot, ChatGPT-User, GPTBot, PerplexityBot, ClaudeBot, Applebot ve YandexBot'un günlük sayfa isteği sayısı (ürün / kategori / rehber / diğer). `proxy.js` bellekte sayar (`lib/crawlers.js`), `instrumentation.js` dakikada bir toplu yazar (`lib/crawler-store.js`, `crawler_hits`), 90 gün saklanır. IP ve kişisel veri tutulmaz; tarayıcı yalnız user-agent ile tanınır. Sunucu kapanırken en çok son bir dakikanın sayısı kaybolabilir.
+
+## Rehber yazıları
+
+`data/guides/<adres>.json` (biçim: `lib/guides.js`). Yeni rehberde: `answer` soruyu doğrudan cevaplayan 40–60 kelimelik kısa cevaptır ve yalnız yazıda geçen bilgiden çıkarılır; teknik, hukuki ve sayısal iddiaların doğrulanmış gerçek kaynağı (üretici, resmî kurum, akademik yayın) `sources` altında verilir, kaynak uydurulmaz. 1 Ocak 2027'den sonra yayınlanan rehberlerde ikisini de `test/rehber.test.mjs` denetler.
+
 ## Komutlar
 
 ```

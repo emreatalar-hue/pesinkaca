@@ -44,7 +44,9 @@ export async function generateMetadata({ params }) {
   // Sayfadaki openGraph kök düzendekinin yerine geçer (birleştirilmez): site bilgileri burada yeniden verilir.
   // Ürün fotoğrafı yoksa sitenin paylaşım görseline düşülür; boş liste görseli tamamen siler.
   const image = p.images?.[0] || { url: '/opengraph-image.png', width: 1200, height: 630, alt: 'peşin kaça? — KDV dahil peşin fiyatlar' };
-  const description = productMetaDescription(p);
+  // Açıklaması çok kısa üründe marka, kod, kategori ve fiyatla tamamlanır (lib/meta.js).
+  const subLabel = p.subgroup && p.subgroup !== 'diger' ? subgroupName(p.group_slug, p.subgroup) : '';
+  const description = productMetaDescription(p, undefined, { category: subLabel || labels[p.group_slug] || '', code: shownCode(p) });
   const seoTitle = typeof p.meta?.seoTitle === 'string' ? p.meta.seoTitle : '';
   // Aynı adlı başka ürün varsa başlığa ayırt edici bilgi eklenir; sorgu hata verirse başlık eskisi gibi kalır.
   const label = seoTitle ? '' : twinLabel(p, await sameNameProducts(p).catch(() => []), shownCode(p));

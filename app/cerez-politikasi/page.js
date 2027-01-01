@@ -1,3 +1,5 @@
+import InfoCrumbs from '@/components/InfoCrumbs.js';
+import { pageOpenGraph } from '@/lib/seo.js';
 import { pekaEnabled } from '@/lib/peka-config.js';
 import { sellerInfo } from '@/lib/shop.js';
 import { CONSENT_COOKIE, CONSENT_MAX_AGE } from '@/lib/consent.js';
@@ -6,8 +8,9 @@ import { analyticsConfig } from '@/lib/analytics.js';
 
 export const metadata = {
   title: 'Çerez politikası',
-  description: 'pesinkaca.com\'da kullanılan çerezler ve tarayıcı kayıtları: oturum, sepet, karşılaştırma ve çerez tercihi. Analiz ve pazarlama çerezleri yalnız onayınızla kullanılır.',
+  description: 'pesinkaca.com\'da kullanılan çerezler ve tarayıcı kayıtları: oturum, sepet, karşılaştırma ve çerez tercihi. Analiz ve pazarlama çerezleri yalnız onayınızla.',
   alternates: { canonical: '/cerez-politikasi' },
+  openGraph: pageOpenGraph('/cerez-politikasi'),
 };
 export const dynamic = 'force-dynamic';
 
@@ -44,6 +47,7 @@ export default function CookiePolicy() {
   const gaCookies = GOOGLE_COOKIES.filter(([, kind]) => (kind.startsWith('Analiz') ? ga?.ga4 : ga?.ads));
   return (
     <div className="pk-wrap pk-mid pk-legal pk-info">
+      <InfoCrumbs name="Çerez politikası" path="/cerez-politikasi" />
       <h1>Çerez politikası</h1>
       <p>Bu politika, {s.title || 'satıcı'} tarafından işletilen pesinkaca.com'da hangi çerezlerin ve tarayıcı kayıtlarının kullanıldığını açıklar. Kişisel verilerinizin işlenmesine ilişkin ayrıntılar için <a href="/kvkk">KVKK aydınlatma metnine</a> bakabilirsiniz.</p>
 
