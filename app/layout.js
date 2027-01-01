@@ -146,6 +146,7 @@ export default async function RootLayout({ children }) {
                 <li><a href="/hakkimizda">Hakkımızda</a></li>
                 <li><a href="/iletisim">İletişim</a></li>
                 {hasGuides && <li><a href="/rehber">Rehberler</a></li>}
+                <li><a href="/araclar">Hesaplama araçları</a></li>
                 <li><a href="/iade-ve-cayma">İade ve cayma</a></li>
                 <li><a href="/siparis-takip">Sipariş takibi</a></li>
               </ul>

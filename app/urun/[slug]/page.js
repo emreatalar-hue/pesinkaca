@@ -31,6 +31,9 @@ import { publicReviews } from '@/lib/reviews.js';
 import { reviewJsonLd, ratingText, REVIEW_PAGE } from '@/lib/review-rules.js';
 import Stars from '@/components/Stars.js';
 import { ReviewList } from '@/components/Reviews.js';
+import ToolSlot from '@/components/araclar/ToolSlot.js';
+import { toolFor, specsFor } from '@/lib/araclar/urun.js';
+import { toolByKey, toolPath } from '@/lib/araclar/tools.js';
 
 export const dynamic = 'force-dynamic';
 const labels = Object.fromEntries(groups.map((g) => [g.slug, g.name]));
@@ -133,6 +136,11 @@ export default async function ProductPage({ params }) {
   // Teklif ürünü (lib/quote-only.js): fiyat, kargo, kargoya veriliş, havale kutusu ve sepet yok; "Fiyat teklifi al" formu + WhatsApp + telefon.
   const quote = isQuoteOnly(p);
   const quoteWa = quote ? waHref(quoteWhatsapp(seller), quoteWhatsappText(p, `${base}/urun/${p.slug}`)) : '';
+  // Hesaplama aracı (lib/araclar): su motoru, jeneratör, toprak burgu, ilaçlama ve hasat makinelerinde; ürünün okunabilen teknik
+  // değerleriyle (ad + açıklama) "bu ürün yeter mi" sonucu verir. Araç kodu yalnız ziyaretçi açınca iner (components/araclar/ToolSlot.js).
+  const toolKey = quote ? null : toolFor(p);
+  const tool = toolKey ? toolByKey(toolKey) : null;
+  const toolOwn = tool ? { id: p.id, name: p.name, price, spec: specsFor(toolKey, p) } : null;
   const jsonLd = productJsonLd(p, base, plain(p.short_html) || plain(p.description_html).slice(0, 500), reviewJsonLd(reviewStats, reviews));
   return (
     <div className="pk-wrap pk-product">
@@ -246,6 +254,18 @@ export default async function ProductPage({ params }) {
         </div>
       </div>
       {!quote && <StickyBuy sku={p.sku} inStock={p.in_stock && priced} price={priceText(price)} note={priceNote(price, { auto })} info={addedInfo} ga={ga} />}
+      {tool && (
+        <section className="pk-desc pk-toolslot" aria-labelledby="hesaplama-araci">
+          <div className="pk-toolslot-head">
+            <img src={tool.icon} alt="" width="64" height="64" loading="lazy" decoding="async" />
+            <div>
+              <h2 id="hesaplama-araci">Hesaplama aracı: {tool.name}</h2>
+              <p>{tool.short}{toolOwn.spec && toolKey !== 'ilac' ? ' Sonuçta bu ürünün işinize yetip yetmediğini de görürsünüz.' : ''}</p>
+            </div>
+          </div>
+          <ToolSlot tool={toolKey} own={toolOwn} wa={seller.mobile || ''} all={tool.all} page={toolPath(tool)} />
+        </section>
+      )}
       <section className="pk-desc">
         <h2>Açıklama</h2>
         <div className="pk-prose" dangerouslySetInnerHTML={{ __html: p.description_html }} />

@@ -2,6 +2,7 @@ import { many } from '@/lib/db.js';
 import { SUBGROUPS } from '@/lib/sync/subgroups.js';
 import { lastMod } from '@/lib/seo.js';
 import { allGuides } from '@/lib/guides.js';
+import { TOOLS, TOOLS_PATH, toolPath } from '@/lib/araclar/tools.js';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,6 +39,9 @@ export default async function sitemap() {
     ...INFO_PAGES.map((path) => ({ url: `${base}${path}`, changeFrequency: 'monthly', priority: 0.3 })),
     ...(guides.length ? [{ url: `${base}/rehber`, lastModified: newestGuide, changeFrequency: 'weekly', priority: 0.5 }] : []),
     ...guides.map((g) => ({ url: `${base}/rehber/${g.slug}`, lastModified: g.updated, changeFrequency: 'monthly', priority: 0.6 })),
+    // Hesaplama araçları (lib/araclar/tools.js).
+    { url: `${base}${TOOLS_PATH}`, changeFrequency: 'monthly', priority: 0.5 },
+    ...TOOLS.map((t) => ({ url: `${base}${toolPath(t)}`, changeFrequency: 'monthly', priority: 0.6 })),
     ...cats.map((c) => ({ url: `${base}/kategori/${c.slug}`, lastModified: lastMod(c.mod), changeFrequency: 'daily', priority: 0.8 })),
     ...subs.filter((s) => known(s.group_slug, s.subgroup)).map((s) => ({ url: `${base}/kategori/${s.group_slug}/${s.subgroup}`, lastModified: lastMod(s.mod), changeFrequency: 'daily', priority: 0.7 })),
     ...products.map((p) => ({ url: `${base}/urun/${p.slug}`, lastModified: lastMod(p.updated_at), changeFrequency: 'daily', priority: 0.6 })),

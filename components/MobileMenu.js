@@ -151,8 +151,9 @@ export default function MobileMenu({ depts, guides = false }) {
               </details>
             );
           })}
-          <ul className="pk-mnav-extra" aria-label={guides ? 'Rehberler, hesap ve sipariş' : 'Hesap ve sipariş'}>
+          <ul className="pk-mnav-extra" aria-label={guides ? 'Rehberler, hesaplama araçları, hesap ve sipariş' : 'Hesaplama araçları, hesap ve sipariş'}>
             {guides && <li><a href="/rehber">Rehberler</a></li>}
+            <li><a href="/araclar">Hesaplama araçları</a></li>
             <li><a href="/siparis-takip">Sipariş takibi</a></li>
             <li><a href="/favoriler"><span>Favoriler</span><FavCount /></a></li>
             <li><a href="/hesap">Hesabım</a></li>

@@ -1,0 +1,290 @@
+// Hesaplama araçları (lib/araclar): formüller (bilinen değerler), ürün → araç eşlemesi ve ürün bilgisinden değer okuma.
+// Çalıştırma: node --test test/araclar.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const H = await import('../lib/araclar/hesap.js');
+const U = await import('../lib/araclar/urun.js');
+const S = await import('../lib/araclar/sayi.js');
+const T = await import('../lib/araclar/tools.js');
+const K = await import('../lib/araclar/katalog.js');
+const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+const near = (a, b, eps = 0.01) => assert.ok(Math.abs(a - b) <= eps, `${a} ≈ ${b}`);
+
+test('sayı okuma ve yazma', () => {
+  assert.equal(S.sayi('2,5'), 2.5);
+  assert.equal(S.sayi('2.5'), 2.5);
+  assert.equal(S.sayi('1.500'), 1500);
+  assert.equal(S.sayi('12.000,75'), 12000.75);
+  assert.equal(S.sayi(' 7 '), 7);
+  assert.ok(Number.isNaN(S.sayi('')));
+  assert.ok(Number.isNaN(S.sayi('abc')));
+  assert.ok(Number.isNaN(S.sayi('1,2,3')));
+  assert.equal(S.tr(1234.5, 1), '1.234,5');
+  assert.equal(S.tl(12345.6), '12.346\u00a0TL');
+  assert.deepEqual(S.check('5', { min: 1, max: 10 }), { v: 5, err: '' });
+  assert.match(S.check('0', { min: 1, max: 10 }).err, /1 ile 10 arasında bir sayı/);
+  assert.match(S.check('2,5', { min: 1, max: 10, int: true }).err, /tam sayı/);
+  assert.deepEqual(S.check('', { min: 1, max: 10, optional: true }), { v: null, err: '' });
+  assert.equal(S.yukari(8.0000000001), 8);
+  assert.equal(S.asagi(399.9999999999), 400);
+});
+
+test('su motoru: örnek 5 dönüm × 20 ton / 6 saat, 4 + 8 m, 75 mm × 100 m ≈ 18 m', () => {
+  const Q = H.suDebi(5, 20, 6);
+  near(Q, 16.667, 0.001);
+  const r = H.suHesap({ Q, emis: 4, cik: 8, boy: 100, ic: 66, bar: 0 });
+  near(r.surt, 3.32, 0.02); // Hazen-Williams, C = 140, %10 ek parça
+  near(r.hiz, 1.35, 0.01);
+  assert.equal(S.yukari(r.H), 18);
+  // 1,5 bar damla: + 15,3 m × 1,15
+  const d = H.suHesap({ Q, emis: 4, cik: 8, boy: 100, ic: 66, bar: 1.5 });
+  near(d.H - r.H, 1.5 * 10.2 * 1.15, 0.001);
+  // Çap büyüyünce sürtünme düşer
+  assert.ok(H.suHesap({ Q, emis: 4, cik: 8, boy: 100, ic: 79.2, bar: 0 }).surt < r.surt / 2);
+  // Pompa eğrisi: 32 m³/h, 30 m pompa 16,7 m³/h'te ≈ 21,9 m basar
+  const p = { q: 32, h: 30, e: 8 };
+  near(H.pumpHeadAt(p, Q), 21.86, 0.02);
+  assert.equal(H.pumpSuction(p), 7, 'emiş en çok 7 m sayılır');
+  assert.equal(H.pumpSuction({ q: 1, h: 1, e: null }), 6, 'yazmıyorsa 6 m');
+  assert.equal(H.pumpFits(p, r, 4), true);
+  assert.equal(H.pumpFits(p, r, 7.5), false, 'derin kuyu');
+  assert.equal(H.pumpFits({ q: 16, h: 100 }, r, 4), false, 'debi yetmez');
+  assert.equal(H.pumpFits({ q: 20, h: 30 }, r, 4), false, 'bu debide 9 m basar');
+});
+
+test('jeneratör: örnek 750 W hidrofor + 150 buzdolabı + 100 lamba + 150 TV ≈ 4 kVA', () => {
+  const r = H.jenHesap([
+    { ad: 'hidrofor', a: 1, w: 750, motor: true },
+    { ad: 'buzdolabı', a: 1, w: 150, motor: true },
+    { ad: 'aydınlatma', a: 1, w: 100, motor: false },
+    { ad: 'televizyon', a: 1, w: 150, motor: false },
+  ]);
+  assert.equal(r.top, 1150);
+  assert.equal(r.kalkis, 2650);
+  assert.equal(r.enkAd, 'hidrofor');
+  near(r.kva, 3.975, 1e-9);
+  assert.equal(r.yuk, 4);
+  assert.equal(r.tri, false);
+  // Motorsuz yük: kalkış payı yok, 2.000 W ısıtıcı → 2000 / 800 × 1,2 = 3 kVA
+  const h = H.jenHesap([{ ad: 'ısıtıcı', a: 1, w: 2000, motor: false }]);
+  assert.equal(h.kalkis, 2000);
+  near(h.kva, 3, 1e-9);
+  // Adet: 3 × 100 W lamba
+  assert.equal(H.jenHesap([{ ad: 'lamba', a: 3, w: 100 }]).top, 300);
+});
+
+test('jeneratör: trifaze — 380 V yükün üçte biri her faza eklenir (önizlemedeki eksik düzeltildi)', () => {
+  // 3 kW 380 V pompa + üç 2 kW 220 V ısıtıcı: her faz 2000 + 1000 + kalkış 2000 = 5000 W → 3 × 5000 = 15000 = toplam kalkış
+  const a = H.jenHesap([{ ad: 'pompa', a: 1, w: 3000, motor: true, f3: true }, { ad: 'ısıtıcı', a: 3, w: 2000 }]);
+  assert.equal(a.tri, true);
+  assert.equal(a.enYuklu, 5000);
+  near(a.kva, 22.5, 1e-9);
+  // Tek büyük 220 V yük trifazede fazı belirler: 750 W 380 V + 4 kW 220 V ısıtıcı → faz 4000 + 250 + 500 = 4750 W
+  const b = H.jenHesap([{ ad: 'pompa', a: 1, w: 750, motor: true, f3: true }, { ad: 'ısıtıcı', a: 1, w: 4000 }]);
+  assert.equal(b.enYuklu, 4750);
+  assert.equal(b.fazBelirledi, true);
+  near(b.kva, (3 * 4750) / 800 * 1.2, 1e-9);
+  // Önizlemedeki hesap 380 V payını eklemeseydi faz 4000 W olurdu: düzeltilmiş sonuç daha büyük.
+  assert.ok(b.kva > (3 * 4000) / 800 * 1.2);
+  assert.equal(H.genFits({ s: 22, t: 3 }, b), true);
+  assert.equal(H.genFits({ s: 22, t: 1 }, b), false, 'trifaze gerekir');
+  assert.equal(H.genFits({ s: 10, t: 3 }, b), false);
+});
+
+test('fidan: 10 dönüm 5 × 5 = 400 fidan; tablo değerleri; burgu çapı', () => {
+  const r = H.fidanHesap({ m2: 10000, a: 5, b: 5, pay: 0, yed: 5, kok: 'tup', sert: false });
+  assert.deepEqual([r.adet, r.ye, r.toplam, r.donumBasi, r.c1, r.c2, r.ne], [400, 20, 420, 40, 200, 200, 'fidan']);
+  // Sayfadaki tablo (1 dönüm / 10 dönüm)
+  for (const [a, b, one, ten] of [[3, 1.5, 222, 2222], [4, 4, 62, 625], [6, 5, 33, 333], [6, 6, 27, 277], [7, 7, 20, 204], [8, 8, 15, 156], [10, 10, 10, 100]]) {
+    assert.equal(H.fidanHesap({ m2: 1000, a, b, pay: 0, yed: 0, kok: 'tup' }).adet, one, `${a}x${b}`);
+    assert.equal(H.fidanHesap({ m2: 10000, a, b, pay: 0, yed: 0, kok: 'tup' }).adet, ten, `${a}x${b}`);
+  }
+  // Yol payı %10 → 360; yedek yukarı yuvarlanır
+  const p = H.fidanHesap({ m2: 10000, a: 5, b: 5, pay: 10, yed: 3, kok: 'acik', sert: true });
+  assert.equal(p.adet, 360);
+  assert.equal(p.ye, 11);
+  assert.deepEqual([p.c1, p.c2], [250, 250]);
+  assert.deepEqual(H.burguCap('acik', false), [250, 300]);
+  assert.deepEqual(H.burguCap('direk', true), [100, 150]);
+  const d = H.fidanHesap({ m2: 1000, a: 3, b: 2, pay: 0, yed: 0, kok: 'direk' });
+  assert.equal(d.ne, 'direk');
+  // Burgu uygunluğu
+  const r2 = { c1: 250, c2: 300 };
+  assert.equal(H.augerFits({ c: [300], g: 3.1, cift: true }, r2, { kok: 'acik', sert: true }), true);
+  assert.equal(H.augerFits({ c: [300], g: 2.2, cift: true }, r2, { kok: 'acik', sert: true }), false, 'sert toprakta 3 HP altı');
+  assert.equal(H.augerFits({ c: [300], g: 4, cift: false }, r2, { kok: 'acik', sert: true }), false, 'sert toprakta tek helezon');
+  assert.equal(H.augerFits({ c: [200], g: 4, cift: true }, r2, { kok: 'acik', sert: false }), false, 'çap dışı');
+});
+
+test('ilaçlama: 100 ağaç × 5 L, 200 L depo, 100 L suya 50 ml', () => {
+  const r = H.ilacHesap({ su: 500, depo: 200, doz: 50, tur: 'yuz' });
+  assert.deepEqual([r.tam, r.kal, r.sayac, r.topDoz, r.tamIlac, r.sonIlac], [2, 100, 3, 250, 100, 50]);
+  // Dönüme doz: 5 dönüm × 80 ml = 400 ml; 400 L su, 200 L depo → iki tam depo, depoya 200 ml
+  const d = H.ilacHesap({ su: 400, depo: 200, doz: 80, tur: 'donum', alan: 5 });
+  assert.deepEqual([d.tam, d.kal, d.sayac, d.topDoz, d.tamIlac], [2, 0, 2, 400, 200]);
+  // Doz yazılmadıysa ilaç yok
+  assert.equal(H.ilacHesap({ su: 50, depo: 200 }).topDoz, 0);
+  assert.equal(H.ilacHesap({ su: 50, depo: 200 }).sayac, 1);
+  // Kalibrasyon: 60 × 11 L/dk ÷ 6 km/saat ÷ 8 m = 13,75 L/dönüm
+  near(H.litreDonum(11, 6, 8), 13.75, 1e-9);
+});
+
+test('hasat: örnek 5 ton, 4 kişi × 2.000 TL, günde 3 ton makine %50 → 38.800 TL fark', () => {
+  const inp = { kg: 5000, yev: 2000, eEkip: 4, eKg: 160, mEkip: 3, saat: 8, oran: 0.5, gider: 300, ek: 0 };
+  const r = H.hasatHesap(inp, { kg: 3000, f: 34216 });
+  assert.deepEqual([r.eGun, r.eTop, r.gk, r.gun, r.top, r.kaz, r.sezon], [8, 64000, 1500, 4, 25200, 38800, 1]);
+  // Saatlik kapasite: 165 kg/saat × 8 × 0,5 = 660 kg/gün → 8 gün
+  const a = H.hasatHesap(inp, { ks: 165, f: 37350 });
+  assert.equal(a.gk, 660);
+  assert.equal(a.gun, 8);
+  assert.equal(a.kaz, 64000 - 8 * (3 * 2000 + 300));
+  assert.equal(a.sezon, Math.ceil(37350 / a.kaz));
+  // Kazandırmayan makine sonda
+  const bad = H.hasatHesap({ ...inp, mEkip: 4 }, { ks: 20, f: 1000 });
+  assert.ok(bad.kaz < 0);
+  const list = [{ ...bad, id: 'x' }, { ...a, id: 'a' }, { ...r, id: 'r' }].sort(H.hasatSira);
+  assert.deepEqual(list.map((x) => x.id), ['r', 'a', 'x']);
+});
+
+test('ürün → araç eşlemesi', () => {
+  const f = (name, group_slug, subgroup) => U.toolFor({ name, group_slug, subgroup });
+  assert.equal(f('Garden Pro WP-20 Benzinli Su Motoru 2 Parmak', 'guc-urunleri', 'su-motoru'), 'su');
+  assert.equal(f('GoldMoto GM4BPT Benzinli Çamur Su Pompası 4"', 'guc-urunleri', 'su-motoru'), 'su');
+  assert.equal(f('PANTEC 1500W DC POMPA', 'guc-urunleri', 'su-motoru'), null, 'DC solar pompa');
+  assert.equal(f('GF-8088 Çift Motorlu Tekne-Yat-Karavan Sintine Pompa 12 V', 'guc-urunleri', 'su-motoru'), null);
+  assert.equal(f('Su Pompası Çarkı', 'guc-urunleri', 'su-motoru'), null, 'yedek parça');
+  assert.equal(f('Garden Pro WP-20 Benzinli Su Motoru', 'tekne-tatli-su', 'diger'), null, 'kapsam dışı kategori');
+  assert.equal(f('Goldmoto GM10BJ Benzinli Marşlı Monofaze Jeneratör 10 Kva', 'guc-urunleri', 'benzinli-jenerator'), 'jen');
+  assert.equal(f('GoldMoto GM17KTDJ Dizel Jeneratör 17 Kva Trifaze', 'guc-urunleri', 'dizel-jenerator'), 'jen');
+  assert.equal(f('Jeneratör Yakıt Tankı', 'guc-urunleri', 'jenerator'), null, 'yedek parça sözcüğü yoksa da');
+  assert.equal(f('Jeneratör Karbüratörü', 'guc-urunleri', 'jenerator'), null);
+  assert.equal(f('Çift Yataklı Alternatör 10 kVA', 'guc-urunleri', 'alternator'), null);
+  assert.equal(f('Tomking EA52P Toprak Burgu Makinası 200 mm', 'ot-toprak', 'toprak-burgu'), 'fidan');
+  assert.equal(f('Garden Pro Çift Helezonlu Toprak Burgu Ucu 300 mm', 'ot-toprak', 'toprak-burgu'), 'fidan');
+  assert.equal(f('Galvaniz Toprak Burgusu Uzatmalı Sondaj Aleti Çap 15 cm', 'ot-toprak', 'toprak-burgu'), null);
+  assert.equal(f('Gardenpro GP200E Elektrikli İlaçlama Makinası 200 Lt', 'ilaclama', 'motorlu'), 'ilac');
+  assert.equal(f('Şapka Tipi Sinek Tuzağı (720 ADET)', 'ilaclama', 'diger'), null);
+  assert.equal(f('Elektrojet ES1 Otomatik İlaç Kesme Sensörü', 'ilaclama', 'aparat'), null);
+  assert.equal(f('Atrax V4 Pro Teleskopik Zeytin Silkme Makinesi (240cm)', 'hasat', 'zeytin-hasat'), 'hasat');
+  assert.equal(f('Kadıoğlu Vibrope Halatlı Ağaç Silkme Hasat Makinesi', 'hasat', 'silkeleme'), 'hasat');
+  assert.equal(f('Zeytin Hasat Yaygısı 6x12', 'hasat', 'yaygi'), null);
+  assert.equal(f('Baseh Yerden Zeytin Toplama Kirpi', 'hasat', 'zeytin-hasat'), null);
+  assert.equal(f('Samsung Galaxy', 'elektronik', 'telefon'), null);
+  assert.equal(U.toolFor(null), null);
+});
+
+test('su motoru değerleri: açıklamadan debi, basma, emiş, ağız', () => {
+  const P = (name, description_html, attrs = {}) => U.pumpSpecs({ name, description_html, attrs });
+  assert.deepEqual(
+    P('Dakkin FP20 6,5 HP Benzinli Su Motoru 2 İnç (Saatte 30 m³)', '<ul><li>Debi: Saatte 30 m³ (dakikada yaklaşık 500 litre)</li><li>Emme derinliği: En fazla 7 metre</li><li>Basma yüksekliği: En fazla 32 metre</li></ul>'),
+    { q: 30, h: 32, e: 7, inc: 2 }
+  );
+  // Liste satırları birleşik yazılsa da emiş değeri basma sayılmaz
+  assert.equal(P('X Su Motoru', 'Emme derinliği: en fazla 7 metre basma yüksekliği: en fazla 32 metre. Debi: saatte 30 m³').h, 32);
+  assert.deepEqual(P('Garden Pro WP-40CI Yüksek Basınçlı Döküm Su Motoru 60 mt-90 Ton/saat', '<p>Basma yüksekliği: 60 m Su emme derinliği: 7 m Maksimum debi: 90 ton/saat</p>'), { q: 90, h: 60, e: 7, inc: null });
+  assert.deepEqual(P('Goldmoto GM2BP Benzinli Su Motoru', '<p>Basma kapasitesi saatte 36 ton</p><p>Basma yüksekliği 26 metre, emme derinliği 8 metre</p>'), { q: 36, h: 26, e: 8, inc: null });
+  assert.equal(P('Datsu DBYP 50C-2 Yüksek Basınçlı Su Motoru 110 mt', 'basma yükü: 110 m Su emme derinliği: 7 m Maksimum debi: 22 m3/s').q, 22);
+  // Yalnız L/dk: 500 L/dk = 30 m³/saat
+  assert.equal(P('Y Su Motoru', 'Debi 500 lt/dk. Basma yüksekliği 25 m').q, 30);
+  // Akla yatmayan değer (500 m³/h) ve çelişen değerler okunmaz
+  assert.equal(P('Honda WH20 Benzinli Su Motoru', 'Maksimum basma yüksekliği: 50 metre Debi: 500 m³/h'), null);
+  assert.equal(P('Z Su Motoru', 'Debi: saatte 30 m³. Debi: saatte 45 m³. Basma yüksekliği 30 m'), null);
+  // Birimsiz debi okunmaz
+  assert.equal(P('Gardenpro WP-30CI Su Motoru 13 Hp 80 mt', 'Maksimum debi: 40 Yağ kapasitesi 0,6'), null);
+  assert.equal(P('GoldMoto Honda WB30 Benzinli Su Pompası 3 Parmak', 'saatte 60 ton. Basma yüksekliği 26 metre').inc, 3);
+  assert.equal(P('Gardenpro WP-20 Benzinli Su Motoru 2x2', 'saatte 32 m3, basma yüksekliği 30 m').inc, 2);
+  // Özellik tablosu da okunur
+  assert.deepEqual(P('Q Su Motoru', '', { Debi: ['25 m³/saat'], 'Basma yüksekliği': ['20 m'] }), { q: 25, h: 20, e: null, inc: null });
+});
+
+test('jeneratör değerleri: sürekli güç, faz, yakıt', () => {
+  const G = (name, description_html = '') => U.genSpecs({ name, description_html });
+  assert.deepEqual(G('Goldmoto GM10BJ Benzinli Marşlı Monofaze Jeneratör 10 Kva', "Cos φ 0,8'de en yüksek 10 kVA, sürekli 9 kVA Cos φ 1'de en yüksek 8 kW, sürekli 7,2 kW Monofaze"), { s: 9, max: 10, t: 1, y: 'Benzinli' });
+  assert.deepEqual(G('GoldMoto GM17KTDJ Dizel Jeneratör 17 Kva Trifaze Marşlı Kabinli', "Kosinüs 0.8'e göre sürekli çıkış gücü: 15 kVA Kosinüs 1'e göre sürekli çıkış gücü: 12.5 kW"), { s: 15, max: 17, t: 3, y: 'Dizel' });
+  // Yalnız kW: güvenli tarafta kW = kVA
+  assert.equal(G('Dakkin LT3900EB 3 kW Marşlı Monofaze Benzinli Jeneratör', 'Sürekli güç: 2,8 kW Maksimum güç: 3,0 kW').s, 2.8);
+  // Sürekli güç yazmıyorsa null (adındaki kVA en yüksek güçtür)
+  const n = G('GoldMoto GM12DJ 10kVA Monofaze Marşlı Dizel Jeneratör', '10 kVA gücünde monofaze bir dizel jeneratördür.');
+  assert.equal(n.s, null);
+  assert.equal(n.max, 10);
+  assert.equal(G('DJI Benzinli Jeneratör D9000I 7200w', 'DC çıkış: 7200 W').t, null);
+  const d = G('Dakkin FG13700LE-1 10 kW Marşlı Trifaze ve Monofaze Benzinli Jeneratör', 'Sürekli güç: 9 kW');
+  assert.equal(d.t, 3);
+  assert.equal(d.dual, true);
+  // Çelişen sürekli güçler okunmaz
+  assert.equal(G('X 5 kVA Jeneratör', 'Sürekli güç: 4 kVA. Sürekli güç: 4,5 kVA').s, null);
+});
+
+test('burgu, ilaçlama ve hasat değerleri', () => {
+  const A = (name) => U.augerSpecs({ name });
+  assert.deepEqual(A('Dakkin GD590 Benzinli Toprak Burgu Makinesi Seti (10, 15 ve 20 cm Burgu Uçlu)'), { c: [100, 150, 200], g: null, cift: false, makine: true });
+  assert.deepEqual(A('Tomking EA144P Çift Helezonlu 4 Zamanlı Toprak Burgu Makinası 300 mm 4 Hp'), { c: [300], g: 4, cift: true, makine: true });
+  assert.deepEqual(A('Garden Pro GP-490A Toprak Burgu Makinası 100 mm + 30 cm Uzatma').c, [100], 'uzatma çap değil');
+  assert.deepEqual(A('Dakkin Toprak Burgu Ucu 20 cm x 80 cm (GD590 Toprak Burgu Makinesi İçin)'), { c: [200], g: null, cift: false, makine: false });
+  assert.deepEqual(A('Tomking EA52C Benzinli Toprak Burgu Makinası 200-250 mm - Hediyeli').c, [200, 250]);
+  assert.deepEqual(A('Bitki Ekim-Dikim için Matkap Burgu Ucu 200x75 mm').c, [], 'ölçü çarpımı okunmaz');
+  assert.equal(A('Garden Pro Toprak Burgu Makinası Motoru 2.2 Hp').makine, false);
+  const Sp = (name) => U.sprayerSpecs({ name });
+  assert.deepEqual(Sp('Volpi ELITE TECH Akülü Sırt İlaçlama Pompası 16 Litre (8 Bar)'), { cls: 'ak', depo: 16 });
+  assert.deepEqual(Sp('Gardenpro GP200E Elektrikli İlaçlama Makinası 200 Lt + 100 mt Hortum'), { cls: 'mo', depo: 200 });
+  assert.deepEqual(Sp('Kadıoğlu Elektrojet 2JET LITE İlaçlama Cihazı (2 Jet 2 Kol)'), { cls: 'ta', depo: null });
+  assert.deepEqual(Sp('Kadıoğlu NANO600 Bağ Bahçe Ot İlaçlama Makinesi (600 Litre)'), { cls: 'to', depo: 600 });
+  assert.equal(Sp('Volpi Micronizer M3000 Tasarruflu Ot İlaçlama Makinesi').cls, 'ot');
+  assert.equal(Sp('Başar 18 Litre Mekanik Kollu Sırt Tipi İlaçlama Pompası').cls, 'el');
+  assert.equal(Sp('Gardenpro Tetikli İlaçlama Tabancası Uzun Tip').cls, null);
+  const Hv = (name, description_html = '') => U.harvestSpecs({ name, description_html });
+  assert.deepEqual(Hv('Atrax V4 Pro Zeytin Hasat Makinesi', 'Toplama kapasitesi: Saatte 130-200 kg'), { ks: 165, kg: null, a: false });
+  assert.deepEqual(Hv('Baseh Teleskopik Şanzımanlı Zeytin Hasat Makinası 3.1 Hp', 'Günde ortalama 3 ton hasat yapılabilir'), { ks: null, kg: 3000, a: false });
+  assert.deepEqual(Hv('Forza FRZ2400 Sırt Bataryalı Zeytin Hasat Makinesi 750W', 'Verim: 145-190 kg/saat çırpma'), { ks: 167.5, kg: null, a: true });
+  assert.equal(Hv('Pars Olive Akülü Zeytin Hasat Makinası', 'saatte 70 ila 110 kg, koşullara göre 160 kg’a kadar').ks, 90);
+  assert.deepEqual(Hv('Cifarelli SC 605 Zeytin Silkeleme Makinası', 'Ağırlık: 11,3 kg'), { ks: null, kg: null, a: false });
+  assert.equal(U.suggestable('hasat', { ks: null, kg: null }), false);
+  assert.equal(U.suggestable('fidan', A('Dakkin Toprak Burgu Ucu 20 cm x 80 cm')), false, 'uç önerilmez');
+});
+
+test('öneri listesi: yalnız araca uyan ve değerleri okunan ürünler, fiyata göre', () => {
+  const rows = [
+    { id: 1, sku: 'A', slug: 'a', name: 'GoldMoto GM3BP Benzinli Su Pompası', price: '12000', group_slug: 'guc-urunleri', subgroup: 'su-motoru', d: 'Basma kapasitesi saatte 60 ton. Basma yüksekliği 30 metre, emme derinliği 7 metre' },
+    { id: 2, sku: 'B', slug: 'b', name: 'GoldMoto GM2BP Benzinli Su Motoru', price: '9000', group_slug: 'guc-urunleri', subgroup: 'su-motoru', d: 'saatte 36 ton, basma yüksekliği 26 metre' },
+    { id: 3, sku: 'C', slug: 'c', name: 'Honda WH20 Su Motoru', price: '5000', group_slug: 'guc-urunleri', subgroup: 'su-motoru', d: 'Debi: 500 m³/h' },
+    { id: 4, sku: 'D', slug: 'd', name: 'Pompa Çarkı', price: '100', group_slug: 'guc-urunleri', subgroup: 'su-motoru', d: '' },
+  ];
+  const out = K.pickToolRows('su', rows);
+  assert.deepEqual(out.map((r) => r.id), [2, 1]);
+  assert.deepEqual(out[0].spec, { q: 36, h: 26, e: null, inc: null });
+  assert.equal(out[0].price, 9000);
+  assert.equal(out[0].gl, 'Motor, Jeneratör ve Güç Ürünleri');
+  assert.equal(out[0].inStock, true);
+});
+
+test('araç sayfaları, site haritası, alt bilgi ve ürün sayfası bağlantıları', () => {
+  assert.deepEqual(T.TOOLS.map((t) => t.slug), ['su-motoru-secici', 'jenerator-gucu-hesaplama', 'fidan-sayisi-hesaplama', 'ilaclama-ayari', 'zeytin-hasat-kazanc-hesabi']);
+  assert.equal(T.toolBySlug('ilaclama-ayari').key, 'ilac');
+  assert.equal(T.toolBySlug('yakit-karisimi'), null, 'yakıt karışımı aracı yok (Emre reddetti)');
+  for (const t of T.TOOLS) {
+    assert.ok(t.description.length >= 110 && t.description.length <= 160, `${t.slug} açıklama ${t.description.length}`);
+    assert.ok(t.seoTitle.length <= 45, t.seoTitle);
+    assert.match(t.icon, /^\/araclar\/[a-z]+\.webp$/);
+    readFileSync(new URL(`../public${t.icon}`, import.meta.url));
+  }
+  assert.match(read('app/sitemap.js'), /TOOLS\.map/);
+  assert.match(read('app/layout.js'), /href="\/araclar">Hesaplama araçları/);
+  assert.match(read('components/MobileMenu.js'), /href="\/araclar">Hesaplama araçları/);
+  const page = read('app/urun/[slug]/page.js');
+  assert.match(page, /toolFor\(p\)/);
+  assert.match(page, /<ToolSlot /);
+  // Ürün sayfasına araç kodu doğrudan girmez: yalnız React.lazy yükleyicisi.
+  const slot = read('components/araclar/ToolSlot.js');
+  assert.match(slot, /lazy\(\(\) => import\('\.\/SuMotoru\.js'\)\)/);
+  assert.doesNotMatch(page, /components\/araclar\/(SuMotoru|Jenerator|Fidan|Ilaclama|Hasat)/);
+  // Dış betik ya da çerçeve yok (CSP)
+  for (const f of ['SuMotoru', 'Jenerator', 'Fidan', 'Ilaclama', 'Hasat', 'ui', 'ToolSlot']) assert.doesNotMatch(read(`components/araclar/${f}.js`), /<iframe|<script|https?:\/\/(?!wa\.me)/, f);
+  // WhatsApp metinleri Emre'nin kalıbıyla
+  for (const f of ['SuMotoru', 'Jenerator', 'Fidan', 'Ilaclama', 'Hasat']) {
+    const src = read(`components/araclar/${f}.js`);
+    assert.match(src, /`\$\{WA_GREETING\} /, f);
+    assert.equal(src.match(/`\$\{WA_GREETING\} /g).length, src.match(/hakkında bilgi alabilir miyim\?`/g).length, f);
+  }
+});

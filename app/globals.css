@@ -1073,3 +1073,108 @@ body:has(.pk-peka-fab) .pk-footer{padding-bottom:72px}
 .pk-hero .pk-guide-ref{margin:8px 0 0;color:var(--pk-ink)}
 .pk-guide-ref a{display:inline-block;padding:6px 0;font-weight:600}
 @media (min-width:900px){.pk-guide .pk-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.pk-guide .pk-card .pk-price span{font-size:20px}}
+/* Hesaplama araçları (app/araclar, components/araclar; ürün sayfasında .pk-toolslot). Girişler en az 16 px (iOS yakınlaştırmaz),
+   dokunma alanları en az 44-48 px; 900 px üstünde giriş solda, sonuç sağda yapışkan. */
+.pk-tool-page{padding-bottom:48px}
+.pk-tool-head{max-width:860px;margin:0 0 20px}
+.pk-tool-head p{font-size:17px;line-height:1.55;color:var(--pk-mute);margin:0}
+.pk-tool{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+.pk-tool-in{display:flex;flex-direction:column;gap:16px;min-width:0}
+.pk-tool-out{min-width:0}
+.pk-tool-products{grid-column:1/-1;min-width:0}
+.pk-tool-products h2{margin:8px 0 4px}
+.pk-tool-products .pk-meta{margin:0 0 14px}
+@media (min-width:900px){.pk-tool{grid-template-columns:minmax(0,3fr) minmax(300px,2fr);gap:24px}.pk-tool-out{position:sticky;top:16px}}
+.pk-tool-set{margin:0;padding:16px;border:1px solid var(--pk-line);border-radius:14px;background:#fff;min-width:0}
+.pk-tool-set legend{font-weight:700;font-size:17px;padding:0 6px;margin-left:-6px}
+.pk-tool-help{margin:0 0 12px;font-size:15px;color:var(--pk-mute)}
+.pk-tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px 16px}
+.pk-tool-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pk-tool-field.is-wide,.pk-tool-more.is-wide{grid-column:1/-1}
+.pk-tool-field>label{font-size:15px;font-weight:600;line-height:1.35}
+.pk-tool-field small{font-size:13px;color:var(--pk-mute);line-height:1.4}
+.pk-tool-input{display:flex;align-items:stretch;border:1.5px solid #C9CDC3;border-radius:10px;background:#fff;overflow:hidden}
+.pk-tool-input:focus-within{outline:3px solid #1A6DFF;outline-offset:2px}
+.pk-tool-input input{flex:1 1 auto;min-width:0;height:46px;border:0;padding:0 12px;font:inherit;font-size:16px;background:transparent;color:var(--pk-ink)}
+.pk-tool-input input:focus{outline:none}
+.pk-tool-input span{display:flex;align-items:center;padding:0 12px;background:#F1F2EE;color:var(--pk-mute);font-size:14px;white-space:nowrap;border-left:1px solid #E1E4DC}
+.pk-tool-input:has(input[aria-invalid=true]){border-color:#B3261E}
+.pk-tool-field select,.pk-tool-mini select{height:48px;border:1.5px solid #C9CDC3;border-radius:10px;padding:0 10px;font:inherit;font-size:16px;background:#fff;color:var(--pk-ink);width:100%;min-width:0;max-width:100%;text-overflow:ellipsis}
+.pk-tool-err{margin:0;color:#B3261E;font-size:14px;font-weight:600}
+.pk-tool-choice{display:flex;flex-wrap:wrap;gap:8px}
+.pk-tool-choice label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1.5px solid #C9CDC3;border-radius:999px;background:#fff;cursor:pointer;font-size:15px;font-weight:600}
+.pk-tool-choice label:has(input:checked){border-color:var(--pk-ink);background:var(--pk-accent)}
+.pk-tool-choice label:has(input:focus-visible){outline:3px solid #1A6DFF;outline-offset:2px}
+.pk-tool-choice input{width:18px;height:18px;margin:0;accent-color:var(--pk-ink)}
+.pk-tool-more{border-top:1px dashed var(--pk-line);padding-top:10px}
+.pk-tool-more summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.pk-tool-more .pk-tool-grid{margin:8px 0 12px}
+.pk-tool-more .pk-tool-help{margin:0 0 10px;color:var(--pk-ink)}
+.pk-tool-use{display:inline-flex;padding:0 18px;border:0;cursor:pointer}
+/* Jeneratör cihaz listesi */
+.pk-tool-devices{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pk-tool-devices li{border:1px solid var(--pk-line);border-radius:12px;padding:6px 12px;background:#FAFAF8}
+.pk-tool-devices li.is-on{background:#fff;border-color:#B9BEB2}
+.pk-tool-dev{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;font-weight:600;font-size:15px}
+.pk-tool-dev input{width:22px;height:22px;margin:0;flex:0 0 auto;accent-color:var(--pk-ink)}
+.pk-tool-dev span{display:flex;flex-direction:column;line-height:1.3}
+.pk-tool-dev small{font-weight:400;color:var(--pk-mute);font-size:13px}
+.pk-tool-devf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,120px),1fr));gap:8px 12px;padding:4px 0 8px 34px}
+.pk-tool-mini{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;min-width:0}
+.pk-tool-mini input{height:46px;border:1.5px solid #C9CDC3;border-radius:10px;padding:0 10px;font:inherit;font-size:16px;width:100%;min-width:0;background:#fff}
+.pk-tool-mini input[aria-invalid=true]{border-color:#B3261E}
+.pk-tool-mini .pk-tool-err{font-size:13px}
+@media (max-width:480px){.pk-tool-devf{padding-left:0}}
+/* Sonuç */
+.pk-tool-result{background:#fff;border:1px solid var(--pk-line);border-top:6px solid var(--pk-accent);border-radius:14px;padding:16px 18px}
+.pk-tool-rh{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--pk-mute);margin:0 0 6px}
+.pk-tool-big{margin:0 0 12px;display:flex;flex-direction:column;gap:2px}
+.pk-tool-big strong{font-size:clamp(30px,4vw,40px);line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere}
+.pk-tool-big span{font-size:15px;color:var(--pk-mute)}
+.pk-tool-rows{margin:0;display:grid;gap:0}
+.pk-tool-rows div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #ECEEE8;font-size:15px}
+.pk-tool-rows dt{color:var(--pk-mute);min-width:0}
+.pk-tool-rows dd{margin:0;font-weight:700;text-align:right;white-space:nowrap}
+.pk-tool-notes{margin-top:12px;display:grid;gap:8px}
+.pk-tool-notes p{margin:0;font-size:14px;line-height:1.5;background:#F6F4E8;border-radius:10px;padding:10px 12px}
+.pk-tool-verdict{border-radius:12px;padding:12px 14px;margin:0 0 12px;border:1.5px solid}
+.pk-tool-verdict strong{display:block;font-size:16px}
+.pk-tool-verdict p{margin:4px 0 0;font-size:15px;line-height:1.45}
+.pk-tool-verdict.is-ok{background:#E6F2EA;border-color:#1E7B3A;color:#0F4D24}
+.pk-tool-verdict.is-no{background:#FBEAE7;border-color:#B3261E;color:#6E1610}
+.pk-tool-verdict.is-info{background:#F1F2EE;border-color:#B9BEB2}
+.pk-tool-fit{margin:0 0 8px;font-size:14px;line-height:1.4;color:var(--pk-ink)}
+.pk-tool-all a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+@media (min-width:900px){.pk-tool-cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Açıklama ve SSS */
+.pk-tool-text{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-width:860px;margin-top:16px}
+.pk-tool-text>section{min-width:0}
+.pk-tool-text .pk-guide-table th,.pk-tool-text .pk-guide-table td{min-width:0}
+.pk-tool-text h2{margin:24px 0 10px}
+.pk-tool-text .pk-prose li+li{margin-top:6px}
+.pk-tool-example{background:#fff;border:1px solid var(--pk-line);border-left:6px solid var(--pk-accent);border-radius:12px;padding:12px 16px}
+.pk-tool-faq{background:#fff;border:1px solid var(--pk-line);border-radius:12px;padding:0 16px;margin:0 0 8px}
+.pk-tool-faq summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;align-items:center;padding:8px 0}
+.pk-tool-faq p{margin:0 0 14px;font-size:16px;line-height:1.6}
+/* Araç kartları (dizin, "Diğer hesaplama araçları") */
+.pk-tool-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
+.pk-tool-list li{position:relative;display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--pk-line);border-radius:14px;padding:14px}
+.pk-tool-list li:hover,.pk-tool-list li:focus-within{border-color:var(--pk-ink)}
+.pk-tool-list img{width:80px;height:80px;object-fit:contain;flex:0 0 auto;border-radius:10px;background:#fff}
+.pk-tool-list h2,.pk-tool-list h3{font-size:18px;line-height:1.3;margin:0 0 4px}
+.pk-tool-list a{text-decoration:none}
+.pk-tool-list a::after{content:"";position:absolute;inset:0;border-radius:14px}
+.pk-tool-list p{margin:0;font-size:15px;color:var(--pk-mute)}
+.pk-tool-others{margin-top:32px}
+/* Ürün sayfasındaki araç kutusu */
+.pk-toolslot{background:#fff;border:1px solid var(--pk-line);border-radius:14px;padding:16px;margin-top:24px}
+.pk-toolslot-head{display:flex;gap:14px;align-items:center}
+.pk-toolslot-head img{width:64px;height:64px;object-fit:contain;flex:0 0 auto}
+.pk-toolslot-head h2{margin:0 0 4px;font-size:20px}
+.pk-toolslot-head p{margin:0;font-size:15px;color:var(--pk-mute)}
+.pk-toolslot-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:14px}
+.pk-toolslot-act .pk-btn{display:inline-flex;padding:0 22px;min-height:48px;border:0;cursor:pointer;font-size:15px}
+.pk-toolslot-act a{font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.pk-toolslot-body{margin-top:16px}
+.pk-toolslot-body:focus{outline:none}
+.pk-toolslot .pk-tool-set{background:#FAFAF8}
