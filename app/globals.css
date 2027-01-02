@@ -122,6 +122,8 @@ a.pk-band{display:inline-flex;align-items:center;text-decoration:none}
 .pk-stock.is-out{background:#F3E3DD;color:#8A2B0F}
 .pk-body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
 .pk-sku{font-size:12px;color:var(--pk-mute)}
+/* Boşluksuz uzun kod ve adlar karttan taşıp kesilmesin */
+.pk-sku,.pk-title{overflow-wrap:anywhere}
 .pk-title{margin:0;font-size:14.5px;line-height:1.35;font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:59px}
 .pk-title a{color:inherit;text-decoration:none}
 .pk-title a:hover{text-decoration:underline}
@@ -853,6 +855,8 @@ body:has(.pk-cmp-tray){padding-bottom:80px}
 .pk-brands summary::-webkit-details-marker{display:none}
 .pk-brands summary::after{content:"▾";margin-left:6px}
 .pk-brands[open] summary::after{content:"▴"}
+/* Marka listesi açılınca arama kutusu ve stok seçimi uzayan satırın ortasına kaymaz, üstte kalır */
+.pk-tools:has(.pk-brands[open]){align-items:flex-start}
 .pk-brand-list{border:0;margin:8px 0 0;padding:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:2px 12px;max-height:260px;overflow-y:auto;background:#fff;border-radius:10px;box-shadow:inset 0 0 0 1px var(--pk-line)}
 .pk-brand{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer}
 .pk-brand input{width:18px;height:18px;flex:none;accent-color:var(--pk-ink)}
